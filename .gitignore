@@ -1,0 +1,3 @@
+research/gold/*
+!research/gold/README.txt
+.DS_Store

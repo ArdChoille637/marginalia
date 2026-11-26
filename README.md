@@ -2,13 +2,19 @@
 
 Native macOS writing app (SwiftUI + MLX, fully local). It's a beta reader and line editor that **never writes for you**.
 
-**Phase:** Brainstorm ✅ → Deep research sweep ✅ → **Claude Science follow-up (prompt ready, waiting on Michael to relay it)** → Build
+**Phase:** Brainstorm ✅ → Research sweep ✅ → **Design docs v0.1 ✅ · Claude Science follow-up waiting to be relayed** → Build (no Xcode needed; on hold by choice: no code yet)
 
 ## Front door
 
 | What | Where |
 |---|---|
-| Design decisions so far | [DECISIONS.md](DECISIONS.md) |
+| **Product spec** (what it does, the hard rule, modes) | [docs/SPEC.md](docs/SPEC.md) |
+| Habit catalog (what gets flagged, evidence grade) | [docs/HABITS.md](docs/HABITS.md) |
+| Suggestion contract + validator (how the rule is enforced) | [docs/SUGGESTION-CONTRACT.md](docs/SUGGESTION-CONTRACT.md) |
+| Architecture + UI workspace | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Roadmap (no Xcode needed) | [docs/ROADMAP.md](docs/ROADMAP.md) |
+| Design decisions log | [DECISIONS.md](DECISIONS.md) |
+| Your gold-set prose (private, git-ignored) | `research/gold/` |
 | Deep-research sweep brief (living doc) | [prompts/01-sweep-brief.md](prompts/01-sweep-brief.md) |
 | Sweep report: 8 sections, 12 forced decisions, 40 open questions | [research/01-sweep-report.md](research/01-sweep-report.md) |
 | Claude Science prompt v1 (paste into Claude Science) | [prompts/02-claude-science.md](prompts/02-claude-science.md) |
@@ -17,4 +23,4 @@ Native macOS writing app (SwiftUI + MLX, fully local). It's a beta reader and li
 
 ## Machine
 
-M1 Pro · 16 GB unified memory · macOS 27.3 · Swift 6.4.2 (Command Line Tools only; **full Xcode is not installed**, and MLX-Swift likely needs it for Metal shaders).
+M1 Pro · 16 GB unified memory · macOS 27.3 · Swift 6.4.2 (Command Line Tools only). Xcode isn't needed: the model runs in a local Python helper. Xcode would only enable the optional in-process MLX upgrade.

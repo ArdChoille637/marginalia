@@ -2,9 +2,15 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: No Xcode for now; design-only phase
+
+- Michael can't get Xcode until a billing issue is resolved. **Decision: the whole roadmap is planned without Xcode.** The app builds with `swift build` + a bundling script; the model, parser, BookNLP and MiniCheck run in a local Python helper. In-process MLX (M9) is an optional later upgrade.
+- **No code yet**, by Michael's choice. The design docs v0.1 are in `docs/`.
+- Gold set of Michael's own prose lives in `research/gold/` and is **git-ignored** (unpublished writing never goes to GitHub).
+
 ## 2026-11-26: What the research sweep forces (full list: research/01-sweep-report.md §Executive summary)
 
-- **Build path:** v0 runs the model in a separate **Python MLX helper** next to the app (MLX Swift can't compile its GPU shaders without Xcode). Target later: install Xcode once and switch to MLX inside the app. Alternatively, test reusing the shader file the pip package ships. ⚠️ Pending: Michael to decide on installing Xcode.
+- **Build path:** v0 runs the model in a separate **Python MLX helper** next to the app (MLX Swift can't compile its GPU shaders without Xcode). Target later: install Xcode once and switch to MLX inside the app. Alternatively, test reusing the shader file the pip package ships. (Superseded, see the entry above: no Xcode.)
 - **Default model:** Qwen3.5-4B, 4-bit, thinking mode off. 9B is too tight on 16 GB.
 - **No-composition rule:** the model returns a JSON quote of the span plus edit options. A code validator then checks the anchor, size, new names/numbers/sentences, and new content words; optionally, only edits most samples agree on are kept. Every rejection is logged, which gives an audit trail.
 - **Feedback:** no flags while drafting by default. Notes appear at natural breaks or on request, in the margin, never in red. Hedges are flagged only when stacked.
