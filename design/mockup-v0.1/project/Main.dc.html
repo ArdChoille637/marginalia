@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marginalia fiction workspace</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7a5534}a:hover{color:#4f361f}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: {{t.chrome}}; color: {{t.ink}}; font-family: Inter, system-ui, sans-serif; font-size: 13px">
+
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 10px 20px; border-bottom: 1px solid {{t.rule}}">
+    <div style="display: flex; gap: 8px" aria-hidden="true">
+      <div style="width: 12px; height: 12px; border-radius: 6px; background: {{t.rule}}"></div>
+      <div style="width: 12px; height: 12px; border-radius: 6px; background: {{t.rule}}"></div>
+      <div style="width: 12px; height: 12px; border-radius: 6px; background: {{t.rule}}"></div>
+    </div>
+    <div style="font-weight: 600">The Mill House</div>
+    <div style="color: {{t.muted}}">04-the-letter.md</div>
+    <div style="flex-grow: 1"></div>
+    <div style="display: flex; gap: 4px; align-items: center" role="group" aria-label="Theme">
+      <span style="color: {{t.muted}}; margin-right: 4px">Theme</span>
+      <sc-for list="{{themes}}" as="th" hint-placeholder-count="4">
+        <button onClick="{{th.pick}}" aria-pressed="{{th.on}}" style="min-height: 32px; padding: 4px 12px; border-radius: 16px; border: 1px solid {{t.rule}}; background: {{th.bg}}; color: {{t.ink}}; cursor: pointer">{{th.label}}</button>
+      </sc-for>
+    </div>
+    <div style="display: flex; border: 1px solid {{t.rule}}; border-radius: 16px; overflow: hidden" role="group" aria-label="Mode">
+      <button onClick="{{setDrafting}}" aria-pressed="{{drafting}}" style="min-height: 32px; padding: 4px 14px; border: 0; background: {{draftBg}}; color: {{t.ink}}; cursor: pointer">Drafting</button>
+      <button onClick="{{setReview}}" aria-pressed="{{review}}" style="min-height: 32px; padding: 4px 14px; border: 0; background: {{reviewBg}}; color: {{t.ink}}; cursor: pointer">Review</button>
+    </div>
+    <button onClick="{{togglePanels}}" style="min-height: 32px; padding: 4px 12px; border-radius: 16px; border: 1px solid {{t.rule}}; background: transparent; color: {{t.ink}}; cursor: pointer">{{panelsLabel}}</button>
+  </div>
+
+  <div style="flex-grow: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+
+    <sc-if value="{{panels}}" hint-placeholder-val="{{ true }}">
+      <nav aria-label="Binder" style="flex: 0 0 190px; padding: 20px 16px; background: {{t.panel}}; border-right: 1px solid {{t.rule}}; display: flex; flex-direction: column; gap: 4px">
+        <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{t.muted}}; margin-bottom: 8px">Binder</div>
+        <sc-for list="{{binder}}" as="b" hint-placeholder-count="4">
+          <a href="#" style="display: block; padding: 8px 10px; border-radius: 6px; text-decoration: none; color: {{t.ink}}; background: {{b.bg}}">{{b.name}}</a>
+        </sc-for>
+      </nav>
+    </sc-if>
+
+    <main style="flex: 999 1 560px; min-width: 0; background: {{t.paper}}; padding: 56px 32px 40px 72px; display: flex; flex-direction: column; gap: 22px">
+      <div style="display: flex; gap: 32px">
+        <p style="flex: 0 1 620px; margin: 0; font-family: Literata, Georgia, serif; font-size: 19px; line-height: 1.7">The kettle had boiled dry before either of them noticed. Tomas lifted it off the stove with a rag and set it on the stone sill, where it ticked as it cooled.</p>
+        <div style="flex: 0 0 300px"></div>
+      </div>
+
+      <div style="display: flex; gap: 32px; align-items: flex-start">
+        <p style="flex: 0 1 620px; margin: 0; font-family: Literata, Georgia, serif; font-size: 19px; line-height: 1.7"><span style="{{span1Style}}">The letter that Agnes had carried folded in her coat pocket since the morning of the funeral was</span>, <span style="{{span2Style}}">she thought, perhaps not entirely</span> meant for her.</p>
+        <div style="flex: 0 0 300px; display: flex; flex-direction: column; gap: 10px">
+          <sc-if value="{{review}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; gap: 8px">
+              <button onClick="{{pick1}}" aria-label="Flag: buried main verb" style="min-width: 44px; min-height: 32px; border-radius: 16px; border: 1px solid {{t.mark}}; background: {{mark1Bg}}; color: {{t.ink}}; cursor: pointer; font-size: 12px">1</button>
+              <button onClick="{{pick2}}" aria-label="Flag: stacked hedges" style="min-width: 44px; min-height: 32px; border-radius: 16px; border: 1px solid {{t.mark}}; background: {{mark2Bg}}; color: {{t.ink}}; cursor: pointer; font-size: 12px">2</button>
+            </div>
+            <section aria-label="Suggestion card" style="background: {{t.panel}}; border: 1px solid {{t.rule}}; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; justify-content: space-between; align-items: baseline">
+                <div style="font-weight: 600; font-size: 14px">{{card.title}}</div>
+                <div style="font-size: 11px; color: {{t.muted}}">{{card.code}}</div>
+              </div>
+              <div style="color: {{t.muted}}; line-height: 1.5">{{card.note}}</div>
+              <sc-for list="{{card.options}}" as="op" hint-placeholder-count="2">
+                <button style="text-align: left; min-height: 44px; padding: 10px 12px; border-radius: 8px; border: 1px solid {{t.rule}}; background: {{t.paper}}; color: {{t.ink}}; font-family: Literata, Georgia, serif; font-size: 14px; line-height: 1.45; cursor: pointer; display: flex; gap: 10px">
+                  <span style="font-family: Inter, sans-serif; font-size: 11px; color: {{t.muted}}; padding-top: 2px">⌘{{op.n}}</span>
+                  <span>{{op.text}}</span>
+                </button>
+              </sc-for>
+              <button onClick="{{toggleEx}}" style="text-align: left; min-height: 36px; padding: 6px 0; border: 0; background: transparent; color: {{t.mark}}; cursor: pointer; font-size: 13px">{{exLabel}}</button>
+              <sc-if value="{{showEx}}" hint-placeholder-val="{{ false }}">
+                <div style="border-top: 1px solid {{t.rule}}; padding-top: 12px; display: flex; flex-direction: column; gap: 6px">
+                  <div style="font-family: Literata, Georgia, serif; font-style: italic; font-size: 14px; line-height: 1.5">[A real passage retrieved from the bundled public-domain library, where the same pattern is handled cleanly.]</div>
+                  <div style="font-size: 11px; color: {{t.muted}}">[Author] · [Work] · [Year ≤1930] — illustrates the pattern; not a judgment of your text</div>
+                </div>
+              </sc-if>
+              <div style="display: flex; gap: 8px; border-top: 1px solid {{t.rule}}; padding-top: 10px">
+                <button style="min-height: 32px; padding: 4px 10px; border-radius: 6px; border: 1px solid {{t.rule}}; background: transparent; color: {{t.ink}}; cursor: pointer">Dismiss</button>
+                <button style="min-height: 32px; padding: 4px 10px; border-radius: 6px; border: 1px solid {{t.rule}}; background: transparent; color: {{t.ink}}; cursor: pointer">Never flag this kind</button>
+              </div>
+            </section>
+          </sc-if>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 32px">
+        <p style="flex: 0 1 620px; margin: 0; font-family: Literata, Georgia, serif; font-size: 19px; line-height: 1.7">She set it on the table between them. Tomas did not reach for it.</p>
+        <div style="flex: 0 0 300px"></div>
+      </div>
+      <div style="display: flex; gap: 32px">
+        <p style="flex: 0 1 620px; margin: 0; font-family: Literata, Georgia, serif; font-size: 19px; line-height: 1.7">“You read it,” she said.</p>
+        <div style="flex: 0 0 300px"></div>
+      </div>
+    </main>
+
+    <sc-if value="{{panels}}" hint-placeholder-val="{{ true }}">
+      <aside aria-label="Storyboard and characters" style="flex: 0 0 330px; background: {{t.panel}}; border-left: 1px solid {{t.rule}}; padding: 20px 18px; display: flex; flex-direction: column; gap: 22px">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{t.muted}}">Storyboard</div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <sc-for list="{{scenes}}" as="sc" hint-placeholder-count="4">
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 92px; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; border: {{sc.border}}">
+                  <div style="flex: 1 1 auto; background: {{sc.sky}}; display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding-bottom: 2px">
+                    <sc-for list="{{sc.chars}}" as="ch" hint-placeholder-count="1">
+                      <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(8, 4px)">
+                        <sc-for list="{{ch.cells}}" as="c" hint-placeholder-count="96">
+                          <div style="width: 4px; height: 4px; background: {{c}}"></div>
+                        </sc-for>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="height: 16px; background: {{sc.ground}}"></div>
+                </div>
+                <div style="font-size: 12px">{{sc.name}}</div>
+                <sc-if value="{{sc.current}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 6px">
+                    <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(8, 3px)">
+                      <sc-for list="{{author.cells}}" as="c" hint-placeholder-count="96">
+                        <div style="width: 3px; height: 3px; background: {{c}}"></div>
+                      </sc-for>
+                    </div>
+                    <span style="font-size: 11px; color: {{t.muted}}">you are here</span>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="font-size: 11px; color: {{t.muted}}; line-height: 1.5">Grey parts = not stated in your text yet. The art never invents a detail.</div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{t.muted}}">Character · Agnes</div>
+          <sc-for list="{{sheet}}" as="row" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid {{t.rule}}">
+              <div style="display: flex; justify-content: space-between"><span style="color: {{t.muted}}">{{row.k}}</span><span style="font-weight: 500">{{row.v}}</span></div>
+              <div style="font-family: Literata, Georgia, serif; font-size: 13px; font-style: italic">{{row.q}}</div>
+              <div style="font-size: 11px; color: {{t.muted}}">{{row.loc}}</div>
+            </div>
+          </sc-for>
+        </div>
+      </aside>
+    </sc-if>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 20px; padding: 8px 20px; border-top: 1px solid {{t.rule}}; color: {{t.muted}}; font-size: 12px">
+    <span>{{statusMode}}</span>
+    <a href="#" style="color: {{t.muted}}">1 suggestion blocked · view log</a>
+    <span style="flex-grow: 1"></span>
+    <span>Notes last rebuilt overnight · 02:00</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["linen","slate","sepia","contrast"],"default":"linen"},"mode":{"editor":"enum","options":["review","drafting"],"default":"review"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { flag: 1, showEx: false, panels: true };
+  }
+  sprite(rows, pal) {
+    var cells = [];
+    rows.forEach(function (r) { for (var i = 0; i < r.length; i++) { cells.push(pal[r[i]] || 'transparent'); } });
+    return { cells: cells };
+  }
+  renderVals() {
+    var self = this;
+    var T = {
+      linen:    { label: 'Linen', chrome: '#E9E2D6', paper: '#F6F1E8', ink: '#2E2A26', muted: '#625A51', mark: '#8A5F36', markSoft: '#EAD9C3', panel: '#EFE8DC', rule: '#D6CBB9' },
+      slate:    { label: 'Slate', chrome: '#1B1E22', paper: '#24282D', ink: '#E4DFD7', muted: '#A69F95', mark: '#D0A877', markSoft: '#3E3933', panel: '#202328', rule: '#3A3F46' },
+      sepia:    { label: 'Sepia', chrome: '#E4D6B8', paper: '#F1E6CC', ink: '#3A2E21', muted: '#63523D', mark: '#7E5329', markSoft: '#E2CDA4', panel: '#EADCBD', rule: '#CDBA93' },
+      contrast: { label: 'High contrast', chrome: '#E6E6E6', paper: '#FFFFFF', ink: '#000000', muted: '#333333', mark: '#0047A3', markSoft: '#D6E4F7', panel: '#F2F2F2', rule: '#8A8A8A' }
+    };
+    var key = this.state.theme || this.props.theme || 'linen';
+    var t = T[key] || T.linen;
+    var mode = this.state.mode || this.props.mode || 'review';
+    var review = mode === 'review';
+    var flag = this.state.flag;
+    var under = 'text-decoration: underline; text-decoration-style: dotted; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: ' + t.mark;
+    var sel = 'background: ' + t.markSoft + '; border-radius: 3px; ' + under;
+    var cards = {
+      1: { title: 'Buried main verb', code: 'H1 · clarity', note: 'Subject runs 17 words before its verb (“was”).', options: [
+        { n: 1, text: 'Agnes had carried the letter folded in her coat pocket since the morning of the funeral, and it was' },
+        { n: 2, text: 'Folded in her coat pocket since the morning of the funeral, the letter Agnes carried was' } ] },
+      2: { title: 'Stacked hedges', code: 'H9 · hedging', note: 'Three softeners in one clause: “she thought”, “perhaps”, “not entirely”.', options: [
+        { n: 1, text: 'she thought, not meant for her' },
+        { n: 2, text: 'perhaps not meant for her' } ] }
+    };
+    var unk = '#B5AFA5';
+    var person = ['..hhhh..','.hhhhhh.','.hssssh.','.hssssh.','..ssss..','.cccccc.','cccccccc','sccccccs','.cccccc.','.cccccc.','..l..l..','..l..l..'];
+    var agnes = this.sprite(person, { h: '#9C4A26', s: unk, c: '#3E3F52', l: '#2E2E38' });
+    var tomas = this.sprite(person, { h: unk, s: unk, c: '#D9CFB6', l: '#5A4B3A' });
+    var author = this.sprite(['...pp...','..hhhh..','.hssssh.','.ssssss.','..ssss..','.aaaaaa.','aaaaaaaa','saaaaaas','.aaaaaa.','.aaaaaa.','..l..l..','..l..l..'], { p: t.mark, h: '#4A3B2E', s: '#D8B99A', a: '#5E7A6E', l: '#3A3A3A' });
+    var sceneDefs = [
+      { name: '01 · Arrival', sky: '#A9B9C4', ground: '#8C8364', chars: [agnes] },
+      { name: '02 · The mill', sky: '#93A6AB', ground: '#6E5A43', chars: [agnes, tomas] },
+      { name: '03 · Kitchen', sky: '#C9A982', ground: '#7B5B3E', chars: [tomas] },
+      { name: '04 · The letter', sky: '#C2BCB2', ground: '#A39D93', chars: [agnes, tomas], current: true }
+    ];
+    var themes = Object.keys(T).map(function (k) {
+      return { label: T[k].label, on: k === key ? 'true' : 'false', bg: k === key ? t.markSoft : 'transparent', pick: function () { self.setState({ theme: k }); } };
+    });
+    return {
+      t: t,
+      themes: themes,
+      review: review,
+      drafting: !review,
+      draftBg: review ? 'transparent' : t.markSoft,
+      reviewBg: review ? t.markSoft : 'transparent',
+      setDrafting: function () { self.setState({ mode: 'drafting' }); },
+      setReview: function () { self.setState({ mode: 'review' }); },
+      panels: this.state.panels,
+      panelsLabel: this.state.panels ? 'Hide panels' : 'Show panels',
+      togglePanels: function () { self.setState({ panels: !self.state.panels }); },
+      span1Style: review ? (flag === 1 ? sel : under) : '',
+      span2Style: review ? (flag === 2 ? sel : under) : '',
+      mark1Bg: flag === 1 ? t.markSoft : 'transparent',
+      mark2Bg: flag === 2 ? t.markSoft : 'transparent',
+      pick1: function () { self.setState({ flag: 1, showEx: false }); },
+      pick2: function () { self.setState({ flag: 2, showEx: false }); },
+      card: cards[flag],
+      showEx: this.state.showEx,
+      exLabel: this.state.showEx ? 'Hide example' : 'See it done well →',
+      toggleEx: function () { self.setState({ showEx: !self.state.showEx }); },
+      binder: [
+        { name: '01 · Arrival', bg: 'transparent' },
+        { name: '02 · The mill', bg: 'transparent' },
+        { name: '03 · Kitchen', bg: 'transparent' },
+        { name: '04 · The letter', bg: t.markSoft }
+      ],
+      scenes: sceneDefs.map(function (s) { return { name: s.name, sky: s.sky, ground: s.ground, chars: s.chars, current: !!s.current, border: s.current ? '2px solid ' + t.mark : '1px solid ' + t.rule }; }),
+      author: author,
+      sheet: [
+        { k: 'hair', v: 'auburn', q: '“her auburn hair pinned up”', loc: '01-arrival · ¶3' },
+        { k: 'coat', v: 'black wool', q: '“her black wool coat”', loc: '01-arrival · ¶1' },
+        { k: 'relation', v: 'mourner', q: '“since the morning of the funeral”', loc: '04-the-letter · ¶2' },
+        { k: 'age', v: 'unspecified', q: 'not stated in the text', loc: '—' }
+      ],
+      statusMode: review ? 'Review · quiet (top 3) · 2 flags' : 'Drafting · no flags'
+    };
+  }
+}
+</script>
+</body>
+</html>

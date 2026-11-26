@@ -11,6 +11,7 @@ Native macOS writing app (SwiftUI + MLX, fully local). It's a beta reader and li
 | **Product spec** (what it does, the hard rule, modes) | [docs/SPEC.md](docs/SPEC.md) |
 | Habit catalog (what gets flagged, evidence grade) | [docs/HABITS.md](docs/HABITS.md) |
 | Suggestion contract + validator (how the rule is enforced) | [docs/SUGGESTION-CONTRACT.md](docs/SUGGESTION-CONTRACT.md) |
+| **Workspace mockup v0.1** (live, interactive) | https://claude.ai/artifact/8Yj1UEnQZ5iTYurDMs6q6h · source in `design/mockup-v0.1/` |
 | Architecture + UI workspace | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Roadmap (no Xcode needed) | [docs/ROADMAP.md](docs/ROADMAP.md) |
 | Design decisions log | [DECISIONS.md](DECISIONS.md) |
