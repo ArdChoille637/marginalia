@@ -2,6 +2,12 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: FoundationModels probe results (research/03-foundationmodels-probe.md)
+
+- ✅ Runs on this M1 Pro with CLT only, about 1.3 s per warm call. Structured output works via **runtime `DynamicGenerationSchema`**. The `@Generable` macros need Xcode's compiler plugin, which CLT lacks.
+- ❌ Structured mode's safety filter blocks ordinary dark fiction ("funeral"), even with permissive guardrails. → Engine A uses **plain-text permissive mode + a lenient JSON parser**, and the validator becomes load-bearing.
+- ⚠️ Edit quality is weak: meaning-changing synonyms, wrong spans. → **MLX Swift + Qwen3.5-4B moves up from "later upgrade" to the intended main editor.** FoundationModels stays as the zero-setup fallback. Getting the free Xcode `.xip` (or proving the prebuilt-metallib route) becomes the top unblocker.
+
 ## 2026-11-26: Swift-native only, no Python (Michael)
 
 - **No Python anywhere**, in the app or its tooling. Supersedes the Python-helper plan below.

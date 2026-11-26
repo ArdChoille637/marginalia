@@ -26,7 +26,9 @@ The app talks to one Swift protocol, `Engine`, with five calls: **edit, attribut
 | **A. FoundationModels** | Apple's on-device model, `@Generable` schema-guaranteed output | nothing extra (if supported on M1 Pro: check first) | **v0 default** |
 | **B. MLX Swift** (mlx-swift-lm) | Qwen3.5-4B 4-bit, `MLXGuidedGeneration` (JSON Schema), prefix cache | metallib (Xcode `.xip` or prebuilt file) | upgrade: better model choice, longer context, LoRA adapters trained in Swift |
 
-Back end A's known limit: about a **4,096-token context per session** (secondary sources). That's fine for 1–5 sentences plus a short context summary. It is tight for whole-scene attribute extraction, which overnight therefore does in small windows.
+**Probe results (research/03-foundationmodels-probe.md):** A works on this Mac (≈1.3 s warm). Its `@Generable` macros need Xcode, so A uses runtime `DynamicGenerationSchema`. Its structured mode's safety filter blocks dark fiction, so for fiction A runs in **plain-text permissive mode with a lenient JSON parser**. Its edit quality is weak, so **B is the intended main editor** and A is the fallback.
+
+Back end A's other known limit: about a **4,096-token context per session** (secondary sources). That's fine for 1–5 sentences plus a short context summary. It is tight for whole-scene attribute extraction, which overnight therefore does in small windows.
 
 ## Replacing the Python pieces
 
