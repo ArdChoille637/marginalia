@@ -2,6 +2,18 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: What the research sweep forces (full list: research/01-sweep-report.md §Executive summary)
+
+- **Build path:** v0 runs the model in a separate **Python MLX helper** next to the app (MLX Swift can't compile its GPU shaders without Xcode). Target later: install Xcode once and switch to MLX inside the app. Alternatively, test reusing the shader file the pip package ships. ⚠️ Pending: Michael to decide on installing Xcode.
+- **Default model:** Qwen3.5-4B, 4-bit, thinking mode off. 9B is too tight on 16 GB.
+- **No-composition rule:** the model returns a JSON quote of the span plus edit options. A code validator then checks the anchor, size, new names/numbers/sentences, and new content words; optionally, only edits most samples agree on are kept. Every rejection is logged, which gives an audit trail.
+- **Feedback:** no flags while drafting by default. Notes appear at natural breaks or on request, in the margin, never in red. Hedges are flagged only when stacked.
+- **Public-domain corpus:** published ≤1930 AND author/translator died ≤1955. Primary source is Standard Ebooks (CC0); Project Gutenberg texts only with every PG reference stripped. Retrieval ranks by style features first, then keyword search (BM25); embeddings only break ties.
+- **Fiction:** BookNLP handles characters and coreference, not the LLM. The LLM fills only narrow per-scene attributes, always quote-first, and each claim is checked by a small fact-checking (MiniCheck-class) model. Sprites use only CC0 (Kenney) and OGA-BY LPC parts. Unstated traits show as "unspecified".
+- **Overnight job:** LaunchAgent + `caffeinate`, checkpointed scene by scene, with a catch-up run on app launch. It pauses when the Mac runs hot.
+- **Essay mode:** inventories and checks coverage only. Fallacy hints are off by default and worded as questions, never verdicts. Maps are stored as Argdown.
+- **Editor/storage:** NSTextView on TextKit 2, one file per chapter or scene, Markdown files plus a GRDB SQLite sidecar, git snapshots (not NSFileVersion). Apple's Writing Tools are turned off in the editor.
+
 ## 2026-11-26: Brainstorm round 2 (Michael's answers)
 
 - **Modes:** fiction AND nonfiction/essay.

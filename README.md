@@ -2,7 +2,7 @@
 
 Native macOS writing app (SwiftUI + MLX, fully local). It's a beta reader and line editor that **never writes for you**.
 
-**Phase:** 1 of 3 — Brainstorm ✅ → **Deep research sweep (in progress)** → Claude Science follow-up prompt → Build
+**Phase:** Brainstorm ✅ → Deep research sweep ✅ → **Claude Science follow-up (prompt ready, waiting on Michael to relay it)** → Build
 
 ## Front door
 
@@ -10,8 +10,10 @@ Native macOS writing app (SwiftUI + MLX, fully local). It's a beta reader and li
 |---|---|
 | Design decisions so far | [DECISIONS.md](DECISIONS.md) |
 | Deep-research sweep brief (living doc) | [prompts/01-sweep-brief.md](prompts/01-sweep-brief.md) |
-| Sweep report (output) | `research/` (lands here) |
-| Claude Science prompt (living doc) | `prompts/02-claude-science.md` (after the sweep) |
+| Sweep report: 8 sections, 12 forced decisions, 40 open questions | [research/01-sweep-report.md](research/01-sweep-report.md) |
+| Claude Science prompt v1 (paste into Claude Science) | [prompts/02-claude-science.md](prompts/02-claude-science.md) |
+| Claude Science answer | `research/02-claude-science-report.md` (save it here) |
+| Raw research notes | `research_notes/` |
 
 ## Machine
 
