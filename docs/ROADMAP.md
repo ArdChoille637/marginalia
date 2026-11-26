@@ -1,6 +1,6 @@
-# Roadmap — v0.1 (draft, 2026-11-26)
+# Roadmap — v0.2 (draft, 2026-11-26)
 
-**None of these milestones need Xcode.** Xcode only adds one optional upgrade (M9). Each milestone ends with something you can try.
+**All Swift, no Python.** None of these milestones need Xcode except M9 (the MLX upgrade). Each milestone ends with something you can try.
 
 | # | Milestone | What you can do at the end | Needs | Status |
 |---|---|---|---|---|
@@ -8,16 +8,16 @@
 | M-pre | Claude Science answers | Remaining research questions settled | Michael relays [prompts/02-claude-science.md](../prompts/02-claude-science.md) | ⏳ |
 | M-pre | Gold set | `research/gold/` holds 50–100 pieces of your prose | Michael | ⏳ |
 | M-pre | Debate project located | Essay-mode function list final | Michael | ⏳ |
-| **M0** | Harness (throwaway) | Run model + validator over the gold set; you mark OK/composing/wrong; thresholds get set | fixing `~/ds` venv, installing mlx-lm | — |
+| **M0** | Harness (Swift CLI) | First, confirm FoundationModels runs on this M1 Pro. Then run it + the validator over the gold set; you mark OK/composing/wrong; thresholds get set | CLT only | — |
 | **M1** | Editor shell | A calm, themeable Markdown writing app with binder, focus mode, typewriter scroll, workspaces. No AI yet. | CLT only | — |
 | **M2** | Rule checks | Review mode with margin marks for the R habits (H3–H8, H10) | M1 | — |
-| **M3** | Local model | LLM flags with validated options; rejection log; habit profile | M0, M2, helper | — |
+| **M3** | Local model | LLM flags with validated options; rejection log; habit profile | M0, M2 (FoundationModels) | — |
 | **M4** | PD library | "See it done well" passages on cards | corpus build (offline job) | — |
-| **M5** | Parse checks | H1, H2, H11, H12 via the helper's parser | helper | — |
-| **M6** | Overnight + notes | Nightly snapshot, cited character sheets and story notes, morning change list | BookNLP, MiniCheck | — |
+| **M5** | Grammar-pattern checks | H1, H2, H11, H12 via NaturalLanguage POS heuristics + model confirmation | NaturalLanguage | — |
+| **M6** | Overnight + notes | Nightly snapshot, cited character sheets and story notes, morning change list | NL names + conservative attribution, engine `entail` | — |
 | **M7** | Storyboard | Sprite tiles per scene, character sprites, author avatar | sprite kit audit (CC0/OGA-BY) | — |
 | **M8** | Essay mode | Claim inventory, coverage checks, argument map (Argdown) | debate function list | — |
-| M9 | (optional) In-process MLX | Helper removed for the model; single app | **Xcode** | — |
+| M9 | MLX Swift back end | Qwen3.5-4B in-process as an alternative engine; longer context; Swift LoRA for essay labels | metallib: free Xcode `.xip` from developer.apple.com, or a prebuilt shader file | — |
 
 ## Non-code prep we can do now, in order
 1. ✅ Spec, habit catalog, suggestion contract, architecture, roadmap (this pass)
@@ -26,4 +26,10 @@
 4. Claude: **PD corpus title list.** Draft list of ~1,300 titles (fiction + essays/oratory), each passing the published ≤1930 + author died ≤1955 filter, with sources.
 5. Claude: **closed vocabularies** for character, scene, and argument attributes (shared by notes, sprites, and validator C3)
 6. Claude: **prompt designs** for the `edit` and `attributes` calls, with few-shot examples drawn from PD texts (not from your writing)
-7. Both: a **visual mockup** of the workspace and three theme presets to react to
+7. ✅ **Visual mockup** of the workspace + four theme presets (live link in README); waiting on Michael's reactions
+
+## Change log
+| Version | Date | Change |
+|---|---|---|
+| 0.2 | 2026-11-26 | Swift-native: Python helper removed; FoundationModels is the v0 engine; MLX Swift = M9 |
+| 0.1 | 2026-11-26 | First roadmap |

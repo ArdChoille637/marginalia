@@ -4,7 +4,7 @@ This is the code-level form of the hard rule. Anything the model returns must fi
 
 ## Shape 1 — Span edit (line editor)
 
-The model emits only this, under schema-constrained decoding:
+The model emits only this, under guided generation (FoundationModels `@Generable`; MLX Swift `MLXGuidedGeneration` later):
 
 ```json
 {
@@ -34,7 +34,7 @@ The model emits only this, under schema-constrained decoding:
 | V3 | Size | option length ≤ `2 × original + c` tokens; net insertion ≤ `k` tokens | c = 3, k = 3 |
 | V4 | No new facts | no new proper noun or named entity, number, date, URL, quote mark, or sentence (no rise in terminal punctuation count) | hard fail |
 | V5 | No new content | every content-word lemma in the option already appears in the source sentence, except words on a small allow-list (common verbs and nouns that replace a nominalization, spelling fixes, confusion-set fixes) | allow-list TBD |
-| V6 | Re-diff | apply the option, re-diff (ERRANT-style), and check the actual change is no larger than and the same kind as declared | — |
+| V6 | Re-diff | apply the option, re-diff it with a Swift token aligner (lemma-aware), and check the actual change is no larger than and the same kind as declared | — |
 | V7 | Voting (optional) | for ambiguous flags or overnight passes, sample k times and keep only options that appear in ≥ τ samples | k = 4–8, τ = ⌈k/2⌉ |
 | V8 | Note hygiene | `note` contains no second-person evaluation ("you should", "great", "try to") | phrase list |
 
@@ -62,11 +62,11 @@ The quote comes before the value: the model must cite first, then state what the
 
 Validation:
 - **C1 quote exists:** exact match after normalization (whitespace, curly quotes), else a fuzzy match ≥ 0.9 in the same scene.
-- **C2 quote supports value:** a small entailment checker (MiniCheck-class) must agree.
+- **C2 quote supports value:** the engine's guided `entail` call must answer *yes*; *unclear* counts as no. (An upgrade to a small Core ML / MLX Swift NLI model comes later.)
 - **C3 closed vocabulary:** `attribute` and `value` must come from the fixed lists that also drive sprite parts. No free text.
 - **C4 author lock:** entries you've edited or locked are never overwritten.
 
-Anything failing C1–C3 is dropped and logged like a rejected edit. **Characters and coreference come from BookNLP, not the model**, so the model never decides who "she" is.
+Anything failing C1–C3 is dropped and logged like a rejected edit. **Characters come from name detection (NaturalLanguage) plus alias grouping, not the model.** A trait is cited only from a quote that names the character, or from a scene with one character. Pronoun-only quotes are skipped. So the model never decides who "she" is.
 
 ## Public-domain exemplar link
 
@@ -84,4 +84,5 @@ This folder stays local and is git-ignored by default (your unpublished writing 
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-26 | Swift-native: guided generation, Swift aligner, NL-based characters, engine entail |
 | 0.1 | 2026-11-26 | First contract from sweep §B/§F |

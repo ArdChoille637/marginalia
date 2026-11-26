@@ -2,9 +2,22 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: Swift-native only, no Python (Michael)
+
+- **No Python anywhere**, in the app or its tooling. Supersedes the Python-helper plan below.
+- **v0 engine = Apple FoundationModels** (in the CLT SDK; Apple Intelligence opted in; guided `@Generable` output; no Metal compile). It must first be confirmed working on this M1 Pro (M0, step 1).
+- **Upgrade engine = MLX Swift** (Qwen3.5-4B) behind the same `Engine` protocol. It needs the metallib: a free Xcode `.xip` from developer.apple.com (no App Store purchase; Michael has downloaded from that site before), or the prebuilt shader file.
+- **Replacements:**
+  - spaCy → NaturalLanguage POS heuristics
+  - ERRANT → Swift token aligner
+  - BookNLP → NL name detection + alias grouping + *conservative* attribution (named quotes or single-character scenes only)
+  - MiniCheck → guided `entail` call
+  - Python corpus scripts → Swift CLI
+- **Trade-off accepted:** fewer and less precise grammar-pattern flags and fewer extracted traits, in exchange for never attributing a trait to the wrong character.
+
 ## 2026-11-26: No Xcode for now; design-only phase
 
-- Michael can't get Xcode until a billing issue is resolved. **Decision: the whole roadmap is planned without Xcode.** The app builds with `swift build` + a bundling script; the model, parser, BookNLP and MiniCheck run in a local Python helper. In-process MLX (M9) is an optional later upgrade.
+- Michael can't get Xcode until a billing issue is resolved. **Decision: the whole roadmap is planned without Xcode.** The app builds with `swift build` + a bundling script. (The Python-helper part of this entry is superseded by the Swift-native entry above.)
 - **No code yet**, by Michael's choice. The design docs v0.1 are in `docs/`.
 - Gold set of Michael's own prose lives in `research/gold/` and is **git-ignored** (unpublished writing never goes to GitHub).
 

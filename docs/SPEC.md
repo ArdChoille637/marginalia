@@ -61,7 +61,8 @@ The full detail is in the UI section of [ARCHITECTURE.md](ARCHITECTURE.md#ui-wor
 - Your writing is **plain Markdown**, one file per chapter or scene, in a folder you choose. It's compatible with Obsidian.
 - App data (annotations, habit profile, notes, rejection log) lives in a hidden `.marginalia/` folder beside your files. It's a SQLite database.
 - Nightly snapshot history is kept in a private local git repo inside `.marginalia/`.
-- **Nothing leaves the Mac.** No accounts, no telemetry, no cloud model.
+- **Nothing leaves the Mac.** No accounts, no telemetry, no cloud model. FoundationModels runs only on-device, never Private Cloud Compute.
+- **All Swift.** No Python anywhere, in the app or in its tooling.
 
 ## 6. Non-goals
 
@@ -81,4 +82,5 @@ The full detail is in the UI section of [ARCHITECTURE.md](ARCHITECTURE.md#ui-wor
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-26 | Swift-native, no Python |
 | 0.1 | 2026-11-26 | First draft from brainstorm + sweep |

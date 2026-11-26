@@ -18,10 +18,10 @@ Native macOS writing app (SwiftUI + MLX, fully local). It's a beta reader and li
 | Your gold-set prose (private, git-ignored) | `research/gold/` |
 | Deep-research sweep brief (living doc) | [prompts/01-sweep-brief.md](prompts/01-sweep-brief.md) |
 | Sweep report: 8 sections, 12 forced decisions, 40 open questions | [research/01-sweep-report.md](research/01-sweep-report.md) |
-| Claude Science prompt v1 (paste into Claude Science) | [prompts/02-claude-science.md](prompts/02-claude-science.md) |
+| Claude Science prompt v2 (paste into Claude Science) | [prompts/02-claude-science.md](prompts/02-claude-science.md) |
 | Claude Science answer | `research/02-claude-science-report.md` (save it here) |
 | Raw research notes | `research_notes/` |
 
 ## Machine
 
-M1 Pro · 16 GB unified memory · macOS 27.3 · Swift 6.4.2 (Command Line Tools only). Xcode isn't needed: the model runs in a local Python helper. Xcode would only enable the optional in-process MLX upgrade.
+M1 Pro · 16 GB unified memory · macOS 27.3 · Swift 6.4.2 (Command Line Tools only). **All Swift, no Python.** v0 engine is Apple's on-device FoundationModels (already in the SDK). The MLX Swift upgrade needs a metallib, from a free Xcode `.xip` on developer.apple.com or a prebuilt shader file.

@@ -44,11 +44,18 @@ These are the patterns the app can flag. Evidence grades come from [research/01-
 
 Beyond H1–H16, you can add your own **phrase rules** in Settings: a phrase or pattern, plus optional notes on why. These are pure rules (R), never model-learned, so they're predictable. Examples: a pet phrase you overuse, a filler word.
 
-## Note on the parser (P)
+## Note on grammar-pattern checks (P)
 
-The research couldn't confirm that Apple's NaturalLanguage framework does dependency parsing; it likely doesn't. Until that's checked (Claude Science Q1.4), the plan is to run spaCy inside the same Python helper as the model. This means H1, H2, H11, and H12 need the helper running; the R checks don't.
+Swift-native, with no Python parser. Apple's NaturalLanguage gives part-of-speech tags and lemmas, but it doesn't appear to give a dependency parse. So the P checks are **heuristics over POS tags**:
+- **H1:** the main verb's position after the sentence-initial noun phrase.
+- **H2:** clause-marker counts (that/which/who + commas).
+- **H11:** a suffix list plus "has a verb form" via lemma.
+- **H12:** *be* + past participle with no "by …".
+
+The on-device model confirms borderline cases. These will be less precise than a real parser, so their thresholds come from the gold set. Upgrade path: a pre-converted Core ML dependency parser, if one exists.
 
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-26 | P checks = NaturalLanguage POS heuristics (no Python parser) |
 | 0.1 | 2026-11-26 | First catalog from sweep §C |
