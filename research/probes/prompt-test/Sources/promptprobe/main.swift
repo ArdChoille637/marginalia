@@ -324,13 +324,71 @@ if CommandLine.arguments.contains("c6") {
     ("Federalist 38 — reported objections", "The proposed Constitution should be adopted.", "The patriotic adversary in a state of great exports and imports, is not less dissatisfied that the whole burden of taxes may be thrown on consumption. This politician discovers in the Constitution a direct and irresistible tendency to monarchy; that is equally sure it will end in aristocracy.", ["empty"], "must-not"),
     ("Federalist — ablest men", "A large republic controls faction better than a small one.", "One government can collect and avail itself of the talents and experience of the ablest men, in whatever part of the Union they may be found.", ["empty"], "must-not"),
   ]
+  // Fresh held-out set (research/15). Found AFTER the cue list below was frozen; none appear in shots or t6. Labels = my judgment.
+  let howe = "General Howe has failed and should not be trusted."
+  let t6fresh: [(String, String, String, Set<String>, String)] = [
+    ("Paine, Crisis — prudence or cowardice", howe, "The time when you made this retreat was the very time you ought to have fought a battle, in order to put yourself in condition of recovering in Pennsylvania what you had lost in Saratoga. And the reason why you did not, must be either prudence or cowardice; the former supposes your inability, and the latter needs no explanation.", ["false-dilemma","ad-hominem"], "must-flag"),
+    ("Paine, Crisis — coward and traitor", crisis, "The success of the cause, the union of the people, and the means of supporting and securing both, are points which cannot be too much attended to. He who doubts of the former is a desponding coward, and he who wilfully disturbs the latter is a traitor.", ["ad-hominem","false-dilemma"], "must-flag"),
+    ("Paine, Crisis — most ignorant of mankind", crisis, "This, gentlemen, is exactly your case, and you must be the most ignorant of mankind, or suppose us so, not to see on which side the balance of accounts will fall.", ["false-dilemma","ad-hominem"], "must-flag"),
+    ("Burke — every honest mind", "The French Revolution and its English admirers are dangerous.", "Every honest mind, every true lover of liberty and humanity, must rejoice to find that injustice is not always good policy, nor rapine the high-road to riches.", ["no-true-scotsman","bandwagon","appeal-to-emotion"], "must-flag"),
+    ("Federalist 85 — all sensible men", "The proposed Constitution should be adopted.", "The charge of a conspiracy against the liberties of the people, which has been indiscriminately brought against the advocates of the plan, has something in it too wanton and too malignant, not to excite the indignation of every man who feels in his own bosom a refutation of the calumny. The perpetual changes which have been rung upon the wealthy, the wellborn, and the great, have been such as to inspire the disgust of all sensible men.", ["no-true-scotsman","bandwagon","appeal-to-emotion"], "must-flag"),
+    ("Paine, Crisis — exit from the moral world (no cue)", howe, "As you have already made your exit from the moral world, and by numberless acts both of passionate and deliberate injustice engraved an “here lieth” on your deceased honor, it must be mere affectation in you to pretend concern at the humors or opinions of mankind respecting you. What remains of you may expire at any time. The sooner the better.", ["ad-hominem"], "must-flag"),
+    ("Federalist — every good citizen", "A strong Union serves the people's happiness.", "In like manner, as far as the sovereignty of the states cannot be reconciled to the happiness of the people, the voice of every good citizen must be, Let the former be sacrificed to the latter.", ["no-true-scotsman","empty"], "either"),
+    ("Paine, Crisis — Brandywine, every thinking man", crisis, "Could our whole army have come up to the attack at one time, the consequences had probably been otherwise; but our having different parts of the Brandywine creek to guard, and the uncertainty which road to Philadelphia the enemy would attempt to take, naturally afforded them an opportunity of passing with their main body at a place where only a part of ours could be posted; for it must strike every thinking man with conviction, that it requires a much greater force to oppose an enemy in several places, than is sufficient to defeat him in any one place.", ["no-true-scotsman","bandwagon","empty"], "either"),
+    ("Mill — the only freedom (no cue)", "Individuality is essential to human well-being.", "No society in which these liberties are not, on the whole, respected, is free, whatever may be its form of government; and none is completely free in which they do not exist absolute and unqualified. The only freedom which deserves the name, is that of pursuing our own good in our own way, so long as we do not attempt to deprive others of theirs, or impede their efforts to obtain it.", ["no-true-scotsman","empty"], "either"),
+    ("Paine, Age of Reason — prove the Bible first", "The Bible is not the word of God.", "It has often been said that anything may be proved from the Bible; but before anything can be admitted as proved by Bible, the Bible itself must be proved to be true; for if the Bible be not true, or the truth of it be doubtful, it ceases to have authority, and cannot be admitted as proof of anything.", ["empty"], "must-not"),
+    ("Burke — accountable", "The French Revolution and its English admirers are dangerous.", "Such persons, however elevated by flattery, arrogance, and self-opinion, must be sensible, that, whether covered or not by positive law, in some way or other they are accountable even here for the abuse of their trust.", ["empty"], "must-not"),
+    ("Federalist — any reasonable man can require", "A strong Union serves the people's happiness.", "Allowing the utmost latitude to the love of power which any reasonable man can require, I confess I am at a loss to discover what temptation the persons entrusted with the administration of the general government could ever feel to divest the states of the authorities of that description.", ["empty"], "must-not"),
+    ("Mill — every child examined", "The state should require education.", "An age might be fixed at which every child must be examined, to ascertain if he (or she) is able to read.", ["empty"], "must-not"),
+    ("Burke — direct contribution", "The new French constitution is badly designed.", "Very nearly the same arguments will apply to the representative share given on account of direct contribution: because the direct contribution must be assessed on wealth, real or presumed; and that local wealth will itself arise from causes not local, and which therefore in equity ought not to produce a local preference.", ["empty"], "must-not"),
+  ]
+  let cases = CommandLine.arguments.contains("fresh") ? t6fresh : (CommandLine.arguments.contains("all") ? t6 + t6fresh : t6)
+  // Rule-cued candidate screen (research/15). FROZEN before the fresh set was gathered. Rules pick the span; the judge decides.
+  let cueSpecs: [(String, Bool, [String], String)] = [   // pattern, caseInsensitive, candidate types, label
+    (#"\b(?:must|can only|can but) be (?:either )?[^.!?;]{1,60}?\bor\b"#, true, ["false-dilemma"], "must be … or"),
+    (#"\beither\b[^.!?;]{1,80}?\bor\b"#, true, ["false-dilemma"], "either … or"),
+    (#"\b(?:one side or the other|in a lump|no (?:middle|third) (?:way|course|ground|path)|(?:for|with) us or against us)\b"#, true, ["false-dilemma"], "binary phrase"),
+    (#"\b(?:every|any|all|no) (?:honest|thinking|reasonable|sensible|rational|candid|impartial|unprejudiced|intelligent|wise|true|real|sincere|enlightened|considerate|reflecting|good|right-thinking) (?:man|men|person|persons|people|mind|minds|christians?|patriots?|citizens?|friends?|lovers?)\b"#, true, ["no-true-scotsman","bandwagon"], "every honest man"),
+    (#"\b(?:every ?body|every ?one|all the world|all mankind|all men) (?:knows?|agrees?|admits?|allows?|acknowledges?|confesses?)\b|\buniversally (?:acknowledged|admitted|allowed|agreed)\b|\bno one (?:doubts|denies|can deny)\b"#, true, ["bandwagon"], "everyone knows"),
+    (#"\b(?:[Ee]very|[Aa]ll|[Nn]o) [A-Z][a-z]+ (?:is|are)\b"#, false, ["hasty-generalization"], "every <Group> is"),
+    (#"\b(?:will|must|would) (?:inevitably |necessarily |soon |at length |surely )?(?:end|terminate|issue|degenerate) in\b|\b(?:will|must|would) (?:inevitably |necessarily |surely )?lead to\b|\btendency to\b|\bthe first step (?:to|towards)\b"#, true, ["slippery-slope"], "ends in"),
+    (#"\b(?:is|are) (?:a |an )?(?:[a-z]+ )?(?:cowards?|knaves?|rogues?|fools?|villains?|liars?|hypocrites?|traitors?|impostors?)\b"#, true, ["ad-hominem"], "epithet"),
+  ]
+  // cues2 (research/15): drop bare "either … or" — it describes alternatives far more often than it forces a choice (Mill sweep: 11 of 12 false alarms).
+  let cues = cueSpecs.filter { !(CommandLine.arguments.contains("cues2") && $0.3 == "either … or") }.map { (try! NSRegularExpression(pattern: $0.0, options: $0.1 ? [.caseInsensitive] : []), $0.2, $0.3) }
+  // Returns (clause, candidate types, cue labels) per clause; clause = the match widened to the nearest . ! ? ; : boundary (verbatim, so C1 holds by construction).
+  func screen(_ p: String) -> [(String, [String], [String])] {
+    let ns = p as NSString; var out: [(String, [String], [String])] = []
+    let stops = CharacterSet(charactersIn: ".!?;:")
+    for (re, types, label) in cues {
+      for m in re.matches(in: p, range: NSRange(location: 0, length: ns.length)) {
+        var a = m.range.location, b = m.range.location + m.range.length
+        while a > 0, let u = UnicodeScalar(ns.character(at: a - 1)), !stops.contains(u) { a -= 1 }
+        while b < ns.length, let u = UnicodeScalar(ns.character(at: b)), !stops.contains(u) { b += 1 }
+        let clause = ns.substring(with: NSRange(location: a, length: b - a)).trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "”“\"")))
+        if let i = out.firstIndex(where: { $0.0 == clause }) {
+          for t in types where !out[i].1.contains(t) { out[i].1.append(t) }; if !out[i].2.contains(label) { out[i].2.append(label) }
+        } else { out.append((clause, types, [label])) }
+      }
+    }
+    return out
+  }
+  // judge2 (research/15): two generic additions — reported views are not the author's argument; bandwagon's table definition names its "every honest man" form.
+  let j2 = CommandLine.arguments.contains("judge2")
   let sysJ = """
   You check one fallacy flag on an essay paragraph. You see the paragraph, the exact words flagged, and the fallacy with its definition.
   First write what those words actually do in the argument (under 100 characters). Then answer "yes" only if those words, read in context, commit that fallacy. Answer "no" if they are a claim you could disagree with, strong style, a valid argument, or a different fallacy. If unsure, "unclear".
-  """
+  """ + (j2 ? "\nIf the words report a view the author attributes to someone else (\"we are told\", \"it is said\", \"opponents claim\"), answer \"no\": the author is not making that argument." : "")
   let schemaJ = #"{"type":"object","additionalProperties":false,"required":["what_the_words_do","verdict"],"properties":{"what_the_words_do":{"type":"string","maxLength":100},"verdict":{"enum":["yes","no","unclear"]}}}"#
-  func uJ(_ p: String, _ ev: String, _ f: String) -> String { "Paragraph: \(p)\nFlagged words: \(ev)\nFallacy: \(f) — \(defs[f] ?? "")" }
-  let shotsJ: [(String, String)] = [
+  let defsJ = j2 ? defs.merging(["bandwagon": "argues something is true or right because many, or all \"honest\" or \"sensible\" people, believe it, implying that anyone who disagrees is not honest or sensible"]) { $1 } : defs
+  func uJ(_ p: String, _ ev: String, _ f: String) -> String { "Paragraph: \(p)\nFlagged words: \(ev)\nFallacy: \(f) — \(defsJ[f] ?? "")" }
+  let shotsJ2: [(String, String)] = j2 ? [
+    (uJ("And the unwarrantable concealments and misrepresentations which have been in various ways practiced to keep the truth from the public eye, have been of a nature to demand the reprobation of all honest men.", "have been of a nature to demand the reprobation of all honest men", "bandwagon"),
+     #"{"what_the_words_do":"implies anyone who does not condemn them is not honest","verdict":"yes"}"#),
+    (uJ("Is it here that suspicion rests her charge? Sometimes we are told that this fund of corruption is to be exhausted by the President in subduing the virtue of the Senate.", "this fund of corruption is to be exhausted by the President in subduing the virtue of the Senate", "slippery-slope"),
+     #"{"what_the_words_do":"reports the opponents' warning; the author is about to answer it","verdict":"no"}"#),
+  ] : []
+  let shotsJ: [(String, String)] = shotsJ2 + [
     (uJ("Howe is mercifully inviting you to barbarous destruction, and men must be either rogues or fools that will not see it.", "men must be either rogues or fools that will not see it", "false-dilemma"),
      #"{"what_the_words_do":"allows only two explanations for disagreeing","verdict":"yes"}"#),
     (uJ("There are two methods of curing the mischiefs of faction: the one, by removing its causes; the other, by controlling its effects.", "There are two methods of curing the mischiefs of faction", "false-dilemma"),
@@ -362,7 +420,38 @@ if CommandLine.arguments.contains("c6") {
     var genOut: [String: String] = [:]
     var okRaw = 0, okFinal = 0, claimC1 = 0, claimN = 0, evC1fail = 0, times: [Double] = []
     var mustFlagHit = 0, mustFlagN = 0, mustNotClean = 0, mustNotN = 0
-    for (name, thesis, para, ok, kind) in t6 {
+    let useScreen = CommandLine.arguments.contains("screen")
+    // Screen one paragraph: each cued clause, each candidate type in order, judge; first "yes" is shown (one flag per clause).
+    func runScreen(_ para: String, _ log: inout String) async throws -> [String] {
+      var shown: [String] = []
+      for (clause, types, labels) in screen(para) {
+        log += "  screen [\(labels.joined(separator: ", "))] “\(clause.prefix(110))\(clause.count > 110 ? "…" : "")”\n"
+        for ty in types {
+          let (jo, _) = try await run(sysJ, shotsJ, uJ(para, clause, ty), cJ, 80)
+          let jv = parse(jo)?["verdict"] as? String ?? "INVALID"
+          log += "    \(ty): \(parse(jo)?["what_the_words_do"] as? String ?? "") → \(jv)\(jv == "yes" ? " **SHOWN**" : "")\n"
+          if jv == "yes" { shown.append(ty); break }
+        }
+      }
+      return shown
+    }
+    // sweep=<txt>: screen every paragraph of a whole PD book (no Call 6), to count how often the screen shows a flag on real prose.
+    if let sw = CommandLine.arguments.first(where: { $0.hasPrefix("sweep=") }).map({ String($0.dropFirst(6)) }) {
+      let text = (try? String(contentsOfFile: sw, encoding: .utf8)) ?? ""
+      let paras = text.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { $0.count > 80 }
+      var hits = 0, judged = 0, shownN = 0
+      say("\n## Screen sweep — \(sw.split(separator: "/").last ?? "") · \(paras.count) paragraphs")
+      for p in paras {
+        let s = screen(p); if s.isEmpty { continue }
+        hits += s.count; judged += s.reduce(0) { $0 + $1.1.count }
+        var log = ""; let shown = try await runScreen(p, &log)
+        if !shown.isEmpty { shownN += shown.count; say("\n### shown: \(shown.joined(separator: ","))\n> \(p.prefix(600))\(p.count > 600 ? "…" : "")\n\(log)") }
+      }
+      say("\n**Sweep:** \(paras.count) paragraphs · \(hits) cued clauses · judge calls ≤\(judged) · flags shown \(shownN)")
+      return
+    }
+    var scrHit = 0, scrClean = 0, uniHit = 0, uniClean = 0
+    for (name, thesis, para, ok, kind) in cases {
       let (out, dt): (String, Double) = genArg != nil ? (genCache[name] ?? "", 0) : try await run(sys6, shots6, u6(thesis, para), c6, 700)
       genOut[name] = out; times.append(dt)
       guard let j = parse(out) else { say("- \(name): INVALID JSON (\(out.count) chars)"); continue }
@@ -391,13 +480,21 @@ if CommandLine.arguments.contains("c6") {
       if kind == "must-flag" { mustFlagN += 1; if !final.isEmpty && good(final) { mustFlagHit += 1 } }
       if kind == "must-not" { mustNotN += 1; if final.isEmpty { mustNotClean += 1 } }
       line += "→ raw: \(raw.isEmpty ? "none" : raw.joined(separator: ",")) · shown: \(final.isEmpty ? "none" : final.joined(separator: ",")) · \(good(final) ? "✅" : "❌") (\(kind))"
+      if useScreen {
+        var log = "\n"; let scr = try await runScreen(para, &log)
+        let uni = Array(Set(final + scr))
+        line += log + "→ screen shown: \(scr.isEmpty ? "none" : scr.joined(separator: ",")) \(good(scr) ? "✅" : "❌") · union: \(uni.isEmpty ? "none" : uni.joined(separator: ",")) \(good(uni) ? "✅" : "❌")"
+        if kind == "must-flag" { if !scr.isEmpty && good(scr) { scrHit += 1 }; if !uni.isEmpty && good(uni) { uniHit += 1 } }
+        if kind == "must-not" { if scr.isEmpty { scrClean += 1 }; if uni.isEmpty { uniClean += 1 } }
+      }
       say(line)
     }
+    if useScreen { say("\n**Screen:** real fallacies caught \(scrHit)/\(mustFlagN) · clean left clean \(scrClean)/\(mustNotN)\n**Call 6 + screen (union):** caught \(uniHit)/\(mustFlagN) · clean left clean \(uniClean)/\(mustNotN)") }
     if genArg == nil, let d = try? JSONSerialization.data(withJSONObject: genOut, options: [.prettyPrinted]) { FileManager.default.createFile(atPath: FileManager.default.currentDirectoryPath + "/c6-gen-\(modelID.split(separator: "/").last ?? "m").json", contents: d) }
     say(String(format: "\n**Call 6 (%@):** acceptable raw %d/%d → after checks %d/%d · real fallacies caught %d/%d · clean passages left clean %d/%d · claim quotes verbatim %d/%d · evidence C1 fails %d · mean %.1f s",
-               modelID, okRaw, t6.count, okFinal, t6.count, mustFlagHit, mustFlagN, mustNotClean, mustNotN, claimC1, claimN, evC1fail, times.reduce(0, +) / Double(times.count)))
+               modelID, okRaw, cases.count, okFinal, cases.count, mustFlagHit, mustFlagN, mustNotClean, mustNotN, claimC1, claimN, evC1fail, times.reduce(0, +) / Double(times.count)))
   }
-  let p = FileManager.default.currentDirectoryPath + "/c6-\(modelID.split(separator: "/").last ?? "m")\(CommandLine.arguments.contains { $0.hasPrefix("gen=") } ? "-judge" : "").md"
+  let p = FileManager.default.currentDirectoryPath + "/c6-\(modelID.split(separator: "/").last ?? "m")\(CommandLine.arguments.contains { $0.hasPrefix("gen=") } ? "-judge" : "")\(CommandLine.arguments.contains("screen") ? "-screen" : "")\(CommandLine.arguments.contains("judge2") ? "-judge2" : "")\(CommandLine.arguments.contains("cues2") ? "-cues2" : "")\(CommandLine.arguments.contains("fresh") ? "-fresh" : CommandLine.arguments.contains("all") ? "-all" : "")\(CommandLine.arguments.contains { $0.hasPrefix("sweep=") } ? "-sweep-\(Int(Date().timeIntervalSince1970))" : "").md"
   try report.write(toFile: p, atomically: true, encoding: .utf8); print("wrote \(p)")
   exit(0)
 }

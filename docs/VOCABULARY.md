@@ -115,6 +115,7 @@ These are labels on *your* sentences. Scores are computed but hidden (SPEC §3.5
   - quoted from PD logic texts where one exists (Whately 1826, Mill 1843, Jevons 1870);
   - otherwise our own CC0 definition.
   - The model never writes the definition.
+  - The judge reads these definitions too, so wording matters. Example: `bandwagon` must name its "all honest/sensible men agree" form, or the judge describes the fallacy and still says no (research/15). **Open for you:** keep that form under bandwagon, or give it its own entry?
 - In the essay schema, `fallacy` and `subtype` are enums, so an off-list name can't be produced (C3).
 
 ## Change log

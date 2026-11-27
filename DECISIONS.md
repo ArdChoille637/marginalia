@@ -2,6 +2,16 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-27: Call 6 cue screen (research/15-call6-cue-screen.md)
+
+- Michael: "Yes, try the screen."
+- **Decision: add a rule-cued candidate screen to essay analysis, "people" cues only.** The cues are every honest/sensible man…, everyone knows…, Every \<Group\> is…, and insult words. Regex picks the verbatim span; the Call 6 judge decides; the result is unioned with Call 6.
+  - On 25 PD paragraphs: caught 3/10 → 6–7/10, clean 11/11.
+  - Unseen sweeps over 2,243 paragraphs: about 5 flags, none clearly false.
+- **Dropped:** the dilemma and slope cues ("either … or", "must be … or", "will end in", "tendency to"). Gemma's judge says yes to almost all of them, giving 19 false flags and no true ones on unseen text. False dilemma and slippery slope are left to Call 6 alone, which is an open gap.
+- **Judge2:** the app's bandwagon definition now names the "all honest men agree" form. That flipped four contradictory "describes it, then says no" verdicts. The reported-speech rule didn't help (Federalist 38 still flagged), so attribution remains open.
+- **For Michael:** is "every honest man agrees" a bandwagon in your taxonomy, or should it be its own entry?
+
 ## 2026-11-26: Call 6 pair test (research/14-call6-pair-test.md)
 
 - On 11 PD paragraphs (4 must-flag, 6 must-not): **Gemma generating + Gemma judging** caught 1/4 and left 6/6 clean. **Gemma generating + Qwen judging** caught 0/4: Qwen's judge described the Tory passage as dismissing a group by a negative trait, then said "no".
