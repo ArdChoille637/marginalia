@@ -20,7 +20,8 @@ Basis: [research/09-assets-and-corpus-audit.md](../research/09-assets-and-corpus
    - religion
 4. **Author lock (C4).** Once you set or confirm a value, overnight runs can only *suggest* a change ("new quote may conflict"), never overwrite.
 5. **Cue words are hints, not proof.** The `cues` column feeds the entail prompt and the morning list. Matching a cue never sets a value by itself.
-. **`none` is never extracted.** Only you can set "no hat", "no beard" and so on. Text rarely states an absence, and the model guesses when allowed to (research/10).
+6. **Unknown is the default.** Every attribute starts `unknown`, and the sprite uses a neutral default part. An empty character sheet is correct; an invented one isn't.
+7. **`none` is never extracted.** Only you can set "no hat", "no beard" and so on. Text rarely states an absence, and the model guesses when allowed to (research/10).
 
 ## A. Character appearance (sprite-mapped)
 
