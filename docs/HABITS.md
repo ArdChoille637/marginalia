@@ -36,7 +36,7 @@ These are the patterns the app can flag. Evidence grades come from [research/01-
 ## Rules for every flag
 - **Dialogue is skipped by default in fiction** (text inside quotation marks); a "check dialogue" setting turns it on. Characters may talk badly on purpose.
 - **The model may decline** a rule flag (`keep`), and H12 is **note-only** (no options: adding the actor would invent a fact). See [PROMPTS.md](PROMPTS.md).
-- **H14 and H16 stay off until their PD examples exist** (PROMPTS.md Call 2).
+- **H14 (tone shift) and H15 (undefined term) are note-only**: no options, since a fix would mean composing. H16 is on; H14 stays off until checked on the gold set (PROMPTS.md Call 2).
 
 - One neutral sentence of explanation, about the **text**, never about you. Example: "Subject runs 18 words before the verb." Never "You tend to…" or "Great job".
 - At most 3 options, each within the span (see [SUGGESTION-CONTRACT.md](SUGGESTION-CONTRACT.md)). Rule-detected flags (R/P) may offer **no options at all**, just the mark. Options come only from the model, after validation.

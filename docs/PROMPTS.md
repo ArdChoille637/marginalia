@@ -1,6 +1,6 @@
-# Engine prompt designs — v0.1 (draft, 2026-11-26)
+# Engine prompt designs — v0.2 (draft, 2026-11-26)
 
-These are the exact prompts the four model calls will use: `options`, `flag`, `attributes`, and `entail`. Every example sentence is quoted verbatim from a CC0 Standard Ebooks text that passes the date filter ([research/data/se-pd-filter.tsv](../research/data/se-pd-filter.tsv)). All 18 were string-checked against the source on 2026-11-26. **None of your writing appears here.**
+These are the exact prompts the four model calls will use: `options`, `flag`, `attributes`, and `entail`. Every example sentence is quoted verbatim from a CC0 Standard Ebooks text that passes the date filter ([research/data/se-pd-filter.tsv](../research/data/se-pd-filter.tsv)). All 31 were string-checked against the source on 2026-11-26 (with non-breaking spaces folded). **None of your writing appears here.**
 
 Basis:
 - [SUGGESTION-CONTRACT.md](SUGGESTION-CONTRACT.md) (shapes, V1–V8, C1–C4)
@@ -27,6 +27,8 @@ Basis:
    - modal swaps (might ↔ could ↔ may).
    
    Each goes on an explicit allow-list per category, never "anything close".
+5. **C1 must fold non-breaking spaces.** Standard Ebooks puts U+00A0 after "Mr.", "Mrs.", etc.; two examples failed an exact match until normalized. The same will happen with pasted text from Word and web pages.
+6. **H14 and H15 are note-only** (Call 2): a fix would mean composing.
 
 ## Call 1 — `options` (rules picked the span; the model proposes fixes)
 
@@ -108,13 +110,20 @@ Source key:
 - *revise* (Dickens). Sentence: "Ada and I, prepared to miss him very much, commenced our quieter career."
   - Span: `commenced`
   - Answer: `{"decision":"revise","options":["began","started"],"note":"Plainer verb, same meaning."}`
-- *keep*: use the period-voice case once the gold set supplies one. TODO: needs a sentence where the long word is clearly chosen on purpose.
+- *keep* (Dickens, legal idiom). Sentence: "The term had commenced, and my guardian found an intimation from Mr. Kenge that the cause would come on in two days."
+  - Span: `commenced`
+  - Answer: `{"decision":"keep","options":[],"note":"Legal idiom: a court term commences."}`
+- *keep* (Dickens, character voice in reported speech). Sentence: "…Guppy explaining that he would terminate his little entertainment by standing treat at the play…"
+  - Span: `terminate`
+  - Answer: `{"decision":"keep","options":[],"note":"Pompous word belongs to Guppy's manner."}`
 
 **H11 nominalization**
 - *revise* (Dickens, narration). Sentence: "Upon that, a young man who was in the crowd said he was acquainted with you, and you were a respectable housekeeper, and if I’d call and make the inquiry, he’d appear."
   - Span: `make the inquiry`
   - Answer: `{"decision":"revise","options":["inquire","ask"],"note":"Action sits in a noun."}`
-- *keep*: TODO. Wanted: a nominalization that names a thing ("The notion of a Trinity…", Paine).
+- *keep* (Joyce, *Dubliners*, 1914). Sentence: "The conversation of the others in the dressing-room had become strained."
+  - Span: `The conversation of the others`
+  - Answer: `{"decision":"keep","options":[],"note":"The conversation itself is what grows strained."}`
 
 **H12 agentless passive**
 - *note_only* (Dickens). Sentence: "Efforts have been made to get her on it, and when William Buffy came in, it was fully expected that her name would be put down for a couple of hundred a year."
@@ -137,15 +146,78 @@ H6 (redundant pair) and H7 (repeated word) are rule-only, with fixed replacement
 
 ## Call 2 — `flag` (the model finds the span itself)
 
-Used only for the LLM-only habits: H13 abstract subject, H14 tone drift, H15 undefined term, H16 muddled reference.
-- It uses SUGGESTION-CONTRACT Shape 1 (`edits` list, which may be empty) with `category` restricted to these four.
-- Input: 1–5 sentences plus the previous paragraph as read-only context.
-- **Status: system prompt drafted, examples not yet mined.** These patterns need human judgment to pick good examples. Each needs one revise example, one `edits: []` example, and one look-alike that is fine, all from PD text. Until then these habits stay **off**, matching the HABITS defaults for H13 and H15. H14 and H16 move from on to "on after examples exist".
+Used only for the LLM-only habits. Input: 1–5 sentences, plus the previous paragraph as read-only context.
 
-**System (draft)**
+**Mining finding:** two of the four habits can't be fixed without composing.
+- **H14:** rewording to the other register means choosing new words.
+- **H15:** an explanation would add facts.
+
+So **H14 and H15 are always `note_only`**. **H13 and H16 may be revised**, but only with words already in the sentence or its context window (V5 checks against the window).
+
+| Habit | Decisions allowed | Default |
+|---|---|---|
+| H13 abstract subject | revise · note_only | off |
+| H14 tone shift | note_only | off → on after gold-set check |
+| H15 term used before it's explained | note_only | off |
+| H16 unclear "this / it / that" | revise · note_only | on |
+
+**System**
 ```
-You are a line editor's assistant. You do not write. Read the sentences. Only if one of these patterns is clearly present, copy the exact words where it occurs and give 1–3 replacements for those words only: H13 abstract subject, H14 tone shift, H15 term used before it is explained, H16 unclear "this/it/that". Most sentences have none: answer {"edits":[]}. Never add ideas, facts, names, or numbers.
+You are a line editor's assistant. You do not write. Read the sentences (the context paragraph is for reference only).
+Only if one of these patterns is clearly present, copy the exact words where it occurs:
+H13 an abstract noun as subject where the action is hidden; H14 a sudden shift in register; H15 a term used with no explanation anywhere in the given text; H16 "this", "it", or "that" that could point to more than one earlier thing.
+For H13 and H16 you may give 1–3 replacements using only words already in the sentences or context. For H14 and H15 give no replacements: decision "note_only".
+Deliberate style (an explained term, steady polemic, a clear pronoun) is not a pattern. Most sentences have none: answer {"edits":[]}.
+The note describes the text, never the writer, in 12 words or fewer.
 ```
+
+**Schema** (Shape 1 plus `decision`)
+```json
+{"edits":[{"original":"string≤160","occurrence":"int≥1","category":"H13|H14|H15|H16",
+           "decision":"revise|note_only","options":["0–3 strings"],"note":"string≤90"}]}
+```
+
+`maxItems` is 2 per call.
+
+### Examples
+
+Sources: Eliot, *Middlemarch*; Paine, *The Age of Reason*; Mill, *On Liberty*; Dickens, *Bleak House*.
+
+**H16 unclear reference**
+- *revise* (Eliot). Context and sentence: "Caleb Garth often shook his head in meditation on the value, the indispensable might of that myriad-headed, myriad-handed labor by which the social body is fed, clothed, and housed. It had laid hold of his imagination in boyhood."
+  - Answer: `{"edits":[{"original":"It","occurrence":1,"category":"H16","decision":"revise","options":["That labor","This labor"],"note":"\"It\" could mean the value, the might, or the labor."}]}`
+  - "labor" is in the context, so V5 passes.
+- *empty: clear antecedent* (Eliot). "One of these reforms was to act stoutly on the strength of a recent legal decision, and simply prescribe, without dispensing drugs or taking percentage from druggists. This was an innovation for one who had chosen to adopt the style of general practitioner in a country town…"
+  - Answer: `{"edits":[]}`
+  - "This" points to the one reform just named.
+- *empty: look-alike* (Eliot). "…looking bitterly at the fire. It was a bright fire, but it made no difference to the chill-looking purplish tint of Mrs. Waule's face…"
+  - Answer: `{"edits":[]}`
+  - "It was a bright fire" restates the noun itself.
+
+**H13 abstract subject**
+- *revise* (Paine). "The effect of this obscurity has been that of turning everything upside down, and representing it in reverse…"
+  - Answer: `{"edits":[{"original":"The effect of this obscurity has been that of turning","occurrence":1,"category":"H13","decision":"revise","options":["This obscurity has turned"],"note":"\"Effect\" as subject hides what the obscurity did."}]}`
+  - Note: the replacement needs "representing" → "represented" to agree. V6 re-diff must catch the mismatch, and the app then shows the option as "partial". *Open question: allow a second linked edit, or drop the option?*
+- *empty: short, natural* (Eliot). "The effect of these words was not quite all gladness."
+  - Answer: `{"edits":[]}`
+- *empty: abstract noun is the topic* (Paine). "The existence of an Almighty power is sufficiently demonstrated to us…"
+  - Answer: `{"edits":[]}`
+
+**H14 tone shift**
+- *note_only* (Paine). "He that believeth and is baptised shall be saved; but he that believeth not shall be damned (fine Popish stuff this)."
+  - Answer: `{"edits":[{"original":"(fine Popish stuff this)","occurrence":1,"category":"H14","decision":"note_only","options":[],"note":"Scriptural register drops to a colloquial aside."}]}`
+  - Paine meant it, which is why this is a note and not a fix.
+- *empty: look-alike word* (Mill). "…not by rejecting the stuff of which heroes are made, because it knows not how to make them."
+  - Answer: `{"edits":[]}`
+  - "Stuff" is a set phrase here, and the register is steady.
+
+**H15 term used before it's explained**
+- *note_only* (Mill). "On the other hand, there are questions relating to interference with trade, which are essentially questions of liberty; such as the Maine Law, already touched upon; …"
+  - Answer: `{"edits":[{"original":"the Maine Law","occurrence":1,"category":"H15","decision":"note_only","options":[],"note":"\"Maine Law\" is named but never explained in this text."}]}`
+- *empty: explained right away* (Dickens). "Jarndyce and Jarndyce drones on. This scarecrow of a suit has, in course of time, become so complicated that no man alive knows what it means."
+  - Answer: `{"edits":[]}`
+  - The next sentence says what it is (a lawsuit).
+  - Caveat: H15 needs to see **following** sentences too. Input for H15 is the sentence plus the next paragraph.
 
 ## Call 3 — `attributes` (overnight story notes)
 
@@ -209,7 +281,8 @@ Answer whether the quote, read literally, states the fact. "yes" only if a reade
 The PD passage on a margin card comes from **corpus retrieval by the app** (category exemplar tag + style features). These few-shot examples only teach the model the answer format. They're never shown on cards.
 
 ## Open items
-- H10 and H11 `keep` examples; all of Call 2's examples.
+- Linked edits (H13 Paine example needs an agreement change elsewhere in the sentence): allow, or drop the option?
+- H14 needs a real *unintended* drift example; PD prose only offers deliberate ones. Take it from the gold set.
 - Calibrate the ≥ ⅓ keep share per category on the gold set.
 - Test the `anyOf` schema size with XGrammar (compile time with ~20 attribute branches).
 - Gemma 4 E4B A/B on the same examples.
@@ -217,4 +290,5 @@ The PD passage on a margin card comes from **corpus retrieval by the app** (cate
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-26 | All TODO examples filled: H10/H11 keep, Call 2 (H13–H16) with revise / note_only / empty / look-alike. H14 + H15 note-only. C1 NBSP normalization. 31 PD examples, all verified. |
 | 0.1 | 2026-11-26 | First designs for options / flag / attributes / entail. 18 verified PD examples. Adds the `keep` and `note_only` decisions, dialogue off by default, per-category example sets, and the `anyOf` attribute schema. |

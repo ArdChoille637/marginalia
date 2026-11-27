@@ -25,7 +25,7 @@
 3. ✅ Claude: **sprite asset license audit** → research/09 §1–2 (11,628 of 13,915 LPC parts usable; Kenney packs listed). List the exact Kenney CC0 packs and ULPC CC0/OGA-BY parts per slot, and the attributes (closed vocabulary) they can express.
 4. ✅ (first pass) Claude: **PD corpus title list** → research/data/se-pd-filter.tsv: 696 PASS, 503 CHECK (mostly missing pub year), 349 FAIL. Draft list of ~1,300 titles (fiction + essays/oratory), each passing the published ≤1930 + author died ≤1955 filter, with sources.
 5. ✅ (v0.1) Claude: **closed vocabularies** → docs/VOCABULARY.md for character, scene, and argument attributes (shared by notes, sprites, and validator C3)
-6. ✅ (v0.1) Claude: **prompt designs** → docs/PROMPTS.md (Calls 2 examples + two keep examples still TODO) for the `edit` and `attributes` calls, with few-shot examples drawn from PD texts (not from your writing)
+6. ✅ (v0.1) Claude: **prompt designs** → docs/PROMPTS.md (v0.2: all examples mined; 31 verified PD sentences) for the `edit` and `attributes` calls, with few-shot examples drawn from PD texts (not from your writing)
 7. ✅ **Visual mockup** of the workspace + four theme presets (live link in README); waiting on Michael's reactions
 
 ## Change log

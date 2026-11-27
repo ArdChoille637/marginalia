@@ -2,6 +2,14 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: Prompt designs v0.2 — all examples mined
+
+- 13 more verified PD examples (31 total). H10/H11 now have `keep` examples (legal idiom; character voice; a nominalization that is the real subject).
+- **H14 tone shift and H15 undefined term are note-only**: fixing either means composing. H13 and H16 may revise only with words already in the sentence or context.
+- **C1 normalization must fold non-breaking spaces** (SE uses U+00A0 after "Mr."; pasted Word/web text will too).
+- H15 needs the *following* paragraph as input (Dickens explains "Jarndyce and Jarndyce" in the next sentence).
+- Open: linked edits (an agreement fix elsewhere in the sentence), and a real unintended tone drift for H14, which must come from the gold set.
+
 ## 2026-11-26: Prompt designs v0.1 (docs/PROMPTS.md)
 
 - Four calls: `options` (rule-picked span), `flag` (H13–H16 only), `attributes` (quote-first, `anyOf` attribute/value pairs), `entail` (yes/no/unclear).
