@@ -2,6 +2,12 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: Prompt test on Qwen3.5-4B (research/10-prompt-test.md)
+
+- 33 held-out PD cases: 100% valid JSON; Call 1 decisions 13/14 acceptable at 1.9 s; full overnight pipeline kept 5 facts, all correct, none lost; peak 3.8 GB.
+- Adopted: no extractable `none`; sentence-level name check; entail is mandatory (it caught every wrong concrete value).
+- Open: Call 1 leans `keep` (try 1:1 example balance); notes copied from examples; Call 2 recall untested (needs must-flag gold-set cases).
+
 ## 2026-11-26: Prompt designs v0.2 — all examples mined
 
 - 13 more verified PD examples (31 total). H10/H11 now have `keep` examples (legal idiom; character voice; a nominalization that is the real subject).

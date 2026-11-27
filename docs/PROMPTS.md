@@ -1,4 +1,4 @@
-# Engine prompt designs — v0.2 (draft, 2026-11-26)
+# Engine prompt designs — v0.3 (draft, 2026-11-26)
 
 These are the exact prompts the four model calls will use: `options`, `flag`, `attributes`, and `entail`. Every example sentence is quoted verbatim from a CC0 Standard Ebooks text that passes the date filter ([research/data/se-pd-filter.tsv](../research/data/se-pd-filter.tsv)). All 31 were string-checked against the source on 2026-11-26 (with non-breaking spaces folded). **None of your writing appears here.**
 
@@ -29,6 +29,12 @@ Basis:
    Each goes on an explicit allow-list per category, never "anything close".
 5. **C1 must fold non-breaking spaces.** Standard Ebooks puts U+00A0 after "Mr.", "Mrs.", etc.; two examples failed an exact match until normalized. The same will happen with pasted text from Word and web pages.
 6. **H14 and H15 are note-only** (Call 2): a fix would mean composing.
+
+**From the Qwen test (research/10, v0.3):**
+7. The model can never extract `none` (absence is almost never stated); `none` is author-set only.
+8. The name check is **sentence-level**: the sentence containing the quote must name the character.
+9. **Entail is load-bearing**: with `none` removed the model picks wrong concrete values (a cat → `carried=book`), and only entail catches them.
+10. H8 options are deletions only. Example notes get copied word for word, so the app drops a note identical to an example's.
 
 ## Call 1 — `options` (rules picked the span; the model proposes fixes)
 
@@ -290,5 +296,6 @@ The PD passage on a margin card comes from **corpus retrieval by the app** (cate
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-11-26 | After the Qwen3.5-4B test (research/10): no extractable `none`, sentence-level name check, H8 deletions only, copied-note rule. |
 | 0.2 | 2026-11-26 | All TODO examples filled: H10/H11 keep, Call 2 (H13–H16) with revise / note_only / empty / look-alike. H14 + H15 note-only. C1 NBSP normalization. 31 PD examples, all verified. |
 | 0.1 | 2026-11-26 | First designs for options / flag / attributes / entail. 18 verified PD examples. Adds the `keep` and `note_only` decisions, dialogue off by default, per-category example sets, and the `anyOf` attribute schema. |
