@@ -19,7 +19,7 @@ Everything is Swift. That covers the app, the analysis engine, the overnight job
 
 ## The engine: two interchangeable back ends
 
-The app talks to one Swift protocol, `Engine`, with five calls: **edit, attributes, entail, classify, embed**. The validator sits above it, so the no-composition rule holds no matter which back end runs.
+The app talks to one Swift protocol, `Engine`, with six calls: **edit, attributes, entail, classify, embed, analyze** (analyze = essay Lead Analyst; edit includes the V9 same-sense judge). The validator sits above it, so the no-composition rule holds no matter which back end runs.
 
 | Back end | What it is | Needs | Role |
 |---|---|---|---|
@@ -104,13 +104,31 @@ A small headless Swift executable inside the app bundle (`Contents/Helpers/`), r
 4. Recomposite the sprite tiles and write the morning change list.
 5. Pause on battery or high heat, and resume next time.
 
+## Data flow: essay analysis (from the debate project, 2026-11-26)
+
+Runs on request (⌘⇧;) and overnight for changed sections. It never runs while you draft.
+
+1. **Segment:** NaturalLanguage splits paragraphs into sentences. The deterministic checks mark candidate claims (sentences with a finite verb that aren't questions or quotations).
+2. **`Engine.analyze`** (PROMPTS Call 6, your Lead Analyst adapted to written text) runs on 1 paragraph plus a short context. It returns claims (type, stance, strength), fallacies (enum + subtype + confidence + **exact words** + one-sentence why), and a hidden logic score.
+3. **Validate:**
+   - C1: exact words verbatim, with non-breaking spaces folded.
+   - C3: every name is in the taxonomy enum.
+   - Tier threshold.
+   - A second-pass `entail`-style check: "Do these exact words, read in context, commit this fallacy?" If it doesn't come back yes, the verdict is dropped.
+   - Dropped verdicts are logged with their reason.
+4. **Definitions:** the app attaches the definition from its fixed table (PD-quoted or our own CC0 text).
+5. **Contradiction finder:**
+   - Every accepted claim is embedded with `NLContextualEmbedding` and stored in `app.sqlite`. A plain vector table with brute-force cosine search is enough at personal scale; no Pinecone.
+   - When you select a claim, the app takes the top-k nearest claims from your own documents and runs a guided "contradicts? direct / partial / contextual / no" check on each.
+6. **Metrics:** every count from steps 2–5 is written to the `metrics` table (SPEC §3.5), including the hidden scores.
+
 ## Storage layout (unchanged from v0.1)
 
 ```
 MyNovel/                      ← you choose; Obsidian-compatible
   01-arrival.md …
   .marginalia/
-    app.sqlite                ← annotations, habits, notes, rejection log
+    app.sqlite                ← annotations, habits, notes, rejection log, claim vectors, metrics (Phase 2 recap)
     snapshots/                ← private snapshot history
     sprites/                  ← composited tiles (cache)
 ~/Library/Application Support/Marginalia/
@@ -131,5 +149,6 @@ See the live mockup (link in [README](../README.md)) and v0.1 notes: theme token
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-11-26 | Essay analysis flow from the debate project (analyze call, verdict validation, local contradiction finder, metrics table). MLX is the main engine (research/06–12). |
 | 0.2 | 2026-11-26 | **Swift-native, no Python.** FoundationModels is the v0 engine and MLX Swift the upgrade. Python pieces replaced with NaturalLanguage / Swift equivalents, and trade-offs listed. |
 | 0.1 | 2026-11-26 | First architecture (Python helper) |

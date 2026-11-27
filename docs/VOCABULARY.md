@@ -1,4 +1,4 @@
-# Closed vocabularies — v0.1 (draft, 2026-11-26)
+# Closed vocabularies — v0.2 (draft, 2026-11-26)
 
 These are the only values that character sheets, scene notes, the sprite storyboard, and the essay map may contain. They are shared by three things:
 - the overnight `attributes` call (its JSON Schema enums come from this file);
@@ -85,21 +85,40 @@ The storyboard card shows **only** the place, the time and weather tints, and wh
 
 Uses vocabulary A, **every field set by you**: nothing is extracted from your writing. It appears on the storyboard rail and the workspace corner, and it's optional.
 
-## E. Essay mode (argument map)
+## E. Essay mode (argument map + Lead Analyst)
 
-Labels on *your* sentences, so the map can show structure. The app never rates them.
+These are labels on *your* sentences. Scores are computed but hidden (SPEC §3.5).
 
 | Attribute | Values | Source |
 |---|---|---|
-| `component` | thesis · claim · premise · evidence · counterargument · rebuttal · concession · none | classify (Tier A rules + engine `classify`); you can relabel |
-| `evidence_kind` | example · anecdote · statistic · quotation · authority · definition · analogy · unknown | classify |
-| `stance` | supports · opposes · qualifies · unknown (relative to the parent node) | classify |
+| `component` | thesis · claim · grounds · warrant · backing · qualifier · rebuttal · counterargument · concession · none | classify; Toulmin roles from your debate project. You can relabel. |
+| `claim_type` | factual · normative · causal · definitional | classify (Lead Analyst) |
+| `stance` | for · against · neutral · deflection (relative to the thesis or parent node) | classify (Lead Analyst) |
+| `evidence_kind` | study · expert · statistic · anecdote · example · quotation · definition · analogy · unknown | classify |
+| `verification` | factual-claim-unverified | label only, never a fallacy (Lead Analyst rule 2) |
 | `link` | parent node ID | classify, then you confirm by dragging |
-| `coverage` | addressed · not-found | computed: e.g. "no counterargument found" is a neutral, factual note. It's off by default (SPEC open question). |
+| `coverage` | addressed · not-found | computed: "no counterargument found" / "no support found" |
+| `contradiction` | direct · partial · contextual | contradiction finder, across your own documents |
+| `claim_strength` *(hidden)* | 1–10 | logged only |
+| `logic_score` *(hidden)* | 0–100 per section | logged only |
 
-There are no fallacy *verdicts*. Surface-pattern hints ("either/or wording") stay in the HABITS list as habits, with their own false-positive caveats (Claude Science Q5.2).
+### Fallacy taxonomy (closed; your Lead Analyst tiers)
+
+| Tier | Shown only if confidence ≥ | Values (`subtype` in brackets) |
+|---|---|---|
+| 1 | 0.8 | ad-hominem (abusive · circumstantial · tu-quoque) · straw-man · red-herring · appeal-to-authority (non-expert) · false-dilemma · circular-reasoning · slippery-slope · equivocation |
+| 2 | 0.6 | moving-the-goalposts · no-true-scotsman · appeal-to-emotion (fear · pity · flattery) · hasty-generalization · post-hoc · bandwagon · whataboutism · loaded-question |
+| 3 | 0.85 | gish-gallop · motte-and-bailey · sealioning · kafkatrapping |
+
+- Below 0.5 → logged as `below_threshold`, never shown.
+- **Definitions are an app table**, keyed by value:
+  - quoted from PD logic texts where one exists (Whately 1826, Mill 1843, Jevons 1870);
+  - otherwise our own CC0 definition.
+  - The model never writes the definition.
+- In the essay schema, `fallacy` and `subtype` are enums, so an off-list name can't be produced (C3).
 
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-26 | Essay §E from your debate project: Toulmin roles, claim type, stance incl. deflection, factual-claim-unverified, contradiction grades, the three-tier fallacy taxonomy with thresholds, hidden scores. Replaces "no fallacy verdicts". |
 | 0.1 | 2026-11-26 | First draft from the LPC/Kenney license audit. Author-only rule for identity and body traits. Non-visual character fields limited to relations and quotes. Essay labels with no verdicts. |

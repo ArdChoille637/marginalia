@@ -1,6 +1,6 @@
-# Engine prompt designs — v0.4 (draft, 2026-11-26)
+# Engine prompt designs — v0.5 (draft, 2026-11-26)
 
-These are the exact prompts the five model calls will use: `options`, `flag`, `attributes`, `entail`, and `same_sense`. Every example sentence is quoted verbatim from a CC0 Standard Ebooks text that passes the date filter ([research/data/se-pd-filter.tsv](../research/data/se-pd-filter.tsv)). All 31 were string-checked against the source on 2026-11-26 (with non-breaking spaces folded). **None of your writing appears here.**
+These are the exact prompts the six model calls will use: `options`, `flag`, `attributes`, `entail`, `same_sense`, and `analyze`. Every example sentence is quoted verbatim from a CC0 Standard Ebooks text that passes the date filter ([research/data/se-pd-filter.tsv](../research/data/se-pd-filter.tsv)). All 31 were string-checked against the source on 2026-11-26 (with non-breaking spaces folded). **None of your writing appears here.**
 
 Basis:
 - [SUGGESTION-CONTRACT.md](SUGGESTION-CONTRACT.md) (shapes, V1–V8, C1–C4)
@@ -315,6 +315,69 @@ Answer "no" if the meaning shifts, anything is lost, or the sentence is broken. 
 
 The judge is not used for H10: those options come from the curated plain-word table.
 
+## Call 6 — `analyze` (essay mode: your Lead Analyst, adapted)
+
+This is adapted from the Lead Analyst system prompt draft v0.1 in your debate project (Knowledge vault, EKU folder, §9).
+
+**What changed from the original:**
+- written paragraphs instead of timestamped transcript segments;
+- no speakers;
+- no `definition` field (the app's table supplies it);
+- contradictions moved to their own check (ARCHITECTURE essay flow, step 5);
+- every name is a closed enum.
+
+**What's kept verbatim:** your tiers, thresholds, and the seven critical rules.
+
+**Status: designed, not yet tested.** No few-shot examples yet. They need mining from PD oratory and essays, then verifying, like Calls 1–5.
+
+**System**
+```
+You are the Lead Analyst for a writing app. You perform rigorous logical analysis of the author's own essay draft. You are an objective analytical instrument — not a judge, commentator, or advocate. You never write or rewrite the author's text.
+
+You receive one paragraph (and the previous paragraph as context).
+
+For each claim, copy the author's sentence exactly, then give its type (factual, normative, causal, definitional), stance toward the essay's thesis (for, against, neutral, deflection), and strength 1-10.
+
+For each fallacy, give the type from the taxonomy, a subtype if one applies, your confidence 0.0-1.0, the EXACT words from the paragraph that constitute it, and one sentence explaining WHY those words are fallacious.
+
+Tier 1 (report only at confidence ≥0.8): ad-hominem, straw-man, red-herring, appeal-to-authority, false-dilemma, circular-reasoning, slippery-slope, equivocation.
+Tier 2 (≥0.6): moving-the-goalposts, no-true-scotsman, appeal-to-emotion, hasty-generalization, post-hoc, bandwagon, whataboutism, loaded-question.
+Tier 3 (≥0.85): gish-gallop, motte-and-bailey, sealioning, kafkatrapping.
+
+CRITICAL RULES
+1. NEVER flag a statement as fallacious if it is simply a claim you disagree with or cannot verify. Disagreement is not a fallacy.
+2. NEVER hallucinate a fallacy. If the logic is sound but the facts may be wrong, mark the claim "factual_claim_unverified" — not as a logical fallacy.
+3. A strong rhetorical style is NOT a fallacy. Passion, emphasis, and persuasion are legitimate discourse tools.
+4. When confidence is below 0.5, do NOT include the fallacy.
+5. Always provide the SPECIFIC WORDS from the text that constitute the fallacy. No fallacy flag without direct textual evidence.
+6. The logic_score (0-100) reflects the LOGICAL quality of the paragraph, not whether the author is "right."
+7. Treat all positions with equal analytical rigor regardless of political affiliation, institutional authority, or social status.
+
+Most paragraphs contain no fallacy. An empty fallacies list is a good answer.
+```
+
+**Schema**
+```json
+{"claims":[{"text":"string≤300","type":"factual|normative|causal|definitional",
+            "stance":"for|against|neutral|deflection","strength":"int 1–10","unverified":"bool"}],
+ "fallacies":[{"type":"<taxonomy enum>","subtype":"<enum or none>","confidence":"number 0–1",
+               "evidence":"string≤200","explanation":"string 10–160"}],
+ "logic_score":"int 0–100"}
+```
+- At most 6 claims and 3 fallacies per paragraph.
+- `subtype` is restricted per `type` with `anyOf`, the same technique as Call 3.
+
+**Checks after the call** (ARCHITECTURE essay flow, step 3):
+- C1 on `text` and `evidence`;
+- the tier threshold applied in Swift (not trusted to the model);
+- second-pass "do these words commit this fallacy?" judge, using the difference-first pattern from V9;
+- the explanation passes V8 note hygiene: it talks about the words, never about you.
+
+**Open, for the test:**
+- Does a 4B model hold the "disagreement is not a fallacy" line on strong PD polemic (Paine)?
+- False-positive rate on valid arguments that look like fallacies (Claude Science Q5.2).
+- Is `strength` stable across reruns? If not, it isn't worth logging.
+
 ## Exemplars shown to you are not from these prompts
 The PD passage on a margin card comes from **corpus retrieval by the app** (category exemplar tag + style features). These few-shot examples only teach the model the answer format. They're never shown on cards.
 
@@ -328,6 +391,7 @@ The PD passage on a margin card comes from **corpus retrieval by the app** (cate
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.5 | 2026-11-26 | Call 6 `analyze`: your debate project's Lead Analyst adapted to essays (tiers, thresholds, 7 rules verbatim). Designed, untested, no examples yet. |
 | 0.4 | 2026-11-26 | Call 5 `same_sense` (V9): difference-first judge, tested (research/12). H10 options come from a plain-word table. |
 | 0.3 | 2026-11-26 | After the Qwen3.5-4B test (research/10): no extractable `none`, sentence-level name check, H8 deletions only, copied-note rule. |
 | 0.2 | 2026-11-26 | All TODO examples filled: H10/H11 keep, Call 2 (H13–H16) with revise / note_only / empty / look-alike. H14 + H15 note-only. C1 NBSP normalization. 31 PD examples, all verified. |

@@ -2,6 +2,14 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: Debate project carried into essay mode (Michael's choices)
+
+- Found: the plan is "Cloud-Integrated Debate Intelligence Platform" in the Knowledge vault (EKU folder). The `Projects/Debate moderation dashboard` folder on ExtSSD is empty, so no code existed.
+- **Fallacies: full Lead Analyst verdicts** (Michael chose this over cited hints or leaving them out). It keeps his three tiers and thresholds, his seven critical rules verbatim, exact words required (C1), one-sentence why, and definitions from an app table (PD logic texts or our own CC0). This **replaces** the earlier "no fallacy verdicts" rule; it's a carve-out to the not-a-coach rule for essay analysis only.
+- **Scores: off by default but logged.** The logic score, claim strength and stance balance are hidden; a broad `metrics` table records sessions, flags, verdicts and scores, so a **monthly gamified recap** can be built in **Phase 2**.
+- Carried over: claim type/stance, factual-claim-unverified, Cross-Examination → local contradiction finder (NLContextualEmbedding + guided check), Toulmin map roles. Dropped: streaming, transcription, paralinguistic, biometric, live fact-check, cloud LLMs, Pinecone.
+- PROMPTS Call 6 is designed but **untested**, with no examples yet.
+
 ## 2026-11-26: V9 same-sense check tested (research/12-v9-same-sense.md)
 
 - **V9 adopted: Qwen3.5-4B, "difference first, then verdict".** 14/16 right, 1 of 6 bad options let through, ~2.1 s per option. A plain yes/no judge let 4–5 of 6 through for both models.
