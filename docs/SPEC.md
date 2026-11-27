@@ -49,7 +49,7 @@ Carries over the core of your debate project, the "Cloud-Integrated Debate Intel
   
   Facts that can't be checked offline get the Lead Analyst's own label, **factual claim — unverified**. That's a label, not a fallacy.
 - **Fallacy verdicts** (your decision 2026-11-26: full Lead Analyst):
-  - **Taxonomy:** your three tiers, each with its own confidence threshold. Tier 1 ≥ 0.8, Tier 2 ≥ 0.6, Tier 3 ≥ 0.85, and nothing below 0.5 is ever shown.
+  - **Taxonomy:** your three tiers, each with its own confidence threshold. Tier 1 ≥ 0.8, Tier 2 ≥ 0.6, Tier 3 ≥ 0.85, and nothing below 0.5 is ever shown. Tier 2 includes your added entry `hedged-consensus` ("every honest man agrees"; VOCABULARY §E).
   - **The card shows** the fallacy name and subtype, the confidence, the **exact words** (validator C1 must find them verbatim), a one-sentence explanation of why, and a standard definition.
   - **Definitions come from a fixed table in the app, never from the model.** They're quoted from public-domain logic texts where one exists (Whately, *Elements of Logic*, 1826; Jevons, *Elementary Lessons in Logic*, 1870; Mill, *A System of Logic*, 1843). Modern terms (Gish gallop, motte-and-bailey, sealioning, kafkatrapping, whataboutism) get our own short CC0 definitions.
   - **The Lead Analyst's critical rules carry over word for word:**

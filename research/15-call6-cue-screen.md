@@ -90,3 +90,34 @@ Paragraphs that overlap the test set aren't counted above. One of them was a fal
 Logs (all in [probes/prompt-test/](probes/prompt-test/)):
 - `run-c6-screen-v1.md`, `run-c6-screen-judge2.md`, `run-c6-screen-judge2-cues2.md`
 - `sweep-mill-cues1.md`, `sweep-mill-cues2.md`, `sweep-federalist-cues2.md`, `sweep-age-of-reason-cues2.md`
+
+## Addendum, 2026-11-27: `hedged-consensus` gets its own entry
+
+**Your decision:** "Own entry." You explained that *"every honest man agrees" is meant to define consensus from a hedging with "honest."* In other words, it claims agreement, but the qualifier excludes anyone who disagrees, so the consensus can't be checked.
+
+**Changes:**
+- Tier 2 gains **`hedged-consensus`** (threshold 0.6). Definition (CC0): *"claims a consensus but hedges it with a qualifier such as honest, sensible or thinking, so anyone who disagrees is excluded by definition and the consensus cannot be checked."*
+- `bandwagon` goes back to its plain definition.
+- The "every honest man" cue now proposes only `hedged-consensus`. The judge example ("reprobation of all honest men") is relabelled to it.
+- Only the "people" cues are kept: every honest man, everyone knows, every \<Group\> is, epithet.
+
+Harness: `promptprobe <model> c6 screen all judge2 cues3 virtue`.
+
+| | Real fallacies caught (of 10) | Clean left clean (of 11) | Flags on unseen books |
+|---|---|---|---|
+| Earlier recommendation (bandwagon widened) | 6–7 | 11 | 5: 3 plausible, 2 borderline, 0 false (+1 false on a test-overlap paragraph) |
+| **`hedged-consensus`, people cues** | **7** | **11** | **6: 3 plausible, 3 borderline, 0 false** |
+
+**What changed:**
+- **New catch:** Paine, "every thinking man's heart must fail him". The judge's description was "claims that any reasonable person would agree" → yes. No earlier version caught it.
+- **New false flags gone:** "any reasonable man can require" in the full Federalist paragraph is no longer flagged.
+- **Unseen flags:** all of them are hedged-consensus or epithet.
+  - Plausible: "all considerate men will be sensible…", "conceded by all reasonable men", and Paine's "it is the fool only…".
+  - Borderline:
+    - Hamilton's imagined reader ("all sincere lovers of their country"), which is a voice the author puts on;
+    - Mill's "No reasonable person can doubt…", which Mill then argues for;
+    - Paine's sarcastic "cowardice to disturb the repose of the little ones".
+- **Still missed:** "Whig or Tory in a lump" and "prudence or cowardice", both false dilemmas. They're left to Call 6, which hasn't caught a false dilemma yet.
+- Strict scoring still counts "coward and traitor" as a miss. The right flag (ad hominem) is shown, but Call 6 adds an extra appeal-to-emotion.
+
+Logs: `run-c6-screen-hedged-consensus.md`, `sweep-{federalist,age-of-reason,mill}-hedged-consensus.md`.

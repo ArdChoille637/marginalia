@@ -328,6 +328,8 @@ This is adapted from the Lead Analyst system prompt draft v0.1 in your debate pr
 
 **What's kept verbatim:** your tiers, thresholds, and the seven critical rules.
 
+**Taxonomy addition (your decision, 2026-11-27):** Tier 2 now ends with `hedged-consensus`. That's the only change to your Lead Analyst text; the "every honest man" cue proposes it, and `bandwagon` keeps its plain definition. Run with it (people cues only): 7/10 caught, 11/11 clean; the unseen sweeps showed 6 flags, 3 plausible, 3 borderline, 0 false.
+
 **Cue screen (research/15): adopt the "people" cues.** A rule-cued candidate screen runs alongside Call 6. Regex cues pick the span (always verbatim): every honest/sensible man…, everyone knows…, Every \<Group\> is…, and insult words. The same judge decides on each. Tested on 25 PD paragraphs:
 - caught went from 3/10 to 6–7/10, with 11/11 clean;
 - the unseen sweeps (2,243 paragraphs across the Federalist, *Age of Reason* and *On Liberty*) produced about 5 flags, none clearly false.
@@ -347,7 +349,7 @@ For each claim, copy the author's sentence exactly, then give its type (factual,
 For each fallacy, give the type from the taxonomy, a subtype if one applies, your confidence 0.0-1.0, the EXACT words from the paragraph that constitute it, and one sentence explaining WHY those words are fallacious.
 
 Tier 1 (report only at confidence ≥0.8): ad-hominem, straw-man, red-herring, appeal-to-authority, false-dilemma, circular-reasoning, slippery-slope, equivocation.
-Tier 2 (≥0.6): moving-the-goalposts, no-true-scotsman, appeal-to-emotion, hasty-generalization, post-hoc, bandwagon, whataboutism, loaded-question.
+Tier 2 (≥0.6): moving-the-goalposts, no-true-scotsman, appeal-to-emotion, hasty-generalization, post-hoc, bandwagon, whataboutism, loaded-question, hedged-consensus.
 Tier 3 (≥0.85): gish-gallop, motte-and-bailey, sealioning, kafkatrapping.
 
 CRITICAL RULES
@@ -396,6 +398,7 @@ The PD passage on a margin card comes from **corpus retrieval by the app** (cate
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.9 | 2026-11-27 | `hedged-consensus` added to Tier 2 (your decision); bandwagon definition back to plain; people cues only. |
 | 0.8 | 2026-11-27 | Call 6 cue screen (research/15): "people" cues + judge2 adopted (3/10 → 6–7/10 caught, 11/11 clean); dilemma/slope cues dropped after unseen sweeps. |
 | 0.7 | 2026-11-26 | Pair test (research/14): Gemma self-judging stays; Qwen judge worse for fallacies. Recall 1/4 is the open problem. |
 | 0.6 | 2026-11-26 | Call 6 tested (research/13): runs on Gemma 4 E4B; fallacies listed first; extra "empty is good" line removed; 3 PD examples; second-pass judge mandatory. |

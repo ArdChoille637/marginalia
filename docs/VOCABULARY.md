@@ -1,4 +1,4 @@
-# Closed vocabularies — v0.2 (draft, 2026-11-26)
+# Closed vocabularies — v0.3 (draft, 2026-11-27)
 
 These are the only values that character sheets, scene notes, the sprite storyboard, and the essay map may contain. They are shared by three things:
 - the overnight `attributes` call (its JSON Schema enums come from this file);
@@ -107,7 +107,7 @@ These are labels on *your* sentences. Scores are computed but hidden (SPEC §3.5
 | Tier | Shown only if confidence ≥ | Values (`subtype` in brackets) |
 |---|---|---|
 | 1 | 0.8 | ad-hominem (abusive · circumstantial · tu-quoque) · straw-man · red-herring · appeal-to-authority (non-expert) · false-dilemma · circular-reasoning · slippery-slope · equivocation |
-| 2 | 0.6 | moving-the-goalposts · no-true-scotsman · appeal-to-emotion (fear · pity · flattery) · hasty-generalization · post-hoc · bandwagon · whataboutism · loaded-question |
+| 2 | 0.6 | moving-the-goalposts · no-true-scotsman · appeal-to-emotion (fear · pity · flattery) · hasty-generalization · post-hoc · bandwagon · whataboutism · loaded-question · **hedged-consensus** (added by you 2026-11-27) |
 | 3 | 0.85 | gish-gallop · motte-and-bailey · sealioning · kafkatrapping |
 
 - Below 0.5 → logged as `below_threshold`, never shown.
@@ -115,11 +115,13 @@ These are labels on *your* sentences. Scores are computed but hidden (SPEC §3.5
   - quoted from PD logic texts where one exists (Whately 1826, Mill 1843, Jevons 1870);
   - otherwise our own CC0 definition.
   - The model never writes the definition.
-  - The judge reads these definitions too, so wording matters. Example: `bandwagon` must name its "all honest/sensible men agree" form, or the judge describes the fallacy and still says no (research/15). **Open for you:** keep that form under bandwagon, or give it its own entry?
+  - The judge reads these definitions too, so wording matters (research/15).
+- **`hedged-consensus`** (your entry, 2026-11-27): a claimed consensus protected by a qualifier ("every **honest** man agrees", "all **sensible** men", "no **reasonable** person can doubt"). Anyone who disagrees is excluded by definition, so the consensus can't be checked. Definition (CC0): *"claims a consensus but hedges it with a qualifier such as honest, sensible or thinking, so anyone who disagrees is excluded by definition and the consensus cannot be checked."* `bandwagon` keeps its plain meaning (true because many believe it).
 - In the essay schema, `fallacy` and `subtype` are enums, so an off-list name can't be produced (C3).
 
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-11-27 | Tier 2 gains `hedged-consensus` (your decision): "every honest man agrees" is its own entry, not a stretched bandwagon. |
 | 0.2 | 2026-11-26 | Essay §E from your debate project: Toulmin roles, claim type, stance incl. deflection, factual-claim-unverified, contradiction grades, the three-tier fallacy taxonomy with thresholds, hidden scores. Replaces "no fallacy verdicts". |
 | 0.1 | 2026-11-26 | First draft from the LPC/Kenney license audit. Author-only rule for identity and body traits. Non-visual character fields limited to relations and quotes. Essay labels with no verdicts. |

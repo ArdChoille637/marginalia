@@ -2,6 +2,12 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-27: `hedged-consensus` is its own fallacy entry (research/15 addendum)
+
+- Michael: "Own entry". "every honest man agrees" is meant to define consensus from a hedging with "honest".
+- **Decision:** Tier 2 gains `hedged-consensus` (≥0.6), the only change to the Lead Analyst taxonomy. `bandwagon` keeps its plain meaning. The "every honest man" cue proposes only the new entry.
+- **Result:** 7/10 caught, 11/11 clean (caught "every thinking man" for the first time); unseen books gave 6 flags: 3 plausible, 3 borderline, 0 false.
+
 ## 2026-11-27: Call 6 cue screen (research/15-call6-cue-screen.md)
 
 - Michael: "Yes, try the screen."
