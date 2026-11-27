@@ -2,6 +2,12 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: Gemma 4 E4B A/B (research/11-gemma-ab.md)
+
+- **Qwen3.5-4B stays default.** Gemma revised 14/14 (9/14 acceptable vs Qwen 13/14), over-flagged in Call 2, and kept 1 of 5 character facts vs Qwen 5 of 5, at 5.1 vs 3.8 GB.
+- **New: V9 "same sense" check (proposed).** Gemma's fixes passed V2–V5 while changing meaning or grammar ("ascertain" → "know"; "No reason that"), so size and new-word checks aren't enough. V9 = guided yes/no call per surviving option, ideally judged by the other model.
+- Note field gets `minLength: 3`. Gemma lives on ExtSSD (`/Volumes/ExtSSD/Models/huggingface/hub`).
+
 ## 2026-11-26: Prompt test on Qwen3.5-4B (research/10-prompt-test.md)
 
 - 33 held-out PD cases: 100% valid JSON; Call 1 decisions 13/14 acceptable at 1.9 s; full overnight pipeline kept 5 facts, all correct, none lost; peak 3.8 GB.

@@ -3,7 +3,7 @@
 This test ran [docs/PROMPTS.md](../docs/PROMPTS.md) v0.2 on this Mac, using the four calls exactly as written. All four used guided JSON through MLXGuidedGeneration, with thinking off and greedy decoding. The model was `mlx-community/Qwen3.5-4B-4bit`, built with Command Line Tools only (the same recipe as research/06–08).
 
 - Harness: [probes/prompt-test/](probes/prompt-test/)
-- Full log: [run-final.md](probes/prompt-test/run-final.md)
+- Full log: [run-final.md](probes/prompt-test/run-qwen3.5-4b.md)
 
 **Test set:** 33 **held-out** cases, all verbatim CC0 Standard Ebooks text. None of them appears in any prompt example.
 

@@ -36,6 +36,9 @@ Basis:
 9. **Entail is load-bearing**: with `none` removed the model picks wrong concrete values (a cat → `carried=book`), and only entail catches them.
 10. H8 options are deletions only. Example notes get copied word for word, so the app drops a note identical to an example's.
 
+**From the Gemma A/B (research/11):**
+11. Size and new-word checks don't see meaning. A proposed **V9 "same sense" check** (guided yes/no, ideally by the other model) runs on every option that survives V1–V8. The note field gets `minLength: 3`.
+
 ## Call 1 — `options` (rules picked the span; the model proposes fixes)
 
 Used for H1, H4, H5, H6, H8, H9, H10, H11, H12, where a rule or POS check found the span and the category.
@@ -65,7 +68,7 @@ Span: {exact span}
  "properties":{
   "decision":{"enum":["revise","keep","note_only"]},
   "options":{"type":"array","maxItems":3,"items":{"type":"string","maxLength":160}},
-  "note":{"type":"string","maxLength":90}}}
+  "note":{"type":"string","minLength":3,"maxLength":90}}}
 ```
 
 The app enforces what the schema can't: options must be empty unless `decision` is revise, and 1–3 when it is. Then V1–V8 run on every option. Rejections are logged.

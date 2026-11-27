@@ -26,7 +26,7 @@ Native macOS writing app (SwiftUI + MLX, fully local). It's a beta reader and li
 | MLX probes: GPU without Xcode / real Qwen3.5-4B generation | [research/06](research/06-mlx-no-xcode-probe.md) · [research/07](research/07-mlx-llm-probe.md) · [research/08 guided](research/08-mlx-guided-probe.md) |
 | Sprite + corpus audit, closed vocabularies | [research/09](research/09-assets-and-corpus-audit.md) · [VOCABULARY](docs/VOCABULARY.md) · [data/](research/data/) |
 | Engine prompt designs (4 calls, PD examples) | [PROMPTS](docs/PROMPTS.md) |
-| Prompt test on Qwen3.5-4B | [research/10](research/10-prompt-test.md) |
+| Prompt test on Qwen3.5-4B, Gemma A/B | [research/10](research/10-prompt-test.md) · [research/11](research/11-gemma-ab.md) |
 | Raw research notes | `research_notes/` |
 
 ## Machine
