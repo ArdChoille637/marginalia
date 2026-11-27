@@ -13,7 +13,7 @@ Everything is Swift. That covers the app, the analysis engine, the overnight job
 - **Core ML**: runs pre-converted models
 - SQLite (GRDB), and git via libgit2 or a small content-addressed store
 
-**What needs one extra step:** **MLX Swift** (to run Qwen3.5-4B or another open model in-process). Its GPU shaders must be compiled once. Two routes:
+**UPDATE 2026-11-26: MLX Swift is PROVEN to work with CLT only. See research/06-mlx-no-xcode-probe.md (one-line exclude patch + prebuilt mlx.metallib). It is now the main engine.** Original note: **What needs one extra step:** **MLX Swift** (to run Qwen3.5-4B or another open model in-process). Its GPU shaders must be compiled once. Two routes:
 - (a) Download Xcode free as a `.xip` from developer.apple.com (no App Store purchase), and build with `xcodebuild`.
 - (b) Untested: use the prebuilt `mlx.metallib` shader file from the official MLX release package. It's just a binary file; nothing in Python runs.
 

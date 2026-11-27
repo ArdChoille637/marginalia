@@ -11,13 +11,13 @@
 | **M0** | Harness (Swift CLI) | First, confirm FoundationModels runs on this M1 Pro. Then run it + the validator over the gold set; you mark OK/composing/wrong; thresholds get set | CLT only | — |
 | **M1** | Editor shell | A calm, themeable Markdown writing app with binder, focus mode, typewriter scroll, workspaces. No AI yet. | CLT only | — |
 | **M2** | Rule checks | Review mode with margin marks for the R habits (H3–H8, H10) | M1 | — |
-| **M3** | Local model | LLM flags with validated options; rejection log; habit profile | M0, M2 (FoundationModels) | — |
+| **M3** | Local model | LLM flags with validated options; rejection log; habit profile | M0, M2; MLX Swift (Qwen3.5-4B) main, FoundationModels fallback | — |
 | **M4** | PD library | "See it done well" passages on cards | corpus build (offline job) | — |
 | **M5** | Grammar-pattern checks | H1, H2, H11, H12 via NaturalLanguage POS heuristics + model confirmation | NaturalLanguage | — |
 | **M6** | Overnight + notes | Nightly snapshot, cited character sheets and story notes, morning change list | NL names + conservative attribution, engine `entail` | — |
 | **M7** | Storyboard | Sprite tiles per scene, character sprites, author avatar | sprite kit audit (CC0/OGA-BY) | — |
 | **M8** | Essay mode | Claim inventory, coverage checks, argument map (Argdown) | debate function list | — |
-| M9 | MLX Swift back end | Qwen3.5-4B in-process as an alternative engine; longer context; Swift LoRA for essay labels | metallib: free Xcode `.xip` from developer.apple.com, or a prebuilt shader file | — |
+| M9 | ~~MLX Swift back end~~ → moved into M3 | MLX works without Xcode (research/06) | — | ✅ unblocked |
 
 ## Non-code prep we can do now, in order
 1. ✅ Spec, habit catalog, suggestion contract, architecture, roadmap (this pass)
