@@ -2,6 +2,12 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: Call 6 pair test (research/14-call6-pair-test.md)
+
+- On 11 PD paragraphs (4 must-flag, 6 must-not): **Gemma generating + Gemma judging** caught 1/4 and left 6/6 clean. **Gemma generating + Qwen judging** caught 0/4: Qwen's judge described the Tory passage as dismissing a group by a negative trait, then said "no".
+- Decision: Call 6 stays all-Gemma. Qwen remains the V9 judge for line edits; judging fallacies is a different skill.
+- Open: **recall**. Gemma proposed no candidate for 3 of 4 real fallacies. Next test: a Tier 2 example and/or a rule-cued candidate screen ("every honest man", "must be either … or").
+
 ## 2026-11-26: Call 6 essay analyzer tested (research/13-call6-analyze-test.md)
 
 - 7 held-out PD paragraphs: **Gemma 4 E4B caught 1 of 2 real fallacies** (Paine's "Every Tory is a coward" → ad hominem) and left 4 of 4 clean; **Qwen3.5-4B caught 0 of 2**.

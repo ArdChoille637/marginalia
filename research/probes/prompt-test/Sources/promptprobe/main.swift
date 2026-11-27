@@ -319,6 +319,10 @@ if CommandLine.arguments.contains("c6") {
     ("Paine, Age of Reason — polemic", "The Bible is not the word of God.", "Yet this is the trash the church imposes upon the world as the word of God! this is the collection of lies and contradictions called the Holy Bible! this is the rubbish called revealed religion!", ["empty"], "must-not"),
     ("Federalist 10 — latent causes", "A large republic controls faction better than a small one.", "The latent causes of faction are thus sown in the nature of man; and we see them everywhere brought into different degrees of activity, according to the different circumstances of civil society.", ["empty"], "must-not"),
     ("Mill — patterns of life", "Individuality is essential to human well-being.", "There is no reason that all human existences should be constructed on some one, or some small number of patterns.", ["empty"], "must-not"),
+    ("Burke — every honest man", "The French Revolution and its English admirers are dangerous.", "I believe every honest man sympathizes in his reflections with our political poet on that occasion, and will pray to avert the omen, whenever these acts of rapacious despotism present themselves to his view or his imagination:", ["bandwagon","no-true-scotsman"], "must-flag"),
+    ("Paine, Crisis — every thinking man", crisis, "The same dread would return to me again were I in your situation, for my solemn belief of your cause is, that it is hellish and damnable, and, under that conviction, every thinking man’s heart must fail him.", ["no-true-scotsman","bandwagon","appeal-to-emotion"], "must-flag"),
+    ("Federalist 38 — reported objections", "The proposed Constitution should be adopted.", "The patriotic adversary in a state of great exports and imports, is not less dissatisfied that the whole burden of taxes may be thrown on consumption. This politician discovers in the Constitution a direct and irresistible tendency to monarchy; that is equally sure it will end in aristocracy.", ["empty"], "must-not"),
+    ("Federalist — ablest men", "A large republic controls faction better than a small one.", "One government can collect and avail itself of the talents and experience of the ablest men, in whatever part of the Union they may be found.", ["empty"], "must-not"),
   ]
   let sysJ = """
   You check one fallacy flag on an essay paragraph. You see the paragraph, the exact words flagged, and the fallacy with its definition.
@@ -351,10 +355,16 @@ if CommandLine.arguments.contains("c6") {
       _ = try GuidedGenerationLoop.run(input: input, context: context, constraint: try c.freshMatcher(), maxTokens: maxT, vocabSize: gt.vocabSize) { d in text += d; return true }
       return (text, Date().timeIntervalSince(t))
     }
+    // gen=<file>: reuse another model's saved Call 6 outputs, so this model only judges (two-model pipeline)
+    let genArg = CommandLine.arguments.first { $0.hasPrefix("gen=") }.map { String($0.dropFirst(4)) }
+    var genCache: [String: String] = [:]
+    if let g = genArg, let d = FileManager.default.contents(atPath: g), let m = try? JSONSerialization.jsonObject(with: d) as? [String: String] { genCache = m; say("(generator outputs from \(g); this model = judge only)") }
+    var genOut: [String: String] = [:]
     var okRaw = 0, okFinal = 0, claimC1 = 0, claimN = 0, evC1fail = 0, times: [Double] = []
     var mustFlagHit = 0, mustFlagN = 0, mustNotClean = 0, mustNotN = 0
     for (name, thesis, para, ok, kind) in t6 {
-      let (out, dt) = try await run(sys6, shots6, u6(thesis, para), c6, 700); times.append(dt)
+      let (out, dt): (String, Double) = genArg != nil ? (genCache[name] ?? "", 0) : try await run(sys6, shots6, u6(thesis, para), c6, 700)
+      genOut[name] = out; times.append(dt)
       guard let j = parse(out) else { say("- \(name): INVALID JSON (\(out.count) chars)"); continue }
       let claims = (j["claims"] as? [[String: Any]]) ?? [], falls = (j["fallacies"] as? [[String: Any]]) ?? []
       var line = String(format: "\n### %@ (%.1f s) — logic_score %@\n", name, dt, "\(j["logic_score"] ?? "?")")
@@ -383,10 +393,11 @@ if CommandLine.arguments.contains("c6") {
       line += "→ raw: \(raw.isEmpty ? "none" : raw.joined(separator: ",")) · shown: \(final.isEmpty ? "none" : final.joined(separator: ",")) · \(good(final) ? "✅" : "❌") (\(kind))"
       say(line)
     }
+    if genArg == nil, let d = try? JSONSerialization.data(withJSONObject: genOut, options: [.prettyPrinted]) { FileManager.default.createFile(atPath: FileManager.default.currentDirectoryPath + "/c6-gen-\(modelID.split(separator: "/").last ?? "m").json", contents: d) }
     say(String(format: "\n**Call 6 (%@):** acceptable raw %d/%d → after checks %d/%d · real fallacies caught %d/%d · clean passages left clean %d/%d · claim quotes verbatim %d/%d · evidence C1 fails %d · mean %.1f s",
                modelID, okRaw, t6.count, okFinal, t6.count, mustFlagHit, mustFlagN, mustNotClean, mustNotN, claimC1, claimN, evC1fail, times.reduce(0, +) / Double(times.count)))
   }
-  let p = FileManager.default.currentDirectoryPath + "/c6-\(modelID.split(separator: "/").last ?? "m").md"
+  let p = FileManager.default.currentDirectoryPath + "/c6-\(modelID.split(separator: "/").last ?? "m")\(CommandLine.arguments.contains { $0.hasPrefix("gen=") } ? "-judge" : "").md"
   try report.write(toFile: p, atomically: true, encoding: .utf8); print("wrote \(p)")
   exit(0)
 }

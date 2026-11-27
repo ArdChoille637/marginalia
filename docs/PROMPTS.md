@@ -1,4 +1,4 @@
-# Engine prompt designs — v0.6 (draft, 2026-11-26)
+# Engine prompt designs — v0.7 (draft, 2026-11-26)
 
 These are the exact prompts the six model calls will use: `options`, `flag`, `attributes`, `entail`, `same_sense`, and `analyze`. Every example sentence is quoted verbatim from a CC0 Standard Ebooks text that passes the date filter ([research/data/se-pd-filter.tsv](../research/data/se-pd-filter.tsv)). All 31 were string-checked against the source on 2026-11-26 (with non-breaking spaces folded). **None of your writing appears here.**
 
@@ -328,7 +328,7 @@ This is adapted from the Lead Analyst system prompt draft v0.1 in your debate pr
 
 **What's kept verbatim:** your tiers, thresholds, and the seven critical rules.
 
-**Status: tested on 7 PD paragraphs (research/13).** Gemma 4 E4B caught 1 of 2 real fallacies and left 4 of 4 clean passages clean; Qwen3.5-4B caught none. So **`analyze` runs on Gemma**, and its second-pass judge is mandatory. Three verified PD examples: Paine's "rogues or fools" (false dilemma); "These are the times that try men's souls" (strong style, no fallacy); Federalist 10's "two methods" (a true either/or, no fallacy). v2 output order is **fallacies before claims**. The extra line "an empty list is a good answer" is removed, because your original prompt doesn't have it.
+**Pair test (research/14): keep Gemma judging its own flags**. Qwen as judge rejected the one real fallacy (0/4 vs 1/4). Precision is good (6/6 clean); **recall is the bottleneck** (1/4: the generator never proposes candidates for "every honest man" and similar). Next: a Tier 2 example, or a rule-cued candidate screen. **Status: tested on 7 PD paragraphs (research/13).** Gemma 4 E4B caught 1 of 2 real fallacies and left 4 of 4 clean passages clean; Qwen3.5-4B caught none. So **`analyze` runs on Gemma**, and its second-pass judge is mandatory. Three verified PD examples: Paine's "rogues or fools" (false dilemma); "These are the times that try men's souls" (strong style, no fallacy); Federalist 10's "two methods" (a true either/or, no fallacy). v2 output order is **fallacies before claims**. The extra line "an empty list is a good answer" is removed, because your original prompt doesn't have it.
 
 **System**
 ```
@@ -390,6 +390,7 @@ The PD passage on a margin card comes from **corpus retrieval by the app** (cate
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.7 | 2026-11-26 | Pair test (research/14): Gemma self-judging stays; Qwen judge worse for fallacies. Recall 1/4 is the open problem. |
 | 0.6 | 2026-11-26 | Call 6 tested (research/13): runs on Gemma 4 E4B; fallacies listed first; extra "empty is good" line removed; 3 PD examples; second-pass judge mandatory. |
 | 0.5 | 2026-11-26 | Call 6 `analyze`: your debate project's Lead Analyst adapted to essays (tiers, thresholds, 7 rules verbatim). Designed, untested, no examples yet. |
 | 0.4 | 2026-11-26 | Call 5 `same_sense` (V9): difference-first judge, tested (research/12). H10 options come from a plain-word table. |
