@@ -2,6 +2,14 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: Sprite, corpus and vocabulary audit (research/09, docs/VOCABULARY.md)
+
+- **LPC:** use a part only if its licenses include CC0 or OGA-BY 3.0 (11,628 of 13,915). A Credits screen is generated from CREDITS.csv for bundled parts. Gaps: formal/magic hats, robes, vests, monocles, muscular build → mapped to the nearest part or left out.
+- **Styles:** LPC 64 px is the default; Kenney Roguelike Characters 16 px is an optional "tiny" style. Backdrops are Kenney Tiny Town/Tiny Dungeon/1-Bit tiles at 4×. Kenney vector packs aren't used.
+- **Corpus source:** Standard Ebooks feeds need a patron login, so the title list comes from SE's public GitHub repos + Wikidata death/pub years. 696 PASS now; the 377 CHECK titles that lack only a pub year need a second source before shipping.
+- **Michael's own books:** every PD-passing text in them already exists as a clean SE edition, so the corpus uses the SE files, never his copies (theirs carry copyrighted introductions).
+- **Vocabulary rule:** identity/body traits (skin, body base, build, pregnancy, disability, ethnicity, religion) are **author-only**: never extracted or inferred. No personality/motive/arc attributes. No fallacy verdicts.
+
 ## 2026-11-26: Guided output probe (research/08-mlx-guided-probe.md)
 
 - ✅ MLXGuidedGeneration builds with CLT; 100% schema-valid JSON; ~1–3 s per sentence. Use `freshMatcher()` per call (the constraint is single-use). Pre-warm the grammar compile (~2 s) in the background.
