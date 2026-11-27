@@ -2,6 +2,14 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: Call 6 essay analyzer tested (research/13-call6-analyze-test.md)
+
+- 7 held-out PD paragraphs: **Gemma 4 E4B caught 1 of 2 real fallacies** (Paine's "Every Tory is a coward" → ad hominem) and left 4 of 4 clean; **Qwen3.5-4B caught 0 of 2**.
+- **Per-call model choice:** `analyze` runs on Gemma (loaded on demand); everything else stays on Qwen.
+- The second-pass judge is mandatory: it dropped Gemma's false "loaded question" on Paine's polemic, so rule 3 held because of the judge.
+- `logic_score` looks canned (only 45/55/75/85 seen); it stays hidden and shouldn't drive the Phase 2 recap until validated.
+- Next: Gemma-generates / Qwen-judges pipeline; more must-flag cases (gold set); Tier 2/3 cases; contradiction finder untested.
+
 ## 2026-11-26: Debate project carried into essay mode (Michael's choices)
 
 - Found: the plan is "Cloud-Integrated Debate Intelligence Platform" in the Knowledge vault (EKU folder). The `Projects/Debate moderation dashboard` folder on ExtSSD is empty, so no code existed.

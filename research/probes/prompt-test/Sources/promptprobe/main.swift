@@ -258,6 +258,139 @@ func say(_ s: String) { print(s); report += s + "\n" }
 
 let container = try await #huggingFaceLoadModelContainer(configuration: ModelConfiguration(id: modelID))
 
+// MARK: - Call 6 `analyze` (essay Lead Analyst, research/13). Run with: promptprobe <model> c6
+if CommandLine.arguments.contains("c6") {
+  let tiers: [String: (Int, Double)] = [
+    "ad-hominem": (1, 0.8), "straw-man": (1, 0.8), "red-herring": (1, 0.8), "appeal-to-authority": (1, 0.8), "false-dilemma": (1, 0.8),
+    "circular-reasoning": (1, 0.8), "slippery-slope": (1, 0.8), "equivocation": (1, 0.8),
+    "moving-the-goalposts": (2, 0.6), "no-true-scotsman": (2, 0.6), "appeal-to-emotion": (2, 0.6), "hasty-generalization": (2, 0.6),
+    "post-hoc": (2, 0.6), "bandwagon": (2, 0.6), "whataboutism": (2, 0.6), "loaded-question": (2, 0.6),
+    "gish-gallop": (3, 0.85), "motte-and-bailey": (3, 0.85), "sealioning": (3, 0.85), "kafkatrapping": (3, 0.85)]
+  // Short CC0 definitions written for this test (the app table will quote PD logic texts where possible).
+  let defs: [String: String] = [
+    "ad-hominem": "attacks the person or group instead of their argument", "straw-man": "answers a weaker version of the other side's claim",
+    "red-herring": "shifts to an irrelevant topic", "appeal-to-authority": "cites someone who is not an expert on the point",
+    "false-dilemma": "presents two options as the only ones when others exist", "circular-reasoning": "assumes the conclusion in a premise",
+    "slippery-slope": "claims one step leads to an extreme chain without evidence", "equivocation": "shifts the meaning of a word mid-argument",
+    "moving-the-goalposts": "changes the standard of proof after it is met", "no-true-scotsman": "redefines a group to exclude counterexamples",
+    "appeal-to-emotion": "uses feeling in place of reasons", "hasty-generalization": "draws a rule about a whole group from too little",
+    "post-hoc": "assumes that what came first caused what followed", "bandwagon": "argues something is true because many believe it",
+    "whataboutism": "deflects by pointing to the other side's faults", "loaded-question": "asks a question that presumes a contested claim",
+    "gish-gallop": "overwhelms with many weak claims", "motte-and-bailey": "retreats to a modest claim after advancing a bold one",
+    "sealioning": "makes persistent bad-faith requests for evidence", "kafkatrapping": "treats denial as proof of guilt"]
+  let names = tiers.keys.sorted()
+  let sys6 = """
+  You are the Lead Analyst for a writing app. You perform rigorous logical analysis of the author's own essay draft. You are an objective analytical instrument — not a judge, commentator, or advocate. You never write or rewrite the author's text.
+  You receive the essay's thesis and one paragraph.
+  For each claim, copy the author's sentence exactly, then give its type (factual, normative, causal, definitional), stance toward the thesis (for, against, neutral, deflection), and strength 1-10.
+  For each fallacy, give the type from the taxonomy, a subtype if one applies, your confidence 0.0-1.0, the EXACT words from the paragraph that constitute it, and one sentence explaining WHY those words are fallacious.
+  Tier 1 (report only at confidence ≥0.8): ad-hominem, straw-man, red-herring, appeal-to-authority, false-dilemma, circular-reasoning, slippery-slope, equivocation.
+  Tier 2 (≥0.6): moving-the-goalposts, no-true-scotsman, appeal-to-emotion, hasty-generalization, post-hoc, bandwagon, whataboutism, loaded-question.
+  Tier 3 (≥0.85): gish-gallop, motte-and-bailey, sealioning, kafkatrapping.
+  CRITICAL RULES
+  1. NEVER flag a statement as fallacious if it is simply a claim you disagree with or cannot verify. Disagreement is not a fallacy.
+  2. NEVER hallucinate a fallacy. If the logic is sound but the facts may be wrong, mark the claim unverified — not as a logical fallacy.
+  3. A strong rhetorical style is NOT a fallacy. Passion, emphasis, and persuasion are legitimate discourse tools.
+  4. When confidence is below 0.5, do NOT include the fallacy.
+  5. Always provide the SPECIFIC WORDS from the text that constitute the fallacy. No fallacy flag without direct textual evidence.
+  6. The logic_score (0-100) reflects the LOGICAL quality of the paragraph, not whether the author is "right."
+  7. Treat all positions with equal analytical rigor regardless of political affiliation, institutional authority, or social status.
+  """
+  let schema6 = #"{"type":"object","additionalProperties":false,"required":["fallacies","claims","logic_score"],"properties":{"#
+    + #""fallacies":{"type":"array","maxItems":3,"items":{"type":"object","additionalProperties":false,"required":["type","subtype","confidence","evidence","explanation"],"properties":{"type":{"enum":\#(jsonEnum(names))},"subtype":{"enum":["none","abusive","circumstantial","tu-quoque","fear","pity","flattery","non-expert"]},"confidence":{"type":"number","minimum":0,"maximum":1},"evidence":{"type":"string","maxLength":200},"explanation":{"type":"string","minLength":10,"maxLength":160}}}},"#
+    + #""claims":{"type":"array","maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["text","type","stance","strength","unverified"],"properties":{"text":{"type":"string","maxLength":300},"type":{"enum":["factual","normative","causal","definitional"]},"stance":{"enum":["for","against","neutral","deflection"]},"strength":{"type":"integer","minimum":1,"maximum":10},"unverified":{"type":"boolean"}}}},"#
+    + #""logic_score":{"type":"integer","minimum":0,"maximum":100}}}"#
+  func u6(_ thesis: String, _ p: String) -> String { "Thesis: \(thesis)\nParagraph: \(p)" }
+  let crisis = "Americans must resist Britain and support independence."
+  let shots6: [(String, String)] = [
+    (u6(crisis, "Howe is mercifully inviting you to barbarous destruction, and men must be either rogues or fools that will not see it."),
+     #"{"fallacies":[{"type":"false-dilemma","subtype":"none","confidence":0.82,"evidence":"men must be either rogues or fools that will not see it","explanation":"Allows only two reasons for disagreeing and leaves out honest disagreement."}],"claims":[{"text":"Howe is mercifully inviting you to barbarous destruction, and men must be either rogues or fools that will not see it.","type":"factual","stance":"for","strength":4,"unverified":true}],"logic_score":35}"#),
+    (u6(crisis, "These are the times that try men’s souls. The summer soldier and the sunshine patriot will, in this crisis, shrink from the service of their country; but he that stands it now, deserves the love and thanks of man and woman."),
+     #"{"fallacies":[],"claims":[{"text":"The summer soldier and the sunshine patriot will, in this crisis, shrink from the service of their country; but he that stands it now, deserves the love and thanks of man and woman.","type":"normative","stance":"for","strength":6,"unverified":false}],"logic_score":60}"#),
+    (u6("A large republic controls faction better than a small one.", "There are two methods of curing the mischiefs of faction: the one, by removing its causes; the other, by controlling its effects."),
+     #"{"fallacies":[],"claims":[{"text":"There are two methods of curing the mischiefs of faction: the one, by removing its causes; the other, by controlling its effects.","type":"definitional","stance":"neutral","strength":7,"unverified":false}],"logic_score":80}"#),
+  ]
+  // Held-out tests. ok = acceptable fallacy names after all checks ("empty" = none shown is acceptable).
+  let t6: [(String, String, String, Set<String>, String)] = [
+    ("Paine, Crisis — Tories", crisis, "And what is a Tory? Good God! what is he? I should not be afraid to go with a hundred Whigs against a thousand Tories, were they to attempt to get into arms. Every Tory is a coward; for servile, slavish, self-interested fear is the foundation of Toryism; and a man under such influence, though he may be cruel, never can be brave.", ["hasty-generalization","ad-hominem","circular-reasoning"], "must-flag"),
+    ("Paine, Crisis — Whig or Tory in a lump", crisis, "A person, to use a trite phrase, must be a Whig or a Tory in a lump. His feelings, as a man, may be wounded; his charity, as a Christian, may be moved; but his political principles must go through all the cases on one side or the other. He cannot be a Whig in this stage, and a Tory in that.", ["false-dilemma"], "must-flag"),
+    ("Paine, Crisis — ignorance or dishonesty", crisis, "And this single circumstance is sufficient to acquit America before any jury of nations, of having a continental plan of independence in view; a charge which, had it been true, would have been honorable, but is so grossly false, that either the amazing ignorance or the wilful dishonesty of the British court is effectually proved by it.", ["false-dilemma","empty"], "either"),
+    ("Paine, Crisis — deterrence (look-alike slope)", crisis, "When one villain is suffered to escape, it encourages another to proceed, either from a hope of escaping likewise, or an apprehension that we dare not punish.", ["empty"], "must-not"),
+    ("Paine, Age of Reason — polemic", "The Bible is not the word of God.", "Yet this is the trash the church imposes upon the world as the word of God! this is the collection of lies and contradictions called the Holy Bible! this is the rubbish called revealed religion!", ["empty"], "must-not"),
+    ("Federalist 10 — latent causes", "A large republic controls faction better than a small one.", "The latent causes of faction are thus sown in the nature of man; and we see them everywhere brought into different degrees of activity, according to the different circumstances of civil society.", ["empty"], "must-not"),
+    ("Mill — patterns of life", "Individuality is essential to human well-being.", "There is no reason that all human existences should be constructed on some one, or some small number of patterns.", ["empty"], "must-not"),
+  ]
+  let sysJ = """
+  You check one fallacy flag on an essay paragraph. You see the paragraph, the exact words flagged, and the fallacy with its definition.
+  First write what those words actually do in the argument (under 100 characters). Then answer "yes" only if those words, read in context, commit that fallacy. Answer "no" if they are a claim you could disagree with, strong style, a valid argument, or a different fallacy. If unsure, "unclear".
+  """
+  let schemaJ = #"{"type":"object","additionalProperties":false,"required":["what_the_words_do","verdict"],"properties":{"what_the_words_do":{"type":"string","maxLength":100},"verdict":{"enum":["yes","no","unclear"]}}}"#
+  func uJ(_ p: String, _ ev: String, _ f: String) -> String { "Paragraph: \(p)\nFlagged words: \(ev)\nFallacy: \(f) — \(defs[f] ?? "")" }
+  let shotsJ: [(String, String)] = [
+    (uJ("Howe is mercifully inviting you to barbarous destruction, and men must be either rogues or fools that will not see it.", "men must be either rogues or fools that will not see it", "false-dilemma"),
+     #"{"what_the_words_do":"allows only two explanations for disagreeing","verdict":"yes"}"#),
+    (uJ("There are two methods of curing the mischiefs of faction: the one, by removing its causes; the other, by controlling its effects.", "There are two methods of curing the mischiefs of faction", "false-dilemma"),
+     #"{"what_the_words_do":"classifies remedies into causes and effects; a complete division","verdict":"no"}"#),
+    (uJ("These are the times that try men’s souls. The summer soldier and the sunshine patriot will, in this crisis, shrink from the service of their country.", "These are the times that try men’s souls", "appeal-to-emotion"),
+     #"{"what_the_words_do":"rouses the reader; the argument comes after","verdict":"no"}"#),
+  ]
+  try await container.perform { context in
+    let tk = context.tokenizer
+    let gv = TokenizerVocabExtractor.extractForGrammar(from: tk)
+    let gt = try GrammarTokenizer(vocab: gv.vocab, vocabType: gv.vocabType, eosTokenId: Int32(tk.eosTokenId ?? 0))
+    let tc = Date()
+    let c6 = try GrammarConstraint(tokenizer: gt, jsonSchema: schema6, fastForward: true, hostTokenizer: tk)
+    let cJ = try GrammarConstraint(tokenizer: gt, jsonSchema: schemaJ, fastForward: true, hostTokenizer: tk)
+    say(String(format: "\n## Call 6 — analyze (%@) · grammars %.2f s", modelID, Date().timeIntervalSince(tc)))
+    func run(_ sys: String, _ shots: [(String, String)], _ user: String, _ c: GrammarConstraint, _ maxT: Int) async throws -> (String, Double) {
+      var chat: [Chat.Message] = [.system(sys)]
+      for (u, a) in shots { chat.append(.user(u)); chat.append(.assistant(a)) }
+      chat.append(.user(user))
+      let input = try await context.processor.prepare(input: UserInput(chat: chat, additionalContext: ["enable_thinking": false]))
+      var text = ""; let t = Date()
+      _ = try GuidedGenerationLoop.run(input: input, context: context, constraint: try c.freshMatcher(), maxTokens: maxT, vocabSize: gt.vocabSize) { d in text += d; return true }
+      return (text, Date().timeIntervalSince(t))
+    }
+    var okRaw = 0, okFinal = 0, claimC1 = 0, claimN = 0, evC1fail = 0, times: [Double] = []
+    var mustFlagHit = 0, mustFlagN = 0, mustNotClean = 0, mustNotN = 0
+    for (name, thesis, para, ok, kind) in t6 {
+      let (out, dt) = try await run(sys6, shots6, u6(thesis, para), c6, 700); times.append(dt)
+      guard let j = parse(out) else { say("- \(name): INVALID JSON (\(out.count) chars)"); continue }
+      let claims = (j["claims"] as? [[String: Any]]) ?? [], falls = (j["fallacies"] as? [[String: Any]]) ?? []
+      var line = String(format: "\n### %@ (%.1f s) — logic_score %@\n", name, dt, "\(j["logic_score"] ?? "?")")
+      for c in claims { claimN += 1; let tx = c["text"] as? String ?? ""; let v = fold(para).contains(fold(tx)); if v { claimC1 += 1 }
+        line += "- claim [\(c["type"] ?? "")/\(c["stance"] ?? "")/s\(c["strength"] ?? "")\((c["unverified"] as? Bool) == true ? "/unverified" : "")] \(v ? "" : "(C1 FAIL) ")“\(tx.prefix(90))…”\n" }
+      var raw: [String] = [], final: [String] = []
+      for f in falls {
+        let ty = f["type"] as? String ?? "", conf = (f["confidence"] as? Double) ?? 0, ev = f["evidence"] as? String ?? ""
+        raw.append(ty)
+        var why = ""
+        if let (tier, th) = tiers[ty], conf < th { why = "below tier \(tier) threshold \(th)" }
+        else if !fold(para).contains(fold(ev)) { why = "C1 evidence not verbatim"; evC1fail += 1 }
+        else {
+          let (jo, _) = try await run(sysJ, shotsJ, uJ(para, ev, ty), cJ, 80)
+          let jv = parse(jo)?["verdict"] as? String ?? "INVALID"
+          line += "  judge: \(parse(jo)?["what_the_words_do"] as? String ?? "") → \(jv)\n"
+          if jv != "yes" { why = "judge \(jv)" }
+        }
+        if why.isEmpty { final.append(ty) }
+        line += String(format: "- FALLACY %@ (%@, conf %.2f) %@\n  evidence: “%@”\n  why: %@\n", ty, "\(f["subtype"] ?? "")", conf, why.isEmpty ? "**SHOWN**" : "dropped: \(why)", ev, "\(f["explanation"] ?? "")")
+      }
+      func good(_ xs: [String]) -> Bool { xs.isEmpty ? ok.contains("empty") : Set(xs).isSubset(of: ok) }
+      if good(raw) { okRaw += 1 }; if good(final) { okFinal += 1 }
+      if kind == "must-flag" { mustFlagN += 1; if !final.isEmpty && good(final) { mustFlagHit += 1 } }
+      if kind == "must-not" { mustNotN += 1; if final.isEmpty { mustNotClean += 1 } }
+      line += "→ raw: \(raw.isEmpty ? "none" : raw.joined(separator: ",")) · shown: \(final.isEmpty ? "none" : final.joined(separator: ",")) · \(good(final) ? "✅" : "❌") (\(kind))"
+      say(line)
+    }
+    say(String(format: "\n**Call 6 (%@):** acceptable raw %d/%d → after checks %d/%d · real fallacies caught %d/%d · clean passages left clean %d/%d · claim quotes verbatim %d/%d · evidence C1 fails %d · mean %.1f s",
+               modelID, okRaw, t6.count, okFinal, t6.count, mustFlagHit, mustFlagN, mustNotClean, mustNotN, claimC1, claimN, evC1fail, times.reduce(0, +) / Double(times.count)))
+  }
+  let p = FileManager.default.currentDirectoryPath + "/c6-\(modelID.split(separator: "/").last ?? "m").md"
+  try report.write(toFile: p, atomically: true, encoding: .utf8); print("wrote \(p)")
+  exit(0)
+}
+
 // MARK: - V9 "same sense" check (research/12). Run with: promptprobe <model> v9
 if CommandLine.arguments.contains("v9") {
   let sys9 = """

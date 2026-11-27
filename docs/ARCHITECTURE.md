@@ -19,7 +19,7 @@ Everything is Swift. That covers the app, the analysis engine, the overnight job
 
 ## The engine: two interchangeable back ends
 
-The app talks to one Swift protocol, `Engine`, with six calls: **edit, attributes, entail, classify, embed, analyze** (analyze = essay Lead Analyst; edit includes the V9 same-sense judge). The validator sits above it, so the no-composition rule holds no matter which back end runs.
+The app talks to one Swift protocol, `Engine`, with six calls: **edit, attributes, entail, classify, embed, analyze** (analyze = essay Lead Analyst; edit includes the V9 same-sense judge). **The engine picks a model per call** (research/13): `analyze` uses Gemma 4 E4B, loaded on demand from ExtSSD; every other call uses Qwen3.5-4B. The validator sits above it, so the no-composition rule holds no matter which back end runs.
 
 | Back end | What it is | Needs | Role |
 |---|---|---|---|
