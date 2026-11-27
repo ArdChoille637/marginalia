@@ -2,6 +2,13 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: Qwen3.5-4B runs in Swift via MLX, no Xcode (research/07-mlx-llm-probe.md)
+
+- ✅ Real generation on M1 Pro: warm calls 1–2 s, peak about 3.1 GB, no content blocking of dark fiction. Clearly better edits than FoundationModels.
+- **Pin the shader file to the exact MLX core tag:** mlx-swift 0.33.0 = MLX v0.32.4, so use mlx-metal 0.32.4 (macosx_26 wheel, SHA in research/07). A 0.32.0 metallib crashed on the Gated-DeltaNet kernel.
+- Real project: **fork/vendor mlx-swift (one-line exclude patch) and mlx-swift-lm** to avoid SwiftPM's identity-conflict warning, which will become an error.
+- Still over-edits clean sentences and duplicates options, so the validator and gold-set calibration stay essential.
+
 ## 2026-11-26: MLX Swift works without Xcode (research/06-mlx-no-xcode-probe.md)
 
 - ✅ Probe: mlx-swift 0.33.0 + a one-line `exclude: "mlx-generated/metal"` patch + `swift build`, with the prebuilt mlx-metal 0.32.0 `mlx.metallib` placed next to the binary. MLX ran on the GPU at about 4 TFLOP/s. **Xcode is no longer required for any milestone.**
