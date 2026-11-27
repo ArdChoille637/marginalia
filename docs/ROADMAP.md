@@ -1,6 +1,6 @@
 # Roadmap — v0.2 (draft, 2026-11-26)
 
-**All Swift, no Python.** None of these milestones need Xcode except M9 (the MLX upgrade). Each milestone ends with something you can try.
+**All Swift, no Python.** No milestone needs Xcode: MLX Swift is proven to build with Command Line Tools (research/06). Each milestone ends with something you can try.
 
 | # | Milestone | What you can do at the end | Needs | Status |
 |---|---|---|---|---|
