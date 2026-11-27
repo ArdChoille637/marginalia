@@ -2,6 +2,12 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: MLX Swift works without Xcode (research/06-mlx-no-xcode-probe.md)
+
+- ✅ Probe: mlx-swift 0.33.0 + a one-line `exclude: "mlx-generated/metal"` patch + `swift build`, with the prebuilt mlx-metal 0.32.0 `mlx.metallib` placed next to the binary. MLX ran on the GPU at about 4 TFLOP/s. **Xcode is no longer required for any milestone.**
+- → **MLX Swift (Qwen3.5-4B, Gemma 4 E4B A/B) becomes the main engine from M3 on**, not M9. FoundationModels stays as the zero-download fallback.
+- Still to prove: transformer kernels in a real LLM generation (needs a ~2.5–3 GB model download; ask Michael first). Then pin the metallib by SHA-256.
+
 ## 2026-11-26: External deep-research sweep v1 folded in (research/05a-crosscheck.md)
 
 - **Models:** Qwen3.5-4B (`mlx-community/Qwen3.5-4B-4bit`) is the default; **Gemma 4 E4B** (`mlx-community/gemma-4-e4b-it-4bit`, Apache 2.0 upstream) is the A/B alternative; Qwen3.5-9B is an opt-in "deep pass" (~30 tok/s).
