@@ -2,6 +2,12 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: Swift/MLX baseline sweep cross-checked (research/04a-sweep-crosscheck.md)
+
+- **Adopted:** three invariants (always chunk / engine protocol + automatic tier / Swift validator independent of tier), chunk-and-stitch overnight (~2,000-token chunks, 400 overlap), tier choice by *measured* tok/s (the M3 Pro bandwidth trap), 4B as the 16 GB model.
+- **Rejected:** the claim that an `mlx-metal` SPM package makes `swift build` work (official README says the opposite); "Qwen3.5-7B" (doesn't exist; tiers use 4B / 9B / 27B); the repo name `Qwen3.5-4B-Instruct-4bit` (real: `mlx-community/Qwen3.5-4B-4bit`); `.mlpackage` style models via Python conversion (no-Python rule); BGProcessingTask (iOS API).
+- **New no-Xcode lead:** mlx-swift pins MLX 0.32.0 and loads `default.metallib` from its resource bundle. The matching prebuilt 0.32.0 shader file is already on this Mac. One build-and-run test decides whether MLX works without Xcode.
+
 ## 2026-11-26: FoundationModels probe results (research/03-foundationmodels-probe.md)
 
 - ✅ Runs on this M1 Pro with CLT only, about 1.3 s per warm call. Structured output works via **runtime `DynamicGenerationSchema`**. The `@Generable` macros need Xcode's compiler plugin, which CLT lacks.

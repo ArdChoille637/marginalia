@@ -20,6 +20,8 @@ Native macOS writing app (SwiftUI + MLX, fully local). It's a beta reader and li
 | Sweep report: 8 sections, 12 forced decisions, 40 open questions | [research/01-sweep-report.md](research/01-sweep-report.md) |
 | Claude Science prompt v2 (paste into Claude Science) | [prompts/02-claude-science.md](prompts/02-claude-science.md) |
 | Claude Science answer | `research/02-claude-science-report.md` (save it here) |
+| FoundationModels probe (on this Mac) | [research/03-foundationmodels-probe.md](research/03-foundationmodels-probe.md) |
+| Swift/MLX baseline sweep + cross-check | [research/04-swift-mlx-baseline-sweep.md](research/04-swift-mlx-baseline-sweep.md) · [04a cross-check](research/04a-sweep-crosscheck.md) |
 | Raw research notes | `research_notes/` |
 
 ## Machine
