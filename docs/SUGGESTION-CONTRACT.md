@@ -25,6 +25,10 @@ The model emits only this, under guided generation (FoundationModels `@Generable
 - **The model never emits offsets.** The app finds `original` in the text and computes the position itself.
 - Input is 1–5 sentences per call (batching lowers the over-edit rate), plus a frozen document-context prefix.
 
+## Shape 1b — Options for a rule-picked span (v0.3)
+
+For rule-detected habits the app already knows the span and category, so the model answers only `{"decision":"revise|keep|note_only","options":[0–3],"note":"≤12 words"}`. `keep` = the pattern is doing work (voice, emphasis, dialogue); `note_only` = fixing it would need facts only the author has (e.g. H12 actor). Full prompt and PD examples: [PROMPTS.md](PROMPTS.md). Shape 1 (model finds the span) is kept only for H13–H16.
+
 ## Validator (cheapest checks first; any failure rejects that option)
 
 | # | Check | Rule | Initial threshold (calibrate) |
@@ -51,7 +55,7 @@ Every rejected option is stored in `.marginalia/app.sqlite` with: timestamp, doc
 ```json
 {
   "subject": "character id | scene id | claim id",
-  "attribute": "closed-vocabulary key, e.g. hair_color, setting_type, mood, evidence_type",
+  "attribute": "closed-vocabulary key, e.g. hair_color, place, evidence_kind (see VOCABULARY.md; no mood or personality keys)",
   "value": "closed-vocabulary value or 'unspecified'",
   "quote": "verbatim span from the author's text",
   "location": "file + scene id (app fills this in)"
@@ -84,5 +88,6 @@ This folder stays local and is git-ignored by default (your unpublished writing 
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-11-26 | Shape 1b (revise/keep/note_only) for rule-picked spans; attribute examples aligned with VOCABULARY.md |
 | 0.2 | 2026-11-26 | Swift-native: guided generation, Swift aligner, NL-based characters, engine entail |
 | 0.1 | 2026-11-26 | First contract from sweep §B/§F |

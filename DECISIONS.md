@@ -2,6 +2,13 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: Prompt designs v0.1 (docs/PROMPTS.md)
+
+- Four calls: `options` (rule-picked span), `flag` (H13–H16 only), `attributes` (quote-first, `anyOf` attribute/value pairs), `entail` (yes/no/unclear).
+- **New decisions `keep` and `note_only`**: mining real PD prose showed most rule hits are deliberate (Dickens dialogue hedges, emphatic repetition), and H12 can't be fixed without inventing an actor.
+- **Dialogue skipped by default** in fiction. Each call sends only its own category's 2–3 examples (≥ ⅓ `keep`). All 18 examples are verbatim CC0 SE text, string-checked.
+- H14/H16 default moves to off until Call 2 examples exist. Entail precision < 0.9 on the gold set ⇒ overnight facts become "proposed" only.
+
 ## 2026-11-26: Sprite, corpus and vocabulary audit (research/09, docs/VOCABULARY.md)
 
 - **LPC:** use a part only if its licenses include CC0 or OGA-BY 3.0 (11,628 of 13,915). A Credits screen is generated from CREDITS.csv for bundled parts. Gaps: formal/magic hats, robes, vests, monocles, muscular build → mapped to the nearest part or left out.
