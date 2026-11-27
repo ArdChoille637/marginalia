@@ -1,6 +1,6 @@
-# Engine prompt designs — v0.3 (draft, 2026-11-26)
+# Engine prompt designs — v0.4 (draft, 2026-11-26)
 
-These are the exact prompts the four model calls will use: `options`, `flag`, `attributes`, and `entail`. Every example sentence is quoted verbatim from a CC0 Standard Ebooks text that passes the date filter ([research/data/se-pd-filter.tsv](../research/data/se-pd-filter.tsv)). All 31 were string-checked against the source on 2026-11-26 (with non-breaking spaces folded). **None of your writing appears here.**
+These are the exact prompts the five model calls will use: `options`, `flag`, `attributes`, `entail`, and `same_sense`. Every example sentence is quoted verbatim from a CC0 Standard Ebooks text that passes the date filter ([research/data/se-pd-filter.tsv](../research/data/se-pd-filter.tsv)). All 31 were string-checked against the source on 2026-11-26 (with non-breaking spaces folded). **None of your writing appears here.**
 
 Basis:
 - [SUGGESTION-CONTRACT.md](SUGGESTION-CONTRACT.md) (shapes, V1–V8, C1–C4)
@@ -286,6 +286,35 @@ Answer whether the quote, read literally, states the fact. "yes" only if a reade
 
 **Known risk:** a 4B judge on literary text is unproven (Claude Science Q4.2). Measure it on your gold set before trusting it. If its yes-precision is below about 0.9, overnight facts go to the morning list as "proposed", never straight onto the sheet.
 
+## Call 5 — `same_sense` (validator V9)
+
+Runs on every option that survives V1–V8. Tested in [research/12](../research/12-v9-same-sense.md): Qwen3.5-4B gets 14/16 right, lets through 1 bad option in 6, and takes about 2.1 s per option.
+
+**System**
+```
+You check one edit. You see an original sentence and the same sentence with one span replaced.
+Answer "yes" only if the revised sentence is grammatical English and says the same thing: same facts, same cause and effect, same certainty, nothing lost or added. A plainer word or fewer hedges is fine.
+First write the difference: what the original says that the revised does not (or "nothing"), or what is broken. Then the verdict.
+Answer "no" if the meaning shifts, anything is lost, or the sentence is broken. If unsure, "unclear".
+```
+
+**Input:** `Original: {sentence}\nRevised: {sentence with option applied}`. The app applies the option; the model never sees offsets.
+
+**Schema:** `{"difference": string ≤100, "verdict": "yes"|"no"|"unclear"}`. The difference comes first: that ordering is what made it work. Only `yes` keeps the option.
+
+**Examples** (PD sentences; the three "no" edits are deliberately bad, written for teaching):
+
+| Original → revised | Difference | Verdict |
+|---|---|---|
+| James: "might possibly be extracted" → "might be extracted" | nothing; one hedge removed | yes |
+| Mill: "The struggle between Liberty and Authority is…" → "Liberty is…" | the struggle between Liberty and Authority is lost | no |
+| Dickens: "so very cold" → "so cold" | nothing; one intensifier removed | yes |
+| Mill: "It is necessary to consider…" → "Necessary to consider…" | broken: no subject or verb | no |
+| Dickens: "commenced our quieter career" → "began…" | nothing; plainer verb | yes |
+| Wharton: "There was a silence during which…" → "There was a pause after which…" | silence becomes pause; during becomes after | no |
+
+The judge is not used for H10: those options come from the curated plain-word table.
+
 ## Exemplars shown to you are not from these prompts
 The PD passage on a margin card comes from **corpus retrieval by the app** (category exemplar tag + style features). These few-shot examples only teach the model the answer format. They're never shown on cards.
 
@@ -299,6 +328,7 @@ The PD passage on a margin card comes from **corpus retrieval by the app** (cate
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.4 | 2026-11-26 | Call 5 `same_sense` (V9): difference-first judge, tested (research/12). H10 options come from a plain-word table. |
 | 0.3 | 2026-11-26 | After the Qwen3.5-4B test (research/10): no extractable `none`, sentence-level name check, H8 deletions only, copied-note rule. |
 | 0.2 | 2026-11-26 | All TODO examples filled: H10/H11 keep, Call 2 (H13–H16) with revise / note_only / empty / look-alike. H14 + H15 note-only. C1 NBSP normalization. 31 PD examples, all verified. |
 | 0.1 | 2026-11-26 | First designs for options / flag / attributes / entail. 18 verified PD examples. Adds the `keep` and `note_only` decisions, dialogue off by default, per-category example sets, and the `anyOf` attribute schema. |

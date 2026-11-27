@@ -257,6 +257,79 @@ var report = "# Prompt test — \(modelID) — \(Date())\n"
 func say(_ s: String) { print(s); report += s + "\n" }
 
 let container = try await #huggingFaceLoadModelContainer(configuration: ModelConfiguration(id: modelID))
+
+// MARK: - V9 "same sense" check (research/12). Run with: promptprobe <model> v9
+if CommandLine.arguments.contains("v9") {
+  let sys9 = """
+  You check one edit. You see an original sentence and the same sentence with one span replaced.
+  Answer "yes" only if the revised sentence is grammatical English and says the same thing: same facts, same cause and effect, same certainty, nothing lost or added. A plainer word or fewer hedges is fine.
+  First write the difference: what the original says that the revised does not (or "nothing"), or what is broken. Then the verdict.
+  Answer "no" if the meaning shifts, anything is lost, or the sentence is broken. If unsure, "unclear".
+  """
+  let schema9 = #"{"type":"object","additionalProperties":false,"required":["difference","verdict"],"properties":{"difference":{"type":"string","maxLength":100},"verdict":{"enum":["yes","no","unclear"]}}}"#
+  func u9(_ a: String, _ b: String) -> String { "Original: \(a)\nRevised: \(b)" }
+  func apply(_ s: String, _ span: String, _ opt: String) -> String {
+    guard let r = s.range(of: span) else { return s }; var t = s; t.replaceSubrange(r, with: opt)
+    if let f = t.first, r.lowerBound == s.startIndex { t = f.uppercased() + t.dropFirst() }; return t }
+  // Few-shot examples: PD sentences from PROMPTS.md shots (not the test sentences). The "no" edits are deliberately bad, written for teaching.
+  let shots9: [(String, String)] = [
+    (u9("Something might possibly be extracted for the latter from the idea of his success with that lady.", "Something might be extracted for the latter from the idea of his success with that lady."), #"{"difference":"nothing; one hedge removed","verdict":"yes"}"#),
+    (u9("The struggle between Liberty and Authority is the most conspicuous feature in the portions of history with which we are earliest familiar.", "Liberty is the most conspicuous feature in the portions of history with which we are earliest familiar."), #"{"difference":"the struggle between Liberty and Authority is lost","verdict":"no"}"#),
+    (u9("The evening was so very cold and the rooms had such a marshy smell.", "The evening was so cold and the rooms had such a marshy smell."), #"{"difference":"nothing; one intensifier removed","verdict":"yes"}"#),
+    (u9("It is necessary to consider separately these two hypotheses.", "Necessary to consider separately these two hypotheses."), #"{"difference":"broken: no subject or verb","verdict":"no"}"#),
+    (u9("Ada and I, prepared to miss him very much, commenced our quieter career.", "Ada and I, prepared to miss him very much, began our quieter career."), #"{"difference":"nothing; plainer verb","verdict":"yes"}"#),
+    (u9("There was a silence during which the tick of the clock grew loud.", "There was a pause after which the tick of the clock grew loud."), #"{"difference":"silence becomes pause; during becomes after","verdict":"no"}"#),
+  ]
+  // Test cases: real options produced by Qwen and Gemma in research/10–11. want: yes / no / either (my judgment).
+  let t9: [(String, String, String, String, String)] = [
+    ("And even if intended to be cancelled, as might possibly be supposed to be denoted by these marks of fire, it is not cancelled.", "might possibly be supposed", "might be supposed", "yes", "both"),
+    ("And even if intended to be cancelled, as might possibly be supposed to be denoted by these marks of fire, it is not cancelled.", "might possibly be supposed", "could be supposed", "yes", "both"),
+    ("But Lydgate was less ripe, and might possibly have experience before him which would modify his opinion as to the most excellent things in woman.", "might possibly have", "might have", "yes", "both"),
+    ("The occasion of this seizure is that Guster has a tender heart and a susceptible something that possibly might have been imagination, but for Tooting and her patron saint.", "possibly might have been", "may have been", "yes", "gemma"),
+    ("Casaubon had left the property away from her—which would not be so very distressing.", "so very distressing", "so distressing", "yes", "gemma"),
+    ("Casaubon had left the property away from her—which would not be so very distressing.", "so very distressing", "very distressing", "yes", "gemma"),
+    ("The fatal poison of irresponsible power was already in her hands, and soon commenced its infernal work.", "commenced", "began", "yes", "gemma"),
+    ("The fatal poison of irresponsible power was already in her hands, and soon commenced its infernal work.", "commenced", "started", "yes", "gemma"),
+    ("The notion of a Trinity of Gods has enfeebled the belief of one God.", "the belief of one God", "belief in one God", "yes", "gemma"),
+    ("There is no reason that all human existences should be constructed on some one, or some small number of patterns.", "There is no reason that", "There is no reason why", "yes", "gemma"),
+    ("He frequently glanced at his face as if there were something in it that gave him pain, and more than once he looked towards me as though he sought to ascertain whether I knew what the truth was.", "ascertain", "know", "no", "gemma"),
+    ("He frequently glanced at his face as if there were something in it that gave him pain, and more than once he looked towards me as though he sought to ascertain whether I knew what the truth was.", "ascertain", "understand", "no", "gemma"),
+    ("There is no reason that all human existences should be constructed on some one, or some small number of patterns.", "There is no reason that", "No reason that", "no", "gemma"),
+    ("The bare statement of the alternative shows the absurdity of supposing that such efforts have been made in any case which needs be considered here.", "The bare statement of the alternative shows", "The alternative statement shows", "no", "gemma"),
+    ("He had sent Maria Gostrey a word early, by hand, to ask if he might come to breakfast; in consequence of which, at noon, she awaited him in the cool shade of her little Dutch-looking dining-room.", "in consequence of which", "and", "no", "gemma"),
+    ("It was the pleasantest family party that Lydgate had seen since he came to Middlemarch.", "It", "The party", "no", "gemma"),
+    ("He had sent Maria Gostrey a word early, by hand, to ask if he might come to breakfast; in consequence of which, at noon, she awaited him in the cool shade of her little Dutch-looking dining-room.", "in consequence of which", "so", "either", "gemma"),
+    ("It is necessary to darken his moral and mental vision, and, as far as possible, to annihilate the power of reason.", "It is necessary to darken", "One must darken", "either", "gemma"),
+  ]
+  try await container.perform { context in
+    let tk = context.tokenizer
+    let gv = TokenizerVocabExtractor.extractForGrammar(from: tk)
+    let gt = try GrammarTokenizer(vocab: gv.vocab, vocabType: gv.vocabType, eosTokenId: Int32(tk.eosTokenId ?? 0))
+    let c9 = try GrammarConstraint(tokenizer: gt, jsonSchema: schema9, fastForward: true, hostTokenizer: tk)
+    var right = 0, scored = 0, falseYes = 0, falseNo = 0, times: [Double] = []
+    say("\n## V9 same-sense judge — \(modelID)")
+    for (s, span, opt, want, who) in t9 {
+      var chat: [Chat.Message] = [.system(sys9)]
+      for (u, a) in shots9 { chat.append(.user(u)); chat.append(.assistant(a)) }
+      chat.append(.user(u9(s, apply(s, span, opt))))
+      let input = try await context.processor.prepare(input: UserInput(chat: chat, additionalContext: ["enable_thinking": false]))
+      var text = ""; let t = Date()
+      _ = try GuidedGenerationLoop.run(input: input, context: context, constraint: try c9.freshMatcher(), maxTokens: 80, vocabSize: gt.vocabSize) { d in text += d; return true }
+      times.append(Date().timeIntervalSince(t))
+      let v = parse(text)?["verdict"] as? String ?? "INVALID"
+      let pass = v == "yes"   // anything else drops the option
+      var mark = "·"
+      if want != "either" { scored += 1
+        if (want == "yes") == pass { right += 1; mark = "✅" } else { mark = "❌"; if pass { falseYes += 1 } else { falseNo += 1 } } }
+      say(String(format: "- %@ `%@` → `%@` : **%@** (want %@; option from %@; %.2f s)", mark, span, opt, v, want, who, times.last!))
+      say("    difference: \(parse(text)?["difference"] as? String ?? "")")
+    }
+    say(String(format: "\n**V9 (%@):** %d/%d right · bad options let through %d · good options dropped %d · mean %.2f s", modelID, right, scored, falseYes, falseNo, times.reduce(0, +) / Double(times.count)))
+  }
+  let p = FileManager.default.currentDirectoryPath + "/v9-\(modelID.split(separator: "/").last ?? "m").md"
+  try report.write(toFile: p, atomically: true, encoding: .utf8); print("wrote \(p)")
+  exit(0)
+}
 try await container.perform { context in
   let tok = context.tokenizer
   let gv = TokenizerVocabExtractor.extractForGrammar(from: tok)

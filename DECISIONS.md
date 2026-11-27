@@ -2,6 +2,13 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: V9 same-sense check tested (research/12-v9-same-sense.md)
+
+- **V9 adopted: Qwen3.5-4B, "difference first, then verdict".** 14/16 right, 1 of 6 bad options let through, ~2.1 s per option. A plain yes/no judge let 4–5 of 6 through for both models.
+- Gemma is not a usable judge (6 of 6 through with the same prompt); cross-model judging is dropped.
+- V9 runs after the mark appears, and options fill in as they pass. **H10 options come only from a curated plain-word table**, the backstop for the remaining miss ("ascertain" → "know").
+- Caveat: the prompt was revised once on the same 16 cases, so re-check on gold-set options.
+
 ## 2026-11-26: Gemma 4 E4B A/B (research/11-gemma-ab.md)
 
 - **Qwen3.5-4B stays default.** Gemma revised 14/14 (9/14 acceptable vs Qwen 13/14), over-flagged in Call 2, and kept 1 of 5 character facts vs Qwen 5 of 5, at 5.1 vs 3.8 GB.

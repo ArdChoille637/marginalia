@@ -41,6 +41,7 @@ For rule-detected habits the app already knows the span and category, so the mod
 | V6 | Re-diff | apply the option, re-diff it with a Swift token aligner (lemma-aware), and check the actual change is no larger than and the same kind as declared | — |
 | V7 | Voting (optional) | for ambiguous flags or overnight passes, sample k times and keep only options that appear in ≥ τ samples | k = 4–8, τ = ⌈k/2⌉ |
 | V8 | Note hygiene | `note` contains no second-person evaluation ("you should", "great", "try to") | phrase list |
+| V9 | Same sense | guided judge (Qwen3.5-4B): first writes the *difference* (≤100 chars), then yes/no/unclear; only "yes" keeps the option. Runs after the mark appears; options fill in as they pass. H10 options come from a curated plain-word table, not the model (research/12) | judge 14/16 on first test |
 
 If every option in an edit fails, the whole edit is dropped. A rule-detected flag (from the deterministic checks) can still show without options.
 
