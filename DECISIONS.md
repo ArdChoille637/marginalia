@@ -2,6 +2,16 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: External deep-research sweep v1 folded in (research/05a-crosscheck.md)
+
+- **Models:** Qwen3.5-4B (`mlx-community/Qwen3.5-4B-4bit`) is the default; **Gemma 4 E4B** (`mlx-community/gemma-4-e4b-it-4bit`, Apache 2.0 upstream) is the A/B alternative; Qwen3.5-9B is an opt-in "deep pass" (~30 tok/s).
+- **Cache:** prefill the document prefix once, then `savePromptCache` + `fork(history:)` per call (mlx-swift-lm ≥ 3.33.0). Never trim (hybrid/sliding layers can't be trimmed).
+- **Validator gains:** a whole-sentence scope diff, a length band of 0.4–1.3, a no-op upper bound, and a user "editing strictness" setting.
+- **Feedback default confirmed** by Conijn et al. 2019: immediate feedback is more disruptive and gives no revision benefit.
+- **Fiction:** a user-confirmable character roster conditions extraction.
+- **Sprites:** select the OGA-BY grant on LPC parts; SwiftUI Canvas rendering.
+- **Kept over the sweep:** no Python even for prototyping; a plain `.md` folder (not a package) for Obsidian.
+
 ## 2026-11-26: Swift/MLX baseline sweep cross-checked (research/04a-sweep-crosscheck.md)
 
 - **Adopted:** three invariants (always chunk / engine protocol + automatic tier / Swift validator independent of tier), chunk-and-stitch overnight (~2,000-token chunks, 400 overlap), tier choice by *measured* tok/s (the M3 Pro bandwidth trap), 4B as the 16 GB model.

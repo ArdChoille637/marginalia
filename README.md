@@ -22,6 +22,7 @@ Native macOS writing app (SwiftUI + MLX, fully local). It's a beta reader and li
 | Claude Science answer | `research/02-claude-science-report.md` (save it here) |
 | FoundationModels probe (on this Mac) | [research/03-foundationmodels-probe.md](research/03-foundationmodels-probe.md) |
 | Swift/MLX baseline sweep + cross-check | [research/04-swift-mlx-baseline-sweep.md](research/04-swift-mlx-baseline-sweep.md) · [04a cross-check](research/04a-sweep-crosscheck.md) |
+| External deep-research sweep v1 + cross-check | [research/05-deep-research-sweep-v1-external.md](research/05-deep-research-sweep-v1-external.md) · [05a cross-check](research/05a-crosscheck.md) |
 | Raw research notes | `research_notes/` |
 
 ## Machine
