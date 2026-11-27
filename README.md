@@ -23,7 +23,7 @@ Native macOS writing app (SwiftUI + MLX, fully local). It's a beta reader and li
 | FoundationModels probe (on this Mac) | [research/03-foundationmodels-probe.md](research/03-foundationmodels-probe.md) |
 | Swift/MLX baseline sweep + cross-check | [research/04-swift-mlx-baseline-sweep.md](research/04-swift-mlx-baseline-sweep.md) · [04a cross-check](research/04a-sweep-crosscheck.md) |
 | External deep-research sweep v1 + cross-check | [research/05-deep-research-sweep-v1-external.md](research/05-deep-research-sweep-v1-external.md) · [05a cross-check](research/05a-crosscheck.md) |
-| MLX probes: GPU without Xcode / real Qwen3.5-4B generation | [research/06](research/06-mlx-no-xcode-probe.md) · [research/07](research/07-mlx-llm-probe.md) |
+| MLX probes: GPU without Xcode / real Qwen3.5-4B generation | [research/06](research/06-mlx-no-xcode-probe.md) · [research/07](research/07-mlx-llm-probe.md) · [research/08 guided](research/08-mlx-guided-probe.md) |
 | Raw research notes | `research_notes/` |
 
 ## Machine

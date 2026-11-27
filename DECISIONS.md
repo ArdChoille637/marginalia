@@ -2,6 +2,13 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-26: Guided output probe (research/08-mlx-guided-probe.md)
+
+- ✅ MLXGuidedGeneration builds with CLT; 100% schema-valid JSON; ~1–3 s per sentence. Use `freshMatcher()` per call (the constraint is single-use). Pre-warm the grammar compile (~2 s) in the background.
+- **Few-shot examples with empty answers are mandatory.** Without them the constrained output got worse (no-ops, wrong categories, "fixing" clean sentences).
+- **Split the roles: rules find the span + category, and the model only proposes options for that span.** The model's category labels are unreliable. The model flags spans itself only for the LLM-only habits (tone, reference, abstract subject).
+- Guided calls can't take a forked prefix cache in 3.33.0, so the per-sentence prompt stays short (rules + examples + sentence).
+
 ## 2026-11-26: Qwen3.5-4B runs in Swift via MLX, no Xcode (research/07-mlx-llm-probe.md)
 
 - ✅ Real generation on M1 Pro: warm calls 1–2 s, peak about 3.1 GB, no content blocking of dark fiction. Clearly better edits than FoundationModels.
