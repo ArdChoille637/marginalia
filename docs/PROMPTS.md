@@ -328,6 +328,8 @@ This is adapted from the Lead Analyst system prompt draft v0.1 in your debate pr
 
 **What's kept verbatim:** your tiers, thresholds, and the seven critical rules.
 
+**People-only dilemma judge (research/17): not adopted.** Adds `about_people` to the dilemma judge. The model says "yes" whenever people are mentioned, so on 4 fresh books it gave 0 true and 4 false. Rule-cued dilemmas are closed for this model size; false dilemmas are left to Call 6, or shown only at "everything" loudness (your call). People cues on fresh text: 2 plausible, 1 borderline, 3 false; across all unseen sweeps, 7/5/3 of 15.
+
 **Dilemma judge (research/16): tested, not adopted.** A dedicated false-dilemma judge names options, then one ordinary option left out, then whether the choice pushes a conclusion. Swift requires left_out ≠ none and pushes = yes. Results:
 - test set: 9/10 caught, 11/11 clean;
 - unseen books: only 1 plausible flag against 3–5 false.
@@ -404,6 +406,7 @@ The PD passage on a margin card comes from **corpus retrieval by the app** (cate
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.11 | 2026-11-29 | People-only dilemma judge (research/17) not adopted; people cues re-measured on fresh books. |
 | 0.10 | 2026-11-29 | Dilemma judge tested (research/16): 9/10 on test set but poor on unseen text; not adopted. |
 | 0.9 | 2026-11-27 | `hedged-consensus` added to Tier 2 (your decision); bandwagon definition back to plain; people cues only. |
 | 0.8 | 2026-11-27 | Call 6 cue screen (research/15): "people" cues + judge2 adopted (3/10 → 6–7/10 caught, 11/11 clean); dilemma/slope cues dropped after unseen sweeps. |

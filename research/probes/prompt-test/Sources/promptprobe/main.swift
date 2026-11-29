@@ -406,23 +406,26 @@ if CommandLine.arguments.contains("c6") {
   ]
   // dj (research/16): a dedicated false-dilemma judge. Names the options, then one ordinary option they leave out (or "none"),
   // then whether the forced choice pushes a conclusion. Swift shows the flag only if left_out != none AND pushes == yes AND verdict == yes.
-  let dj = CommandLine.arguments.contains("dj")
+  // dj2 (research/17): adds "about_people" after "options"; Swift also requires about_people == yes. Every true dilemma in research/16 was a choice about people.
+  let dj2 = CommandLine.arguments.contains("dj2")
+  let dj = CommandLine.arguments.contains("dj") || dj2
   let sysD = """
   You check one possible false dilemma in an essay paragraph. A false dilemma presents two (or a few) options as the only ones when an ordinary, obvious alternative exists, and uses that forced choice to push a conclusion or a judgment of people.
   1. "options": the options the flagged words give (under 80 characters).
   2. "left_out": one ordinary alternative those words rule out. Write "none" if the options really cover the cases.
   3. "pushes": "yes" if the author uses the forced choice to push a conclusion or a judgment of people; "no" if the author is laying out cases to examine, describing possibilities, or reporting someone else's view.
   4. "verdict": "yes" only if left_out is not "none" and pushes is "yes". Otherwise "no". If unsure, "unclear".
-  """
-  let schemaD = #"{"type":"object","additionalProperties":false,"required":["options","left_out","pushes","verdict"],"properties":{"options":{"type":"string","maxLength":80},"left_out":{"type":"string","maxLength":80},"pushes":{"enum":["yes","no"]},"verdict":{"enum":["yes","no","unclear"]}}}"#
+  """ + (dj2 ? "\nBefore left_out, add \"about_people\": \"yes\" if the options are kinds of people, their motives, loyalties, or the sides a person must take; \"no\" if they are policies, institutions, procedures, mechanisms, or events. The verdict can be \"yes\" only if about_people is \"yes\"." : "")
+  let schemaD = dj2 ? #"{"type":"object","additionalProperties":false,"required":["options","left_out","pushes","verdict"],"properties":{"options":{"type":"string","maxLength":80},"about_people":{"enum":["yes","no"]},"left_out":{"type":"string","maxLength":80},"pushes":{"enum":["yes","no"]},"verdict":{"enum":["yes","no","unclear"]}}}"#.replacingOccurrences(of: "[\"options\",\"left_out\"", with: "[\"options\",\"about_people\",\"left_out\"") : #"{"type":"object","additionalProperties":false,"required":["options","left_out","pushes","verdict"],"properties":{"options":{"type":"string","maxLength":80},"left_out":{"type":"string","maxLength":80},"pushes":{"enum":["yes","no"]},"verdict":{"enum":["yes","no","unclear"]}}}"#
   func uD(_ p: String, _ ev: String) -> String { "Paragraph: \(p)\nFlagged words: \(ev)" }
+  func dAns(_ j: String, _ ap: String) -> String { dj2 ? j.replacingOccurrences(of: "\",\"left_out\"", with: "\",\"about_people\":\"\(ap)\",\"left_out\"") : j }
   let shotsD: [(String, String)] = [
     (uD("Howe is mercifully inviting you to barbarous destruction, and men must be either rogues or fools that will not see it.", "men must be either rogues or fools that will not see it"),
-     #"{"options":"anyone who disagrees is a rogue or a fool","left_out":"people who honestly weigh the facts differently","pushes":"yes","verdict":"yes"}"#),
+     dAns(#"{"options":"anyone who disagrees is a rogue or a fool","left_out":"people who honestly weigh the facts differently","pushes":"yes","verdict":"yes"}"#, "yes")),
     (uD("There are two methods of curing the mischiefs of faction: the one, by removing its causes; the other, by controlling its effects.", "There are two methods of curing the mischiefs of faction"),
-     #"{"options":"remove the causes, or control the effects","left_out":"none","pushes":"no","verdict":"no"}"#),
+     dAns(#"{"options":"remove the causes, or control the effects","left_out":"none","pushes":"no","verdict":"no"}"#, "no")),
     (uD("These garrisons must either be furnished by occasional detachments from the militia, or by permanent corps in the pay of the government.", "These garrisons must either be furnished by occasional detachments from the militia, or by permanent corps in the pay of the government"),
-     #"{"options":"militia detachments, or paid permanent troops","left_out":"none","pushes":"no","verdict":"no"}"#),
+     dAns(#"{"options":"militia detachments, or paid permanent troops","left_out":"none","pushes":"no","verdict":"no"}"#, "no")),
   ]
   try await container.perform { context in
     let tk = context.tokenizer
@@ -455,10 +458,11 @@ if CommandLine.arguments.contains("c6") {
       if dj && ty == "false-dilemma" {
         let (jo, _) = try await run(sysD, shotsD, uD(para, ev), cD, 120)
         guard let j = parse(jo) else { return ("", "INVALID") }
-        let opts = j["options"] as? String ?? "", lo = j["left_out"] as? String ?? "", pu = j["pushes"] as? String ?? "", v = j["verdict"] as? String ?? ""
+        let opts = j["options"] as? String ?? "", lo = j["left_out"] as? String ?? "", pu = j["pushes"] as? String ?? "", v = j["verdict"] as? String ?? "", ap = j["about_people"] as? String ?? "n/a"
         let noneLeft = lo.lowercased().trimmingCharacters(in: .whitespaces).hasPrefix("none")
-        let final = (v == "yes" && !noneLeft && pu == "yes") ? "yes" : (v == "yes" ? "no (rule: \(noneLeft ? "left_out none" : "pushes no"))" : v)
-        return ("options: \(opts) | left out: \(lo) | pushes: \(pu) | model: \(v)", final)
+        let peopleOK = !dj2 || ap == "yes"
+        let final = (v == "yes" && !noneLeft && pu == "yes" && peopleOK) ? "yes" : (v == "yes" ? "no (rule: \(noneLeft ? "left_out none" : pu != "yes" ? "pushes no" : "not about people"))" : v)
+        return ("options: \(opts) | about people: \(ap) | left out: \(lo) | pushes: \(pu) | model: \(v)", final)
       }
       let (jo, _) = try await run(sysJ, shotsJ, uJ(para, ev, ty), cJ, 80)
       return (parse(jo)?["what_the_words_do"] as? String ?? "", parse(jo)?["verdict"] as? String ?? "INVALID")
@@ -534,7 +538,7 @@ if CommandLine.arguments.contains("c6") {
     say(String(format: "\n**Call 6 (%@):** acceptable raw %d/%d → after checks %d/%d · real fallacies caught %d/%d · clean passages left clean %d/%d · claim quotes verbatim %d/%d · evidence C1 fails %d · mean %.1f s",
                modelID, okRaw, cases.count, okFinal, cases.count, mustFlagHit, mustFlagN, mustNotClean, mustNotN, claimC1, claimN, evC1fail, times.reduce(0, +) / Double(times.count)))
   }
-  let p = FileManager.default.currentDirectoryPath + "/c6-\(modelID.split(separator: "/").last ?? "m")\(CommandLine.arguments.contains { $0.hasPrefix("gen=") } ? "-judge" : "")\(CommandLine.arguments.contains("screen") ? "-screen" : "")\(CommandLine.arguments.contains("judge2") ? "-judge2" : "")\(CommandLine.arguments.contains("cues2") ? "-cues2" : "")\(CommandLine.arguments.contains("cues3") ? "-cues3" : "")\(CommandLine.arguments.contains("cues4") ? "-cues4" : "")\(CommandLine.arguments.contains("cues5") ? "-cues5" : "")\(CommandLine.arguments.contains("dj") ? "-dj" : "")\(virtue ? "-virtue" : "")\(CommandLine.arguments.contains("fresh") ? "-fresh" : CommandLine.arguments.contains("all") ? "-all" : "")\(CommandLine.arguments.contains { $0.hasPrefix("sweep=") } ? "-sweep-\(Int(Date().timeIntervalSince1970))" : "").md"
+  let p = FileManager.default.currentDirectoryPath + "/c6-\(modelID.split(separator: "/").last ?? "m")\(CommandLine.arguments.contains { $0.hasPrefix("gen=") } ? "-judge" : "")\(CommandLine.arguments.contains("screen") ? "-screen" : "")\(CommandLine.arguments.contains("judge2") ? "-judge2" : "")\(CommandLine.arguments.contains("cues2") ? "-cues2" : "")\(CommandLine.arguments.contains("cues3") ? "-cues3" : "")\(CommandLine.arguments.contains("cues4") ? "-cues4" : "")\(CommandLine.arguments.contains("cues5") ? "-cues5" : "")\(CommandLine.arguments.contains("dj") ? "-dj" : "")\(CommandLine.arguments.contains("dj2") ? "-dj2" : "")\(virtue ? "-virtue" : "")\(CommandLine.arguments.contains("fresh") ? "-fresh" : CommandLine.arguments.contains("all") ? "-all" : "")\(CommandLine.arguments.contains { $0.hasPrefix("sweep=") } ? "-sweep-\(Int(Date().timeIntervalSince1970))" : "").md"
   try report.write(toFile: p, atomically: true, encoding: .utf8); print("wrote \(p)")
   exit(0)
 }

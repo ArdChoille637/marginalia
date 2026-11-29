@@ -2,6 +2,12 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-29: People-only dilemma judge, not adopted (research/17-dilemma-about-people.md)
+
+- Michael: "Yes, try it." An `about_people` field plus a Swift rule. It cleared all institutional false alarms on the research/16 books, but on 4 fresh PD books (Paine *Essays*, Wollstonecraft, Mill *Subjection*, Thoreau) it gave 0 true and 4 false. The model calls anything that mentions people "about people".
+- **Decision:** rule-cued false-dilemma detection is closed for Gemma 4 E4B. **Open for Michael:** leave dilemmas to Call 6 (none shown so far), or show screen dilemma flags only at "everything" loudness.
+- People cues re-measured on fresh text: 2 plausible, 1 borderline, 3 false. Across all unseen sweeps that's 15 flags: 7 plausible, 5 borderline, 3 false. hedged-consensus is the strongest cue (6 plausible of 10); epithet and every \<Group\> is need a speaker check.
+
 ## 2026-11-29: Dilemma judge tested, not adopted (research/16-dilemma-judge.md)
 
 - The build kit was rebuilt on ExtSSD after a restart wiped the scratch copy (Michael: "Yes, onto ExtSSD"); recipe in research/probes/prompt-test/REBUILD.md. It reproduced research/15 exactly.
