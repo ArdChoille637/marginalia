@@ -2,6 +2,12 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-29: Dilemma judge tested, not adopted (research/16-dilemma-judge.md)
+
+- The build kit was rebuilt on ExtSSD after a restart wiped the scratch copy (Michael: "Yes, onto ExtSSD"); recipe in research/probes/prompt-test/REBUILD.md. It reproduced research/15 exactly.
+- A dedicated false-dilemma judge (options → left out → pushes → verdict, with Swift enforcing the rule) reaches 9/10 caught and 11/11 clean on the test set, but only 1 plausible vs 3–5 false flags on unseen books. **Not adopted as default.** Bare either/or stays dropped (12/12 false).
+- True dilemmas were all about people and allegiance; false ones were about institutions. Next candidates: restrict to choices about people, or show dilemma flags only at "everything" loudness.
+
 ## 2026-11-27: `hedged-consensus` is its own fallacy entry (research/15 addendum)
 
 - Michael: "Own entry". "every honest man agrees" is meant to define consensus from a hedging with "honest".

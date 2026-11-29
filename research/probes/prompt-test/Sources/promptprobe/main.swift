@@ -359,7 +359,11 @@ if CommandLine.arguments.contains("c6") {
     (#"\b(?:is|are) (?:a |an )?(?:[a-z]+ )?(?:cowards?|knaves?|rogues?|fools?|villains?|liars?|hypocrites?|traitors?|impostors?)\b"#, true, ["ad-hominem"], "epithet"),
   ]
   // cues2 (research/15): drop bare "either … or" — it describes alternatives far more often than it forces a choice (Mill sweep: 11 of 12 false alarms).
-  let cues = cueSpecs.filter { !(CommandLine.arguments.contains("cues2") && $0.3 == "either … or") && !(CommandLine.arguments.contains("cues3") && !["every honest man", "everyone knows", "every <Group> is", "epithet"].contains($0.3)) }.map { (try! NSRegularExpression(pattern: $0.0, options: $0.1 ? [.caseInsensitive] : []), $0.2, $0.3) }
+  // Cue sets: default = all; cues2 = no bare either-or; cues3 = people cues; cues4 = people + "must be … or" + binary (research/16); cues5 = cues4 + bare either-or.
+  let people: Set<String> = ["every honest man", "everyone knows", "every <Group> is", "epithet"]
+  let a = CommandLine.arguments
+  let allowed: Set<String>? = a.contains("cues5") ? people.union(["must be … or", "binary phrase", "either … or"]) : a.contains("cues4") ? people.union(["must be … or", "binary phrase"]) : a.contains("cues3") ? people : nil
+  let cues = cueSpecs.filter { !(a.contains("cues2") && $0.3 == "either … or") && (allowed == nil || allowed!.contains($0.3)) }.map { (try! NSRegularExpression(pattern: $0.0, options: $0.1 ? [.caseInsensitive] : []), $0.2, $0.3) }
   // Returns (clause, candidate types, cue labels) per clause; clause = the match widened to the nearest . ! ? ; : boundary (verbatim, so C1 holds by construction).
   func screen(_ p: String) -> [(String, [String], [String])] {
     let ns = p as NSString; var out: [(String, [String], [String])] = []
@@ -400,6 +404,26 @@ if CommandLine.arguments.contains("c6") {
     (uJ("These are the times that try men’s souls. The summer soldier and the sunshine patriot will, in this crisis, shrink from the service of their country.", "These are the times that try men’s souls", "appeal-to-emotion"),
      #"{"what_the_words_do":"rouses the reader; the argument comes after","verdict":"no"}"#),
   ]
+  // dj (research/16): a dedicated false-dilemma judge. Names the options, then one ordinary option they leave out (or "none"),
+  // then whether the forced choice pushes a conclusion. Swift shows the flag only if left_out != none AND pushes == yes AND verdict == yes.
+  let dj = CommandLine.arguments.contains("dj")
+  let sysD = """
+  You check one possible false dilemma in an essay paragraph. A false dilemma presents two (or a few) options as the only ones when an ordinary, obvious alternative exists, and uses that forced choice to push a conclusion or a judgment of people.
+  1. "options": the options the flagged words give (under 80 characters).
+  2. "left_out": one ordinary alternative those words rule out. Write "none" if the options really cover the cases.
+  3. "pushes": "yes" if the author uses the forced choice to push a conclusion or a judgment of people; "no" if the author is laying out cases to examine, describing possibilities, or reporting someone else's view.
+  4. "verdict": "yes" only if left_out is not "none" and pushes is "yes". Otherwise "no". If unsure, "unclear".
+  """
+  let schemaD = #"{"type":"object","additionalProperties":false,"required":["options","left_out","pushes","verdict"],"properties":{"options":{"type":"string","maxLength":80},"left_out":{"type":"string","maxLength":80},"pushes":{"enum":["yes","no"]},"verdict":{"enum":["yes","no","unclear"]}}}"#
+  func uD(_ p: String, _ ev: String) -> String { "Paragraph: \(p)\nFlagged words: \(ev)" }
+  let shotsD: [(String, String)] = [
+    (uD("Howe is mercifully inviting you to barbarous destruction, and men must be either rogues or fools that will not see it.", "men must be either rogues or fools that will not see it"),
+     #"{"options":"anyone who disagrees is a rogue or a fool","left_out":"people who honestly weigh the facts differently","pushes":"yes","verdict":"yes"}"#),
+    (uD("There are two methods of curing the mischiefs of faction: the one, by removing its causes; the other, by controlling its effects.", "There are two methods of curing the mischiefs of faction"),
+     #"{"options":"remove the causes, or control the effects","left_out":"none","pushes":"no","verdict":"no"}"#),
+    (uD("These garrisons must either be furnished by occasional detachments from the militia, or by permanent corps in the pay of the government.", "These garrisons must either be furnished by occasional detachments from the militia, or by permanent corps in the pay of the government"),
+     #"{"options":"militia detachments, or paid permanent troops","left_out":"none","pushes":"no","verdict":"no"}"#),
+  ]
   try await container.perform { context in
     let tk = context.tokenizer
     let gv = TokenizerVocabExtractor.extractForGrammar(from: tk)
@@ -407,6 +431,7 @@ if CommandLine.arguments.contains("c6") {
     let tc = Date()
     let c6 = try GrammarConstraint(tokenizer: gt, jsonSchema: schema6, fastForward: true, hostTokenizer: tk)
     let cJ = try GrammarConstraint(tokenizer: gt, jsonSchema: schemaJ, fastForward: true, hostTokenizer: tk)
+    let cD = try GrammarConstraint(tokenizer: gt, jsonSchema: schemaD, fastForward: true, hostTokenizer: tk)
     say(String(format: "\n## Call 6 — analyze (%@) · grammars %.2f s", modelID, Date().timeIntervalSince(tc)))
     func run(_ sys: String, _ shots: [(String, String)], _ user: String, _ c: GrammarConstraint, _ maxT: Int) async throws -> (String, Double) {
       var chat: [Chat.Message] = [.system(sys)]
@@ -425,15 +450,27 @@ if CommandLine.arguments.contains("c6") {
     var okRaw = 0, okFinal = 0, claimC1 = 0, claimN = 0, evC1fail = 0, times: [Double] = []
     var mustFlagHit = 0, mustFlagN = 0, mustNotClean = 0, mustNotN = 0
     let useScreen = CommandLine.arguments.contains("screen")
+    // One judge entry point for Call 6 flags and screen candidates: returns (description, verdict).
+    func judge(_ para: String, _ ev: String, _ ty: String) async throws -> (String, String) {
+      if dj && ty == "false-dilemma" {
+        let (jo, _) = try await run(sysD, shotsD, uD(para, ev), cD, 120)
+        guard let j = parse(jo) else { return ("", "INVALID") }
+        let opts = j["options"] as? String ?? "", lo = j["left_out"] as? String ?? "", pu = j["pushes"] as? String ?? "", v = j["verdict"] as? String ?? ""
+        let noneLeft = lo.lowercased().trimmingCharacters(in: .whitespaces).hasPrefix("none")
+        let final = (v == "yes" && !noneLeft && pu == "yes") ? "yes" : (v == "yes" ? "no (rule: \(noneLeft ? "left_out none" : "pushes no"))" : v)
+        return ("options: \(opts) | left out: \(lo) | pushes: \(pu) | model: \(v)", final)
+      }
+      let (jo, _) = try await run(sysJ, shotsJ, uJ(para, ev, ty), cJ, 80)
+      return (parse(jo)?["what_the_words_do"] as? String ?? "", parse(jo)?["verdict"] as? String ?? "INVALID")
+    }
     // Screen one paragraph: each cued clause, each candidate type in order, judge; first "yes" is shown (one flag per clause).
     func runScreen(_ para: String, _ log: inout String) async throws -> [String] {
       var shown: [String] = []
       for (clause, types, labels) in screen(para) {
         log += "  screen [\(labels.joined(separator: ", "))] “\(clause.prefix(110))\(clause.count > 110 ? "…" : "")”\n"
         for ty in types {
-          let (jo, _) = try await run(sysJ, shotsJ, uJ(para, clause, ty), cJ, 80)
-          let jv = parse(jo)?["verdict"] as? String ?? "INVALID"
-          log += "    \(ty): \(parse(jo)?["what_the_words_do"] as? String ?? "") → \(jv)\(jv == "yes" ? " **SHOWN**" : "")\n"
+          let (jd, jv) = try await judge(para, clause, ty)
+          log += "    \(ty): \(jd) → \(jv)\(jv == "yes" ? " **SHOWN**" : "")\n"
           if jv == "yes" { shown.append(ty); break }
         }
       }
@@ -471,9 +508,8 @@ if CommandLine.arguments.contains("c6") {
         if let (tier, th) = tiers[ty], conf < th { why = "below tier \(tier) threshold \(th)" }
         else if !fold(para).contains(fold(ev)) { why = "C1 evidence not verbatim"; evC1fail += 1 }
         else {
-          let (jo, _) = try await run(sysJ, shotsJ, uJ(para, ev, ty), cJ, 80)
-          let jv = parse(jo)?["verdict"] as? String ?? "INVALID"
-          line += "  judge: \(parse(jo)?["what_the_words_do"] as? String ?? "") → \(jv)\n"
+          let (jd, jv) = try await judge(para, ev, ty)
+          line += "  judge: \(jd) → \(jv)\n"
           if jv != "yes" { why = "judge \(jv)" }
         }
         if why.isEmpty { final.append(ty) }
@@ -498,7 +534,7 @@ if CommandLine.arguments.contains("c6") {
     say(String(format: "\n**Call 6 (%@):** acceptable raw %d/%d → after checks %d/%d · real fallacies caught %d/%d · clean passages left clean %d/%d · claim quotes verbatim %d/%d · evidence C1 fails %d · mean %.1f s",
                modelID, okRaw, cases.count, okFinal, cases.count, mustFlagHit, mustFlagN, mustNotClean, mustNotN, claimC1, claimN, evC1fail, times.reduce(0, +) / Double(times.count)))
   }
-  let p = FileManager.default.currentDirectoryPath + "/c6-\(modelID.split(separator: "/").last ?? "m")\(CommandLine.arguments.contains { $0.hasPrefix("gen=") } ? "-judge" : "")\(CommandLine.arguments.contains("screen") ? "-screen" : "")\(CommandLine.arguments.contains("judge2") ? "-judge2" : "")\(CommandLine.arguments.contains("cues2") ? "-cues2" : "")\(CommandLine.arguments.contains("cues3") ? "-cues3" : "")\(virtue ? "-virtue" : "")\(CommandLine.arguments.contains("fresh") ? "-fresh" : CommandLine.arguments.contains("all") ? "-all" : "")\(CommandLine.arguments.contains { $0.hasPrefix("sweep=") } ? "-sweep-\(Int(Date().timeIntervalSince1970))" : "").md"
+  let p = FileManager.default.currentDirectoryPath + "/c6-\(modelID.split(separator: "/").last ?? "m")\(CommandLine.arguments.contains { $0.hasPrefix("gen=") } ? "-judge" : "")\(CommandLine.arguments.contains("screen") ? "-screen" : "")\(CommandLine.arguments.contains("judge2") ? "-judge2" : "")\(CommandLine.arguments.contains("cues2") ? "-cues2" : "")\(CommandLine.arguments.contains("cues3") ? "-cues3" : "")\(CommandLine.arguments.contains("cues4") ? "-cues4" : "")\(CommandLine.arguments.contains("cues5") ? "-cues5" : "")\(CommandLine.arguments.contains("dj") ? "-dj" : "")\(virtue ? "-virtue" : "")\(CommandLine.arguments.contains("fresh") ? "-fresh" : CommandLine.arguments.contains("all") ? "-all" : "")\(CommandLine.arguments.contains { $0.hasPrefix("sweep=") } ? "-sweep-\(Int(Date().timeIntervalSince1970))" : "").md"
   try report.write(toFile: p, atomically: true, encoding: .utf8); print("wrote \(p)")
   exit(0)
 }

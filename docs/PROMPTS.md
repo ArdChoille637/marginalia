@@ -328,6 +328,12 @@ This is adapted from the Lead Analyst system prompt draft v0.1 in your debate pr
 
 **What's kept verbatim:** your tiers, thresholds, and the seven critical rules.
 
+**Dilemma judge (research/16): tested, not adopted.** A dedicated false-dilemma judge names options, then one ordinary option left out, then whether the choice pushes a conclusion. Swift requires left_out ≠ none and pushes = yes. Results:
+- test set: 9/10 caught, 11/11 clean;
+- unseen books: only 1 plausible flag against 3–5 false.
+
+Bare either/or stays dropped (12/12 false even with this judge). Next idea: limit dilemma flags to choices about people, or show them only at "everything" loudness.
+
 **Taxonomy addition (your decision, 2026-11-27):** Tier 2 now ends with `hedged-consensus`. That's the only change to your Lead Analyst text; the "every honest man" cue proposes it, and `bandwagon` keeps its plain definition. Run with it (people cues only): 7/10 caught, 11/11 clean; the unseen sweeps showed 6 flags, 3 plausible, 3 borderline, 0 false.
 
 **Cue screen (research/15): adopt the "people" cues.** A rule-cued candidate screen runs alongside Call 6. Regex cues pick the span (always verbatim): every honest/sensible man…, everyone knows…, Every \<Group\> is…, and insult words. The same judge decides on each. Tested on 25 PD paragraphs:
@@ -398,6 +404,7 @@ The PD passage on a margin card comes from **corpus retrieval by the app** (cate
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.10 | 2026-11-29 | Dilemma judge tested (research/16): 9/10 on test set but poor on unseen text; not adopted. |
 | 0.9 | 2026-11-27 | `hedged-consensus` added to Tier 2 (your decision); bandwagon definition back to plain; people cues only. |
 | 0.8 | 2026-11-27 | Call 6 cue screen (research/15): "people" cues + judge2 adopted (3/10 → 6–7/10 caught, 11/11 clean); dilemma/slope cues dropped after unseen sweeps. |
 | 0.7 | 2026-11-26 | Pair test (research/14): Gemma self-judging stays; Qwen judge worse for fallacies. Recall 1/4 is the open problem. |
