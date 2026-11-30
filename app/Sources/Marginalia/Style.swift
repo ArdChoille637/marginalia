@@ -6,6 +6,7 @@ import SwiftUI
 enum Pref {
   static let theme = "theme", font = "fontName", size = "fontSize", lineHeight = "lineHeight"
   static let column = "columnWidth", focus = "focusMode", typewriter = "typewriter", spelling = "spellingUnderlines"
+  static let loudness = "loudness", normalCount = "normalCount"
 }
 
 /// Everything the editor needs to draw itself.

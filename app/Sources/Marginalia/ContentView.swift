@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ContentView: View {
   @ObservedObject var m: AppModel
+  @ObservedObject var r: ReviewModel
   @AppStorage(Pref.theme) private var themeID = "linen"
   @AppStorage(Pref.font) private var fontName = "Georgia"
   @AppStorage(Pref.size) private var fontSize = 18.0
@@ -64,19 +65,52 @@ struct ContentView: View {
 
   private var detail: some View {
     VStack(spacing: 0) {
-      editor
+      HStack(spacing: 0) {
+        editor
+        if r.reviewing && m.selected != nil {
+          Rectangle().fill(Color(hex: theme.rule)).frame(width: 0.5)
+          MarginView(r: r, theme: theme).frame(width: 340)
+        }
+      }
+      if r.showDropped && r.reviewing { droppedPanel }
       footer
     }
     .background(Color(hex: theme.paper))
   }
 
   @ToolbarContentBuilder private var toolbarItems: some ToolbarContent {
+    ToolbarItem(placement: .principal) {
+      Picker("Mode", selection: Binding(get: { r.reviewing }, set: { $0 ? r.review() : r.backToDrafting() })) {
+        Text("Drafting").tag(false)
+        Text("Review").tag(true)
+      }
+      .pickerStyle(.segmented)
+      .frame(width: 180)
+      .disabled(m.selected == nil)
+      .help("Drafting shows no flags. Review reads your essay (⌘;).")
+    }
     ToolbarItemGroup {
       Button { m.newDocument() } label: { Label("New Document", systemImage: "square.and.pencil") }
         .help("New document (⌘N)")
       Toggle(isOn: $focus) { Label("Focus", systemImage: "text.aligncenter") }
         .help("Focus mode: dim everything except the paragraph you're in (⇧⌘F)")
     }
+  }
+
+  /// Everything the checks rejected (SPEC §2: the no-composition rule can always be audited).
+  private var droppedPanel: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 3) {
+        ForEach(Array(r.dropped.enumerated()), id: \.offset) { _, d in
+          Text(d).font(.system(size: 11)).foregroundStyle(Color(hex: theme.muted)).textSelection(.enabled)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.horizontal, 14).padding(.vertical, 8)
+    }
+    .frame(maxHeight: 130)
+    .background(Color(hex: theme.panel))
+    .overlay(alignment: .top) { Rectangle().fill(Color(hex: theme.rule)).frame(height: 0.5) }
   }
 
   // MARK: Binder
@@ -140,7 +174,12 @@ struct ContentView: View {
 
   @ViewBuilder private var editor: some View {
     if m.selected != nil {
-      EditorView(text: m.loadedText, loadToken: m.loadToken, style: style) { m.textChanged($0) }
+      EditorView(text: m.loadedText, loadToken: m.loadToken, style: style,
+                 highlights: r.reviewing ? r.placed.map(\.range) : [],
+                 selectedHighlight: r.reviewing ? r.selectedRange : nil,
+                 revealToken: r.revealToken,
+                 onChange: { m.textChanged($0) },
+                 onCaret: { r.caretMoved(to: $0) })
     } else {
       VStack(spacing: 10) {
         Text(m.hasFolder ? "Choose a document on the left, or make a new one." : "Open a folder to start writing.")
@@ -152,10 +191,21 @@ struct ContentView: View {
   }
 
   private var footer: some View {
-    HStack {
-      Text(m.status).lineLimit(1)
+    HStack(spacing: 10) {
+      if r.busy { ProgressView().controlSize(.small) }
+      Text(r.reviewing ? r.status : m.status).lineLimit(1)
       Spacer()
-      Text("Drafting").help("Review mode arrives in slice 2.")
+      if r.reviewing {
+        if !r.dropped.isEmpty {
+          Button(r.showDropped ? "Hide what the checks dropped" : "What the checks dropped (\(r.dropped.count))") { r.showDropped.toggle() }
+            .buttonStyle(.plain)
+        }
+        Picker("Loudness", selection: Binding(get: { r.loudness }, set: { r.loudness = $0 })) {
+          ForEach(Loudness.allCases) { Text($0.label).tag($0) }
+        }
+        .pickerStyle(.menu).fixedSize()
+        .help("Quiet: top 3 flags. Normal: top N (Settings). Everything: all of them.")
+      }
     }
     .font(.system(size: 11))
     .foregroundStyle(Color(hex: theme.muted))

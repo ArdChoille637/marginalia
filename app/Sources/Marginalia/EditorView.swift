@@ -8,7 +8,12 @@ struct EditorView: NSViewRepresentable {
   let text: String
   let loadToken: UUID
   let style: EditorStyle
+  /// Review: your flagged words, the selected one, and a token that asks to scroll to it.
+  var highlights: [NSRange] = []
+  var selectedHighlight: NSRange? = nil
+  var revealToken = 0
   let onChange: (String) -> Void
+  var onCaret: (Int) -> Void = { _ in }
 
   func makeCoordinator() -> Coordinator { Coordinator(onChange: onChange) }
 
@@ -55,7 +60,9 @@ struct EditorView: NSViewRepresentable {
     guard let tv = sv.documentView as? PageTextView else { return }
     let c = context.coordinator
     c.onChange = onChange
+    c.onCaret = onCaret
     let styleChanged = c.style != style
+    let loaded = c.loadToken != loadToken
     c.style = style
     if c.loadToken != loadToken {
       c.loadToken = loadToken
@@ -70,11 +77,24 @@ struct EditorView: NSViewRepresentable {
       c.lastFocus = nil
       c.applyStyle(tv, scrollView: sv)
     }
+    c.setHighlights(tv, highlights, selected: selectedHighlight, force: styleChanged || loaded)   // a reload or restyle wipes attributes
+    if c.revealToken != revealToken {
+      c.revealToken = revealToken
+      if let r = selectedHighlight, NSMaxRange(r) <= (tv.string as NSString).length {
+        tv.scrollRangeToVisible(r)
+        tv.setSelectedRange(NSRange(location: r.location, length: 0))
+        tv.showFindIndicator(for: r)
+      }
+    }
   }
 
   @MainActor final class Coordinator: NSObject, NSTextViewDelegate {
     var onChange: (String) -> Void
+    var onCaret: (Int) -> Void = { _ in }
     var loadToken: UUID?
+    var revealToken = 0
+    private var shownHighlights: [NSRange] = []
+    private var shownSelected: NSRange?
     var style: EditorStyle?
     weak var textView: PageTextView?
     var lastFocus: NSRange?
@@ -125,6 +145,29 @@ struct EditorView: NSViewRepresentable {
       return [.font: s.font, .foregroundColor: NSColor(hex: s.theme.ink), .paragraphStyle: p]
     }
 
+    /// Review highlights: a soft wash behind your flagged words; the selected card's words get a stronger wash
+    /// plus an underline in the mark colour. The selected one is drawn last, so an overlapping flag
+    /// (e.g. a phrase-rule flag on nearly the same words) can't paint over it.
+    func setHighlights(_ tv: NSTextView, _ ranges: [NSRange], selected: NSRange?, force: Bool) {
+      guard let style, let ts = tv.textStorage else { return }
+      if !force && ranges == shownHighlights && selected == shownSelected { return }
+      let len = ts.length
+      let all = NSRange(location: 0, length: len)
+      ts.beginEditing()
+      ts.removeAttribute(.backgroundColor, range: all)
+      ts.removeAttribute(.underlineStyle, range: all)
+      ts.removeAttribute(.underlineColor, range: all)
+      let soft = NSColor(hex: style.theme.markSoft), mark = NSColor(hex: style.theme.mark)
+      for r in ranges where NSMaxRange(r) <= len { ts.addAttribute(.backgroundColor, value: soft, range: r) }
+      if let s = selected, NSMaxRange(s) <= len {
+        ts.addAttribute(.backgroundColor, value: mark.withAlphaComponent(0.4), range: s)
+        ts.addAttribute(.underlineStyle, value: NSUnderlineStyle.thick.rawValue, range: s)
+        ts.addAttribute(.underlineColor, value: mark, range: s)
+      }
+      ts.endEditing()
+      shownHighlights = ranges; shownSelected = selected
+    }
+
     /// Focus mode: dim everything except the paragraph you're in.
     func updateFocus(_ tv: NSTextView) {
       guard let style, let ts = tv.textStorage else { return }
@@ -168,6 +211,8 @@ struct EditorView: NSViewRepresentable {
     func textViewDidChangeSelection(_ n: Notification) {
       guard let tv = n.object as? NSTextView else { return }
       updateFocus(tv)
+      let loc = tv.selectedRange().location
+      DispatchQueue.main.async { [weak self] in self?.onCaret(loc) }   // never publish during a view update
       if style?.typewriter == true { centerCaret(tv) }
     }
   }

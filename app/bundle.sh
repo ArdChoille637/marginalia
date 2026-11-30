@@ -7,6 +7,11 @@ BIN=$SCRATCH/release
 APP=/Volumes/ExtSSD/Claude/marginalia-build/Marginalia.app
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/Marginalia" "$APP/Contents/MacOS/"
+# MLX GPU shaders (prebuilt). Kept under Resources (MLX looks in ../Resources/mlx-swift_Cmlx.bundle/...):
+# a .metallib in Contents/MacOS counts as unsigned code and breaks signing.
+MB="$APP/Contents/Resources/mlx-swift_Cmlx.bundle/Contents/Resources"; mkdir -p "$MB"
+cp /Volumes/ExtSSD/Claude/marginalia-build/mlx.metallib "$MB/default.metallib"
+for b in "$BIN"/*.bundle(N); do cp -R "$b" "$APP/Contents/Resources/"; done   # SwiftPM resources (Bundle.module checks Contents/Resources first; nothing in the bundle root, or signing fails)
 cat > "$APP/Contents/Info.plist" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -23,5 +28,11 @@ cat > "$APP/Contents/Info.plist" <<PL
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PL
-codesign --force --sign - "$APP" 2>/dev/null || true
+# Stable local identity (login keychain), so macOS privacy grants (ExtSSD access) survive rebuilds.
+# Falls back to ad-hoc if the certificate is missing.
+if security find-certificate -c "Marginalia Local Signing" >/dev/null 2>&1; then
+  codesign --force --sign "Marginalia Local Signing" "$APP"
+else
+  echo "warning: Marginalia Local Signing not found; ad-hoc signing" >&2; codesign --force --sign - "$APP"
+fi
 echo "built $APP"

@@ -2,7 +2,7 @@ import AppKit
 import MarginaliaKit
 import SwiftUI
 
-/// Folder, binder, current document, autosave. Slice 1: no AI.
+/// Folder, binder, current document, autosave, and the folder's database (`.marginalia/app.sqlite`).
 @MainActor final class AppModel: ObservableObject {
   @Published private(set) var workspace: Workspace?
   @Published private(set) var files: [DocFile] = []
@@ -24,6 +24,15 @@ import SwiftUI
   private var saveTask: Task<Void, Never>?
   private let defaults = UserDefaults.standard
   private var watcher: FolderWatcher?
+  private var savedWords = 0
+  /// The folder's database. nil if it couldn't be opened (the app still works as a plain editor).
+  private(set) var db: AppDatabase?
+  /// Review listens to these.
+  var onTextChange: ((String) -> Void)?
+  var onDocumentChange: (() -> Void)?
+
+  /// The document as it is now, including unsaved typing.
+  var text: String { currentText }
 
   var hasFolder: Bool { workspace != nil }
   var folderName: String { workspace?.root.lastPathComponent ?? "" }
@@ -50,6 +59,7 @@ import SwiftUI
     saveNow()
     let ws = Workspace(root: folder)
     workspace = ws
+    do { db = try AppDatabase(url: try ws.dataFolder().appendingPathComponent("app.sqlite")) } catch { db = nil; show(error) }
     watcher = FolderWatcher(url: ws.root) { [weak self] paths in
       MainActor.assumeIsolated { self?.folderChanged(paths) }
     }
@@ -74,13 +84,15 @@ import SwiftUI
     guard f != selected || f == nil else { return }
     saveNow()
     guard let f, let ws = workspace else {
-      selected = nil; currentText = ""; loadedText = ""; loadToken = UUID(); return
+      selected = nil; currentText = ""; loadedText = ""; loadToken = UUID(); onDocumentChange?(); return
     }
     do {
       let (text, date) = try ws.read(f)
       selected = f
       currentText = text; loadedText = text; diskDate = date; dirty = false
+      savedWords = Self.words(text)
       loadToken = UUID()
+      onDocumentChange?()
       defaults.set(f.relativePath, forKey: "lastFile")
       status = ""
     } catch { show(error) }
@@ -90,6 +102,7 @@ import SwiftUI
   func textChanged(_ text: String) {
     currentText = text
     dirty = true
+    onTextChange?(text)
     saveTask?.cancel()
     saveTask = Task { [weak self] in
       try? await Task.sleep(for: .seconds(1))
@@ -107,6 +120,9 @@ import SwiftUI
       }
       diskDate = try ws.write(currentText, to: f)
       dirty = false
+      let w = Self.words(currentText)
+      if w != savedWords { db?.metric("words", value: Double(w - savedWords), doc: f.relativePath) }   // SPEC §3.5, never shown
+      savedWords = w
       if !files.contains(f) { reloadList() }
     } catch { show(error) }
   }
@@ -127,6 +143,7 @@ import SwiftUI
     if f == selected { saveNow() }
     do {
       let new = try ws.rename(f, to: title)
+      db?.renameDoc(from: f.relativePath, to: new.relativePath)
       let wasSelected = f == selected
       reloadList()
       if wasSelected {
@@ -152,6 +169,8 @@ import SwiftUI
       let (text, date) = try ws.read(f)
       if text != currentText {
         currentText = text; loadedText = text; loadToken = UUID()
+        savedWords = Self.words(text)
+        onTextChange?(text)
         status = "Reloaded \(f.title): it changed outside Marginalia."
       }
       diskDate = date
@@ -180,6 +199,8 @@ import SwiftUI
     newName = f.title
     renaming = f
   }
+
+  static func words(_ s: String) -> Int { s.split(whereSeparator: { $0.isWhitespace }).count }
 
   private func show(_ error: Error) {
     errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription

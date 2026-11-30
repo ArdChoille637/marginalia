@@ -1,4 +1,5 @@
 import AppKit
+import MarginaliaEngine
 import MarginaliaKit
 import SwiftUI
 
@@ -43,17 +44,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 @main struct MarginaliaApp: App {
   @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-  @StateObject private var m = AppModel()
+  @StateObject private var m: AppModel
+  @StateObject private var r: ReviewModel
   @AppStorage(Pref.theme) private var themeID = "linen"
   @AppStorage(Pref.size) private var fontSize = 18.0
   @AppStorage(Pref.focus) private var focus = false
   @AppStorage(Pref.typewriter) private var typewriter = false
 
-  init() { NSApplication.shared.setActivationPolicy(.regular) }
+  init() {
+    // Before anything else reads the environment: the reader model is on ExtSSD, and is never downloaded.
+    setenv("HF_HUB_CACHE", GemmaEssayModel.hubCache, 1)
+    setenv("HF_HUB_OFFLINE", "1", 1)
+    NSApplication.shared.setActivationPolicy(.regular)
+    let model = AppModel()
+    _m = StateObject(wrappedValue: model)
+    _r = StateObject(wrappedValue: ReviewModel(app: model))
+  }
 
   var body: some Scene {
     Window("Marginalia", id: "main") {
-      ContentView(m: m)
+      ContentView(m: m, r: r)
         .frame(minWidth: 760, minHeight: 480)
         .onAppear { delegate.model = m }
     }
@@ -73,6 +83,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           .keyboardShortcut("r", modifiers: [.command, .option])
           .disabled(m.selected == nil)
       }
+      CommandMenu("Review") {
+        Button("Review Now") { r.review() }
+          .keyboardShortcut(";", modifiers: .command)
+          .disabled(m.selected == nil || r.busy)
+        Button("Back to Drafting") { r.backToDrafting() }
+          .keyboardShortcut("d", modifiers: [.command, .shift])
+          .disabled(!r.reviewing)
+        Divider()
+        Picker("Loudness", selection: Binding(get: { r.loudness }, set: { r.loudness = $0 })) {
+          ForEach(Loudness.allCases) { Text($0.label).tag($0) }
+        }
+        Button(r.showDropped ? "Hide What the Checks Dropped" : "Show What the Checks Dropped") { r.showDropped.toggle() }
+          .disabled(!r.reviewing)
+      }
       CommandMenu("Format") {
         Button("Bigger Text") { fontSize = min(40, fontSize + 1) }.keyboardShortcut("+")
         Button("Smaller Text") { fontSize = max(11, fontSize - 1) }.keyboardShortcut("-")
@@ -88,6 +112,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       }
     }
 
-    Settings { SettingsView() }
+    Settings { SettingsView(m: m, r: r) }
   }
 }

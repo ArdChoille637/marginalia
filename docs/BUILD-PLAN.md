@@ -26,7 +26,7 @@ Each slice ends the same way: I run the app, drive it through a test like the de
 | # | Slice | What you can do at the end |
 |---|---|---|
 | **1** | **Writing shell** ✅ | Open a folder of Markdown files (works with Obsidian). Binder of files on the left, a calm editor in the middle, autosave. Themes: Linen, Slate, Sepia, High contrast, plus font, size, line height and column width. Focus mode. Apple's Writing Tools switched off inside the editor. **No AI yet** |
-| **2** | **Essay Review** | Drafting / Review toggle and ⌘; just like the demo, on your real files. Margin dots and cards. Loudness: quiet / normal / everything. "What the checks dropped" is saved to `app.sqlite`. Every count goes into the metrics table, never on screen |
+| **2** | **Essay Review** ✅ | Drafting / Review toggle and ⌘; just like the demo, on your real files. Margin dots and cards. Loudness: quiet / normal / everything. "What the checks dropped" is saved to `app.sqlite`. Every count goes into the metrics table, never on screen |
 | **3** | **Claim inventory** | A panel listing your claims as your exact sentences, with type, stance and support. Coverage notes ("no counterargument found"). Click a claim to jump to it |
 | **4** | **Contradiction finder** | Select a claim and see where your own documents conflict with it. **Untested so far**, so it gets a probe test first, the same way Call 6 did, and only ships if it passes |
 
@@ -66,20 +66,56 @@ Code: [app/](../app) (`MarginaliaKit` + `Marginalia` + `marginalia-selftest`). A
 - The binder highlight follows your macOS accent colour (yours is orange). Say if you'd rather have the app's calmer colour.
 - Rename and Show in Finder are in the File menu (⇧⌘R, ⌥⌘R) as well as the right-click menu.
 
+## Slice 2: done 2026-11-29
+Code: new `MarginaliaEngine` (Gemma 4 E4B on MLX, offline, from ExtSSD), plus `Essay`, `EssayPipeline`, `EssayPrompts` and `AppDatabase` in `MarginaliaKit`, and `ReviewModel` and `MarginView` in the app. Also `marginalia-check <file.md>`, a headless runner that prints the same flags without opening the window.
+
+**What Review does:**
+- It uses the same pipeline the probes tested, `c6 screen judge2 virtue cues3`. The prompts are copied word for word from the demo.
+- Each paragraph's result is cached by a hash of the pipeline version, your thesis and the paragraph. Re-reviewing only reads what changed.
+- Flags are pinned to your quoted words. Change the words and the flag goes away.
+- The thesis comes from `thesis:` in front matter, or you type it in the margin.
+- Dismissals apply to one document. "Never flag this kind" applies everywhere, and Settings → Review undoes it.
+- Everything is saved in `.marginalia/app.sqlite` inside your writing folder: thesis, cache, rejections, dismissals, mutes and metrics. Settings → Data exports the metrics as CSV or deletes them.
+
+**Self-test:** 66/66 pass. It adds Markdown paragraph splitting, quote anchoring, the phrase-rule screen, the pipeline rules (run against a stand-in model) and the database.
+
+**Headless check** (`marginalia-check` on the Paine sample): the same 5 flags as the demo. One analysis flag was dropped by the second check, with its reason logged.
+
+**Driven test** (real window, opened from Finder, background control):
+
+| Feature | Result |
+|---|---|
+| Review Now: model loads (~10 s), 4 paragraphs read, 5 cards | pass, 42–46 s in total |
+| Re-review with nothing changed | pass: 0 s, "4 unchanged, not re-read" |
+| Click a card: editor scrolls to its words and marks them | pass, after a fix (an overlapping flag painted over the selected one; it now gets a stronger wash and an underline) |
+| Caret inside flagged words selects the card | pass |
+| What the checks dropped | pass (Loaded question, "second check said no", with its reason) |
+| Loudness Quiet / Everything | pass (top 3 by tier, "2 more at loudness Everything") |
+| Dismiss a card | pass; the next flag moves up |
+| Never flag … then Settings → Flag again | pass |
+| Edit the flagged words | pass: both ¶1 flags vanished at once; re-review read 1 paragraph, cached 3, 17 s |
+| New document with no thesis | pass: margin asks for one; Review Now (or Return) saves it and runs |
+| Settings → Data | pass (database path, export, delete). The CSV export itself is covered by the self-test |
+
+**Fixed along the way:**
+- **The app was never really signed.** bundle.sh hid the error. Two files were in places macOS won't sign: resource bundles in the app's root folder and `mlx.metallib` beside the binary. Both now live under `Contents/Resources`, and bundle.sh fails loudly if signing fails.
+- **Model load hung when opened from Finder.** Fixed by the signing certificate (below). The model now loads normally, not only from the shell.
+- **Theme picker in Settings was blank.** A pop-up menu can't draw the swatch rows. It now uses text, with a swatch beside it.
+
+**Known limit:** typing into the app in the background doesn't send Return or arrow keys, so those were checked with Review Now and by editing the file on disk. You'll use the real keyboard, so this only affects my tests.
+
 ## Defaults I'll use unless you say otherwise
 - **Review runs only when you ask** (⌘; or the toggle). It does not trigger on its own at the end of a paragraph yet. SPEC question 4 stays open for line editing.
 - SPEC questions 2, 3 and 5 don't come up until fiction, examples and Phase 2.
 - One window, one file open at a time (as in the SPEC).
 
-## One thing that needs your OK when we reach slice 2
+## Signing: settled 2026-11-29
+You approved option (a). **"Marginalia Local Signing"** is a self-made code-signing certificate in your login keychain, valid 10 years. bundle.sh signs every build with it. macOS now identifies the app by that certificate, not by each build, so permissions (such as ExtSSD access) carry over between rebuilds.
 
-**The ExtSSD permission prompt.** The demo test found it: every rebuild counts as a new app to macOS, so it asks again for permission to read ExtSSD, and the app waits silently until someone answers. Two fixes:
-- **(a) Recommended:** a one-time self-made signing certificate in your keychain. Rebuilds keep the same identity, so macOS asks once. It changes your keychain, so I'll ask before doing it.
-- **(b)** Your Apple developer team ID, once you have it.
-
-Until then, I launch test builds from the shell, which works.
+You allowed codesign to use the key once ("Always Allow"), and rebuilds have signed silently since. If the certificate ever goes missing, bundle.sh falls back to throwaway signing and prints a warning. When you get an Apple developer team ID, switching to it is a one-line change.
 
 ## Change log
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-29 | First plan, after your go-ahead to build |
+| 0.2 | 2026-11-29 | Slice 2 (Essay Review) done and driven; signing certificate set up |

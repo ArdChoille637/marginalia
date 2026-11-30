@@ -74,5 +74,114 @@ for t in ThemeSpec.all {
 }
 check(ThemeSpec.named("nope").id == "linen", "unknown theme falls back to Linen")
 
+
+print("Essay: Markdown paragraphs")
+let md = """
+---
+title: Test
+thesis: "Government power must be limited."
+---
+# Heading is skipped
+
+First paragraph line one
+continues on line two.
+
+> A quoted opponent: every honest man agrees.
+
+- A list item is its own paragraph.
+- Second item.
+
+```
+code is skipped
+```
+<!-- a comment
+over lines -->
+Last “paragraph” here.
+"""
+let paras = essayParagraphs(md)
+check(paras.map(\.text) == ["First paragraph line one continues on line two.", "A list item is its own paragraph.", "Second item.", "Last “paragraph” here."],
+      "skips front matter, heading, quote, code, comment; joins lines; strips list markers: \(paras.map(\.text))")
+check(paras.map(\.index) == [0, 1, 2, 3], "paragraphs numbered in order")
+let mdNS = md as NSString
+check(mdNS.substring(with: paras[0].range) == "First paragraph line one\ncontinues on line two.", "paragraph range covers its source lines")
+check(mdNS.substring(with: paras[1].range) == "A list item is its own paragraph.", "list range excludes the marker")
+check(frontMatterThesis(md) == "Government power must be limited.", "thesis read from front matter")
+check(frontMatterThesis("No front matter.") == nil, "no front matter → no thesis")
+
+print("Essay: finding your words")
+check(fold("“It’s”\u{00A0}x").utf16.count == "“It’s”\u{00A0}x".utf16.count, "fold keeps length (ranges stay valid)")
+if let r = locate("line one continues", in: md) { check(mdNS.substring(with: r) == "line one\ncontinues", "finds words across a line break") }
+else { check(false, "finds words across a line break") }
+if let r = locate("Last \"paragraph\" here", in: md) { check(mdNS.substring(with: r) == "Last “paragraph” here", "finds words despite curly vs straight quotes") }
+else { check(false, "finds words despite curly vs straight quotes") }
+check(locate("words that are not there", in: md) == nil, "changed words → no match (the flag goes)")
+let twice = "Fools agree. Middle. Fools agree."
+check(locate("Fools agree", in: twice, near: NSRange(location: 21, length: 12))?.location == 21, "prefers the match inside its own paragraph")
+
+print("Essay: people cue screen")
+let cuePara = "Every Tory is a coward; for servile fear is the foundation of Toryism. Every honest mind must rejoice. The weather is fine."
+let cues = screenClauses(cuePara)
+check(Set(cues.map(\.clause)) == ["Every Tory is a coward", "Every honest mind must rejoice"], "cue clauses are verbatim and clipped at ; and .: \(cues.map(\.clause))")
+check(cues.first { $0.clause == "Every Tory is a coward" }?.types == ["hasty-generalization", "ad-hominem"], "one clause can carry two cue types")
+check(cues.allSatisfy { cuePara.contains($0.clause) }, "every cue clause is your exact words (C1 by construction)")
+check(screenClauses("There are two methods of curing the mischiefs of faction.").isEmpty, "no cue in a plain sentence")
+
+print("Essay: pipeline rules (fake model)")
+struct FakeModel: EssayModel {
+  let c6: String
+  let verdicts: [String: String]   // flagged words → verdict
+  func analyze(thesis: String, paragraph: String) async throws -> String { c6 }
+  func judge(paragraph: String, words: String, type: String) async throws -> String {
+    #"{"what_the_words_do":"test","verdict":"\#(verdicts["\(type)|\(words)"] ?? "no")"}"#
+  }
+}
+let para = "Every Tory is a coward; and the cause is just. Men must be either rogues or fools."
+let c6 = #"{"fallacies":["#
+  + #"{"type":"ad-hominem","subtype":"abusive","confidence":0.91,"evidence":"Every Tory is a coward","explanation":"Attacks Tories."},"#
+  + #"{"type":"false-dilemma","subtype":"none","confidence":0.7,"evidence":"Men must be either rogues or fools","explanation":"Two options."},"#
+  + #"{"type":"appeal-to-emotion","subtype":"fear","confidence":0.8,"evidence":"words the author never wrote","explanation":"Invented."},"#
+  + #"{"type":"post-hoc","subtype":"none","confidence":0.65,"evidence":"the cause is just","explanation":"Judge will reject."}"#
+  + #"],"claims":[{"text":"Every Tory is a coward; and the cause is just.","type":"normative","stance":"for","strength":3,"unverified":false},"#
+  + #"{"text":"Tories are cowards.","type":"normative","stance":"for","strength":3,"unverified":false}],"logic_score":30}"#
+let fake = FakeModel(c6: c6, verdicts: ["ad-hominem|Every Tory is a coward": "yes", "hasty-generalization|Every Tory is a coward": "yes"])
+let res = try await EssayPipeline.run(model: fake, thesis: "T", paragraph: para, index: 2)
+check(res.flags.map(\.type) == ["ad-hominem", "hasty-generalization"], "kept: judged-yes analysis flag + cue flag of a new type: \(res.flags.map(\.type))")
+check(res.flags.first?.confidence == 0.91 && res.flags.last?.confidence == nil, "analysis flag keeps confidence; cue flag has none")
+check(res.flags.allSatisfy { $0.paragraph == 2 && para.contains($0.evidence) }, "every shown flag quotes your exact words")
+check(res.dropped.contains { $0.hasPrefix("False dilemma at 0.70: below the Tier 1 threshold") }, "Tier 1 below 0.8 dropped")
+check(res.dropped.contains { $0.contains("aren't in your paragraph (C1)") }, "invented evidence dropped by C1")
+check(res.dropped.contains { $0.hasPrefix("Post hoc on") && $0.contains("second check said no") }, "judge 'no' dropped")
+check(!res.dropped.contains { $0.contains("insult word") && $0.contains("Ad hominem") }, "cue type already flagged on same span is not re-judged")
+check(res.claims.count == 2 && res.claims[0].verbatim && !res.claims[1].verbatim, "claims checked for exact wording (paraphrase marked)")
+check(res.logicScore == 30, "hidden logic score kept for metrics")
+let bad = try await EssayPipeline.run(model: FakeModel(c6: "not json", verdicts: [:]), thesis: "T", paragraph: "Plain words.", index: 0)
+check(bad.flags.isEmpty && bad.dropped == ["the analysis returned invalid JSON"], "invalid model output → nothing shown, reason logged")
+let unknown = try await EssayPipeline.run(model: FakeModel(c6: #"{"fallacies":[{"type":"made-up","subtype":"none","confidence":0.99,"evidence":"Plain","explanation":"x x x x x x"}],"claims":[],"logic_score":50}"#, verdicts: [:]), thesis: "T", paragraph: "Plain words.", index: 0)
+check(unknown.flags.isEmpty && unknown.dropped.first?.contains("(C3)") == true, "unknown fallacy name dropped (C3)")
+
+print("Database")
+let dbURL = tmp.appendingPathComponent("test.sqlite")
+let db = try AppDatabase(url: dbURL)
+db.setThesis("  Power must be limited.  ", doc: "a.md")
+check(db.thesis(doc: "a.md") == "Power must be limited.", "thesis saved, trimmed")
+let k1 = AppDatabase.cacheKey(thesis: "T", paragraph: para), k2 = AppDatabase.cacheKey(thesis: "T2", paragraph: para)
+check(k1 != k2 && k1 == AppDatabase.cacheKey(thesis: "T", paragraph: para), "cache key changes with thesis, stable otherwise")
+db.store(res, key: k1, doc: "a.md")
+check(db.cached(k1) == res && db.cached(k2) == nil, "review result round-trips through the cache")
+db.dismiss("ad-hominem|Every Tory is a coward", doc: "a.md")
+check(db.dismissed(doc: "a.md") == ["ad-hominem|Every Tory is a coward"] && db.dismissed(doc: "b.md").isEmpty, "dismissals are per document")
+db.mute("bandwagon"); db.mute("post-hoc"); db.unmute("post-hoc")
+check(db.muted() == ["bandwagon"], "mute / unmute")
+db.logRejections(res.dropped, doc: "a.md", paragraph: para)
+check(db.rejectionCount() == res.dropped.count, "every rejection logged")
+db.metric("words", value: 12, doc: "a.md"); db.metric("flag_shown", value: 0.9, doc: "a.md", detail: "ad-hominem|T1|analysis, \"quoted\"")
+check(db.metricCount("words") == 1, "metric recorded")
+let csv = db.metricsCSV()
+check(csv.hasPrefix("time,document,name,value,detail\n") && csv.contains("\"ad-hominem|T1|analysis, \"\"quoted\"\"\""), "CSV export escapes commas and quotes")
+db.renameDoc(from: "a.md", to: "b.md")
+check(db.thesis(doc: "b.md") == "Power must be limited." && db.dismissed(doc: "b.md").count == 1 && db.thesis(doc: "a.md") == nil, "rename keeps thesis and dismissals with the file")
+db.wipeMetrics()
+check(db.metricCount("words") == 0 && db.thesis(doc: "b.md") != nil, "wipe metrics leaves everything else")
+
 print(failures == 0 ? "\nALL PASS" : "\n\(failures) FAILED")
 exit(failures == 0 ? 0 : 1)

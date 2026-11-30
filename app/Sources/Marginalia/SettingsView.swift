@@ -1,8 +1,24 @@
+import AppKit
+import UniformTypeIdentifiers
 import MarginaliaKit
 import SwiftUI
 
-/// Settings → Appearance. Everything customisable, calm defaults (SPEC §4).
+/// Settings: Appearance (SPEC §4), Review (loudness, muted kinds), Data (metrics, SPEC §3.5).
 struct SettingsView: View {
+  @ObservedObject var m: AppModel
+  @ObservedObject var r: ReviewModel
+
+  var body: some View {
+    TabView {
+      AppearanceSettings().tabItem { Label("Appearance", systemImage: "textformat") }
+      ReviewSettings(r: r).tabItem { Label("Review", systemImage: "text.magnifyingglass") }
+      DataSettings(m: m).tabItem { Label("Data", systemImage: "externaldrive") }
+    }
+    .frame(width: 500)
+  }
+}
+
+struct AppearanceSettings: View {
   @AppStorage(Pref.theme) private var themeID = "linen"
   @AppStorage(Pref.font) private var fontName = "Georgia"
   @AppStorage(Pref.size) private var fontSize = 18.0
@@ -14,15 +30,18 @@ struct SettingsView: View {
 
   var body: some View {
     Form {
-      Picker("Theme", selection: $themeID) {
-        ForEach(ThemeSpec.all) { t in
-          HStack {
-            RoundedRectangle(cornerRadius: 3).fill(Color(hex: t.paper))
-              .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color(hex: t.rule)))
-              .overlay(Text("Aa").font(.system(size: 9, design: .serif)).foregroundStyle(Color(hex: t.ink)))
-              .frame(width: 26, height: 16)
-            Text(t.label)
-          }.tag(t.id)
+      // Plain text rows: a pop-up menu can't draw shapes, so swatch rows showed up blank. The preview sits beside it.
+      LabeledContent("Theme") {
+        HStack(spacing: 8) {
+          let t = ThemeSpec.named(themeID)
+          RoundedRectangle(cornerRadius: 3).fill(Color(hex: t.paper))
+            .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color(hex: t.rule)))
+            .overlay(Text("Aa").font(.system(size: 9, design: .serif)).foregroundStyle(Color(hex: t.ink)))
+            .frame(width: 26, height: 16)
+          Picker("Theme", selection: $themeID) {
+            ForEach(ThemeSpec.all) { Text($0.label).tag($0.id) }
+          }
+          .labelsHidden().fixedSize()
         }
       }
       Picker("Font", selection: $fontName) {
@@ -55,7 +74,77 @@ struct SettingsView: View {
       }
     }
     .formStyle(.grouped)
-    .frame(width: 460)
     .padding(.vertical, 8)
+  }
+}
+
+struct ReviewSettings: View {
+  @ObservedObject var r: ReviewModel
+  @AppStorage(Pref.normalCount) private var normalCount = 8
+
+  var body: some View {
+    Form {
+      Picker("Loudness", selection: Binding(get: { r.loudness }, set: { r.loudness = $0 })) {
+        ForEach(Loudness.allCases) { Text($0.label).tag($0) }
+      }
+      Stepper("Normal shows up to \(normalCount) flags per document", value: $normalCount, in: 1...30)
+        .onChange(of: normalCount) { _, _ in r.settingsChanged() }
+      Section("Never flagged") {
+        if r.mutedTypes.isEmpty {
+          Text("Nothing muted. On any card, “Never flag …” adds that kind here.").foregroundStyle(.secondary)
+        } else {
+          ForEach(r.mutedTypes.sorted(), id: \.self) { t in
+            HStack {
+              Text(EssayTables.display[t] ?? t)
+              Spacer()
+              Button("Flag again") { r.unmute(t) }
+            }
+          }
+        }
+      }
+    }
+    .formStyle(.grouped)
+    .padding(.vertical, 8)
+  }
+}
+
+struct DataSettings: View {
+  @ObservedObject var m: AppModel
+
+  var body: some View {
+    Form {
+      Section {
+        Text("Marginalia keeps your thesis, cached reviews, what the checks dropped, dismissals and metrics in a hidden .marginalia folder inside your writing folder. Nothing leaves this Mac. Metrics are never shown while you write; they're for the monthly recap later (Phase 2).")
+          .font(.callout).foregroundStyle(.secondary)
+      }
+      if let db = m.db {
+        LabeledContent("Database") { Text(db.url.path).font(.caption).textSelection(.enabled).lineLimit(2) }
+        HStack {
+          Button("Export Metrics as CSV…") { export(db) }
+          Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([db.url]) }
+        }
+        Button("Delete All Metrics…", role: .destructive) { confirmWipe(db) }
+      } else {
+        Text("Open a folder first.").foregroundStyle(.secondary)
+      }
+    }
+    .formStyle(.grouped)
+    .padding(.vertical, 8)
+  }
+
+  private func export(_ db: AppDatabase) {
+    let p = NSSavePanel()
+    p.nameFieldStringValue = "marginalia-metrics.csv"
+    p.allowedContentTypes = [.commaSeparatedText]
+    if p.runModal() == .OK, let url = p.url { try? db.metricsCSV().write(to: url, atomically: true, encoding: .utf8) }
+  }
+
+  private func confirmWipe(_ db: AppDatabase) {
+    let a = NSAlert()
+    a.messageText = "Delete all metrics?"
+    a.informativeText = "This removes every recorded metric for this folder. It can't be undone. Your writing, thesis and review cache stay."
+    a.addButton(withTitle: "Delete Metrics")
+    a.addButton(withTitle: "Cancel")
+    if a.runModal() == .alertFirstButtonReturn { db.wipeMetrics() }
   }
 }
