@@ -115,3 +115,61 @@ M6 (bge alone) at 50% coverage: 33% same topic, 20% unrelated. The shared-noun g
 - **(c1) Ship it anyway, labelled as "may be related".** This means accepting a miss against the bar, which is your call, not mine.
 - **(c2) Try `mlx-community/Qwen3-Embedding-0.6B-4bit-DWQ`.** It's a stronger, newer embedding model: about 350 MB more download, same probe, same bar.
 - **(a) Stop at slice 3.**
+
+---
+
+## Round 3: Qwen3-Embedding 0.6B (2026-11-29)
+
+**Your go-ahead:** "Try Qwen3 (350 MB)."
+
+**Download:** `mlx-community/Qwen3-Embedding-0.6B-4bit-DWQ`, 333 MB into the ExtSSD model cache. It's already supported by `MLXEmbedders` (the same library, no new code dependency) and runs offline. It loads in 6 s.
+
+**Setup:**
+- It uses last-token pooling, with the padding mask passed so the right token is picked.
+- The tokenizer adds `<|endoftext|>` itself.
+- Both sentences get the same instruction ("Find sentences by the same author that discuss the same topic").
+- Same pool, same 30 seeds, two new methods:
+  - **M8:** Qwen3;
+  - **M9:** Qwen3 plus the shared-noun gate.
+
+Earlier labels were carried over by sentence text (116 pairs). I labelled the 27 new pairs without seeing scores or methods, but again knowing they came from Qwen3. Files: [topic-labels-qwen.txt](probes/contradiction/topic-labels-qwen.txt), [topic-scored-qwen.tsv](probes/contradiction/topic-scored-qwen.tsv).
+
+| Method | S | L | U |
+|---|---|---|---|
+| M7 bge-small + shared noun (round 2) | 54% | 21% | 25% |
+| **M8 Qwen3** | **53%** | 37% | **10%** |
+| M9 Qwen3 + shared noun | 42% | 43% | 14% |
+
+The noun gate *hurts* Qwen3, so M8 is the one to judge.
+
+**With a cutoff (M8):**
+
+| Shown for | S | U |
+|---|---|---|
+| 20% of seeds | 83% | 0% |
+| 30% of seeds | 77% | 0% |
+| 40% of seeds | 66% | 0% |
+| **50% of seeds (bar)** | **60%** | **0%** |
+| 70% of seeds | 57% | 4% |
+
+**Test pairs (recall@3):**
+- **M8: 63/68 (93%). Passes the 90% bar,** the first method to do so.
+- M9: 58/68.
+
+**Verdict: passes two of the three tests, misses the third.**
+
+| Test | Bar | M8 at half coverage | Result |
+|---|---|---|---|
+| Unrelated | ≤ 10% | **0%** | pass |
+| Test pairs in top 3 | ≥ 90% | **93%** | pass |
+| Same topic | ≥ 70% | **60%** | miss |
+
+- **What changed:** whatever isn't "same topic" is now "loosely related" (same theme, a different point), not unrelated. At half coverage, none of the 15 shown were unrelated.
+- **What the reader would see:** about 3 in 5 suggestions are on the same topic. The rest share a theme but make a different point, for example the 1776 campaign against a different 1776 event, or the Book of Job for a different reason.
+- **Small samples:** these figures rest on 15 pairs, so the uncertainty is about ±12 points.
+- **Trade-off at 40% coverage:** 66% same topic, 0% unrelated.
+
+**Options:**
+- **(d1) Build it with Qwen3, no noun gate, cutoff about 0.62, labelled "You also wrote about this (may be loosely related)".** It never shows a verdict. This misses the 70% same-topic bar, and the bar is yours to relax. The cost is 333 MB on disk and a 6 s load the first time the view is opened.
+- **(d2) Same, with a stricter cutoff (about 0.67):** about 77% same topic and 0% unrelated. It meets the bar except for coverage (shows something for 30% of claims, not 50%).
+- **(a) Stop at slice 3.**

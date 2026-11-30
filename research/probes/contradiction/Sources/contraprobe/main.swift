@@ -294,8 +294,9 @@ case "topic":
   let cenC = centered(rawC), cenS = centered(rawS)
   let tfidf = TfIdf(terms)
   struct Method { let name: String; let score: (Int, Int) -> Float; let gate: Bool }
-  let useBGE = args.contains("bge")
-  let bge = useBGE ? try await BGE.load() : nil
+  let useQ = args.contains("qwen"), useBGE = args.contains("bge") || useQ
+  let tag = useQ ? "qwen" : "bge", ename = useQ ? "qwen3-embedding" : "bge-small", mA = useQ ? "M8" : "M6", mB = useQ ? "M9" : "M7"
+  let bge = useBGE ? try await BGE.load(qwen: useQ) : nil
   let vB = useBGE ? try await bge!.embed(pool.map(\.text)) : []
   var methods: [Method] = [
     Method(name: "M1 contextual raw", score: { cos(rawC[$0], rawC[$1]) }, gate: false),
@@ -305,8 +306,8 @@ case "topic":
     Method(name: "M5 lexical tf-idf (nouns, verbs, adjectives)", score: { tfidf.cos($0, $1) }, gate: false),
   ]
   if useBGE {
-    methods += [Method(name: "M6 bge-small", score: { cos(vB[$0], vB[$1]) }, gate: false),
-                Method(name: "M7 bge-small + shared noun", score: { cos(vB[$0], vB[$1]) }, gate: true)]
+    methods += [Method(name: "\(mA) \(ename)", score: { cos(vB[$0], vB[$1]) }, gate: false),
+                Method(name: "\(mB) \(ename) + shared noun", score: { cos(vB[$0], vB[$1]) }, gate: true)]
   }
   func sharesNoun(_ i: Int, _ j: Int) -> Bool { !terms[i].nouns.isDisjoint(with: terms[j].nouns) }
   var blind: [String: (a: Int, b: Int)] = [:]          // pair key -> sentences
@@ -329,8 +330,8 @@ case "topic":
     let (a, b) = blind[pk]!
     bl += "\(id)\t\t\(pool[a].text)\t\(pool[b].text)\n"
   }
-  write(useBGE ? "topic-blind-bge.tsv" : "topic-blind.tsv", bl)
-  write(useBGE ? "topic-key-bge.tsv" : "topic-key.tsv", "method\tseed\tid\tscore\n" + key.map { "\($0.method)\t\($0.seed)\t\(ids[$0.pair] ?? "-")\t\(String(format: "%.3f", $0.score))" }.joined(separator: "\n") + "\n")
+  write(useBGE ? "topic-blind-\(tag).tsv" : "topic-blind.tsv", bl)
+  write(useBGE ? "topic-key-\(tag).tsv" : "topic-key.tsv", "method\tseed\tid\tscore\n" + key.map { "\($0.method)\t\($0.seed)\t\(ids[$0.pair] ?? "-")\t\(String(format: "%.3f", $0.score))" }.joined(separator: "\n") + "\n")
   say("\(seeds) seeds × \(methods.count) methods → \(blind.count) distinct pairs to label")
 
   // Sanity: every gold pair is same-topic. Partner rank among gold + 300 Mill decoys, centered vectors.
@@ -345,7 +346,7 @@ case "topic":
   var gscore: [(String, (Int, Int) -> Float, Bool)] = [
     ("M2 contextual centered", { cos(gc[$0], gc[$1]) }, false), ("M3 contextual centered + shared noun", { cos(gc[$0], gc[$1]) }, true),
     ("M4 sentence centered + shared noun", { cos(gs[$0], gs[$1]) }, true), ("M5 lexical tf-idf", { gtf.cos($0, $1) }, false)]
-  if useBGE { gscore += [("M6 bge-small", { cos(gB[$0], gB[$1]) }, false), ("M7 bge-small + shared noun", { cos(gB[$0], gB[$1]) }, true)] }
+  if useBGE { gscore += [("\(mA) \(ename)", { cos(gB[$0], gB[$1]) }, false), ("\(mB) \(ename) + shared noun", { cos(gB[$0], gB[$1]) }, true)] }
   for (name, f, gate) in gscore {
     var hit = 0, tot = 0
     for p in gold {
@@ -431,14 +432,24 @@ struct TfIdf {
 
 final class BGE: @unchecked Sendable {
   let c: EmbedderModelContainer
+  /// Qwen3-Embedding: last-token pooling, needs <|endoftext|> at the end and the same instruction on both sides (symmetric task).
+  var prefix = "", eos: Int? = nil
   init(_ c: EmbedderModelContainer) { self.c = c }
   /// Downloads once into HF_HUB_CACHE (ExtSSD), then loads from there.
-  static func load() async throws -> BGE {
+  static func load(qwen: Bool = false) async throws -> BGE {
     let t0 = Date()
     let c = try await EmbedderModelFactory.shared.loadContainer(from: #hubDownloader(), using: #huggingFaceTokenizerLoader(),
-                                                                configuration: EmbedderRegistry.bge_small)
-    say(String(format: "bge-small loaded in %.1f s", Date().timeIntervalSince(t0)))
-    return BGE(c)
+                                                                configuration: qwen ? EmbedderRegistry.qwen3_embedding : EmbedderRegistry.bge_small)
+    say(String(format: "%@ loaded in %.1f s", qwen ? "qwen3-embedding" : "bge-small", Date().timeIntervalSince(t0)))
+    let e = BGE(c)
+    if qwen {
+      e.prefix = "Instruct: Find sentences by the same author that discuss the same topic\nQuery: "
+      e.eos = await c.perform { ctx in ctx.tokenizer.convertTokenToId("<|endoftext|>") }
+      let probe = await c.perform { ctx in ctx.tokenizer.encode(text: "hello", addSpecialTokens: true) }
+      say("qwen eos id \(e.eos.map(String.init) ?? "nil"), tokenizer adds it itself: \(probe.last == e.eos)")
+      if probe.last == e.eos { e.eos = nil }
+    }
+    return e
   }
   /// Normalized CLS-pooled sentence vectors (the model's own pooling config), in batches of 64, max 128 tokens.
   func embed(_ texts: [String]) async throws -> [[Float]] {
@@ -447,11 +458,15 @@ final class BGE: @unchecked Sendable {
     while i < texts.count {
       let batch = Array(texts[i..<min(i + 64, texts.count)])
       let vs: [[Float]] = await c.perform { ctx in
-        let ins = batch.map { Array(ctx.tokenizer.encode(text: $0, addSpecialTokens: true).prefix(128)) }
+        let ins = batch.map { (t: String) -> [Int] in
+          var x = Array(ctx.tokenizer.encode(text: self.prefix + t, addSpecialTokens: true).prefix(160))
+          if let e = self.eos { x.append(e) }
+          return x
+        }
         let L = ins.map(\.count).max() ?? 1
         let ids = stacked(ins.map { MLXArray($0 + Array(repeating: 0, count: L - $0.count)) })
         let mask = stacked(ins.map { MLXArray(Array(repeating: true, count: $0.count) + Array(repeating: false, count: L - $0.count)) })
-        let r = ctx.pooling(ctx.model(ids, positionIds: nil, tokenTypeIds: MLXArray.zeros(like: ids), attentionMask: mask), normalize: true, applyLayerNorm: false)
+        let r = ctx.pooling(ctx.model(ids, positionIds: nil, tokenTypeIds: MLXArray.zeros(like: ids), attentionMask: mask), mask: mask, normalize: true, applyLayerNorm: false)
         r.eval()
         return r.map { $0.asArray(Float.self) }
       }

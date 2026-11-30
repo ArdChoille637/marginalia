@@ -177,3 +177,4 @@ You allowed codesign to use the key once ("Always Allow"), and rebuilds have sig
 | 0.4 | 2026-11-29 | Slice 4 probe: FAIL (42 of 42 contradictions false on Paine); not shipping as designed, options in research/18 |
 | 0.5 | 2026-11-29 | Same-topic view probe (option b): FAIL with Apple embeddings, best 40% same-topic at half coverage (research/19); next = dedicated embedding model (needs a download) or stop |
 | 0.6 | 2026-11-29 | Same-topic round 2 (bge-small, 128 MB): 66% same-topic / 13% unrelated at half coverage, close but under the 70/10 bar (research/19) |
+| 0.7 | 2026-11-29 | Same-topic round 3 (Qwen3-Embedding 0.6B, 333 MB): 0% unrelated + 93% gold recall pass; 60% same-topic at half coverage misses 70 (research/19) |

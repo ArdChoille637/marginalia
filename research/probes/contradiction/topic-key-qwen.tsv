@@ -1,0 +1,211 @@
+method	seed	id	score
+M1 contextual raw	0	t051	0.965
+M2 contextual centered	0	t051	0.453
+M3 contextual centered + shared noun	0	t059	0.377
+M4 sentence centered + shared noun	0	t062	0.434
+M5 lexical tf-idf (nouns, verbs, adjectives)	0	t045	0.239
+M8 qwen3-embedding	0	t130	0.584
+M9 qwen3-embedding + shared noun	0	t049	0.554
+M1 contextual raw	1	t069	0.943
+M2 contextual centered	1	t050	0.361
+M3 contextual centered + shared noun	1	t133	0.286
+M4 sentence centered + shared noun	1	t140	0.273
+M5 lexical tf-idf (nouns, verbs, adjectives)	1	t018	0.242
+M8 qwen3-embedding	1	t129	0.624
+M9 qwen3-embedding + shared noun	1	t140	0.608
+M1 contextual raw	2	t004	0.957
+M2 contextual centered	2	t113	0.415
+M3 contextual centered + shared noun	2	t113	0.415
+M4 sentence centered + shared noun	2	t004	0.427
+M5 lexical tf-idf (nouns, verbs, adjectives)	2	t017	0.252
+M8 qwen3-embedding	2	t078	0.695
+M9 qwen3-embedding + shared noun	2	t078	0.695
+M1 contextual raw	3	t127	0.945
+M2 contextual centered	3	t081	0.475
+M3 contextual centered + shared noun	3	t136	0.356
+M4 sentence centered + shared noun	3	t012	0.390
+M5 lexical tf-idf (nouns, verbs, adjectives)	3	t084	0.306
+M8 qwen3-embedding	3	t048	0.575
+M9 qwen3-embedding + shared noun	3	t048	0.575
+M1 contextual raw	4	t035	0.939
+M2 contextual centered	4	t035	0.627
+M3 contextual centered + shared noun	4	t124	0.482
+M4 sentence centered + shared noun	4	t052	0.480
+M5 lexical tf-idf (nouns, verbs, adjectives)	4	t105	0.280
+M8 qwen3-embedding	4	t014	0.579
+M9 qwen3-embedding + shared noun	4	t105	0.572
+M1 contextual raw	5	t077	0.959
+M2 contextual centered	5	t102	0.512
+M3 contextual centered + shared noun	5	t102	0.512
+M4 sentence centered + shared noun	5	t097	0.556
+M5 lexical tf-idf (nouns, verbs, adjectives)	5	t119	0.245
+M8 qwen3-embedding	5	t107	0.683
+M9 qwen3-embedding + shared noun	5	t102	0.650
+M1 contextual raw	6	t125	0.957
+M2 contextual centered	6	t125	0.466
+M3 contextual centered + shared noun	6	t112	0.352
+M4 sentence centered + shared noun	6	t073	0.416
+M5 lexical tf-idf (nouns, verbs, adjectives)	6	t042	0.266
+M8 qwen3-embedding	6	t008	0.596
+M9 qwen3-embedding + shared noun	6	t106	0.566
+M1 contextual raw	7	t118	0.962
+M2 contextual centered	7	t044	0.508
+M3 contextual centered + shared noun	7	t053	0.481
+M4 sentence centered + shared noun	7	t036	0.516
+M5 lexical tf-idf (nouns, verbs, adjectives)	7	t076	0.229
+M8 qwen3-embedding	7	t118	0.728
+M9 qwen3-embedding + shared noun	7	t118	0.728
+M1 contextual raw	8	t061	0.953
+M2 contextual centered	8	t061	0.456
+M3 contextual centered + shared noun	8	-	0.000
+M4 sentence centered + shared noun	8	-	0.000
+M5 lexical tf-idf (nouns, verbs, adjectives)	8	t028	0.374
+M8 qwen3-embedding	8	t061	0.640
+M9 qwen3-embedding + shared noun	8	-	0.000
+M1 contextual raw	9	t117	0.958
+M2 contextual centered	9	t085	0.449
+M3 contextual centered + shared noun	9	t085	0.449
+M4 sentence centered + shared noun	9	t085	0.479
+M5 lexical tf-idf (nouns, verbs, adjectives)	9	t092	0.283
+M8 qwen3-embedding	9	t095	0.631
+M9 qwen3-embedding + shared noun	9	t095	0.631
+M1 contextual raw	10	t100	0.953
+M2 contextual centered	10	t007	0.405
+M3 contextual centered + shared noun	10	t031	0.260
+M4 sentence centered + shared noun	10	t137	0.443
+M5 lexical tf-idf (nouns, verbs, adjectives)	10	t134	0.260
+M8 qwen3-embedding	10	t033	0.668
+M9 qwen3-embedding + shared noun	10	t033	0.668
+M1 contextual raw	11	t055	0.967
+M2 contextual centered	11	t055	0.575
+M3 contextual centered + shared noun	11	t055	0.575
+M4 sentence centered + shared noun	11	t123	0.558
+M5 lexical tf-idf (nouns, verbs, adjectives)	11	t091	0.231
+M8 qwen3-embedding	11	t020	0.700
+M9 qwen3-embedding + shared noun	11	t020	0.700
+M1 contextual raw	12	t009	0.950
+M2 contextual centered	12	t009	0.499
+M3 contextual centered + shared noun	12	t005	0.330
+M4 sentence centered + shared noun	12	t138	0.397
+M5 lexical tf-idf (nouns, verbs, adjectives)	12	t070	0.638
+M8 qwen3-embedding	12	t138	0.744
+M9 qwen3-embedding + shared noun	12	t138	0.744
+M1 contextual raw	13	t101	0.970
+M2 contextual centered	13	t101	0.591
+M3 contextual centered + shared noun	13	t090	0.457
+M4 sentence centered + shared noun	13	t010	0.537
+M5 lexical tf-idf (nouns, verbs, adjectives)	13	t066	0.194
+M8 qwen3-embedding	13	t126	0.542
+M9 qwen3-embedding + shared noun	13	t135	0.520
+M1 contextual raw	14	t094	0.952
+M2 contextual centered	14	t046	0.516
+M3 contextual centered + shared noun	14	t094	0.444
+M4 sentence centered + shared noun	14	t074	0.444
+M5 lexical tf-idf (nouns, verbs, adjectives)	14	t128	0.269
+M8 qwen3-embedding	14	t093	0.622
+M9 qwen3-embedding + shared noun	14	t089	0.585
+M1 contextual raw	15	t043	0.953
+M2 contextual centered	15	t043	0.525
+M3 contextual centered + shared noun	15	t072	0.273
+M4 sentence centered + shared noun	15	t086	0.229
+M5 lexical tf-idf (nouns, verbs, adjectives)	15	t086	0.404
+M8 qwen3-embedding	15	t083	0.572
+M9 qwen3-embedding + shared noun	15	t092	0.561
+M1 contextual raw	16	t032	0.950
+M2 contextual centered	16	t075	0.557
+M3 contextual centered + shared noun	16	t032	0.478
+M4 sentence centered + shared noun	16	t104	0.456
+M5 lexical tf-idf (nouns, verbs, adjectives)	16	t104	0.314
+M8 qwen3-embedding	16	t114	0.580
+M9 qwen3-embedding + shared noun	16	t114	0.580
+M1 contextual raw	17	t019	0.951
+M2 contextual centered	17	t071	0.694
+M3 contextual centered + shared noun	17	t016	0.593
+M4 sentence centered + shared noun	17	t143	0.444
+M5 lexical tf-idf (nouns, verbs, adjectives)	17	t116	0.312
+M8 qwen3-embedding	17	t143	0.627
+M9 qwen3-embedding + shared noun	17	t143	0.627
+M1 contextual raw	18	t067	0.949
+M2 contextual centered	18	t132	0.432
+M3 contextual centered + shared noun	18	-	0.000
+M4 sentence centered + shared noun	18	-	0.000
+M5 lexical tf-idf (nouns, verbs, adjectives)	18	t065	0.237
+M8 qwen3-embedding	18	t023	0.675
+M9 qwen3-embedding + shared noun	18	-	0.000
+M1 contextual raw	19	t025	0.974
+M2 contextual centered	19	t025	0.678
+M3 contextual centered + shared noun	19	t025	0.678
+M4 sentence centered + shared noun	19	t060	0.559
+M5 lexical tf-idf (nouns, verbs, adjectives)	19	t034	0.285
+M8 qwen3-embedding	19	t034	0.611
+M9 qwen3-embedding + shared noun	19	t034	0.611
+M1 contextual raw	20	t122	0.957
+M2 contextual centered	20	t122	0.530
+M3 contextual centered + shared noun	20	t122	0.530
+M4 sentence centered + shared noun	20	t122	0.419
+M5 lexical tf-idf (nouns, verbs, adjectives)	20	t098	0.433
+M8 qwen3-embedding	20	t108	0.612
+M9 qwen3-embedding + shared noun	20	t108	0.612
+M1 contextual raw	21	t109	0.943
+M2 contextual centered	21	t103	0.397
+M3 contextual centered + shared noun	21	t103	0.397
+M4 sentence centered + shared noun	21	t103	0.409
+M5 lexical tf-idf (nouns, verbs, adjectives)	21	t141	0.175
+M8 qwen3-embedding	21	t103	0.540
+M9 qwen3-embedding + shared noun	21	t103	0.540
+M1 contextual raw	22	t079	0.953
+M2 contextual centered	22	t079	0.406
+M3 contextual centered + shared noun	22	t082	0.314
+M4 sentence centered + shared noun	22	t041	0.424
+M5 lexical tf-idf (nouns, verbs, adjectives)	22	t099	0.164
+M8 qwen3-embedding	22	t015	0.629
+M9 qwen3-embedding + shared noun	22	t015	0.629
+M1 contextual raw	23	t047	0.951
+M2 contextual centered	23	t139	0.431
+M3 contextual centered + shared noun	23	t003	0.319
+M4 sentence centered + shared noun	23	t068	0.331
+M5 lexical tf-idf (nouns, verbs, adjectives)	23	t038	0.502
+M8 qwen3-embedding	23	t111	0.589
+M9 qwen3-embedding + shared noun	23	t013	0.579
+M1 contextual raw	24	t054	0.962
+M2 contextual centered	24	t054	0.387
+M3 contextual centered + shared noun	24	t064	0.327
+M4 sentence centered + shared noun	24	t121	0.301
+M5 lexical tf-idf (nouns, verbs, adjectives)	24	t087	0.257
+M8 qwen3-embedding	24	t001	0.537
+M9 qwen3-embedding + shared noun	24	t040	0.504
+M1 contextual raw	25	t026	0.958
+M2 contextual centered	25	t026	0.498
+M3 contextual centered + shared noun	25	t088	0.496
+M4 sentence centered + shared noun	25	t088	0.406
+M5 lexical tf-idf (nouns, verbs, adjectives)	25	t063	0.234
+M8 qwen3-embedding	25	t063	0.557
+M9 qwen3-embedding + shared noun	25	t063	0.557
+M1 contextual raw	26	t080	0.955
+M2 contextual centered	26	t080	0.471
+M3 contextual centered + shared noun	26	t057	0.223
+M4 sentence centered + shared noun	26	t115	0.340
+M5 lexical tf-idf (nouns, verbs, adjectives)	26	t006	0.270
+M8 qwen3-embedding	26	t058	0.730
+M9 qwen3-embedding + shared noun	26	t096	0.555
+M1 contextual raw	27	t056	0.954
+M2 contextual centered	27	t024	0.405
+M3 contextual centered + shared noun	27	t021	0.115
+M4 sentence centered + shared noun	27	t030	0.154
+M5 lexical tf-idf (nouns, verbs, adjectives)	27	t002	0.150
+M8 qwen3-embedding	27	t120	0.594
+M9 qwen3-embedding + shared noun	27	t037	0.517
+M1 contextual raw	28	t011	0.961
+M2 contextual centered	28	t011	0.555
+M3 contextual centered + shared noun	28	t011	0.555
+M4 sentence centered + shared noun	28	t027	0.400
+M5 lexical tf-idf (nouns, verbs, adjectives)	28	t039	0.472
+M8 qwen3-embedding	28	t039	0.771
+M9 qwen3-embedding + shared noun	28	t039	0.771
+M1 contextual raw	29	t022	0.966
+M2 contextual centered	29	t142	0.450
+M3 contextual centered + shared noun	29	t022	0.424
+M4 sentence centered + shared noun	29	t029	0.353
+M5 lexical tf-idf (nouns, verbs, adjectives)	29	t110	0.160
+M8 qwen3-embedding	29	t131	0.637
+M9 qwen3-embedding + shared noun	29	t131	0.637

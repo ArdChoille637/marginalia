@@ -1,0 +1,210 @@
+M1 contextual raw	0.965	U
+M2 contextual centered	0.453	U
+M3 contextual centered + shared noun	0.377	U
+M4 sentence centered + shared noun	0.434	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.239	L
+M8 qwen3-embedding	0.584	U
+M9 qwen3-embedding + shared noun	0.554	U
+M1 contextual raw	0.943	U
+M2 contextual centered	0.361	L
+M3 contextual centered + shared noun	0.286	U
+M4 sentence centered + shared noun	0.273	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.242	U
+M8 qwen3-embedding	0.624	L
+M9 qwen3-embedding + shared noun	0.608	S
+M1 contextual raw	0.957	L
+M2 contextual centered	0.415	U
+M3 contextual centered + shared noun	0.415	U
+M4 sentence centered + shared noun	0.427	L
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.252	U
+M8 qwen3-embedding	0.695	S
+M9 qwen3-embedding + shared noun	0.695	S
+M1 contextual raw	0.945	U
+M2 contextual centered	0.475	U
+M3 contextual centered + shared noun	0.356	U
+M4 sentence centered + shared noun	0.390	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.306	U
+M8 qwen3-embedding	0.575	U
+M9 qwen3-embedding + shared noun	0.575	U
+M1 contextual raw	0.939	U
+M2 contextual centered	0.627	U
+M3 contextual centered + shared noun	0.482	U
+M4 sentence centered + shared noun	0.480	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.280	L
+M8 qwen3-embedding	0.579	L
+M9 qwen3-embedding + shared noun	0.572	L
+M1 contextual raw	0.959	L
+M2 contextual centered	0.512	S
+M3 contextual centered + shared noun	0.512	S
+M4 sentence centered + shared noun	0.556	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.245	S
+M8 qwen3-embedding	0.683	S
+M9 qwen3-embedding + shared noun	0.650	S
+M1 contextual raw	0.957	L
+M2 contextual centered	0.466	L
+M3 contextual centered + shared noun	0.352	L
+M4 sentence centered + shared noun	0.416	L
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.266	U
+M8 qwen3-embedding	0.596	S
+M9 qwen3-embedding + shared noun	0.566	L
+M1 contextual raw	0.962	S
+M2 contextual centered	0.508	L
+M3 contextual centered + shared noun	0.481	S
+M4 sentence centered + shared noun	0.516	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.229	U
+M8 qwen3-embedding	0.728	S
+M9 qwen3-embedding + shared noun	0.728	S
+M1 contextual raw	0.953	S
+M2 contextual centered	0.456	S
+M3 contextual centered + shared noun	0.000	-
+M4 sentence centered + shared noun	0.000	-
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.374	U
+M8 qwen3-embedding	0.640	S
+M9 qwen3-embedding + shared noun	0.000	-
+M1 contextual raw	0.958	U
+M2 contextual centered	0.449	L
+M3 contextual centered + shared noun	0.449	L
+M4 sentence centered + shared noun	0.479	L
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.283	U
+M8 qwen3-embedding	0.631	L
+M9 qwen3-embedding + shared noun	0.631	L
+M1 contextual raw	0.953	U
+M2 contextual centered	0.405	U
+M3 contextual centered + shared noun	0.260	L
+M4 sentence centered + shared noun	0.443	L
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.260	L
+M8 qwen3-embedding	0.668	S
+M9 qwen3-embedding + shared noun	0.668	S
+M1 contextual raw	0.967	S
+M2 contextual centered	0.575	S
+M3 contextual centered + shared noun	0.575	S
+M4 sentence centered + shared noun	0.558	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.231	S
+M8 qwen3-embedding	0.700	S
+M9 qwen3-embedding + shared noun	0.700	S
+M1 contextual raw	0.950	L
+M2 contextual centered	0.499	L
+M3 contextual centered + shared noun	0.330	S
+M4 sentence centered + shared noun	0.397	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.638	L
+M8 qwen3-embedding	0.744	S
+M9 qwen3-embedding + shared noun	0.744	S
+M1 contextual raw	0.970	S
+M2 contextual centered	0.591	S
+M3 contextual centered + shared noun	0.457	L
+M4 sentence centered + shared noun	0.537	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.194	U
+M8 qwen3-embedding	0.542	L
+M9 qwen3-embedding + shared noun	0.520	L
+M1 contextual raw	0.952	U
+M2 contextual centered	0.516	L
+M3 contextual centered + shared noun	0.444	U
+M4 sentence centered + shared noun	0.444	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.269	U
+M8 qwen3-embedding	0.622	S
+M9 qwen3-embedding + shared noun	0.585	L
+M1 contextual raw	0.953	U
+M2 contextual centered	0.525	U
+M3 contextual centered + shared noun	0.273	U
+M4 sentence centered + shared noun	0.229	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.404	U
+M8 qwen3-embedding	0.572	L
+M9 qwen3-embedding + shared noun	0.561	U
+M1 contextual raw	0.950	L
+M2 contextual centered	0.557	L
+M3 contextual centered + shared noun	0.478	L
+M4 sentence centered + shared noun	0.456	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.314	S
+M8 qwen3-embedding	0.580	S
+M9 qwen3-embedding + shared noun	0.580	S
+M1 contextual raw	0.951	S
+M2 contextual centered	0.694	L
+M3 contextual centered + shared noun	0.593	S
+M4 sentence centered + shared noun	0.444	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.312	S
+M8 qwen3-embedding	0.627	S
+M9 qwen3-embedding + shared noun	0.627	S
+M1 contextual raw	0.949	U
+M2 contextual centered	0.432	U
+M3 contextual centered + shared noun	0.000	-
+M4 sentence centered + shared noun	0.000	-
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.237	L
+M8 qwen3-embedding	0.675	L
+M9 qwen3-embedding + shared noun	0.000	-
+M1 contextual raw	0.974	L
+M2 contextual centered	0.678	L
+M3 contextual centered + shared noun	0.678	L
+M4 sentence centered + shared noun	0.559	L
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.285	S
+M8 qwen3-embedding	0.611	S
+M9 qwen3-embedding + shared noun	0.611	S
+M1 contextual raw	0.957	L
+M2 contextual centered	0.530	L
+M3 contextual centered + shared noun	0.530	L
+M4 sentence centered + shared noun	0.419	L
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.433	S
+M8 qwen3-embedding	0.612	L
+M9 qwen3-embedding + shared noun	0.612	L
+M1 contextual raw	0.943	S
+M2 contextual centered	0.397	S
+M3 contextual centered + shared noun	0.397	S
+M4 sentence centered + shared noun	0.409	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.175	U
+M8 qwen3-embedding	0.540	S
+M9 qwen3-embedding + shared noun	0.540	S
+M1 contextual raw	0.953	U
+M2 contextual centered	0.406	U
+M3 contextual centered + shared noun	0.314	L
+M4 sentence centered + shared noun	0.424	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.164	U
+M8 qwen3-embedding	0.629	L
+M9 qwen3-embedding + shared noun	0.629	L
+M1 contextual raw	0.951	U
+M2 contextual centered	0.431	U
+M3 contextual centered + shared noun	0.319	U
+M4 sentence centered + shared noun	0.331	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.502	U
+M8 qwen3-embedding	0.589	L
+M9 qwen3-embedding + shared noun	0.579	U
+M1 contextual raw	0.962	L
+M2 contextual centered	0.387	L
+M3 contextual centered + shared noun	0.327	S
+M4 sentence centered + shared noun	0.301	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.257	U
+M8 qwen3-embedding	0.537	S
+M9 qwen3-embedding + shared noun	0.504	L
+M1 contextual raw	0.958	U
+M2 contextual centered	0.498	U
+M3 contextual centered + shared noun	0.496	U
+M4 sentence centered + shared noun	0.406	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.234	S
+M8 qwen3-embedding	0.557	S
+M9 qwen3-embedding + shared noun	0.557	S
+M1 contextual raw	0.955	S
+M2 contextual centered	0.471	S
+M3 contextual centered + shared noun	0.223	U
+M4 sentence centered + shared noun	0.340	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.270	U
+M8 qwen3-embedding	0.730	S
+M9 qwen3-embedding + shared noun	0.555	L
+M1 contextual raw	0.954	U
+M2 contextual centered	0.405	U
+M3 contextual centered + shared noun	0.115	L
+M4 sentence centered + shared noun	0.154	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.150	U
+M8 qwen3-embedding	0.594	U
+M9 qwen3-embedding + shared noun	0.517	L
+M1 contextual raw	0.961	L
+M2 contextual centered	0.555	L
+M3 contextual centered + shared noun	0.555	L
+M4 sentence centered + shared noun	0.400	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.472	L
+M8 qwen3-embedding	0.771	L
+M9 qwen3-embedding + shared noun	0.771	L
+M1 contextual raw	0.966	L
+M2 contextual centered	0.450	U
+M3 contextual centered + shared noun	0.424	L
+M4 sentence centered + shared noun	0.353	L
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.160	U
+M8 qwen3-embedding	0.637	L
+M9 qwen3-embedding + shared noun	0.637	L
