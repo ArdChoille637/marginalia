@@ -26,7 +26,7 @@ Native macOS writing app (SwiftUI + MLX, fully local). It's a beta reader and li
 | MLX probes: GPU without Xcode / real Qwen3.5-4B generation | [research/06](research/06-mlx-no-xcode-probe.md) · [research/07](research/07-mlx-llm-probe.md) · [research/08 guided](research/08-mlx-guided-probe.md) |
 | Sprite + corpus audit, closed vocabularies | [research/09](research/09-assets-and-corpus-audit.md) · [VOCABULARY](docs/VOCABULARY.md) · [data/](research/data/) |
 | Engine prompt designs (4 calls, PD examples) | [PROMPTS](docs/PROMPTS.md) |
-| Prompt test on Qwen3.5-4B, Gemma A/B, V9 same-sense check | [research/10](research/10-prompt-test.md) · [research/11](research/11-gemma-ab.md) · [research/12](research/12-v9-same-sense.md) · [research/13 essay analyzer](research/13-call6-analyze-test.md) · [research/14 pair test](research/14-call6-pair-test.md) · [research/15 cue screen](research/15-call6-cue-screen.md) · [research/16 dilemma judge](research/16-dilemma-judge.md) · [research/17 people-only dilemma](research/17-dilemma-about-people.md) |
+| Prompt test on Qwen3.5-4B, Gemma A/B, V9 same-sense check | [research/10](research/10-prompt-test.md) · [research/11](research/11-gemma-ab.md) · [research/12](research/12-v9-same-sense.md) · [research/13 essay analyzer](research/13-call6-analyze-test.md) · [research/14 pair test](research/14-call6-pair-test.md) · [research/15 cue screen](research/15-call6-cue-screen.md) · [research/16 dilemma judge](research/16-dilemma-judge.md) · [research/17 people-only dilemma](research/17-dilemma-about-people.md) · [live GUI demo](research/probes/live-demo/README.md) |
 | Raw research notes | `research_notes/` |
 
 ## Machine
