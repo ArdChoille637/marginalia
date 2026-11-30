@@ -278,6 +278,76 @@ case "sweep":
   say(sum); md += sum
   write("sweep-paine\(useSentence ? "-sentence" : "")\(v2 ? "-v2" : "").md", md)
 
+case "topic":
+  // Same-topic view probe (research/19). Methods, top-1 neighbour each; pairs written BLIND for hand labels.
+  let seeds = arg("n", 30)
+  var all: [Sent] = []
+  for (f, t) in [("thomas-paine_essays.txt", "Essays"), ("thomas-paine_the-american-crisis.txt", "Crisis"), ("thomas-paine_the-age-of-reason.txt", "Age of Reason")] {
+    all += bookSentences(f, tag: t)
+  }
+  var rng = SplitMix(s: 7)
+  let pool = Array(all.shuffled(using: &rng).prefix(1500))
+  let ctx = ContextualEmb(), sen = SentenceEmb()
+  let terms = pool.map { contentLemmas($0.text) }
+  let rawC = pool.map { ctx.vec($0.text) ?? [] }, rawS = pool.map { sen.vec($0.text) ?? [] }
+  let cenC = centered(rawC), cenS = centered(rawS)
+  let tfidf = TfIdf(terms)
+  struct Method { let name: String; let score: (Int, Int) -> Float; let gate: Bool }
+  let methods: [Method] = [
+    Method(name: "M1 contextual raw", score: { cos(rawC[$0], rawC[$1]) }, gate: false),
+    Method(name: "M2 contextual centered", score: { cos(cenC[$0], cenC[$1]) }, gate: false),
+    Method(name: "M3 contextual centered + shared noun", score: { cos(cenC[$0], cenC[$1]) }, gate: true),
+    Method(name: "M4 sentence centered + shared noun", score: { cos(cenS[$0], cenS[$1]) }, gate: true),
+    Method(name: "M5 lexical tf-idf (nouns, verbs, adjectives)", score: { tfidf.cos($0, $1) }, gate: false),
+  ]
+  func sharesNoun(_ i: Int, _ j: Int) -> Bool { !terms[i].nouns.isDisjoint(with: terms[j].nouns) }
+  var blind: [String: (a: Int, b: Int)] = [:]          // pair key -> sentences
+  var key: [(method: String, seed: Int, pair: String, score: Float)] = []
+  for s in 0..<seeds {
+    for m in methods {
+      let cand = pool.indices.filter { $0 != s && !(pool[$0].book == pool[s].book && pool[$0].para == pool[s].para) && (!m.gate || sharesNoun(s, $0)) }
+      guard let best = cand.max(by: { m.score(s, $0) < m.score(s, $1) }) else { key.append((m.name, s, "-", 0)); continue }
+      let pk = "\(min(s, best))-\(max(s, best))"
+      blind[pk] = (s, best)
+      key.append((m.name, s, pk, m.score(s, best)))
+    }
+  }
+  // Blind file: pairs in a shuffled order, no method or score shown.
+  var order = Array(blind.keys); order.shuffle(using: &rng)
+  var ids: [String: String] = [:]
+  var bl = "id\tlabel\tA\tB\n"
+  for (n, pk) in order.enumerated() {
+    let id = String(format: "t%03d", n + 1); ids[pk] = id
+    let (a, b) = blind[pk]!
+    bl += "\(id)\t\t\(pool[a].text)\t\(pool[b].text)\n"
+  }
+  write("topic-blind.tsv", bl)
+  write("topic-key.tsv", "method\tseed\tid\tscore\n" + key.map { "\($0.method)\t\($0.seed)\t\(ids[$0.pair] ?? "-")\t\(String(format: "%.3f", $0.score))" }.joined(separator: "\n") + "\n")
+  say("\(seeds) seeds × \(methods.count) methods → \(blind.count) distinct pairs to label")
+
+  // Sanity: every gold pair is same-topic. Partner rank among gold + 300 Mill decoys, centered vectors.
+  var grng = SplitMix(s: 42)
+  let decoys = bookSentences("john-stuart-mill_on-liberty.txt", tag: "mill").shuffled(using: &grng).prefix(300).map(\.text)
+  var gp: [String] = []
+  for p in gold { for x in [p.a, p.b] where !gp.contains(x) { gp.append(x) } }
+  gp += decoys
+  let gt = gp.map { contentLemmas($0) }, gtf = TfIdf(gt)
+  let gc = centered(gp.map { ctx.vec($0) ?? [] }), gs = centered(gp.map { sen.vec($0) ?? [] })
+  let gscore: [(String, (Int, Int) -> Float, Bool)] = [
+    ("M2 contextual centered", { cos(gc[$0], gc[$1]) }, false), ("M3 contextual centered + shared noun", { cos(gc[$0], gc[$1]) }, true),
+    ("M4 sentence centered + shared noun", { cos(gs[$0], gs[$1]) }, true), ("M5 lexical tf-idf", { gtf.cos($0, $1) }, false)]
+  for (name, f, gate) in gscore {
+    var hit = 0, tot = 0
+    for p in gold {
+      for (x, y) in [(p.a, p.b), (p.b, p.a)] {
+        let ix = gp.firstIndex(of: x)!, iy = gp.firstIndex(of: y)!
+        let c = gp.indices.filter { $0 != ix && (!gate || !gt[ix].nouns.isDisjoint(with: gt[$0].nouns)) }.sorted { f(ix, $0) > f(ix, $1) }
+        tot += 1; if c.prefix(3).contains(iy) { hit += 1 }
+      }
+    }
+    say("gold same-topic recall@3, \(name): \(hit)/\(tot)")
+  }
+
 default:
   say("usage: contraprobe embed | judge | sweep [n=150] [k=3] [emb=sentence]")
 }
@@ -293,4 +363,56 @@ extension String {
     out.append(ns.substring(from: start))
     return out
   }
+}
+
+// MARK: Same-topic helpers (research/19)
+
+/// Subtract the pool's mean vector and renormalize: removes the shared direction that made every pair score 0.9+.
+func centered(_ vs: [[Float]]) -> [[Float]] {
+  guard let d = vs.first(where: { !$0.isEmpty })?.count else { return vs }
+  var mean = [Float](repeating: 0, count: d); var n: Float = 0
+  for v in vs where v.count == d { for i in 0..<d { mean[i] += v[i] }; n += 1 }
+  mean = mean.map { $0 / max(n, 1) }
+  return vs.map { v in v.count == d ? norm(zip(v, mean).map { $0 - $1 }) : v }
+}
+
+/// Lemmas of content words. Nouns are kept apart for the shared-noun gate. Generic nouns don't count as a topic.
+enum Words {
+  static let genericNouns: Set<String> = ["thing", "time", "man", "men", "way", "part", "case", "kind", "sort", "manner", "number", "means", "sake",
+  "account", "respect", "instance", "degree", "fact", "matter", "world", "day", "year", "one", "other", "nothing", "something", "anything",
+  "everything", "person", "people", "place", "end", "reason", "subject", "word", "words", "idea", "state", "side", "question", "point"]
+  static let stopVerbs: Set<String> = ["be", "have", "do", "say", "make", "go", "come", "take", "give", "get", "see", "know", "think", "let", "shall", "will", "may", "can", "must", "would", "could", "should"]
+}
+struct Lemmas { let nouns: Set<String>; let all: [String] }
+func contentLemmas(_ s: String) -> Lemmas {
+  let t = NLTagger(tagSchemes: [.lexicalClass, .lemma]); t.string = s
+  var nouns = Set<String>(), all: [String] = []
+  t.enumerateTags(in: s.startIndex..<s.endIndex, unit: .word, scheme: .lexicalClass, options: [.omitPunctuation, .omitWhitespace]) { tag, r in
+    let lemma = (t.tag(at: r.lowerBound, unit: .word, scheme: .lemma).0?.rawValue ?? String(s[r])).lowercased()
+    guard lemma.count > 2 else { return true }
+    switch tag {
+    case .noun?: if !Words.genericNouns.contains(lemma) { nouns.insert(lemma); all.append(lemma) }
+    case .verb?: if !Words.stopVerbs.contains(lemma) { all.append(lemma) }
+    case .adjective?: all.append(lemma)
+    default: break
+    }
+    return true
+  }
+  return Lemmas(nouns: nouns, all: all)
+}
+
+/// Plain TF-IDF cosine over content lemmas (no embeddings at all), as a baseline.
+struct TfIdf {
+  let vecs: [[String: Float]]
+  init(_ docs: [Lemmas]) {
+    var df: [String: Int] = [:]
+    for d in docs { for w in Set(d.all) { df[w, default: 0] += 1 } }
+    let n = Float(docs.count)
+    vecs = docs.map { d in
+      var tf: [String: Float] = [:]; for w in d.all { tf[w, default: 0] += 1 }
+      var v = tf.mapValues { $0 }; for (w, c) in tf { v[w] = c * log(n / Float(df[w] ?? 1)) }
+      let m = sqrt(v.values.reduce(0) { $0 + $1 * $1 }); return m == 0 ? v : v.mapValues { $0 / m }
+    }
+  }
+  func cos(_ i: Int, _ j: Int) -> Float { vecs[i].reduce(0) { $0 + $1.value * (vecs[j][$1.key] ?? 0) } }
 }

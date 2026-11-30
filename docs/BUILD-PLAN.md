@@ -175,3 +175,4 @@ You allowed codesign to use the key once ("Always Allow"), and rebuilds have sig
 | 0.2 | 2026-11-29 | Slice 2 (Essay Review) done and driven; signing certificate set up |
 | 0.3 | 2026-11-29 | Slice 3 (claim inventory) done and driven |
 | 0.4 | 2026-11-29 | Slice 4 probe: FAIL (42 of 42 contradictions false on Paine); not shipping as designed, options in research/18 |
+| 0.5 | 2026-11-29 | Same-topic view probe (option b): FAIL with Apple embeddings, best 40% same-topic at half coverage (research/19); next = dedicated embedding model (needs a download) or stop |
