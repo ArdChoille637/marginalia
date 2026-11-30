@@ -1,0 +1,93 @@
+import AppKit
+import MarginaliaKit
+import SwiftUI
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+  var model: AppModel?
+
+  func applicationDidFinishLaunching(_ notification: Notification) {
+    NSWindow.allowsAutomaticWindowTabbing = false   // one writing window, no tabs
+    removeWritingToolsMenu()
+    // SwiftUI and AppKit rebuild the main menu after launch, so keep removing it whenever it comes back.
+    NotificationCenter.default.addObserver(forName: NSMenu.didAddItemNotification, object: nil, queue: .main) { [weak self] _ in
+      self?.removeWritingToolsMenu()
+    }
+    for delay in [0.5, 2.0] {
+      DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.removeWritingToolsMenu() }
+    }
+  }
+
+  func applicationDidBecomeActive(_ notification: Notification) { removeWritingToolsMenu() }
+
+  func applicationWillTerminate(_ notification: Notification) {
+    MainActor.assumeIsolated { model?.saveNow() }
+  }
+
+  func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+  /// The editor already refuses Writing Tools (writingToolsBehavior = .none). macOS still lists the menu,
+  /// which would suggest the app can rewrite your text. It can't, so the menu goes (SPEC §2, §4).
+  private func removeWritingToolsMenu() {
+    DispatchQueue.main.async {
+      guard let menu = NSApp.mainMenu else { return }
+      for top in menu.items {
+        guard let sub = top.submenu else { continue }
+        for item in sub.items where item.title == "Writing Tools" || item.identifier?.rawValue.lowercased().contains("writingtools") == true
+          || item.submenu?.items.contains(where: { $0.title == "Show Writing Tools" }) == true {
+          sub.removeItem(item)
+        }
+      }
+    }
+  }
+}
+
+@main struct MarginaliaApp: App {
+  @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+  @StateObject private var m = AppModel()
+  @AppStorage(Pref.theme) private var themeID = "linen"
+  @AppStorage(Pref.size) private var fontSize = 18.0
+  @AppStorage(Pref.focus) private var focus = false
+  @AppStorage(Pref.typewriter) private var typewriter = false
+
+  init() { NSApplication.shared.setActivationPolicy(.regular) }
+
+  var body: some Scene {
+    Window("Marginalia", id: "main") {
+      ContentView(m: m)
+        .frame(minWidth: 760, minHeight: 480)
+        .onAppear { delegate.model = m }
+    }
+    .defaultSize(width: 1180, height: 780)
+    .commands {
+      CommandGroup(replacing: .newItem) {
+        Button("New Document") { m.newDocument() }.keyboardShortcut("n")
+        Button("Open Folder…") { m.chooseFolder() }.keyboardShortcut("o")
+      }
+      CommandGroup(replacing: .saveItem) {
+        Button("Save") { m.saveNow() }.keyboardShortcut("s")
+        Divider()
+        Button("Rename Document…") { m.startRename() }
+          .keyboardShortcut("r", modifiers: [.command, .shift])
+          .disabled(m.selected == nil)
+        Button("Show in Finder") { if let f = m.selected { m.revealInFinder(f) } }
+          .keyboardShortcut("r", modifiers: [.command, .option])
+          .disabled(m.selected == nil)
+      }
+      CommandMenu("Format") {
+        Button("Bigger Text") { fontSize = min(40, fontSize + 1) }.keyboardShortcut("+")
+        Button("Smaller Text") { fontSize = max(11, fontSize - 1) }.keyboardShortcut("-")
+        Button("Default Size") { fontSize = 18 }.keyboardShortcut("0")
+      }
+      CommandGroup(after: .toolbar) {
+        Toggle("Focus Mode", isOn: $focus).keyboardShortcut("f", modifiers: [.command, .shift])
+        Toggle("Typewriter Scrolling", isOn: $typewriter).keyboardShortcut("t", modifiers: [.command, .shift])
+        Picker("Theme", selection: $themeID) {
+          ForEach(ThemeSpec.all) { Text($0.label).tag($0.id) }
+        }
+        Divider()
+      }
+    }
+
+    Settings { SettingsView() }
+  }
+}

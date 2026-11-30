@@ -2,12 +2,13 @@
 
 Native macOS writing app (SwiftUI + MLX, fully local). It's a beta reader and line editor that **never writes for you**.
 
-**Phase:** Brainstorm ✅ → Research sweep ✅ → **Design docs v0.1 ✅ · Claude Science follow-up waiting to be relayed** → Build (no Xcode needed; on hold by choice: no code yet)
+**Phase:** Brainstorm ✅ → Research sweep ✅ → **Design docs v0.1 ✅ · Claude Science follow-up waiting to be relayed** → **Build: slice 1 of 4 done (writing shell)**
 
 ## Front door
 
 | What | Where |
 |---|---|
+| **The app** (build plan, slice status, how to build) | [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md) · code in [app/](app) · `/Volumes/ExtSSD/Claude/marginalia-build/Marginalia.app` |
 | **Product spec** (what it does, the hard rule, modes) | [docs/SPEC.md](docs/SPEC.md) |
 | Habit catalog (what gets flagged, evidence grade) | [docs/HABITS.md](docs/HABITS.md) |
 | Suggestion contract + validator (how the rule is enforced) | [docs/SUGGESTION-CONTRACT.md](docs/SUGGESTION-CONTRACT.md) |

@@ -25,7 +25,7 @@ Each slice ends the same way: I run the app, drive it through a test like the de
 
 | # | Slice | What you can do at the end |
 |---|---|---|
-| **1** | **Writing shell** | Open a folder of Markdown files (works with Obsidian). Binder of files on the left, a calm editor in the middle, autosave. Themes: Linen, Slate, Sepia, High contrast, plus font, size, line height and column width. Focus mode. Apple's Writing Tools switched off inside the editor. **No AI yet** |
+| **1** | **Writing shell** ✅ | Open a folder of Markdown files (works with Obsidian). Binder of files on the left, a calm editor in the middle, autosave. Themes: Linen, Slate, Sepia, High contrast, plus font, size, line height and column width. Focus mode. Apple's Writing Tools switched off inside the editor. **No AI yet** |
 | **2** | **Essay Review** | Drafting / Review toggle and ⌘; just like the demo, on your real files. Margin dots and cards. Loudness: quiet / normal / everything. "What the checks dropped" is saved to `app.sqlite`. Every count goes into the metrics table, never on screen |
 | **3** | **Claim inventory** | A panel listing your claims as your exact sentences, with type, stance and support. Coverage notes ("no counterargument found"). Click a claim to jump to it |
 | **4** | **Contradiction finder** | Select a claim and see where your own documents conflict with it. **Untested so far**, so it gets a probe test first, the same way Call 6 did, and only ships if it passes |
@@ -36,6 +36,35 @@ Each slice ends the same way: I run the app, drive it through a test like the de
 - fiction story notes and storyboard;
 - the argument map;
 - "See it done well" passages from the public-domain library.
+
+## Slice 1: done 2026-11-29
+Code: [app/](../app) (`MarginaliaKit` + `Marginalia` + `marginalia-selftest`). App: `/Volumes/ExtSSD/Claude/marginalia-build/Marginalia.app`.
+
+**Self-test:** 30/30 pass. It covers:
+- files: UTF-8 round trip, refuses non-UTF-8 files, unique names, safe rename, hidden folders skipped;
+- focus paragraphs;
+- theme contrast: text at least 10.6:1, highlight at least 6.3:1.
+
+**Driven test** (real window, background control):
+
+| Feature | Result |
+|---|---|
+| Opens the folder; binder grouped by sub-folder; `.obsidian` hidden | pass |
+| Switch files; last file restored on relaunch | pass, after a fix (the row tag sat inside the context menu, so nothing could be selected) |
+| Typing autosaves to the .md file within 1 s; Undo also saves | pass |
+| New Document lands in the current sub-folder | pass |
+| A file changed or added in Finder/Obsidian while the app is open shows up live | pass, after a fix (it now watches the folder with FSEvents) |
+| Focus mode dims all but the current paragraph and follows the caret | pass, after a fix (it was lost when switching files) |
+| Typewriter scrolling keeps the line mid-window | pass, after 2 fixes (no room above line 1; zero size at launch) |
+| Themes (Linen → Slate), Bigger Text | pass |
+| Writing Tools: inert in the editor, and its menu is removed | pass, after a fix (the menu kept coming back) |
+| Rename dialog opens with the name filled in | pass. Typing the new name needs full-screen control, so the rename itself is only covered by the self-test |
+
+**Choices made along the way:**
+- Spelling underlines are a setting, **off by default**, because macOS draws them in red (SPEC: no red).
+- One window, no tabs.
+- The binder highlight follows your macOS accent colour (yours is orange). Say if you'd rather have the app's calmer colour.
+- Rename and Show in Finder are in the File menu (⇧⌘R, ⌥⌘R) as well as the right-click menu.
 
 ## Defaults I'll use unless you say otherwise
 - **Review runs only when you ask** (⌘; or the toggle). It does not trigger on its own at the end of a paragraph yet. SPEC question 4 stays open for line editing.
