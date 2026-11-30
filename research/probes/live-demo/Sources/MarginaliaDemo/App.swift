@@ -46,6 +46,13 @@ The same dread would return to me again were I in your situation, for my solemn 
   func load() {
     Task {
       let t = Date()
+      // A rebuilt (ad-hoc signed) app is a new app to macOS: the first read from ExtSSD can wait on a
+      // "may this app access files on a removable volume?" prompt, with no sign in the window. Say so.
+      Task { [weak self] in
+        try? await Task.sleep(for: .seconds(20))
+        guard let self, !self.ready, self.status.hasPrefix("Loading") else { return }
+        self.status = "Still loading after 20 s. If macOS asked whether Marginalia Demo may read files on ExtSSD, click Allow. Otherwise quit and reopen it."
+      }
       do { try await engine.load(); ready = true; status = String(format: "Gemma 4 E4B ready (loaded in %.1f s). Press ⌘; to review.", Date().timeIntervalSince(t)) }
       catch { status = "Couldn't load the model: \(error.localizedDescription)" }
     }
@@ -55,7 +62,7 @@ The same dread would return to me again were I in your situation, for my solemn 
     guard ready, !busy else { return }
     reviewing = true; busy = true
     paragraphs = text.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-    results = [:]; dismissed = []; selected = nil
+    results = [:]; dismissed = []; selected = nil; showDropped = false
     let ps = paragraphs, th = thesis, eng = engine
     task = Task {
       let t = Date()
@@ -76,7 +83,7 @@ The same dread would return to me again were I in your situation, for my solemn 
 }
 
 struct ContentView: View {
-  @StateObject var m = DemoModel()
+  @ObservedObject var m: DemoModel
   var body: some View {
     VStack(spacing: 0) {
       header
@@ -108,7 +115,6 @@ struct ContentView: View {
       Picker("", selection: Binding(get: { m.reviewing }, set: { $0 ? m.review() : m.backToDrafting() })) {
         Text("Drafting").tag(false); Text("Review").tag(true)
       }.pickerStyle(.segmented).frame(width: 190).disabled(!m.ready)
-      Button("Review") { m.review() }.keyboardShortcut(";", modifiers: .command).disabled(!m.ready || m.busy).opacity(0.0).frame(width: 0)
     }
     .padding(.horizontal, 22).padding(.vertical, 12)
   }
@@ -224,13 +230,21 @@ struct ContentView: View {
 }
 
 @main struct MarginaliaDemoApp: App {
+  @StateObject var m = DemoModel()
   init() {
     setenv("HF_HUB_CACHE", "/Volumes/ExtSSD/Models/huggingface/hub", 1)
     setenv("HF_HUB_OFFLINE", "1", 1)
     NSApplication.shared.setActivationPolicy(.regular)
   }
   var body: some Scene {
-    WindowGroup("Marginalia — essay demo") { ContentView().frame(minWidth: 1100, minHeight: 720) }
+    WindowGroup("Marginalia — essay demo") { ContentView(m: m).frame(minWidth: 1100, minHeight: 720) }
       .windowStyle(.titleBar)
+      .commands {
+        // A real menu item: discoverable, and ⌘; works from anywhere in the window.
+        CommandMenu("Review") {
+          Button("Review Now") { m.review() }.keyboardShortcut(";", modifiers: .command).disabled(!m.ready || m.busy)
+          Button("Back to Drafting") { m.backToDrafting() }.keyboardShortcut("d", modifiers: [.command, .shift]).disabled(!m.reviewing)
+        }
+      }
   }
 }
