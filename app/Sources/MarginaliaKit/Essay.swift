@@ -42,6 +42,10 @@ public struct EssayClaim: Codable, Hashable, Sendable {
   public let unverified: Bool
   /// Is it really your exact sentence? (Claims are never paraphrases; this is checked, not assumed.)
   public let verbatim: Bool
+  public init(paragraph: Int, text: String, type: String, stance: String, strength: Int, unverified: Bool, verbatim: Bool) {
+    self.paragraph = paragraph; self.text = text; self.type = type; self.stance = stance
+    self.strength = strength; self.unverified = unverified; self.verbatim = verbatim
+  }
 }
 
 public struct ParagraphResult: Codable, Hashable, Sendable {

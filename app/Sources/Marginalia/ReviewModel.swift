@@ -10,6 +10,26 @@ struct PlacedFlag: Identifiable, Hashable {
   var id: String { flag.id }
 }
 
+/// A claim found in the current text (your exact sentence), with the support found near it.
+struct PlacedClaim: Identifiable, Hashable {
+  let claim: EssayClaim
+  let range: NSRange
+  let support: [SupportCue]
+  var id: String { "claim|\(claim.paragraph)|\(fold(claim.text))" }
+}
+
+/// A coverage note. The ones about a specific counterargument point to its words.
+struct PlacedNote: Identifiable, Hashable {
+  let note: CoverageNote
+  let range: NSRange?
+  var id: String { "note|\(note.kind.rawValue)|\(note.paragraph ?? -1)|\(note.quote ?? "")" }
+}
+
+enum MarginTab: String, CaseIterable, Identifiable {
+  case flags, claims
+  var id: String { rawValue }
+}
+
 enum Loudness: String, CaseIterable, Identifiable {
   case quiet, normal, everything
   var id: String { rawValue }
@@ -23,7 +43,10 @@ enum Loudness: String, CaseIterable, Identifiable {
   @Published private(set) var engineState: EngineState = .notLoaded
   @Published private(set) var status = ""
   @Published private(set) var placed: [PlacedFlag] = []
-  @Published private(set) var claims: [EssayClaim] = []
+  @Published private(set) var inventory: [PlacedClaim] = []
+  @Published private(set) var coverage: [PlacedNote] = []
+  /// Which list the margin shows. Editor highlights follow it.
+  @Published var tab: MarginTab = .flags { didSet { if tab != oldValue { selectedID = nil } } }
   @Published private(set) var dropped: [String] = []
   @Published private(set) var progress: (done: Int, total: Int)?
   @Published var thesis = ""
@@ -112,6 +135,10 @@ enum Loudness: String, CaseIterable, Identifiable {
       busy = false; progress = nil
       let secs = Date().timeIntervalSince(t0)
       db?.metric("review_run", value: secs, doc: docID, detail: "paragraphs=\(ps.count) read=\(fresh) cached=\(ps.count - fresh)")
+      if fresh > 0 {   // hidden, for the Phase 2 recap (SPEC §3.5)
+        for c in inventory { db?.metric("claim_support", doc: docID, detail: c.support.isEmpty ? "none" : c.support.map(\.kind).joined(separator: ",")) }
+        for n in coverage { db?.metric("coverage_note", doc: docID, detail: n.note.kind.rawValue) }
+      }
       if case .failed(let m) = engineState { status = m; return }
       let cachedNote = fresh < ps.count ? " (\(ps.count - fresh) unchanged, not re-read)" : ""
       let n = placed.count
@@ -156,8 +183,9 @@ enum Loudness: String, CaseIterable, Identifiable {
   /// Caret moved in the editor: select the card whose words it's in (no scrolling, you're already there).
   func caretMoved(to location: Int) {
     guard reviewing else { return }
-    let hit = placed.first { NSLocationInRange(location, $0.range) || location == NSMaxRange($0.range) }
-    if hit?.id != selectedID { selectedID = hit?.id }
+    func inside(_ r: NSRange) -> Bool { NSLocationInRange(location, r) || location == NSMaxRange(r) }
+    let hit = tab == .flags ? placed.first { inside($0.range) }?.id : inventory.first { inside($0.range) }?.id
+    if hit != selectedID { selectedID = hit }
   }
 
   func dismiss(_ f: PlacedFlag) {
@@ -188,7 +216,14 @@ enum Loudness: String, CaseIterable, Identifiable {
     if needsThesis && !thesis.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { review() }
   }
 
-  var selectedRange: NSRange? { placed.first { $0.id == selectedID }?.range }
+  var selectedRange: NSRange? {
+    guard let s = selectedID else { return nil }
+    if tab == .flags { return placed.first { $0.id == s }?.range }
+    return inventory.first { $0.id == s }?.range ?? coverage.first { $0.id == s }?.range
+  }
+  /// What the editor washes: flag words in the Flags tab, your claim sentences in the Claims tab.
+  var highlightRanges: [NSRange] { tab == .flags ? placed.map(\.range) : inventory.map(\.range) }
+  var verbatimClaimCount: Int { results.values.reduce(0) { $0 + $1.claims.filter(\.verbatim).count } }
   var hiddenByLoudness: Int { max(0, allVisible().count - placed.count) }
 
   // MARK: Placement (flags follow your exact words as you edit)
@@ -217,16 +252,51 @@ enum Loudness: String, CaseIterable, Identifiable {
     }
     let ordered = keep.sorted { $0.range.location < $1.range.location }
     if ordered != placed { placed = ordered }
-    claims = results.keys.sorted().flatMap { results[$0]?.claims ?? [] }
-    dropped = results.keys.sorted().flatMap { i in (results[i]?.dropped ?? []).map { "¶\(i + 1): \($0)" } }
-    if let s = selectedID, !placed.contains(where: { $0.id == s }) { selectedID = nil }
+    placeClaims()
+    var drop: [String] = []
+    for i in results.keys.sorted() {
+      drop += (results[i]?.dropped ?? []).map { "¶\(i + 1): \($0)" }
+      // SPEC §3.3: a claim is your exact sentence, never a paraphrase. Anything else is dropped (C1), and shown here.
+      drop += (results[i]?.claims ?? []).filter { !$0.verbatim }.map { "¶\(i + 1): claim not in your exact words, left out of the inventory (C1): “\($0.text.prefix(90))\($0.text.count > 90 ? "…" : "")”" }
+    }
+    dropped = drop
+    if let s = selectedID {
+      let ids = tab == .flags ? Set(placed.map(\.id)) : Set(inventory.map(\.id) + coverage.map(\.id))
+      if !ids.contains(s) { selectedID = nil }
+    }
+  }
+
+  /// Claim inventory: your exact sentences, in document order, with nearby support and coverage notes.
+  /// Like flags, a claim follows its words as you edit and goes away when they change.
+  private func placeClaims() {
+    guard let text = app?.text else { return }
+    var inv: [PlacedClaim] = []
+    var seen = Set<String>()
+    for i in results.keys.sorted() {
+      let near = i < paragraphs.count ? paragraphs[i].range : nil
+      let ptext = i < paragraphs.count ? paragraphs[i].text : ""
+      for c in results[i]?.claims ?? [] where c.verbatim {
+        guard let r = locate(c.text, in: text, near: near) else { continue }
+        let p = PlacedClaim(claim: c, range: r, support: support(for: c, paragraphText: ptext))
+        if seen.insert(p.id).inserted { inv.append(p) }
+      }
+    }
+    inv.sort { $0.range.location < $1.range.location }
+    if inv != inventory { inventory = inv }
+    let allClaims = results.keys.sorted().flatMap { results[$0]?.claims ?? [] }
+    let notes = coverageNotes(claims: allClaims, paragraphs: paragraphs.map(\.text)).map { n in
+      PlacedNote(note: n, range: n.quote.flatMap { q in
+        locate(q, in: text, near: n.paragraph.flatMap { $0 < paragraphs.count ? paragraphs[$0].range : nil })
+      })
+    }
+    if notes != coverage { coverage = notes }
   }
 
   private func textChanged() { if reviewing { place() } }
 
   private func documentChanged() {
     task?.cancel(); task = nil
-    results = [:]; paragraphs = []; placed = []; claims = []; dropped = []
+    results = [:]; paragraphs = []; placed = []; inventory = []; coverage = []; dropped = []
     busy = false; progress = nil; selectedID = nil; needsThesis = false
     guard let app, let db = app.db else { thesis = ""; return }
     dismissed = db.dismissed(doc: doc)
@@ -240,6 +310,8 @@ enum Loudness: String, CaseIterable, Identifiable {
     var out = r
     out.flags = r.flags.map { EssayFlag(paragraph: i, type: $0.type, subtype: $0.subtype, tier: $0.tier, confidence: $0.confidence,
                                         evidence: $0.evidence, why: $0.why, source: $0.source) }
+    out.claims = r.claims.map { EssayClaim(paragraph: i, text: $0.text, type: $0.type, stance: $0.stance,
+                                           strength: $0.strength, unverified: $0.unverified, verbatim: $0.verbatim) }
     return out
   }
 

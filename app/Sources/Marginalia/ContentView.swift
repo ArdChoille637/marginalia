@@ -175,7 +175,7 @@ struct ContentView: View {
   @ViewBuilder private var editor: some View {
     if m.selected != nil {
       EditorView(text: m.loadedText, loadToken: m.loadToken, style: style,
-                 highlights: r.reviewing ? r.placed.map(\.range) : [],
+                 highlights: r.reviewing ? r.highlightRanges : [],
                  selectedHighlight: r.reviewing ? r.selectedRange : nil,
                  revealToken: r.revealToken,
                  onChange: { m.textChanged($0) },

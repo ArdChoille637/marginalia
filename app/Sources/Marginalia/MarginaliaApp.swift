@@ -91,6 +91,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           .keyboardShortcut("d", modifiers: [.command, .shift])
           .disabled(!r.reviewing)
         Divider()
+        Button("Show Flags") { r.tab = .flags }
+          .keyboardShortcut("1", modifiers: [.command, .option])
+          .disabled(!r.reviewing)
+        Button("Show Claims") { r.tab = .claims }
+          .keyboardShortcut("2", modifiers: [.command, .option])
+          .disabled(!r.reviewing)
+        Divider()
         Picker("Loudness", selection: Binding(get: { r.loudness }, set: { r.loudness = $0 })) {
           ForEach(Loudness.allCases) { Text($0.label).tag($0) }
         }

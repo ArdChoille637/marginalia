@@ -27,7 +27,7 @@ Each slice ends the same way: I run the app, drive it through a test like the de
 |---|---|---|
 | **1** | **Writing shell** ✅ | Open a folder of Markdown files (works with Obsidian). Binder of files on the left, a calm editor in the middle, autosave. Themes: Linen, Slate, Sepia, High contrast, plus font, size, line height and column width. Focus mode. Apple's Writing Tools switched off inside the editor. **No AI yet** |
 | **2** | **Essay Review** ✅ | Drafting / Review toggle and ⌘; just like the demo, on your real files. Margin dots and cards. Loudness: quiet / normal / everything. "What the checks dropped" is saved to `app.sqlite`. Every count goes into the metrics table, never on screen |
-| **3** | **Claim inventory** | A panel listing your claims as your exact sentences, with type, stance and support. Coverage notes ("no counterargument found"). Click a claim to jump to it |
+| **3** | **Claim inventory** ✅ | A panel listing your claims as your exact sentences, with type, stance and support. Coverage notes ("no counterargument found"). Click a claim to jump to it |
 | **4** | **Contradiction finder** | Select a claim and see where your own documents conflict with it. **Untested so far**, so it gets a probe test first, the same way Call 6 did, and only ships if it passes |
 
 **Later** (each needs more input from you first):
@@ -104,6 +104,60 @@ Code: new `MarginaliaEngine` (Gemma 4 E4B on MLX, offline, from ExtSSD), plus `E
 
 **Known limit:** typing into the app in the background doesn't send Return or arrow keys, so those were checked with Review Now and by editing the file on disk. You'll use the real keyboard, so this only affects my tests.
 
+## Slice 3: done 2026-11-29
+Code: `MarginaliaKit/Claims.swift` (support cues, counterarguments, coverage notes). The Claims tab is in `MarginView`, and `ReviewModel` places the claims. `marginalia-check` now prints claims, support and coverage.
+
+**What you get:** in Review, the margin has **Flags / Claims** tabs. Review ▸ Show Flags / Show Claims also switches them (⌥⌘1 / ⌥⌘2).
+
+The Claims tab shows:
+- **Coverage notes** at the top:
+  - "No counterargument found."
+  - "Counterargument with no response found.", quoting the counterargument;
+  - "No support found for N of M claims."
+- **A type count**, such as "5 factual · 1 causal · 1 normative".
+- **Each claim as your exact sentence**, in document order, with:
+  - its paragraph, type and stance ("for the thesis");
+  - "factual claim — unverified" where Call 6 says so;
+  - its support, or "Support: none found".
+
+Clicking a claim or note jumps to the words. Putting the caret inside a claim selects it. In the Claims tab, your claim sentences are the washed text. Claim strength stays hidden; it's logged only.
+
+**How it decides** (my call, so it can be changed):
+- **Type and stance** come from Call 6, as before.
+- **Support and coverage use phrase rules, not a new model call.** A new call would need its own probe test first. Each rule quotes your own sentence, so it's extractive and cited by construction. The panel says "found by phrase rules".
+- **Support** is any evidence cue in the claim's paragraph:
+  - statistic: percent, large numbers, "1 in 5";
+  - study: survey, study, poll;
+  - expert: "according to", "economists said";
+  - quotation;
+  - example: "for example", "such as";
+  - anecdote: "I remember", "my father";
+  - analogy: "just as";
+  - definition: "is defined as".
+
+  A bare year is not a statistic. A claim's own quotation marks don't count as its support.
+- **A counterargument** is a Call 6 claim marked "against", or a sentence like "critics argue" or "some people say". It counts as **answered** if a reply word (but, however, yet, in fact…) follows it in the same paragraph or opens the next one.
+- **A claim that isn't your exact words is left out** of the inventory and listed in "What the checks dropped" (SPEC: never a paraphrase).
+
+**Self-test:** 83/83 pass (17 new: support kinds, verbatim quotes, years, counters answered or not, coverage counts, paraphrases excluded).
+
+**Headless and driven test** on a test essay about free buses (written for the test, in the scratchpad, not the repo):
+
+| Check | Result |
+|---|---|
+| 7 claims, types and stances, in document order | pass |
+| ¶1 claims cite the survey, the 41 percent figure and the Kansas City example; the other 5 show "none found" | pass |
+| "Critics argue … But …" counts as answered; "Some people say …" with no reply gets a coverage note quoting it | pass |
+| Click the note: editor jumps to ¶4 and marks it | pass (the margin then selects the ¶4 claim, which is the same sentence) |
+| Caret in ¶2 selects the ¶2 claim | pass |
+| Show Flags: washes switch to flag words (none here) | pass |
+| Add a reply to ¶4 on disk, then Review: the note goes, 1 paragraph re-read, 4 cached | pass, 13 s including model load |
+| Metrics `claim_support` and `coverage_note` logged | pass |
+
+**Fixed during the test:** a claim that contains a statistic listed its own sentence twice, as statistic and as study. Support is now one line per sentence, and "in the claim itself" replaces repeating your claim.
+
+**Known limits of phrase rules:** support is per paragraph, so two claims in one paragraph share it. A reply word like "but" or "still" may count as an answer when it isn't one. Both are visible and easy to check against your text. A model check could come later, after a probe test.
+
 ## Defaults I'll use unless you say otherwise
 - **Review runs only when you ask** (⌘; or the toggle). It does not trigger on its own at the end of a paragraph yet. SPEC question 4 stays open for line editing.
 - SPEC questions 2, 3 and 5 don't come up until fiction, examples and Phase 2.
@@ -119,3 +173,4 @@ You allowed codesign to use the key once ("Always Allow"), and rebuilds have sig
 |---|---|---|
 | 0.1 | 2026-11-29 | First plan, after your go-ahead to build |
 | 0.2 | 2026-11-29 | Slice 2 (Essay Review) done and driven; signing certificate set up |
+| 0.3 | 2026-11-29 | Slice 3 (claim inventory) done and driven |

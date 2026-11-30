@@ -183,5 +183,43 @@ check(db.thesis(doc: "b.md") == "Power must be limited." && db.dismissed(doc: "b
 db.wipeMetrics()
 check(db.metricCount("words") == 0 && db.thesis(doc: "b.md") != nil, "wipe metrics leaves everything else")
 
+print("\nClaim inventory")
+do {
+  let p1 = "Cities should fund buses. A 2021 survey found 62 percent of riders have no car. For example, Dayton cut fares and ridership rose."
+  let p2 = "Buses are always late."
+  let p3 = "Critics argue that buses waste money. But empty buses are a scheduling problem, not a funding one."
+  let p4 = "Some people say fares should rise."
+  let ps = [p1, p2, p3, p4]
+  func k(_ s: [SupportCue]) -> Set<String> { Set(s.map(\.kind)) }
+  check(sentences(p1).map(\.text) == ["Cities should fund buses.", "A 2021 survey found 62 percent of riders have no car.",
+                                       "For example, Dayton cut fares and ridership rose."], "sentences kept verbatim")
+  let cues = supportCues(in: p1)
+  check(k(cues) == ["statistic", "study", "example"], "support kinds found: statistic, study, example")
+  check(cues.allSatisfy { p1.contains($0.quote) }, "every support quote is the author's exact words")
+  check(supportCues(in: "In 1776 the war began.").isEmpty, "a bare year is not a statistic")
+  check(k(supportCues(in: "According to the mayor, routes are full.")) == ["expert"], "according to = expert")
+  check(k(supportCues(in: "Economists at the bank said fares matter.")) == ["expert"], "economists ... said = expert")
+  let c1 = EssayClaim(paragraph: 0, text: "Cities should fund buses.", type: "normative", stance: "for", strength: 6, unverified: false, verbatim: true)
+  let c2 = EssayClaim(paragraph: 1, text: "Buses are always late.", type: "factual", stance: "against", strength: 3, unverified: true, verbatim: true)
+  check(support(for: c2, paragraphText: p2).isEmpty, "claim with no evidence nearby: none found")
+  let qp = "He wrote, \"Trains are better than any bus could be.\""
+  check(!k(support(for: EssayClaim(paragraph: 0, text: "Trains are better than any bus could be.", type: "normative", stance: "for", strength: 4, unverified: false, verbatim: true), paragraphText: qp)).contains("quotation"),
+        "a claim's own quotation marks don't count as its support")
+  let counters = counterarguments(claims: [c1, c2], paragraphs: ps)
+  check(counters.contains { $0.paragraph == 2 && $0.answered }, "\"Critics argue ... But ...\" counts as answered")
+  check(counters.contains { $0.paragraph == 3 && !$0.answered }, "\"Some people say ...\" with no reply is unanswered")
+  check(counters.contains { $0.paragraph == 1 && $0.quote == "Buses are always late." && !$0.answered }, "an against claim followed by a new objection is unanswered")
+  check(counterarguments(claims: [c2], paragraphs: ["Fund buses.", "Buses are always late.", "Yet most arrive on time."]).first?.answered == true,
+        "an against claim answered by the next paragraph's opening \"Yet\"")
+  let notes = coverageNotes(claims: [c1, c2], paragraphs: ps)
+  check(!notes.contains { $0.kind == .noCounterargument }, "no 'no counterargument' note when there is one")
+  check(notes.filter { $0.kind == .counterNoResponse }.map(\.quote) == ["Buses are always late.", "Some people say fares should rise."], "unanswered counters noted with their words")
+  check(notes.contains { $0.kind == .noSupport && $0.text == "No support found for 1 of 2 claims." }, "support coverage counted")
+  let plain = coverageNotes(claims: [c1], paragraphs: [p1])
+  check(plain.map(\.kind) == [.noCounterargument], "one-sided essay: 'No counterargument found.' only")
+  let para = EssayClaim(paragraph: 0, text: "Cities ought to pay for buses.", type: "normative", stance: "against", strength: 6, unverified: false, verbatim: false)
+  check(counterarguments(claims: [para], paragraphs: [p1]).isEmpty, "a paraphrased claim is never used as a counterargument")
+}
+
 print(failures == 0 ? "\nALL PASS" : "\n\(failures) FAILED")
 exit(failures == 0 ? 0 : 1)

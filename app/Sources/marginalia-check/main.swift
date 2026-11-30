@@ -22,6 +22,7 @@ print(String(format: "loaded %@ in %.1f s", GemmaEssayModel.modelID, Date().time
 let paras = essayParagraphs(doc)
 print("thesis: \(th)\nparagraphs: \(paras.count)\n")
 var total = 0
+var allClaims: [EssayClaim] = []
 let t1 = Date()
 for p in paras {
   let r = try await EssayPipeline.run(model: model, thesis: th, paragraph: p.text, index: p.index)
@@ -31,7 +32,17 @@ for p in paras {
     let anchored = locate(f.evidence, in: doc, near: p.range) != nil ? "" : "  [NOT FOUND IN FILE]"
     print("  FLAG \(f.displayName) [T\(f.tier) \(conf) \(f.source)] “\(f.evidence)”\(anchored)")
   }
+  for c in r.claims {
+    let sup = support(for: c, paragraphText: p.text).map { "\($0.kind) “\($0.quote)”" }
+    print("  CLAIM [\(c.type) · \(c.stance)\(c.unverified ? " · unverified" : "")\(c.verbatim ? "" : " · NOT VERBATIM")] “\(c.text)”")
+    print("    support: \(sup.isEmpty ? "none found" : sup.joined(separator: " | "))")
+  }
+  allClaims += r.claims
   for d in r.dropped { print("  dropped: \(d)") }
   total += r.flags.count
 }
 print(String(format: "\n%d flags in %.0f s", total, Date().timeIntervalSince(t1)))
+print("\ncoverage:")
+for n in coverageNotes(claims: allClaims, paragraphs: paras.map(\.text)) {
+  print("  \(n.text)\(n.quote.map { " ¶\((n.paragraph ?? 0) + 1) “\($0)”" } ?? "")")
+}

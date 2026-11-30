@@ -12,14 +12,15 @@ struct MarginView: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 12) {
           thesisBox
-          if r.placed.isEmpty && !r.busy && !r.needsThesis && r.progress == nil && !r.status.isEmpty {
-            Text("No flags in this document.").font(.system(size: 12)).foregroundStyle(muted)
+          if !r.needsThesis {
+            Picker("Show", selection: $r.tab) {
+              Text("Flags (\(r.placed.count))").tag(MarginTab.flags)
+              Text("Claims (\(r.inventory.count))").tag(MarginTab.claims)
+            }
+            .pickerStyle(.segmented).labelsHidden()
+            .help("Flags: possible fallacies. Claims: your claims as your exact sentences, with support and coverage.")
           }
-          ForEach(r.placed) { p in card(p).id(p.id) }
-          if r.hiddenByLoudness > 0 {
-            Text("\(r.hiddenByLoudness) more at loudness Everything.").font(.system(size: 11)).foregroundStyle(muted)
-          }
-          if !r.claims.isEmpty { claimsList }
+          if r.tab == .flags { flagsList } else { claimsList }
         }
         .padding(16)
       }
@@ -83,18 +84,116 @@ struct MarginView: View {
     .accessibilityLabel("\(f.displayName) flag")
   }
 
-  private var claimsList: some View {
-    DisclosureGroup {
-      VStack(alignment: .leading, spacing: 6) {
-        ForEach(Array(r.claims.enumerated()), id: \.offset) { _, c in
-          Text("¶\(c.paragraph + 1) “\(c.text.prefix(120))\(c.text.count > 120 ? "…" : "")” \(c.type) · \(c.stance)\(c.unverified ? " · factual claim — unverified" : "")\(c.verbatim ? "" : " · not your exact words")")
-            .font(.system(size: 11)).foregroundStyle(muted)
+  private var finished: Bool { !r.busy && !r.needsThesis && r.progress == nil && !r.status.isEmpty }
+
+  @ViewBuilder private var flagsList: some View {
+    if r.placed.isEmpty && finished {
+      Text("No flags in this document.").font(.system(size: 12)).foregroundStyle(muted)
+    }
+    ForEach(r.placed) { p in card(p).id(p.id) }
+    if r.hiddenByLoudness > 0 {
+      Text("\(r.hiddenByLoudness) more at loudness Everything.").font(.system(size: 11)).foregroundStyle(muted)
+    }
+  }
+
+  // MARK: Claims (SPEC §3.3 claim inventory)
+
+  @ViewBuilder private var claimsList: some View {
+    if !r.coverage.isEmpty { coverageBox }
+    if r.inventory.isEmpty && finished {
+      Text("No claims found in this document.").font(.system(size: 12)).foregroundStyle(muted)
+    }
+    if !r.inventory.isEmpty { Text(typeSummary).font(.system(size: 11)).foregroundStyle(muted) }
+    ForEach(r.inventory) { c in claimRow(c).id(c.id) }
+  }
+
+  /// "3 normative · 2 factual · 1 causal", in your document's terms.
+  private var typeSummary: String {
+    var counts: [String: Int] = [:]
+    for c in r.inventory { counts[c.claim.type, default: 0] += 1 }
+    return counts.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
+      .map { "\($0.value) \($0.key)" }.joined(separator: " · ")
+  }
+
+  private var coverageBox: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text("Coverage").font(.system(size: 11, weight: .semibold)).foregroundStyle(muted)
+      ForEach(r.coverage) { n in
+        let selected = r.selectedID == n.id
+        VStack(alignment: .leading, spacing: 3) {
+          Text(n.note.text).font(.system(size: 12)).foregroundStyle(ink)
+          if let q = n.note.quote, let p = n.note.paragraph {
+            Text("¶\(p + 1) “\(q)”").font(.system(size: 11.5, design: .serif)).italic().foregroundStyle(ink).lineLimit(3)
+          }
+        }
+        .padding(.vertical, 3).padding(.horizontal, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(selected ? Color(hex: theme.markSoft) : .clear, in: RoundedRectangle(cornerRadius: 5))
+        .contentShape(Rectangle())
+        .onTapGesture { if n.range != nil { r.select(n.id) } }
+        .id(n.id)
+      }
+      Text("Found by phrase rules. These are observations, not instructions.").font(.system(size: 10.5)).foregroundStyle(muted)
+    }
+    .padding(10)
+    .background(Color(hex: theme.paper), in: RoundedRectangle(cornerRadius: 8))
+    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(hex: theme.rule), lineWidth: 0.5))
+  }
+
+  private func claimRow(_ p: PlacedClaim) -> some View {
+    let c = p.claim
+    let selected = r.selectedID == p.id
+    return VStack(alignment: .leading, spacing: 5) {
+      Text("“\(c.text)”").font(.system(size: 12.5, design: .serif)).italic().foregroundStyle(ink)
+        .lineLimit(selected ? nil : 3)
+      Text("¶\(c.paragraph + 1) · \(c.type) · \(stanceLabel(c.stance))\(c.unverified ? " · factual claim — unverified" : "")")
+        .font(.system(size: 10.5)).foregroundStyle(muted)
+      if p.support.isEmpty {
+        Text("Support: none found").font(.system(size: 11)).foregroundStyle(muted)
+      } else {
+        // One line per sentence, kinds joined, so the same words never show twice.
+        ForEach(supportLines(p), id: \.quote) { line in
+          if line.isClaim {
+            Text("Support: \(line.kinds), in the claim itself").font(.system(size: 11)).foregroundStyle(muted)
+          } else {
+            (Text("Support: \(line.kinds) ").font(.system(size: 11)).foregroundStyle(muted)
+             + Text("“\(line.quote)”").font(.system(size: 11, design: .serif)).italic().foregroundStyle(ink))
+              .lineLimit(selected ? nil : 2)
+          }
         }
       }
-      .padding(.top, 4)
-    } label: {
-      Text("Claims (\(r.claims.count))").font(.system(size: 11)).foregroundStyle(muted)
     }
-    .padding(.top, 6)
+    .padding(11)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(Color(hex: theme.paper), in: RoundedRectangle(cornerRadius: 8))
+    .overlay(RoundedRectangle(cornerRadius: 8).stroke(selected ? Color(hex: theme.mark) : Color(hex: theme.rule), lineWidth: selected ? 1.5 : 0.5))
+    .contentShape(Rectangle())
+    .onTapGesture { r.select(p.id) }
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel("Claim, paragraph \(c.paragraph + 1), \(c.type), \(stanceLabel(c.stance))")
+  }
+
+  private func supportLines(_ p: PlacedClaim) -> [(quote: String, kinds: String, isClaim: Bool)] {
+    var order: [String] = []
+    var kinds: [String: [String]] = [:]
+    for s in p.support {
+      if kinds[s.quote] == nil { order.append(s.quote) }
+      kinds[s.quote, default: []].append(s.kind)
+    }
+    let claim = fold(p.claim.text)
+    return order.map { q in
+      let fq = fold(q)
+      return (q, kinds[q]!.joined(separator: ", "), fq.contains(claim) || claim.contains(fq))
+    }.sorted { $0.isClaim && !$1.isClaim }
+  }
+
+  private func stanceLabel(_ s: String) -> String {
+    switch s {
+    case "for": return "for the thesis"
+    case "against": return "against the thesis"
+    case "neutral": return "neutral"
+    case "deflection": return "deflection"
+    default: return s
+    }
   }
 }
