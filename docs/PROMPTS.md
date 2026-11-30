@@ -328,7 +328,7 @@ This is adapted from the Lead Analyst system prompt draft v0.1 in your debate pr
 
 **What's kept verbatim:** your tiers, thresholds, and the seven critical rules.
 
-**People-only dilemma judge (research/17): not adopted.** Adds `about_people` to the dilemma judge. The model says "yes" whenever people are mentioned, so on 4 fresh books it gave 0 true and 4 false. Rule-cued dilemmas are closed for this model size; false dilemmas are left to Call 6, or shown only at "everything" loudness (your call). People cues on fresh text: 2 plausible, 1 borderline, 3 false; across all unseen sweeps, 7/5/3 of 15.
+**People-only dilemma judge (research/17): not adopted.** Adds `about_people` to the dilemma judge. The model says "yes" whenever people are mentioned, so on 4 fresh books it gave 0 true and 4 false. Rule-cued dilemmas are closed for this model size. **Your decision: leave false dilemmas to Call 6.** The screen ships with the people cues only (`cues3`: every honest man → hedged-consensus, everyone knows, every \<Group\> is, epithet), and has no dilemma cues at any loudness. People cues on fresh text: 2 plausible, 1 borderline, 3 false; across all unseen sweeps, 7/5/3 of 15.
 
 **Dilemma judge (research/16): tested, not adopted.** A dedicated false-dilemma judge names options, then one ordinary option left out, then whether the choice pushes a conclusion. Swift requires left_out ≠ none and pushes = yes. Results:
 - test set: 9/10 caught, 11/11 clean;

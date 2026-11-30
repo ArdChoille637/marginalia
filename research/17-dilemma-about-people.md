@@ -85,3 +85,6 @@ Logs ([probes/prompt-test/](probes/prompt-test/)):
 - `run-c6-dilemma-judge-people.md`
 - `dj2-sweep-*.md` (people-only judge, 7 books)
 - `dj1-sweep-*.md` (research/16 judge, 4 fresh books, for comparison)
+
+## Decision, 2026-11-29
+**Your choice:** "Leave to Call 6." The screen ships with the people cues only, and has no dilemma cues at any loudness. False dilemmas reach you only when Call 6 itself proposes one and the judge agrees. That has happened 0 times so far, so expect few. Your gold set will show what that costs.
