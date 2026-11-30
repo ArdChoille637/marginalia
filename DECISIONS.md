@@ -2,6 +2,9 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-11-29: Go-ahead to build the app (Michael)
+- "Start building the app" ends the design-only phase. Plan: docs/BUILD-PLAN.md v0.1 (essay-first, 4 slices), awaiting approval.
+
 ## 2026-11-29: People-only dilemma judge, not adopted (research/17-dilemma-about-people.md)
 
 - Michael: "Yes, try it." An `about_people` field plus a Swift rule. It cleared all institutional false alarms on the research/16 books, but on 4 fresh PD books (Paine *Essays*, Wollstonecraft, Mill *Subjection*, Thoreau) it gave 0 true and 4 false. The model calls anything that mentions people "about people".
