@@ -73,3 +73,43 @@ All below the bar.
 
   Same probe, same bar, same blind labelling.
 - **(a) Stop at slice 3.** Essay mode is complete without slice 4.
+
+---
+
+## Round 2: bge-small (2026-11-29)
+
+**Your go-ahead:** "Yes, download bge-small."
+
+**Download:** `BAAI/bge-small-en-v1.5` via `MLXEmbedders`, 128 MB into the ExtSSD model cache. The files are weights, tokenizer and configs, including the model's own pooling config. It loads in 2.4 s and embeds 1,500 sentences in seconds.
+
+**Setup:** same pool, same 30 seeds, two new methods:
+- **M6:** bge-small;
+- **M7:** bge-small plus the shared-noun gate.
+
+The 113 pairs found before keep their labels ([topic-labels-bge.txt](probes/contradiction/topic-labels-bge.txt)). I labelled the 33 new pairs without scores, but I knew they came from bge, so **this round is only partly blind**.
+
+| Method | S | L | U |
+|---|---|---|---|
+| M4 (best Apple, round 1) | 36% | 25% | 39% |
+| M6 bge-small | 43% | 33% | 23% |
+| **M7 bge-small + shared noun** | **54%** | 21% | 25% |
+
+**With a cutoff (M7):**
+
+| Shown for | S | U |
+|---|---|---|
+| 30% of seeds | 66% | 11% |
+| **50% of seeds (bar)** | **66%** | **13%** |
+| 70% of seeds | 61% | 19% |
+
+**Test pairs:** M6 and M7 each have recall@3 of 56/68 (82%), the same as Apple's embedders.
+
+**Verdict: still FAIL, but close.**
+- At the coverage the bar asks for, M7 gives 66% same topic and 13% unrelated. The bar is 70% and 10%.
+- The 66% rests on 15 pairs, so the uncertainty is about ±12 points.
+- In practice, about 2 in 3 suggestions would be on topic and 1 in 8 unrelated.
+
+**Options:**
+- **(c1) Ship it anyway, labelled as "may be related".** This means accepting a miss against the bar, which is your call, not mine.
+- **(c2) Try `mlx-community/Qwen3-Embedding-0.6B-4bit-DWQ`.** It's a stronger, newer embedding model: about 350 MB more download, same probe, same bar.
+- **(a) Stop at slice 3.**

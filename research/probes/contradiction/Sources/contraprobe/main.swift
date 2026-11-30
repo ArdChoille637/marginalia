@@ -15,6 +15,7 @@ import MLXHuggingFace
 import MLXGuidedGeneration
 import HuggingFace
 import Tokenizers
+import MLXEmbedders
 
 let pkg = FileManager.default.currentDirectoryPath
 let pdtext = "/Volumes/ExtSSD/Claude/marginalia-build/pdtext"
@@ -293,13 +294,20 @@ case "topic":
   let cenC = centered(rawC), cenS = centered(rawS)
   let tfidf = TfIdf(terms)
   struct Method { let name: String; let score: (Int, Int) -> Float; let gate: Bool }
-  let methods: [Method] = [
+  let useBGE = args.contains("bge")
+  let bge = useBGE ? try await BGE.load() : nil
+  let vB = useBGE ? try await bge!.embed(pool.map(\.text)) : []
+  var methods: [Method] = [
     Method(name: "M1 contextual raw", score: { cos(rawC[$0], rawC[$1]) }, gate: false),
     Method(name: "M2 contextual centered", score: { cos(cenC[$0], cenC[$1]) }, gate: false),
     Method(name: "M3 contextual centered + shared noun", score: { cos(cenC[$0], cenC[$1]) }, gate: true),
     Method(name: "M4 sentence centered + shared noun", score: { cos(cenS[$0], cenS[$1]) }, gate: true),
     Method(name: "M5 lexical tf-idf (nouns, verbs, adjectives)", score: { tfidf.cos($0, $1) }, gate: false),
   ]
+  if useBGE {
+    methods += [Method(name: "M6 bge-small", score: { cos(vB[$0], vB[$1]) }, gate: false),
+                Method(name: "M7 bge-small + shared noun", score: { cos(vB[$0], vB[$1]) }, gate: true)]
+  }
   func sharesNoun(_ i: Int, _ j: Int) -> Bool { !terms[i].nouns.isDisjoint(with: terms[j].nouns) }
   var blind: [String: (a: Int, b: Int)] = [:]          // pair key -> sentences
   var key: [(method: String, seed: Int, pair: String, score: Float)] = []
@@ -321,8 +329,8 @@ case "topic":
     let (a, b) = blind[pk]!
     bl += "\(id)\t\t\(pool[a].text)\t\(pool[b].text)\n"
   }
-  write("topic-blind.tsv", bl)
-  write("topic-key.tsv", "method\tseed\tid\tscore\n" + key.map { "\($0.method)\t\($0.seed)\t\(ids[$0.pair] ?? "-")\t\(String(format: "%.3f", $0.score))" }.joined(separator: "\n") + "\n")
+  write(useBGE ? "topic-blind-bge.tsv" : "topic-blind.tsv", bl)
+  write(useBGE ? "topic-key-bge.tsv" : "topic-key.tsv", "method\tseed\tid\tscore\n" + key.map { "\($0.method)\t\($0.seed)\t\(ids[$0.pair] ?? "-")\t\(String(format: "%.3f", $0.score))" }.joined(separator: "\n") + "\n")
   say("\(seeds) seeds × \(methods.count) methods → \(blind.count) distinct pairs to label")
 
   // Sanity: every gold pair is same-topic. Partner rank among gold + 300 Mill decoys, centered vectors.
@@ -333,9 +341,11 @@ case "topic":
   gp += decoys
   let gt = gp.map { contentLemmas($0) }, gtf = TfIdf(gt)
   let gc = centered(gp.map { ctx.vec($0) ?? [] }), gs = centered(gp.map { sen.vec($0) ?? [] })
-  let gscore: [(String, (Int, Int) -> Float, Bool)] = [
+  let gB = useBGE ? try await bge!.embed(gp) : []
+  var gscore: [(String, (Int, Int) -> Float, Bool)] = [
     ("M2 contextual centered", { cos(gc[$0], gc[$1]) }, false), ("M3 contextual centered + shared noun", { cos(gc[$0], gc[$1]) }, true),
     ("M4 sentence centered + shared noun", { cos(gs[$0], gs[$1]) }, true), ("M5 lexical tf-idf", { gtf.cos($0, $1) }, false)]
+  if useBGE { gscore += [("M6 bge-small", { cos(gB[$0], gB[$1]) }, false), ("M7 bge-small + shared noun", { cos(gB[$0], gB[$1]) }, true)] }
   for (name, f, gate) in gscore {
     var hit = 0, tot = 0
     for p in gold {
@@ -415,4 +425,38 @@ struct TfIdf {
     }
   }
   func cos(_ i: Int, _ j: Int) -> Float { vecs[i].reduce(0) { $0 + $1.value * (vecs[j][$1.key] ?? 0) } }
+}
+
+// MARK: bge-small (MLXEmbedders), research/19 round 2
+
+final class BGE: @unchecked Sendable {
+  let c: EmbedderModelContainer
+  init(_ c: EmbedderModelContainer) { self.c = c }
+  /// Downloads once into HF_HUB_CACHE (ExtSSD), then loads from there.
+  static func load() async throws -> BGE {
+    let t0 = Date()
+    let c = try await EmbedderModelFactory.shared.loadContainer(from: #hubDownloader(), using: #huggingFaceTokenizerLoader(),
+                                                                configuration: EmbedderRegistry.bge_small)
+    say(String(format: "bge-small loaded in %.1f s", Date().timeIntervalSince(t0)))
+    return BGE(c)
+  }
+  /// Normalized CLS-pooled sentence vectors (the model's own pooling config), in batches of 64, max 128 tokens.
+  func embed(_ texts: [String]) async throws -> [[Float]] {
+    var out: [[Float]] = []
+    var i = 0
+    while i < texts.count {
+      let batch = Array(texts[i..<min(i + 64, texts.count)])
+      let vs: [[Float]] = await c.perform { ctx in
+        let ins = batch.map { Array(ctx.tokenizer.encode(text: $0, addSpecialTokens: true).prefix(128)) }
+        let L = ins.map(\.count).max() ?? 1
+        let ids = stacked(ins.map { MLXArray($0 + Array(repeating: 0, count: L - $0.count)) })
+        let mask = stacked(ins.map { MLXArray(Array(repeating: true, count: $0.count) + Array(repeating: false, count: L - $0.count)) })
+        let r = ctx.pooling(ctx.model(ids, positionIds: nil, tokenTypeIds: MLXArray.zeros(like: ids), attentionMask: mask), normalize: true, applyLayerNorm: false)
+        r.eval()
+        return r.map { $0.asArray(Float.self) }
+      }
+      out += vs; i += 64
+    }
+    return out
+  }
 }

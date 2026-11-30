@@ -1,0 +1,204 @@
+M1 contextual raw	0.965	U
+M2 contextual centered	0.453	U
+M3 contextual centered + shared noun	0.377	U
+M4 sentence centered + shared noun	0.434	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.239	L
+M6 bge-small	0.611	U
+M7 bge-small + shared noun	0.577	U
+M1 contextual raw	0.943	U
+M2 contextual centered	0.361	L
+M3 contextual centered + shared noun	0.286	U
+M4 sentence centered + shared noun	0.273	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.242	U
+M6 bge-small	0.750	U
+M7 bge-small + shared noun	0.750	U
+M1 contextual raw	0.957	L
+M2 contextual centered	0.415	U
+M3 contextual centered + shared noun	0.415	U
+M4 sentence centered + shared noun	0.427	L
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.252	U
+M6 bge-small	0.719	L
+M7 bge-small + shared noun	0.719	L
+M1 contextual raw	0.945	U
+M2 contextual centered	0.475	U
+M3 contextual centered + shared noun	0.356	U
+M4 sentence centered + shared noun	0.390	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.306	U
+M6 bge-small	0.668	U
+M7 bge-small + shared noun	0.668	U
+M1 contextual raw	0.939	U
+M2 contextual centered	0.627	U
+M3 contextual centered + shared noun	0.482	U
+M4 sentence centered + shared noun	0.480	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.280	L
+M6 bge-small	0.634	S
+M7 bge-small + shared noun	0.634	S
+M1 contextual raw	0.959	L
+M2 contextual centered	0.512	S
+M3 contextual centered + shared noun	0.512	S
+M4 sentence centered + shared noun	0.556	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.245	S
+M6 bge-small	0.781	S
+M7 bge-small + shared noun	0.781	S
+M1 contextual raw	0.957	L
+M2 contextual centered	0.466	L
+M3 contextual centered + shared noun	0.352	L
+M4 sentence centered + shared noun	0.416	L
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.266	U
+M6 bge-small	0.670	S
+M7 bge-small + shared noun	0.625	L
+M1 contextual raw	0.962	S
+M2 contextual centered	0.508	L
+M3 contextual centered + shared noun	0.481	S
+M4 sentence centered + shared noun	0.516	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.229	U
+M6 bge-small	0.731	L
+M7 bge-small + shared noun	0.731	L
+M1 contextual raw	0.953	S
+M2 contextual centered	0.456	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.374	U
+M6 bge-small	0.746	U
+M1 contextual raw	0.958	U
+M2 contextual centered	0.449	L
+M3 contextual centered + shared noun	0.449	L
+M4 sentence centered + shared noun	0.479	L
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.283	U
+M6 bge-small	0.736	U
+M7 bge-small + shared noun	0.700	U
+M1 contextual raw	0.953	U
+M2 contextual centered	0.405	U
+M3 contextual centered + shared noun	0.260	L
+M4 sentence centered + shared noun	0.443	L
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.260	L
+M6 bge-small	0.749	S
+M7 bge-small + shared noun	0.749	S
+M1 contextual raw	0.967	S
+M2 contextual centered	0.575	S
+M3 contextual centered + shared noun	0.575	S
+M4 sentence centered + shared noun	0.558	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.231	S
+M6 bge-small	0.644	S
+M7 bge-small + shared noun	0.644	S
+M1 contextual raw	0.950	L
+M2 contextual centered	0.499	L
+M3 contextual centered + shared noun	0.330	S
+M4 sentence centered + shared noun	0.397	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.638	L
+M6 bge-small	0.756	S
+M7 bge-small + shared noun	0.756	S
+M1 contextual raw	0.970	S
+M2 contextual centered	0.591	S
+M3 contextual centered + shared noun	0.457	L
+M4 sentence centered + shared noun	0.537	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.194	U
+M6 bge-small	0.721	S
+M7 bge-small + shared noun	0.721	S
+M1 contextual raw	0.952	U
+M2 contextual centered	0.516	L
+M3 contextual centered + shared noun	0.444	U
+M4 sentence centered + shared noun	0.444	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.269	U
+M6 bge-small	0.723	S
+M7 bge-small + shared noun	0.723	S
+M1 contextual raw	0.953	U
+M2 contextual centered	0.525	U
+M3 contextual centered + shared noun	0.273	U
+M4 sentence centered + shared noun	0.229	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.404	U
+M6 bge-small	0.710	L
+M7 bge-small + shared noun	0.583	U
+M1 contextual raw	0.950	L
+M2 contextual centered	0.557	L
+M3 contextual centered + shared noun	0.478	L
+M4 sentence centered + shared noun	0.456	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.314	S
+M6 bge-small	0.667	L
+M7 bge-small + shared noun	0.667	L
+M1 contextual raw	0.951	S
+M2 contextual centered	0.694	L
+M3 contextual centered + shared noun	0.593	S
+M4 sentence centered + shared noun	0.444	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.312	S
+M6 bge-small	0.629	S
+M7 bge-small + shared noun	0.629	S
+M1 contextual raw	0.949	U
+M2 contextual centered	0.432	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.237	L
+M6 bge-small	0.729	L
+M1 contextual raw	0.974	L
+M2 contextual centered	0.678	L
+M3 contextual centered + shared noun	0.678	L
+M4 sentence centered + shared noun	0.559	L
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.285	S
+M6 bge-small	0.722	L
+M7 bge-small + shared noun	0.713	S
+M1 contextual raw	0.957	L
+M2 contextual centered	0.530	L
+M3 contextual centered + shared noun	0.530	L
+M4 sentence centered + shared noun	0.419	L
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.433	S
+M6 bge-small	0.685	L
+M7 bge-small + shared noun	0.667	S
+M1 contextual raw	0.943	S
+M2 contextual centered	0.397	S
+M3 contextual centered + shared noun	0.397	S
+M4 sentence centered + shared noun	0.409	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.175	U
+M6 bge-small	0.698	S
+M7 bge-small + shared noun	0.698	S
+M1 contextual raw	0.953	U
+M2 contextual centered	0.406	U
+M3 contextual centered + shared noun	0.314	L
+M4 sentence centered + shared noun	0.424	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.164	U
+M6 bge-small	0.691	S
+M7 bge-small + shared noun	0.691	S
+M1 contextual raw	0.951	U
+M2 contextual centered	0.431	U
+M3 contextual centered + shared noun	0.319	U
+M4 sentence centered + shared noun	0.331	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.502	U
+M6 bge-small	0.712	L
+M7 bge-small + shared noun	0.637	U
+M1 contextual raw	0.962	L
+M2 contextual centered	0.387	L
+M3 contextual centered + shared noun	0.327	S
+M4 sentence centered + shared noun	0.301	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.257	U
+M6 bge-small	0.613	U
+M7 bge-small + shared noun	0.551	U
+M1 contextual raw	0.958	U
+M2 contextual centered	0.498	U
+M3 contextual centered + shared noun	0.496	U
+M4 sentence centered + shared noun	0.406	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.234	S
+M6 bge-small	0.692	S
+M7 bge-small + shared noun	0.692	S
+M1 contextual raw	0.955	S
+M2 contextual centered	0.471	S
+M3 contextual centered + shared noun	0.223	U
+M4 sentence centered + shared noun	0.340	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.270	U
+M6 bge-small	0.681	S
+M7 bge-small + shared noun	0.669	S
+M1 contextual raw	0.954	U
+M2 contextual centered	0.405	U
+M3 contextual centered + shared noun	0.115	L
+M4 sentence centered + shared noun	0.154	S
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.150	U
+M6 bge-small	0.637	U
+M7 bge-small + shared noun	0.559	L
+M1 contextual raw	0.961	L
+M2 contextual centered	0.555	L
+M3 contextual centered + shared noun	0.555	L
+M4 sentence centered + shared noun	0.400	U
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.472	L
+M6 bge-small	0.723	L
+M7 bge-small + shared noun	0.704	S
+M1 contextual raw	0.966	L
+M2 contextual centered	0.450	U
+M3 contextual centered + shared noun	0.424	L
+M4 sentence centered + shared noun	0.353	L
+M5 lexical tf-idf (nouns, verbs, adjectives)	0.160	U
+M6 bge-small	0.674	L
+M7 bge-small + shared noun	0.674	L
