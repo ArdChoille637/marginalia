@@ -1,0 +1,296 @@
+// Contradiction-finder probe (BUILD-PLAN slice 4, ARCHITECTURE essay flow step 5).
+//
+//   contraprobe embed               Part A: does the contradicting sentence rank near its partner? (no LLM)
+//   contraprobe judge               Part B: Gemma "contradicts?" judge on the 32-pair gold set
+//   contraprobe sweep [n=150] [k=3] Part C: unseen check across Paine's three books, flags written out for hand labels
+//
+// Env: HF_HUB_OFFLINE=1 HF_HUB_CACHE=/Volumes/ExtSSD/Models/huggingface/hub. Run from the package folder.
+
+import Foundation
+import NaturalLanguage
+import MLX
+import MLXLLM
+import MLXLMCommon
+import MLXHuggingFace
+import MLXGuidedGeneration
+import HuggingFace
+import Tokenizers
+
+let pkg = FileManager.default.currentDirectoryPath
+let pdtext = "/Volumes/ExtSSD/Claude/marginalia-build/pdtext"
+let args = CommandLine.arguments.dropFirst()
+let mode = args.first ?? "judge"
+func arg(_ k: String, _ d: Int) -> Int { args.first { $0.hasPrefix(k + "=") }.flatMap { Int($0.dropFirst(k.count + 1)) } ?? d }
+func say(_ s: String) { print(s); fflush(stdout) }
+
+// MARK: Gold set
+
+struct Pair { let id, label, a, b, note: String }
+let gold: [Pair] = try! String(contentsOfFile: pkg + "/gold.tsv", encoding: .utf8)
+  .split(separator: "\n").dropFirst().map { l in
+    let f = l.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+    return Pair(id: f[0], label: f[1], a: f[2], b: f[3], note: f.count > 4 ? f[4] : "")
+  }
+
+// MARK: Seeded sampling
+
+struct SplitMix: RandomNumberGenerator {
+  var s: UInt64
+  mutating func next() -> UInt64 { s &+= 0x9E3779B97F4A7C15; var z = s; z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9; z = (z ^ (z >> 27)) &* 0x94D049BB133111EB; return z ^ (z >> 31) }
+}
+
+/// Claim-like sentences from a PD book (one paragraph per line): 8–40 words, no question, not inside quotation marks.
+struct Sent { let book: String; let para: Int; let text: String }
+func bookSentences(_ file: String, tag: String) -> [Sent] {
+  guard let raw = try? String(contentsOfFile: pdtext + "/" + file, encoding: .utf8) else { return [] }
+  var out: [Sent] = []
+  let tok = NLTokenizer(unit: .sentence)
+  for (pi, p) in raw.split(separator: "\n").enumerated() {
+    let ps = String(p); tok.string = ps
+    tok.enumerateTokens(in: ps.startIndex..<ps.endIndex) { r, _ in
+      let s = ps[r].trimmingCharacters(in: .whitespacesAndNewlines)
+      let w = s.split(separator: " ").count
+      if (8...40).contains(w), !s.contains("?"), !s.hasPrefix("\""), !s.hasPrefix("“"), !s.contains("”"), s.last == "." {
+        out.append(Sent(book: tag, para: pi, text: s))
+      }
+      return true
+    }
+  }
+  return out
+}
+
+// MARK: Embeddings
+
+protocol Embedder { var name: String { get }; func vec(_ s: String) -> [Float]? }
+
+struct SentenceEmb: Embedder {
+  let e = NLEmbedding.sentenceEmbedding(for: .english)!
+  var name: String { "NLEmbedding.sentence" }
+  func vec(_ s: String) -> [Float]? { e.vector(for: s).map { norm($0.map(Float.init)) } }
+}
+
+struct ContextualEmb: Embedder {
+  let e: NLContextualEmbedding
+  init() { e = NLContextualEmbedding(language: .english)!; try! e.load() }
+  var name: String { "NLContextualEmbedding (mean of token vectors)" }
+  func vec(_ s: String) -> [Float]? {
+    guard let r = try? e.embeddingResult(for: s, language: .english) else { return nil }
+    var sum = [Double](repeating: 0, count: e.dimension); var n = 0
+    r.enumerateTokenVectors(in: s.startIndex..<s.endIndex) { v, _ in
+      for i in 0..<min(v.count, sum.count) { sum[i] += v[i] }; n += 1; return true
+    }
+    return n == 0 ? nil : norm(sum.map { Float($0 / Double(n)) })
+  }
+}
+
+func norm(_ v: [Float]) -> [Float] { let m = sqrt(v.reduce(0) { $0 + $1 * $1 }); return m == 0 ? v : v.map { $0 / m } }
+func cos(_ a: [Float], _ b: [Float]) -> Float { zip(a, b).reduce(0) { $0 + $1.0 * $1.1 } }
+
+// MARK: Judge (Gemma 4 E4B, grammar-constrained, zero-shot: no example sentences in the prompt)
+
+let sysJ = """
+You compare two sentences written by the same author and decide whether they contradict each other. You never rewrite or improve the sentences.
+Rules:
+- A contradiction means the two sentences cannot both be true as the author's own claims about the same subject.
+- If a sentence only reports what other people say or believe (for example "critics say" or "some people believe"), it is not the author's own claim.
+- Giving a reason, adding a detail, discussing a related topic, or talking about different things is not a contradiction.
+- Grades: direct = one says something and the other says its opposite. partial = they conflict on part of the claim, such as all versus some, always versus sometimes, or a stated exception. contextual = they conflict only under a time, circumstance or reading that the sentences leave open. no = both can be true.
+- When unsure, answer no.
+Fill the fields in order. subject_a and subject_b name what each sentence is about in a few words.
+"""
+func uJ(_ a: String, _ b: String) -> String { "Sentence A: \(a)\nSentence B: \(b)" }
+let schemaJ = #"{"type":"object","additionalProperties":false,"required":["subject_a","subject_b","same_subject","authors_own_claims","both_can_be_true","verdict"],"properties":{"subject_a":{"type":"string","maxLength":80},"subject_b":{"type":"string","maxLength":80},"same_subject":{"enum":["yes","no"]},"authors_own_claims":{"enum":["yes","no"]},"both_can_be_true":{"enum":["yes","no","depends"]},"verdict":{"enum":["direct","partial","contextual","no"]}}}"#
+
+// v2: the grade comes from a relation field (Swift maps it), and the model must quote B's conflicting words (C1-checked).
+let sysJ2 = """
+You compare two sentences written by the same author and decide whether they contradict each other. You never rewrite or improve the sentences.
+Rules:
+- A contradiction means the two sentences cannot both be true as the author's own claims.
+- If a sentence only reports what other people say or believe (for example "critics say" or "some people believe"), it is not the author's own claim.
+- A sentence that gives a reason or evidence for the other, adds a detail, describes a consequence, or talks about a related but different thing does not contradict it.
+- relation: "opposite" if B says the opposite of A; "exception" if B names a case, part or exception that A's general claim rules out; "circumstance" if they conflict only at some time, in some circumstance, or under some reading the sentences leave open; "supports" if B gives a reason, evidence, detail or consequence that fits A; "unrelated" if they are about different things.
+- conflicting_words: copy, word for word from sentence B, the few words that conflict with A. If nothing in B conflicts with A, write an empty string.
+- When unsure, answer no.
+Fill the fields in order.
+"""
+let schemaJ2 = #"{"type":"object","additionalProperties":false,"required":["authors_own_claims","relation","conflicting_words","verdict"],"properties":{"authors_own_claims":{"enum":["yes","no"]},"relation":{"enum":["opposite","exception","circumstance","supports","unrelated"]},"conflicting_words":{"type":"string","maxLength":120},"verdict":{"enum":["contradiction","no"]}}}"#
+let v2 = CommandLine.arguments.contains("v2")
+
+/// v2 rule: verdict contradiction + own claims + a conflict relation + conflicting words found verbatim in B. Grade from relation.
+func shown2(_ r: [String: String], b: String) -> String {
+  guard r["verdict"] == "contradiction", r["authors_own_claims"] == "yes" else { return "no" }
+  // C1: some piece of what the model quoted must be B's exact words. It often quotes "A's words vs B's words", so check each piece.
+  let pieces = (r["conflicting_words"] ?? "")
+    .components(separatedBy: try! NSRegularExpression(pattern: #"\s+(?:vs\.?|versus|/)\s+|[.;]\s+"#), b: true)
+    .map { $0.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters)).lowercased() }
+    .filter { !$0.isEmpty }
+  guard pieces.contains(where: { b.lowercased().contains($0) }) else { return "no" }
+  switch r["relation"] { case "opposite": return "direct"; case "exception": return "partial"; case "circumstance": return "contextual"; default: return "no" }
+}
+
+final class Judge: @unchecked Sendable {
+  var container: ModelContainer!
+  var gt: GrammarTokenizer!
+  var c: GrammarConstraint!
+  func load() async throws {
+    let c0 = try await #huggingFaceLoadModelContainer(configuration: ModelConfiguration(id: "mlx-community/gemma-4-e4b-it-4bit"))
+    final class Box: @unchecked Sendable { var gt: GrammarTokenizer?; var c: GrammarConstraint? }
+    let box = Box()
+    try await c0.perform { ctx in
+      let tk = ctx.tokenizer
+      let gv = TokenizerVocabExtractor.extractForGrammar(from: tk)
+      let gt = try GrammarTokenizer(vocab: gv.vocab, vocabType: gv.vocabType, eosTokenId: Int32(tk.eosTokenId ?? 0))
+      box.gt = gt
+      box.c = try GrammarConstraint(tokenizer: gt, jsonSchema: v2 ? schemaJ2 : schemaJ, fastForward: true, hostTokenizer: tk)
+    }
+    container = c0; gt = box.gt; c = box.c
+  }
+  func run(_ a: String, _ b: String) async throws -> [String: String] {
+    do { return try await runOnce(a, b) } catch { return ["verdict": "invalid", "raw": "\(error)"] }   // e.g. output cut off: count it, keep going
+  }
+  private func runOnce(_ a: String, _ b: String) async throws -> [String: String] {
+    let vocab = gt.vocabSize, cons = c!
+    let text: String = try await container.perform { ctx in
+      let input = try await ctx.processor.prepare(input: UserInput(chat: [.system(v2 ? sysJ2 : sysJ), .user(uJ(a, b))], additionalContext: ["enable_thinking": false]))
+      var t = ""
+      _ = try GuidedGenerationLoop.run(input: input, context: ctx, constraint: try cons.freshMatcher(), maxTokens: 220, vocabSize: vocab) { d in t += d; return true }
+      return t
+    }
+    guard let d = text.data(using: .utf8), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return ["verdict": "invalid", "raw": text] }
+    return j.mapValues { "\($0)" }
+  }
+}
+
+/// What the app would show: the model's verdict, kept only when its own reasoning fields agree.
+func shown(_ r: [String: String]) -> String {
+  let v = r["verdict"] ?? "invalid"
+  guard ["direct", "partial", "contextual"].contains(v) else { return "no" }
+  guard r["same_subject"] == "yes", r["authors_own_claims"] == "yes", r["both_can_be_true"] != "yes" else { return "no" }
+  return v
+}
+
+func write(_ name: String, _ s: String) { try! s.write(toFile: pkg + "/" + name, atomically: true, encoding: .utf8); say("wrote \(name)") }
+
+// MARK: Modes
+
+switch mode {
+case "embed":
+  // Pool = every gold sentence + 300 decoys from Mill, On Liberty. For each contradiction pair (both ways), where does the partner rank?
+  var rng = SplitMix(s: 42)
+  let decoys = bookSentences("john-stuart-mill_on-liberty.txt", tag: "mill").shuffled(using: &rng).prefix(300).map(\.text)
+  var pool: [String] = []
+  for p in gold { for s in [p.a, p.b] where !pool.contains(s) { pool.append(s) } }
+  pool += decoys
+  var md = "# Part A: retrieval (\(Date()))\n\nPool: \(pool.count) sentences (\(pool.count - decoys.count) gold + \(decoys.count) decoys from Mill, *On Liberty*). For each contradiction pair, both directions, rank of the partner among all others (1 = nearest).\n\n"
+  for emb in [SentenceEmb() as Embedder, ContextualEmb() as Embedder] {
+    let t0 = Date()
+    let vs = pool.map { emb.vec($0) ?? [] }
+    let secs = Date().timeIntervalSince(t0)
+    var ranks: [(String, Int)] = []
+    for p in gold where p.label != "no" {
+      for (x, y) in [(p.a, p.b), (p.b, p.a)] {
+        let ix = pool.firstIndex(of: x)!, iy = pool.firstIndex(of: y)!
+        let sims = pool.indices.filter { $0 != ix }.map { ($0, cos(vs[ix], vs[$0])) }.sorted { $0.1 > $1.1 }
+        ranks.append(("\(p.id)", (sims.firstIndex { $0.0 == iy } ?? 999) + 1))
+      }
+    }
+    func at(_ k: Int) -> String { "\(ranks.filter { $0.1 <= k }.count)/\(ranks.count)" }
+    let line = "**\(emb.name)**: recall@3 \(at(3)), @5 \(at(5)), @10 \(at(10)), @20 \(at(20)); embedding \(pool.count) sentences took \(String(format: "%.1f", secs)) s"
+    say(line)
+    md += "- " + line + "\n  - ranks: " + ranks.map { "\($0.0) \($0.1)" }.joined(separator: ", ") + "\n"
+  }
+  write("run-embed.md", md)
+
+case "judge":
+  let j = Judge(); let t0 = Date()
+  try await j.load(); say(String(format: "Gemma loaded in %.1f s", Date().timeIntervalSince(t0)))
+  var md = "# Part B: judge on the gold set (\(Date()))\n\nZero-shot, grammar-constrained Gemma 4 E4B. `raw` = the model's verdict; `shown` = after the Swift rule (same_subject = yes, authors_own_claims = yes, both_can_be_true ≠ yes).\n\n| id | gold | raw | shown | same | own | both true | subjects |\n|---|---|---|---|---|---|---|---|\n"
+  var rows: [(gold: String, raw: String, shown: String)] = []
+  let t1 = Date()
+  for p in gold {
+    let r = try await j.run(p.a, p.b)
+    let s = v2 ? shown2(r, b: p.b) : shown(r)
+    rows.append((p.label, r["verdict"] ?? "invalid", s))
+    let line = v2
+      ? "| \(p.id) | \(p.label) | \(r["verdict"] ?? "invalid") | \(s) | \(r["relation"] ?? "") | \(r["authors_own_claims"] ?? "") | \(r["conflicting_words"] ?? "") | |"
+      : "| \(p.id) | \(p.label) | \(r["verdict"] ?? "invalid") | \(s) | \(r["same_subject"] ?? "") | \(r["authors_own_claims"] ?? "") | \(r["both_can_be_true"] ?? "") | \(r["subject_a"] ?? "") / \(r["subject_b"] ?? "") |"
+    say(line); md += line + "\n"
+  }
+  let secs = Date().timeIntervalSince(t1)
+  func detect(_ key: KeyPath<(gold: String, raw: String, shown: String), String>) -> String {
+    let pos = rows.filter { $0.gold != "no" }, neg = rows.filter { $0.gold == "no" }
+    let tp = pos.filter { $0[keyPath: key] != "no" && $0[keyPath: key] != "invalid" }.count
+    let fp = neg.filter { $0[keyPath: key] != "no" && $0[keyPath: key] != "invalid" }.count
+    let exact = pos.filter { $0[keyPath: key] == $0.gold }.count
+    var by = ""
+    for l in ["direct", "partial", "contextual"] {
+      let g = pos.filter { $0.gold == l }
+      by += " \(l) \(g.filter { $0[keyPath: key] != "no" && $0[keyPath: key] != "invalid" }.count)/\(g.count);"
+    }
+    return "caught \(tp)/\(pos.count) (\(by.dropLast()) ), false alarms \(fp)/\(neg.count), grade exactly right \(exact)/\(pos.count)"
+  }
+  let summary = "\n**raw:** \(detect(\.raw))\n\n**shown:** \(detect(\.shown))\n\n\(gold.count) pairs in \(String(format: "%.0f", secs)) s (\(String(format: "%.1f", secs / Double(gold.count))) s each).\n"
+  say(summary); md += summary
+  write(v2 ? "run-judge-v2.md" : "run-judge.md", md)
+
+case "sweep":
+  // Unseen check: Paine's three books, one author, several documents (what the finder does with your folder).
+  let n = arg("n", 150), k = arg("k", 3)
+  var all: [Sent] = []
+  for (f, t) in [("thomas-paine_essays.txt", "Essays"), ("thomas-paine_the-american-crisis.txt", "Crisis"), ("thomas-paine_the-age-of-reason.txt", "Age of Reason")] {
+    all += bookSentences(f, tag: t)
+  }
+  var rng = SplitMix(s: 7)
+  let pool = Array(all.shuffled(using: &rng).prefix(1500))
+  say("pool: \(pool.count) sentences from \(all.count) claim-like sentences")
+  let emb = ContextualEmb()
+  let useSentence = args.contains("emb=sentence")
+  let se = SentenceEmb()
+  let vs = pool.map { (useSentence ? se.vec($0.text) : emb.vec($0.text)) ?? [] }
+  var pairs: [(Int, Int, Float)] = []
+  var seen = Set<String>()
+  for i in 0..<min(n, pool.count) {
+    let near = pool.indices.filter { $0 != i && !(pool[$0].book == pool[i].book && pool[$0].para == pool[i].para) }
+      .map { ($0, cos(vs[i], vs[$0])) }.sorted { $0.1 > $1.1 }.prefix(k)
+    for (jx, s) in near {
+      let key = "\(min(i, jx))-\(max(i, jx))"
+      if seen.insert(key).inserted { pairs.append((i, jx, s)) }
+    }
+  }
+  say("judging \(pairs.count) pairs (\(n) seeds × top-\(k), deduped)")
+  let j = Judge(); try await j.load()
+  var md = "# Part C: unseen sweep, Paine (\(Date()))\n\n\(pool.count) claim-like sentences sampled from *Essays*, *The American Crisis* and *The Age of Reason*; \(n) seeds × top-\(k) neighbours from other paragraphs (\(useSentence ? "NLEmbedding.sentence" : "NLContextualEmbedding")); \(pairs.count) pairs judged.\n\nEvery pair the model called a contradiction is listed, with `shown` after the Swift rule. **label** is mine, added by hand after the run.\n\n"
+  var raw = 0, show = 0, invalid = 0
+  let t1 = Date()
+  for (x, (i, jx, s)) in pairs.enumerated() {
+    let a = pool[i], b = pool[jx]
+    let r = try await j.run(a.text, b.text)
+    let v = r["verdict"] ?? "invalid", sh = v2 ? shown2(r, b: b.text) : shown(r)
+    if v != "no" && v != "invalid" { raw += 1 }
+    if v == "invalid" { invalid += 1 }
+    if sh != "no" { show += 1 }
+    if v != "no" && v != "invalid" {
+      md += "### \(raw). raw \(v) · shown \(sh) · cos \(String(format: "%.2f", s))\n- A (\(a.book) ¶\(a.para + 1)): \(a.text)\n- B (\(b.book) ¶\(b.para + 1)): \(b.text)\n- fields: relation \(r["relation"] ?? ""), words “\(r["conflicting_words"] ?? "")”, same_subject \(r["same_subject"] ?? ""), own \(r["authors_own_claims"] ?? ""), both true \(r["both_can_be_true"] ?? ""); subjects: \(r["subject_a"] ?? "") / \(r["subject_b"] ?? "")\n- label: \n\n"
+    }
+    if (x + 1) % 25 == 0 { say("  \(x + 1)/\(pairs.count) · raw \(raw) · shown \(show) · \(String(format: "%.1f", Date().timeIntervalSince(t1) / Double(x + 1))) s/pair") }
+  }
+  let sum = "\n**\(pairs.count) pairs: raw contradiction verdicts \(raw), shown after the rule \(show), invalid \(invalid).** \(String(format: "%.0f", Date().timeIntervalSince(t1))) s.\n"
+  say(sum); md += sum
+  write("sweep-paine\(useSentence ? "-sentence" : "")\(v2 ? "-v2" : "").md", md)
+
+default:
+  say("usage: contraprobe embed | judge | sweep [n=150] [k=3] [emb=sentence]")
+}
+
+extension String {
+  /// Splits on a regex. (The `b:` label just keeps this apart from Foundation's components(separatedBy:).)
+  func components(separatedBy re: NSRegularExpression, b: Bool) -> [String] {
+    let ns = self as NSString
+    var out: [String] = [], start = 0
+    for m in re.matches(in: self, range: NSRange(location: 0, length: ns.length)) {
+      out.append(ns.substring(with: NSRange(location: start, length: m.range.location - start))); start = NSMaxRange(m.range)
+    }
+    out.append(ns.substring(from: start))
+    return out
+  }
+}

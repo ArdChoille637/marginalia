@@ -1,0 +1,35 @@
+id	label	a	b	note
+d1	direct	Homework improves learning in primary school.	Homework does nothing for learning in primary school.	X vs not X
+d2	direct	The city's crime rate has fallen every year since 2015.	Crime in the city has risen steadily since 2015.	opposite trend
+d3	direct	Nuclear power is the safest source of electricity we have.	Nuclear power is the most dangerous way to make electricity.	opposite superlative
+d4	direct	Remote work makes employees more productive.	Employees get less done when they work from home.	reworded opposite
+d5	direct	The library should stay open on Sundays.	There is no good reason to open the library on Sundays.	normative opposite
+d6	direct	Rent control protects tenants.	Rent control harms the very tenants it is meant to protect.	opposite effect
+d7	direct	Standardized tests measure what students actually know.	Standardized tests tell us nothing about what students know.	opposite
+d8	direct	The bridge is structurally sound and needs no repairs.	The bridge is unsafe and must be closed for repairs.	opposite state
+p1	partial	Every student benefits from learning a second language.	Some students gain little from studying a second language.	all vs some
+p2	partial	Cars should be banned from the city centre at all times.	Residents should be allowed to drive into the centre at night.	exception
+p3	partial	Social media has made teenagers lonelier.	For many teenagers, social media is their main source of friendship and support.	general vs many
+p4	partial	The new policy cut costs across every department.	Costs in the parks department went up after the new policy.	every vs counterexample
+p5	partial	Taxes should never be raised.	A small tax on sugary drinks would be worth it.	never vs exception
+p6	partial	Our school's test scores improved in every subject last year.	Last year our maths scores fell slightly.	every vs counterexample
+c1	contextual	The council should build the stadium.	Looking back, the stadium was a mistake the council should have avoided.	change of mind over time
+c2	contextual	Small classes are the key to better schools.	Money spent on smaller classes would do more good spent on teachers' pay.	conflicting priorities
+c3	contextual	Voters can be trusted to make wise choices.	Most people have no time to study the issues before they vote.	tension, depends on reading
+c4	contextual	Free markets set prices better than any government can.	In a crisis, the government must cap the price of food.	depends on circumstance
+c5	contextual	Children should be free to choose their own books.	Parents must decide what their young children read.	depends on age
+c6	contextual	Cities should grow upward, not outward.	Tall buildings ruin the character of old neighbourhoods.	tension between aims
+n1	no	Homework improves learning in primary school.	Short homework tasks work best for young children.	same topic, consistent
+n2	no	Remote work makes employees more productive.	Remote work also saves employees the cost of commuting.	adds a point
+n3	no	Rent control protects tenants.	Tenants in rent-controlled flats move less often.	detail
+n4	no	Nuclear power is the safest source of electricity we have.	Coal kills far more people per unit of energy than nuclear power does.	supports it
+n5	no	Critics say rent control harms tenants.	Rent control protects tenants.	trap: one side is only reported
+n6	no	The bridge is unsafe and must be closed for repairs.	The council voted to close the bridge on Monday.	consistent
+n7	no	Cars should be banned from the city centre at all times.	Bicycle lanes in the centre should be widened.	related, no conflict
+n8	no	Taxes should never be raised.	Government spending has grown faster than the economy.	related, no conflict
+n9	no	Standardized tests measure what students actually know.	Teachers spend weeks preparing students for standardized tests.	related, no conflict
+n10	no	The library should stay open on Sundays.	The library's opening hours were cut last spring.	related, no conflict
+n11	no	Social media has made teenagers lonelier.	Teenagers spend more than four hours a day on their phones.	related, no conflict
+n12	no	Voters can be trusted to make wise choices.	Turnout in local elections was under thirty percent.	related, no conflict
+n13	no	Some people believe the earth is flat.	The earth is round.	trap: one side is only reported
+n14	no	Homework does nothing for learning in primary school.	Reading at home with a parent helps young children learn.	trap: near topic, different thing

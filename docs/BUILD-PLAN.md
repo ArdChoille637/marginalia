@@ -28,7 +28,7 @@ Each slice ends the same way: I run the app, drive it through a test like the de
 | **1** | **Writing shell** ✅ | Open a folder of Markdown files (works with Obsidian). Binder of files on the left, a calm editor in the middle, autosave. Themes: Linen, Slate, Sepia, High contrast, plus font, size, line height and column width. Focus mode. Apple's Writing Tools switched off inside the editor. **No AI yet** |
 | **2** | **Essay Review** ✅ | Drafting / Review toggle and ⌘; just like the demo, on your real files. Margin dots and cards. Loudness: quiet / normal / everything. "What the checks dropped" is saved to `app.sqlite`. Every count goes into the metrics table, never on screen |
 | **3** | **Claim inventory** ✅ | A panel listing your claims as your exact sentences, with type, stance and support. Coverage notes ("no counterargument found"). Click a claim to jump to it |
-| **4** | **Contradiction finder** | Select a claim and see where your own documents conflict with it. **Untested so far**, so it gets a probe test first, the same way Call 6 did, and only ships if it passes |
+| **4** | **Contradiction finder** ❌ probe failed (research/18) | Select a claim and see where your own documents conflict with it. **Untested so far**, so it gets a probe test first, the same way Call 6 did, and only ships if it passes |
 
 **Later** (each needs more input from you first):
 - line editing and the habit profile (gold set);
@@ -174,3 +174,4 @@ You allowed codesign to use the key once ("Always Allow"), and rebuilds have sig
 | 0.1 | 2026-11-29 | First plan, after your go-ahead to build |
 | 0.2 | 2026-11-29 | Slice 2 (Essay Review) done and driven; signing certificate set up |
 | 0.3 | 2026-11-29 | Slice 3 (claim inventory) done and driven |
+| 0.4 | 2026-11-29 | Slice 4 probe: FAIL (42 of 42 contradictions false on Paine); not shipping as designed, options in research/18 |
