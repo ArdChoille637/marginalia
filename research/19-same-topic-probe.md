@@ -100,7 +100,9 @@ The 113 pairs found before keep their labels ([topic-labels-bge.txt](probes/cont
 |---|---|---|
 | 30% of seeds | 66% | 11% |
 | **50% of seeds (bar)** | **66%** | **13%** |
-| 70% of seeds | 61% | 19% |
+| 60% of seeds | 66% | 16% |
+
+M6 (bge alone) at 50% coverage: 33% same topic, 20% unrelated. The shared-noun gate is what lifts it.
 
 **Test pairs:** M6 and M7 each have recall@3 of 56/68 (82%), the same as Apple's embedders.
 
