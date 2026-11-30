@@ -25,6 +25,13 @@ struct PlacedNote: Identifiable, Hashable {
   var id: String { "note|\(note.kind.rawValue)|\(note.paragraph ?? -1)|\(note.quote ?? "")" }
 }
 
+/// "You also wrote about this" for one claim (slice 4). Never a verdict.
+enum RelatedState: Equatable {
+  case working(String)
+  case done([TopicMatch])
+  case failed(String)
+}
+
 enum MarginTab: String, CaseIterable, Identifiable {
   case flags, claims
   var id: String { rawValue }
@@ -50,7 +57,13 @@ enum Loudness: String, CaseIterable, Identifiable {
   @Published private(set) var dropped: [String] = []
   @Published private(set) var progress: (done: Int, total: Int)?
   @Published var thesis = ""
-  @Published var selectedID: String?
+  @Published var selectedID: String? { didSet { if selectedID != oldValue { peek = nil; selectionChanged() } } }
+  /// Same-topic matches per claim id, filled when you select a claim.
+  @Published private(set) var related: [String: RelatedState] = [:]
+  /// A same-topic sentence you opened: highlighted in the editor until you select something else.
+  @Published private(set) var peek: NSRange?
+  /// Where "Back" returns after opening a sentence in another file: the file and the claim you were on.
+  @Published private(set) var backTo: (doc: String, title: String, claimID: String)?
   /// Bumped to ask the editor to scroll to and select the selected flag's words.
   @Published private(set) var revealToken = 0
   @Published var showDropped = false
@@ -60,6 +73,13 @@ enum Loudness: String, CaseIterable, Identifiable {
   enum EngineState: Equatable { case notLoaded, loading, ready, failed(String) }
 
   private let engine = GemmaEssayModel()
+  private let embedder = QwenEmbedder()
+  private var vectors: [String: [Float]] = [:]
+  private var relatedTask: Task<Void, Never>?
+  private var pendingPeek: String?
+  private var pendingClaim: String?
+  /// After Back loads a file, the editor reports its caret at the top. Ignore that, or it would clear the claim being restored.
+  private var ignoreCaretUntil = Date.distantPast
   private weak var app: AppModel?
   private var results: [Int: ParagraphResult] = [:]
   private var paragraphs: [EssayParagraph] = []
@@ -151,6 +171,7 @@ enum Loudness: String, CaseIterable, Identifiable {
     task?.cancel(); task = nil
     if reviewing { app?.db?.metric("mode", doc: doc, detail: "drafting") }
     reviewing = false; busy = false; progress = nil; selectedID = nil; needsThesis = false; showDropped = false
+    backTo = nil; peek = nil
     placed = []
     status = ""
   }
@@ -183,7 +204,9 @@ enum Loudness: String, CaseIterable, Identifiable {
   /// Caret moved in the editor: select the card whose words it's in (no scrolling, you're already there).
   func caretMoved(to location: Int) {
     guard reviewing else { return }
+    if Date() < ignoreCaretUntil { return }
     func inside(_ r: NSRange) -> Bool { NSLocationInRange(location, r) || location == NSMaxRange(r) }
+    if let p = peek, inside(p) { return }   // you're reading a same-topic sentence you opened
     let hit = tab == .flags ? placed.first { inside($0.range) }?.id : inventory.first { inside($0.range) }?.id
     if hit != selectedID { selectedID = hit }
   }
@@ -217,6 +240,7 @@ enum Loudness: String, CaseIterable, Identifiable {
   }
 
   var selectedRange: NSRange? {
+    if let peek { return peek }
     guard let s = selectedID else { return nil }
     if tab == .flags { return placed.first { $0.id == s }?.range }
     return inventory.first { $0.id == s }?.range ?? coverage.first { $0.id == s }?.range
@@ -260,6 +284,7 @@ enum Loudness: String, CaseIterable, Identifiable {
       drop += (results[i]?.claims ?? []).filter { !$0.verbatim }.map { "¶\(i + 1): claim not in your exact words, left out of the inventory (C1): “\($0.text.prefix(90))\($0.text.count > 90 ? "…" : "")”" }
     }
     dropped = drop
+    if let c = pendingClaim, inventory.contains(where: { $0.id == c }) { pendingClaim = nil; select(c) }
     if let s = selectedID {
       let ids = tab == .flags ? Set(placed.map(\.id)) : Set(inventory.map(\.id) + coverage.map(\.id))
       if !ids.contains(s) { selectedID = nil }
@@ -295,6 +320,7 @@ enum Loudness: String, CaseIterable, Identifiable {
   private func textChanged() { if reviewing { place() } }
 
   private func documentChanged() {
+    relatedTask?.cancel(); relatedTask = nil; related = [:]
     task?.cancel(); task = nil
     results = [:]; paragraphs = []; placed = []; inventory = []; coverage = []; dropped = []
     busy = false; progress = nil; selectedID = nil; needsThesis = false
@@ -303,6 +329,10 @@ enum Loudness: String, CaseIterable, Identifiable {
     mutedTypes = db.muted()
     thesis = db.thesis(doc: doc) ?? frontMatterThesis(app.text) ?? ""
     if reviewing { review() }   // stay in Review when switching documents; cached paragraphs come back instantly
+    if let t = pendingPeek {
+      pendingPeek = nil
+      if let r = locate(t, in: app.text) { peek = r; revealToken += 1 }
+    }
   }
 
   private func reindexed(_ r: ParagraphResult, _ i: Int) -> ParagraphResult {
@@ -321,5 +351,79 @@ enum Loudness: String, CaseIterable, Identifiable {
     if let s = r.logicScore { db?.metric("logic_score", value: Double(s), doc: doc) }
     for d in r.dropped { db?.metric("rejected", doc: doc, detail: d) }
     db?.metric("paragraph_read", value: r.seconds, doc: doc)
+  }
+}
+
+// MARK: Same-topic view (slice 4, research/19): your other sentences on the same topic. No verdict.
+
+extension ReviewModel {
+  private func selectionChanged() {
+    guard tab == .claims, let id = selectedID, let c = inventory.first(where: { $0.id == id }) else { return }
+    findRelated(c)   // every time: files may have changed. Cheap after the first run (vectors are cached per sentence).
+  }
+
+  /// Reads every Markdown file in the folder (your unsaved typing included), embeds only sentences it hasn't seen,
+  /// and keeps the closest ones at or above the strict cutoff.
+  private func findRelated(_ c: PlacedClaim) {
+    guard let app, let ws = app.workspace else { return }
+    relatedTask?.cancel()
+    let id = c.id, docID = doc, db = app.db, emb = embedder
+    var pool: [TopicSentence] = []
+    for f in app.files {
+      let text = f == app.selected ? app.text : ((try? ws.read(f))?.text ?? "")
+      pool += SameTopic.candidates(doc: f.relativePath, text: text)
+    }
+    let claim = TopicSentence(doc: docID, paragraph: c.claim.paragraph, text: c.claim.text)
+    if related[id] == nil { related[id] = .working(emb.isLoaded ? "Looking through your folder…" : "Loading the same-topic model (Qwen3-Embedding, from ExtSSD)…") }
+    relatedTask = Task {
+      do {
+        try await emb.load()
+        var mem = vectors
+        let t0 = Date()
+        let vs = try await SameTopic.vectors(for: pool + [claim], memory: &mem, db: db, embedder: emb) { [weak self] done, total in
+          self?.related[id] = .working("Reading your folder for the first time: \(done) of \(total) sentences. Only new sentences are read after this.")
+        }
+        vectors = mem
+        guard !Task.isCancelled, let q = mem[SameTopic.key(claim.text)] else { return }
+        let hits = SameTopic.nearest(to: q, claimText: claim.text, doc: docID, paragraph: claim.paragraph, pool: vs.filter { $0.0 != claim })
+        related[id] = .done(hits)
+        db?.metric("same_topic", value: Double(hits.count), doc: docID,
+                   detail: String(format: "pool=%d seconds=%.1f top=%.3f", pool.count, Date().timeIntervalSince(t0), hits.first?.score ?? 0))
+      } catch is CancellationError {
+      } catch {
+        related[id] = .failed(error.localizedDescription)
+      }
+    }
+  }
+
+  func title(of docPath: String) -> String {
+    app?.files.first { $0.relativePath == docPath }?.title ?? (docPath as NSString).deletingPathExtension
+  }
+
+  func isCurrentDoc(_ docPath: String) -> Bool { docPath == doc }
+
+  /// Shows a same-topic sentence in the editor. In another file: opens it, and "Back" returns to this claim.
+  func open(_ m: TopicMatch) {
+    guard let app else { return }
+    app.db?.metric("same_topic_opened", doc: doc, detail: m.sentence.doc == doc ? "same file" : "other file")
+    if m.sentence.doc == doc {
+      guard let r = locate(m.sentence.text, in: app.text) else { status = "That sentence has changed since it was found."; return }
+      peek = r; revealToken += 1
+      return
+    }
+    guard let f = app.files.first(where: { $0.relativePath == m.sentence.doc }) else { status = "That file is no longer in the folder."; return }
+    let here = (doc: doc, title: app.selected?.title ?? "", claimID: selectedID ?? "")
+    pendingPeek = m.sentence.text
+    app.select(f)
+    if app.selected == f { backTo = here } else { pendingPeek = nil }
+  }
+
+  func goBack() {
+    guard let app, let b = backTo, let f = app.files.first(where: { $0.relativePath == b.doc }) else { backTo = nil; return }
+    backTo = nil
+    pendingClaim = b.claimID
+    ignoreCaretUntil = Date().addingTimeInterval(1)
+    tab = .claims
+    app.select(f)
   }
 }

@@ -21,7 +21,7 @@ let package = Package(
   targets: [
     // Pure Swift: files, essay pipeline rules, database. No model inside, so it's testable headless.
     .target(name: "MarginaliaKit"),
-    // The only part that touches MLX: the two model calls.
+    // The only part that touches MLX: the two reader calls and the same-topic embedder.
     .target(name: "MarginaliaEngine", dependencies: [
       "MarginaliaKit",
       .product(name: "MLX", package: "mlx-swift"),
@@ -29,6 +29,7 @@ let package = Package(
       .product(name: "MLXLMCommon", package: "mlx-swift-lm"),
       .product(name: "MLXHuggingFace", package: "mlx-swift-lm"),
       .product(name: "MLXGuidedGeneration", package: "mlx-swift-lm"),
+      .product(name: "MLXEmbedders", package: "mlx-swift-lm"),
       .product(name: "HuggingFace", package: "swift-huggingface"),
       .product(name: "Tokenizers", package: "swift-transformers"),
     ]),

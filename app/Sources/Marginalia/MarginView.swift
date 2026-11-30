@@ -11,6 +11,11 @@ struct MarginView: View {
     ScrollViewReader { proxy in
       ScrollView {
         VStack(alignment: .leading, spacing: 12) {
+          if let b = r.backTo {
+            Button { r.goBack() } label: { Label("Back to \(b.title)", systemImage: "chevron.left").font(.system(size: 12)) }
+              .buttonStyle(.plain).foregroundStyle(Color(hex: theme.mark))
+              .help("Return to the claim you were on")
+          }
           thesisBox
           if !r.needsThesis {
             Picker("Show", selection: $r.tab) {
@@ -162,6 +167,7 @@ struct MarginView: View {
           }
         }
       }
+      if selected { relatedSection(p.id) }
     }
     .padding(11)
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -171,6 +177,47 @@ struct MarginView: View {
     .onTapGesture { r.select(p.id) }
     .accessibilityElement(children: .combine)
     .accessibilityLabel("Claim, paragraph \(c.paragraph + 1), \(c.type), \(stanceLabel(c.stance))")
+  }
+
+  // MARK: Same-topic view (slice 4). Your sentences only, never a verdict on whether they agree.
+
+  @ViewBuilder private func relatedSection(_ id: String) -> some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Rectangle().fill(Color(hex: theme.rule)).frame(height: 0.5).padding(.vertical, 2)
+      Text("You also wrote about this").font(.system(size: 11, weight: .semibold)).foregroundStyle(muted)
+      switch r.related[id] {
+      case .working(let s)?:
+        HStack(spacing: 6) { ProgressView().controlSize(.mini); Text(s).font(.system(size: 11)).foregroundStyle(muted) }
+      case .failed(let s)?:
+        Text(s).font(.system(size: 11)).foregroundStyle(muted)
+      case .done(let hits)?:
+        if hits.isEmpty {
+          Text("Nothing else in this folder is close enough in topic.").font(.system(size: 11)).foregroundStyle(muted)
+        } else {
+          ForEach(hits) { h in relatedRow(h) }
+          Text("Matched by topic only. Whether they agree is yours to judge.").font(.system(size: 10.5)).foregroundStyle(muted)
+        }
+      case nil:
+        EmptyView()
+      }
+    }
+  }
+
+  private func relatedRow(_ h: TopicMatch) -> some View {
+    let s = h.sentence
+    let place = r.isCurrentDoc(s.doc) ? "This document, ¶\(s.paragraph + 1)" : "\(r.title(of: s.doc)), ¶\(s.paragraph + 1)"
+    return Button { r.open(h) } label: {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(place).font(.system(size: 10.5)).foregroundStyle(muted)
+        Text("“\(s.text)”").font(.system(size: 12, design: .serif)).italic().foregroundStyle(ink)
+          .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+      }
+      .padding(.vertical, 3).padding(.horizontal, 6)
+      .background(Color(hex: theme.panel), in: RoundedRectangle(cornerRadius: 5))
+    }
+    .buttonStyle(.plain)
+    .help(r.isCurrentDoc(s.doc) ? "Show it in the text" : "Open \(r.title(of: s.doc)) at this sentence. Back returns here.")
+    .accessibilityLabel("\(place): \(s.text)")
   }
 
   private func supportLines(_ p: PlacedClaim) -> [(quote: String, kinds: String, isClaim: Bool)] {

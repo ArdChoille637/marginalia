@@ -6,6 +6,30 @@ import MarginaliaEngine
 import MarginaliaKit
 
 var args = Array(CommandLine.arguments.dropFirst())
+
+// marginalia-check --same-topic <folder> "<sentence>": the same-topic view, headless (no database).
+// marginalia-check --pair "<a>" "<b>": one cosine score, to compare with the probe.
+if args.first == "--pair", args.count == 3 {
+  let e = QwenEmbedder(); try await e.load()
+  let v = try await e.embed([args[1], args[2]])
+  print(String(format: "cosine %.3f", SameTopic.cosine(v[0], v[1]))); exit(0)
+}
+if args.first == "--same-topic", args.count == 3 {
+  let ws = Workspace(root: URL(fileURLWithPath: args[1], isDirectory: true))
+  var pool: [TopicSentence] = []
+  for f in try ws.list() { if let t = try? ws.read(f).text { pool += SameTopic.candidates(doc: f.relativePath, text: t) } }
+  let e = QwenEmbedder()
+  let t0 = Date(); try await e.load()
+  print(String(format: "loaded %@ in %.1f s; %d sentences", SameTopic.modelID, Date().timeIntervalSince(t0), pool.count))
+  var mem: [String: [Float]] = [:]
+  let t1 = Date()
+  let vs = try await SameTopic.vectors(for: pool + [TopicSentence(doc: "", paragraph: -1, text: args[2])], memory: &mem, db: nil, embedder: e)
+  print(String(format: "embedded in %.1f s", Date().timeIntervalSince(t1)))
+  let q = mem[SameTopic.key(args[2])]!
+  let all = SameTopic.nearest(to: q, claimText: args[2], doc: "", paragraph: -1, pool: vs, cutoff: -1, limit: 8)
+  for h in all { print(String(format: "  %.3f %@ %@ ¶%d “%@”", h.score, h.score >= SameTopic.cutoff ? "SHOWN" : "below", h.sentence.doc, h.sentence.paragraph + 1, h.sentence.text)) }
+  exit(0)
+}
 var thesis: String?
 if let i = args.firstIndex(of: "--thesis"), i + 1 < args.count { thesis = args[i + 1]; args.removeSubrange(i...(i + 1)) }
 guard let path = args.first, let doc = try? String(contentsOfFile: path, encoding: .utf8) else {

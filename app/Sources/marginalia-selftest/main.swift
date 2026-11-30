@@ -221,5 +221,42 @@ do {
   check(counterarguments(claims: [para], paragraphs: [p1]).isEmpty, "a paraphrased claim is never used as a counterargument")
 }
 
+print("Same-topic view (slice 4)")
+do {
+  let doc = "# Buses\n\nCities should fund buses because riders depend on them every day.\n\nIs this right?\n\nFares for buses should stay low so that riders keep using the routes they need.\n\nShort one.\n"
+  let cs = SameTopic.candidates(doc: "a.md", text: doc)
+  check(cs.map(\.text) == ["Cities should fund buses because riders depend on them every day.", "Fares for buses should stay low so that riders keep using the routes they need."],
+        "candidates: full sentences only (no heading, question or short line): \(cs.map(\.text))")
+  check(cs.map(\.paragraph) == [0, 2], "candidates keep the margin's paragraph numbers (headings aren't paragraphs): \(cs.map(\.paragraph))")
+  // A fake embedder: one dimension per word, so sentences sharing words are close. Counts calls.
+  final class Fake: SentenceEmbedder, @unchecked Sendable {
+    var calls = 0, texts = 0
+    let vocab = ["buses", "riders", "fares", "routes", "trains", "weather", "cities", "fund"]
+    func embed(_ ts: [String]) async throws -> [[Float]] {
+      calls += 1; texts += ts.count
+      return ts.map { t in let w = t.lowercased(); return vocab.map { w.contains($0) ? 1 : 0 } }
+    }
+  }
+  let fake = Fake()
+  let dbURL = tmp.appendingPathComponent("topic.sqlite")
+  let tdb = try AppDatabase(url: dbURL)
+  let other = SameTopic.candidates(doc: "b.md", text: "Trains and buses share the same riders on the busiest routes in town.\n\nThe weather this spring was the warmest anyone in the valley could remember.\n")
+  var mem: [String: [Float]] = [:]
+  let pool = try await SameTopic.vectors(for: cs + other, memory: &mem, db: tdb, embedder: fake)
+  check(pool.count == 4 && fake.texts == 4, "embeds every new sentence once (\(fake.texts))")
+  var mem2: [String: [Float]] = [:]
+  _ = try await SameTopic.vectors(for: cs + other, memory: &mem2, db: tdb, embedder: fake)
+  check(fake.texts == 4, "second run reads vectors from the database, embeds nothing new")
+  check(tdb.vector(SameTopic.key(cs[0].text)) == mem[SameTopic.key(cs[0].text)], "vector survives the database byte-exact")
+  let q = mem[SameTopic.key(cs[0].text)]!
+  let hits = SameTopic.nearest(to: q, claimText: cs[0].text, doc: "a.md", paragraph: cs[0].paragraph, pool: pool, cutoff: 0.3)
+  check(!hits.contains { $0.sentence.doc == "a.md" && $0.sentence.paragraph == cs[0].paragraph }, "never shows the claim's own paragraph")
+  check(hits.count == 2 && hits.contains { $0.sentence.doc == "b.md" }, "both same-topic sentences found, from this file and another: \(hits.map { $0.sentence.text.prefix(20) })")
+  check(!hits.contains { $0.sentence.text.contains("weather") }, "unrelated sentence stays below the cutoff")
+  check(hits.map(\.score) == hits.map(\.score).sorted(by: >), "best first")
+  check(SameTopic.nearest(to: q, claimText: cs[0].text, doc: "a.md", paragraph: cs[0].paragraph, pool: pool, cutoff: 0.99).isEmpty, "strict cutoff can show nothing")
+  check(SameTopic.cutoff == 0.67, "the app uses the strict cutoff Michael chose (0.67)")
+}
+
 print(failures == 0 ? "\nALL PASS" : "\n\(failures) FAILED")
 exit(failures == 0 ? 0 : 1)

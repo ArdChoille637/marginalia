@@ -2,7 +2,7 @@
 
 Native macOS writing app (SwiftUI + MLX, fully local). It's a beta reader and line editor that **never writes for you**.
 
-**Phase:** Brainstorm ✅ → Research sweep ✅ → **Design docs v0.1 ✅ · Claude Science follow-up waiting to be relayed** → **Build: slices 1–3 of 4 done (writing shell, essay Review, claim inventory)**
+**Phase:** Brainstorm ✅ → Research sweep ✅ → **Design docs v0.1 ✅ · Claude Science follow-up waiting to be relayed** → **Build: slices 1–4 done (writing shell, essay Review, claim inventory, "You also wrote about this")**
 
 ## Front door
 

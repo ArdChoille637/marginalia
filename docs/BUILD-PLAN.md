@@ -28,7 +28,7 @@ Each slice ends the same way: I run the app, drive it through a test like the de
 | **1** | **Writing shell** ✅ | Open a folder of Markdown files (works with Obsidian). Binder of files on the left, a calm editor in the middle, autosave. Themes: Linen, Slate, Sepia, High contrast, plus font, size, line height and column width. Focus mode. Apple's Writing Tools switched off inside the editor. **No AI yet** |
 | **2** | **Essay Review** ✅ | Drafting / Review toggle and ⌘; just like the demo, on your real files. Margin dots and cards. Loudness: quiet / normal / everything. "What the checks dropped" is saved to `app.sqlite`. Every count goes into the metrics table, never on screen |
 | **3** | **Claim inventory** ✅ | A panel listing your claims as your exact sentences, with type, stance and support. Coverage notes ("no counterargument found"). Click a claim to jump to it |
-| **4** | **Contradiction finder** ❌ probe failed (research/18) | Select a claim and see where your own documents conflict with it. **Untested so far**, so it gets a probe test first, the same way Call 6 did, and only ships if it passes |
+| **4** | **"You also wrote about this"** ✅ (replaces the contradiction finder, which failed its probe, research/18) | Select a claim and see up to 3 of your own sentences on the same topic, from any file in the folder. No verdict: whether they conflict is yours to judge. Qwen3-Embedding, strict cutoff (research/19) |
 
 **Later** (each needs more input from you first):
 - line editing and the habit profile (gold set);
@@ -158,6 +158,64 @@ Clicking a claim or note jumps to the words. Putting the caret inside a claim se
 
 **Known limits of phrase rules:** support is per paragraph, so two claims in one paragraph share it. A reply word like "but" or "still" may count as an answer when it isn't one. Both are visible and easy to check against your text. A model check could come later, after a probe test.
 
+## Slice 4: done 2026-11-29 ("You also wrote about this")
+Code:
+- `MarginaliaKit/SameTopic.swift`: candidate sentences, cosine, cutoff, the cache-aware index;
+- `MarginaliaEngine/QwenEmbedder.swift`: Qwen3-Embedding 0.6B on MLX, offline;
+- the vector cache table in `AppDatabase`;
+- the "You also wrote about this" section in `MarginView`, with find, open and Back in `ReviewModel`;
+- `marginalia-check --same-topic <folder> "<sentence>"` and `--pair`.
+
+**What you get:** in the Claims tab, select a claim. Under it, "You also wrote about this" lists **up to 3 of your own sentences on the same topic**, from any Markdown file in the folder, with file and ¶. Click one:
+- in this document: the editor scrolls to it and marks it;
+- in another file: that file opens at the sentence, and **Back to …** at the top of the margin returns you to the claim.
+
+If nothing is close enough, it says so. It never says whether two sentences agree or conflict ("Matched by topic only. Whether they agree is yours to judge.").
+
+**How it decides** (research/19 round 3, your choice "Build, stricter cutoff"):
+- `mlx-community/Qwen3-Embedding-0.6B-4bit-DWQ` (333 MB on ExtSSD) with the probe's exact settings: last-token pooling with the padding mask, the same instruction on both sides, no noun gate.
+- **Cutoff 0.67.** On Paine: 77% same topic, 0% unrelated. It shows something for about 30% of claims.
+- **Candidates:** 8–60-word sentences. No headings, no questions, no lines with links. Your own claim's paragraph is skipped.
+- **Offline:** the model never downloads. If ExtSSD or the model folder is missing, the margin says so.
+- **First use of a folder** embeds every sentence once and stores the vectors in `.marginalia/app.sqlite`. After that, only new or edited sentences are embedded, so each selection searches the whole folder in well under a second. Files are re-read on every selection, so edits anywhere show up.
+
+**Tests:**
+- **Self-test:** 94/94 pass (11 new, with a fake embedder):
+  - candidate filter and paragraph numbers;
+  - each sentence embedded once;
+  - vectors read back from the database byte-exact;
+  - own paragraph skipped;
+  - cutoff respected;
+  - best first.
+- **The app's embedder matches the probe:** pair t033 scores 0.670 against the probe's 0.668.
+
+**Driven test in the app** (Buses and Bridge test essays, in the scratchpad):
+
+| Check | Result |
+|---|---|
+| Select "Fares also slow buses down…": model loads from ExtSSD, then "Nothing else in this folder is close enough in topic" | pass |
+| Select "Critics argue … cost too much": shows ¶4 "Some people say … nowhere else to go" (0.73) | pass |
+| Click it: editor scrolls and marks the sentence, claim stays selected | pass |
+| Add a same-topic sentence to Bridge on disk, reselect the claim: the Bridge sentence shows (0.89) without a restart | pass |
+| A loosely related Bridge sentence (0.59) stays hidden | pass |
+| Click the Bridge match: Bridge opens at the sentence, "Back to Buses" shown | pass |
+| Back: Buses reopens with the claim selected and its match shown | pass (after a fix) |
+| Metrics `same_topic` and `same_topic_opened` logged | pass |
+
+**Fixed during the test:**
+- **Back lost the claim:** the reloaded editor reported its caret at the top, and that cleared the selection. Caret reports are now ignored for 1 s after Back.
+- **Results were kept per claim:** later edits to files wouldn't show. Each selection now searches again; it's cheap because vectors are cached.
+
+**Speed:**
+- **First indexing of a large folder:** 5,329 Paine sentences took 128 s. Sorting sentences by length before batching cut it from 220 s.
+- **Shown while it runs:** "Reading your folder for the first time: n of N sentences".
+- **Interrupting is safe:** stopping partway keeps what's done.
+
+**Known limits:**
+- **About 1 in 4 matches may be only loosely related** on the Paine numbers. That rests on 15 labelled pairs, about ±12 points.
+- **Untested on your own prose:** the gold set isn't in yet.
+- **Paragraph numbers need blank lines:** a plain text file with no blank lines counts as one paragraph.
+
 ## Defaults I'll use unless you say otherwise
 - **Review runs only when you ask** (⌘; or the toggle). It does not trigger on its own at the end of a paragraph yet. SPEC question 4 stays open for line editing.
 - SPEC questions 2, 3 and 5 don't come up until fiction, examples and Phase 2.
@@ -178,3 +236,4 @@ You allowed codesign to use the key once ("Always Allow"), and rebuilds have sig
 | 0.5 | 2026-11-29 | Same-topic view probe (option b): FAIL with Apple embeddings, best 40% same-topic at half coverage (research/19); next = dedicated embedding model (needs a download) or stop |
 | 0.6 | 2026-11-29 | Same-topic round 2 (bge-small, 128 MB): 66% same-topic / 13% unrelated at half coverage, close but under the 70/10 bar (research/19) |
 | 0.7 | 2026-11-29 | Same-topic round 3 (Qwen3-Embedding 0.6B, 333 MB): 0% unrelated + 93% gold recall pass; 60% same-topic at half coverage misses 70 (research/19) |
+| 0.8 | 2026-11-29 | Slice 4 built as "You also wrote about this": Qwen3-Embedding, cutoff 0.67, cross-file open + Back, vectors cached in app.sqlite; 94/94 self-test, driven test pass |

@@ -3,7 +3,8 @@ import Foundation
 import SQLite3
 
 /// `.marginalia/app.sqlite` beside your files (SPEC §5), through macOS's built-in SQLite (no dependency).
-/// Holds: thesis per document, cached review results, the rejection log, dismissals, muted kinds, metrics.
+/// Holds: thesis per document, cached review results, the rejection log, dismissals, muted kinds, metrics,
+/// and sentence vectors for the same-topic view (so each sentence is embedded once).
 public final class AppDatabase: @unchecked Sendable {
   private var db: OpaquePointer?
   public let url: URL
@@ -23,6 +24,7 @@ public final class AppDatabase: @unchecked Sendable {
       CREATE TABLE IF NOT EXISTS dismissals(doc TEXT NOT NULL, flag TEXT NOT NULL, ts REAL NOT NULL, PRIMARY KEY(doc, flag));
       CREATE TABLE IF NOT EXISTS muted(type TEXT PRIMARY KEY, ts REAL NOT NULL);
       CREATE TABLE IF NOT EXISTS metrics(id INTEGER PRIMARY KEY, ts REAL NOT NULL, doc TEXT, name TEXT NOT NULL, value REAL, detail TEXT);
+      CREATE TABLE IF NOT EXISTS embeddings(key TEXT PRIMARY KEY, vec BLOB NOT NULL);
       INSERT OR IGNORE INTO meta VALUES('schema', '1');
       """)
   }
@@ -74,6 +76,22 @@ public final class AppDatabase: @unchecked Sendable {
   public func store(_ r: ParagraphResult, key: String, doc: String) {
     guard let d = try? JSONEncoder().encode(r), let s = String(data: d, encoding: .utf8) else { return }
     try? run("INSERT OR REPLACE INTO review_cache VALUES(?,?,?,?)", [key, doc, s, Date().timeIntervalSince1970])
+  }
+
+  // MARK: Sentence vectors (same-topic view)
+
+  public func vector(_ key: String) -> [Float]? {
+    guard let d = (try? query("SELECT vec FROM embeddings WHERE key=?", [key]))?.first?[0] as? Data else { return nil }
+    return d.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
+  }
+
+  public func storeVector(_ v: [Float], key: String) {
+    let d = v.withUnsafeBufferPointer { Data(buffer: $0) }
+    try? run("INSERT OR REPLACE INTO embeddings VALUES(?,?)", [key, d])
+  }
+
+  public func vectorCount() -> Int {
+    ((try? query("SELECT COUNT(*) FROM embeddings", []))?.first?[0] as? Int) ?? 0
   }
 
   // MARK: Rejection log (SPEC §2: every rejected suggestion is logged)
@@ -153,6 +171,7 @@ public final class AppDatabase: @unchecked Sendable {
       case let v as Int: sqlite3_bind_int64(st, n, Int64(v))
       case let v as Double: sqlite3_bind_double(st, n, v)
       case let v as Bool: sqlite3_bind_int64(st, n, v ? 1 : 0)
+      case let v as Data: _ = v.withUnsafeBytes { sqlite3_bind_blob(st, n, $0.baseAddress, Int32(v.count), Self.transient) }
       default: sqlite3_bind_text(st, n, "\(a!)", -1, Self.transient)
       }
     }
@@ -176,6 +195,9 @@ public final class AppDatabase: @unchecked Sendable {
         case SQLITE_INTEGER: row.append(Int(sqlite3_column_int64(st, c)))
         case SQLITE_FLOAT: row.append(sqlite3_column_double(st, c))
         case SQLITE_TEXT: row.append(String(cString: sqlite3_column_text(st, c)))
+        case SQLITE_BLOB:
+          let n = Int(sqlite3_column_bytes(st, c))
+          row.append(n == 0 ? Data() : Data(bytes: sqlite3_column_blob(st, c), count: n))
         default: row.append(nil)
         }
       }
