@@ -2,6 +2,42 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-12-02: Fiction, poetry, symbolic checks, provenance — Michael's 15 answers (Phase A)
+
+Asked in one batch (prompts/04 v2 §3). Michael: **"Accept all 15 (Recommended)"**, provenance **"After poetry tools"**, bars **"Stricter bars"**, his scenes **"Public-domain only"**.
+
+1. **Rhyme panel is within the hard rule:** a lookup panel he opens himself, no insertion, nothing in the margin, never a flag option.
+2. **CMUdict download approved** (BSD-style; notice kept in the bundle and `docs/`).
+3. **Beta-reader reactions: all five** (confusion, stakes, pacing, want, repetition). Stakes and want ship only after their model probe passes.
+4. **His own fiction scenes: not provided.** The beta reader is tested on public-domain fiction and planted scenes only. This is weaker evidence, and the ship note must say so. (Overrides the recommendation "2–3 scenes".)
+5. **Meters:** English metres first (iambic, trochaic, anapestic, dactylic, common metre). Free verse is a plain beat display with no template.
+6. **Order:** poetry first, then fiction.
+7. **Moby Pronunciator II download approved** as a cross-check.
+8. **Public-domain verse from Project Gutenberg approved** for the scansion probe (PG headers and licence text stripped before use).
+9. **Unknown words show "unknown".** No letter-to-sound rules yet.
+10. **The three symbolic essay checks are in the plan** (circular support, unsupported "therefore", exact-negation pairs), each probed first, after poetry.
+11. **Provenance scope: Marginalia's editor only.** No event taps, no Input Monitoring or Accessibility permission.
+12. **Granularity:** per-second batches with exact text.
+13. **Secure Enclave signing:** optional, off by default. Any keychain prompt is Michael's to click.
+14. **History engine:** own SQLite snapshots plus "Export as git repo" via `/usr/bin/git`. No libgit2.
+15. **Provenance report:** exported only when he asks.
+
+**Phase order (new):** B pronunciation → C scansion probe → D poetry tools → **H provenance + history** → E fiction probes → F beta reader → G symbolic essay checks.
+
+**Probe bars, stricter** (about 5 points tighter than proposed; where +5 would pass 100%, capped at one allowed miss). Each is written into its probe note before the run:
+
+| Probe | Proposed | **Adopted** |
+|---|---|---|
+| Rhyme, 60 hand pairs (20 perfect, 20 near/slant, 20 non-rhymes) | ≥95% | **≥98% (at most 1 miss)**, every miss explained |
+| Syllables, 200 dictionary words | ≥98% exact | **≥99.5% (at most 1 miss)** |
+| Syllable fallback, 50 unknown words | ±1 on ≥90% | **±1 on ≥95%** |
+| Meter, 100 PD lines, 4 meters | ≥85% line agreement | **≥90%**, no line read as the wrong meter family |
+| Speaker attribution, 3 PD chapters | precision ≥90% | **precision ≥95%** (recall reported) |
+| Filter-verb rule, blind labels | ≤1 in 4 false | **≤1 in 5 false** |
+| Model reactions | 100% verbatim, 0 new prose | unchanged (already absolute) |
+| Exact-negation pairs, Paine pool | 0 false | unchanged (already absolute) |
+| Provenance chain | 100% caught, <1 ms/batch | 100% caught, **<0.5 ms per batch**, nothing captured outside the editor |
+
 ## 2026-11-29: Go-ahead to build the app (Michael)
 - "Start building the app" ends the design-only phase. Plan: docs/BUILD-PLAN.md v0.1 (essay-first, 4 slices), awaiting approval.
 

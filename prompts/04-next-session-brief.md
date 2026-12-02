@@ -1,6 +1,6 @@
 # Brief for the next build session (Opus, ultracode): fiction, poetry, symbolic checks
 
-**Version:** 2 · **Date:** 2026-12-02 · **Status:** living doc. Update the version and the iteration log at the bottom whenever the plan or the state changes.
+**Version:** 3 · **Date:** 2026-12-02 · **Status:** living doc. Update the version and the iteration log at the bottom whenever the plan or the state changes.
 
 **How to use:** Michael starts a new Claude Code session in `~/Claude/marginalia` with ultracode on and says something like "carry on from prompts/04-next-session-brief.md". That session reads this file first, then the three docs it links.
 
@@ -39,6 +39,8 @@
 - **Michael has not answered any of the decisions yet.** His last reply to them was a request for this research.
 
 ## 3. Decisions to get from Michael first (one batch, with recommendations)
+
+> **ANSWERED 2026-12-02 (Phase A done).** All 15 as recommended **except 4: no scenes of his own (public-domain fiction and planted scenes only).** Provenance/history (H) moves to right after the poetry tools (D). Bars are stricter: see the table in [DECISIONS.md](../DECISIONS.md) (2026-12-02 entry), which replaces "Proposed bars" in §4. Phase order: **B → C → D → H → E → F → G.**
 
 From the prep doc (§5):
 1. **Rhyme panel and the hard rule.** Is a lookup panel he opens himself, with no insertion and nothing in the margin, within the rule? *Recommend: yes.*
@@ -108,3 +110,4 @@ From research/20 (§F4, provenance and history):
 ## Iteration log
 - **v1, 2026-12-02:** first brief, written after research/20. Ten decisions pending. Phases A–G with proposed bars.
 - **v2, 2026-12-02:** added writing provenance and revision history (decisions 11–15, phase H, provenance bar). The project is Claude-only; the Gemini handoff is retired.
+- **v3, 2026-12-02:** Phase A done. Michael accepted all 15 recommendations except his own scenes (PD only), put H right after D, and asked for stricter bars (DECISIONS.md has the adopted table). Phase B started in the same session.

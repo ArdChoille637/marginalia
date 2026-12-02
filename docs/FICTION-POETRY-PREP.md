@@ -92,6 +92,8 @@
 
 ## 5. Decisions for Michael
 
+**Answered 2026-12-02** (full record in [DECISIONS.md](../DECISIONS.md)): all six as recommended, **except 4: no scenes of his own; public-domain fiction and planted scenes only.** Decision 5 is settled as English metres (iambic, trochaic, anapestic, dactylic, common metre) with free verse as a plain beat display. Decisions 7–15 (research/20) also as recommended. Provenance and history are built right after the poetry tools. Probe bars are about 5 points stricter than proposed.
+
 1. **Rhyme dictionary and the hard rule.** Is a lookup panel that Michael opens, with no insertion and nothing in the margin, within the rule? My recommendation: yes, provided it is a reference tool and never a flag option.
 2. **CMUdict download.** OK to fetch CMUdict (after checking its licence) to `/Volumes/ExtSSD/Models/…` or a `data/` folder? It is a plain-text file of a few megabytes.
 3. **Fiction beta reader: which reactions?** The five above (confusion, stakes, pacing, want, repetition) are my proposal. Which do you want, and which do you not want?
@@ -138,3 +140,4 @@ Decisions 11–15 are in research/20 §F4.
 |---|---|---|
 | 0.1 | 2026-12-01 | First prep: fiction beta reader, rhyme dictionary, meter/beat visualizers. Six decisions for Michael; probes P1–P4 proposed. |
 | 0.2 | 2026-12-02 | §7 writing provenance (encrypted, editor-only keystroke log, hash chain) and git-like revision history added; research note renumbered to 21+ |
+| 0.3 | 2026-12-02 | §5 answered: all as recommended except no own scenes (PD only); provenance after poetry; stricter bars |
