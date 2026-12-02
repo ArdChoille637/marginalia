@@ -1,4 +1,5 @@
 // Headless checks for MarginaliaKit (no Xcode, so no XCTest): `swift run marginalia-selftest`.
+import CryptoKit
 import Foundation
 import MarginaliaKit
 
@@ -256,6 +257,251 @@ do {
   check(hits.map(\.score) == hits.map(\.score).sorted(by: >), "best first")
   check(SameTopic.nearest(to: q, claimText: cs[0].text, doc: "a.md", paragraph: cs[0].paragraph, pool: pool, cutoff: 0.99).isEmpty, "strict cutoff can show nothing")
   check(SameTopic.cutoff == 0.67, "the app uses the strict cutoff Michael chose (0.67)")
+}
+
+print("\nPronounce (Phase B, research/21)")
+do {
+  // A small embedded CMUdict, so these checks never need ExtSSD. Out of order on purpose; variants, comments,
+  // a ;;; line, apostrophes, an abbreviation and a word with no vowel.
+  let fixture = """
+  ;;; test fixture in cmudict.dict format
+  night N AY1 T
+  light L AY1 T
+  knight N AY1 T
+  nite N AY1 T # informal spelling
+  daylight D EY1 L AY2 T
+  time T AY1 M
+  mine M AY1 N
+  free F R IY1
+  freed F R IY1 D
+  love L AH1 V
+  move M UW1 V
+  table T EY1 B AH0 L
+  able EY1 B AH0 L
+  cat K AE1 T
+  dog D AO1 G
+  read(2) R EH1 D
+  read R IY1 D
+  red R EH1 D
+  wind W IH1 N D
+  wind(2) W AY1 N D
+  find F AY1 N D
+  pinned P IH1 N D
+  'tis T IH1 Z
+  o'clock AH0 K L AA1 K
+  a AH0
+  uh AH1
+  banana B AH0 N AE1 N AH0
+  hmm HH M
+  a.m. EY2 EH1 M
+  nite N AY1 T
+  cereal S IH1 R IY0 AH0 L
+  serial S IH1 R IY2 AH0 L
+  duh D AH1
+  th T IY1 EY1 CH
+  fallin F AE1 L IH0 N
+  n EH1 N
+  'n AH0 N
+  gain G EY1 N
+  'gain G EH1 N
+  rain R EY1 N
+  jus JH UW1
+  just JH AH1 S T
+  dogs D AO1 G Z
+  cafe K AH0 F EY1
+  day D EY1
+  naive N AY2 IY1 V
+  resume R IH0 Z UW1 M
+  resume(2) R EH1 Z AH0 M EY2
+  rose R OW1 Z
+  x-ray EH1 K S R EY2
+  """
+  let entries = try PronouncingDictionary.parse(fixture)
+  let byWord = Dictionary(uniqueKeysWithValues: entries.map { ($0.word, $0.pronunciations) })
+  check(entries.count == 46, "parse: 46 words (variants folded in, ;;; line skipped, repeat line dropped): \(entries.count)")
+  check(entries.map(\.word) == entries.map(\.word).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }, "parse: words sorted bytewise")
+  check(byWord["read"]?.map(\.description) == ["R IY1 D", "R EH1 D"], "parse: variants kept in number order (read, read(2))")
+  check(byWord["nite"]?.map(\.description) == ["N AY1 T"], "parse: # comment stripped, exact repeat dropped")
+  check(byWord["'tis"] != nil && byWord["o'clock"] != nil && byWord["a.m."] != nil, "parse: apostrophes and periods kept in words")
+  for bad in ["night N AY1 TX", "night", "night(x) N AY1 T", "night N AY T"] {
+    do { _ = try PronouncingDictionary.parse(bad); check(false, "parse refuses \"\(bad)\"") }
+    catch { check(error as? PronounceError == .badLine(1, bad), "parse refuses \"\(bad)\" with its line number") }
+  }
+  // Line endings: in Swift "\r\n" is one Character, so a CRLF file must not become one line.
+  for (name, eol) in [("CRLF", "\r\n"), ("CR", "\r")] {
+    let other = try PronouncingDictionary.parse(fixture.replacingOccurrences(of: "\n", with: eol))
+    check(other.map(\.word) == entries.map(\.word) && other.map(\.pronunciations) == entries.map(\.pronunciations),
+          "parse: a \(name) copy of the fixture parses the same (\(other.count) words)")
+  }
+  check((try PronouncingDictionary.parse(";;; header\r\nnight N AY1 T\r\nlight L AY1 T\r\n")).map(\.word) == ["light", "night"],
+        "parse: a CRLF file starting with ;;; isn't skipped whole")
+  check((try PronouncingDictionary.parse("night N AY1 T # note\r\nlight L AY1 T\r\ntime T AY1 M\r\n")).count == 3,
+        "parse: a # comment on a CRLF file's first line doesn't cut off the rest")
+  do { _ = try PronouncingDictionary.parse("night N AY1 T\r\nlight L AY1 TX\r\n"); check(false, "CRLF bad line refused") }
+  catch { check(error as? PronounceError == .badLine(2, "light L AY1 TX"), "parse: line numbers right in a CRLF file") }
+  check(PlainText.lines("a\r\nb\nc\rd") == ["a", "b", "c", "d"], "lines: LF, CRLF and CR all end a line")
+  let tsvWant = [["id", "word_a", "word_b"], ["1", "night", "light"], ["2", "time", "mine"]]
+  for (name, eol) in [("LF", "\n"), ("CRLF", "\r\n"), ("CR", "\r")] {
+    check(PlainText.tsvRows(["id\tword_a\tword_b", "1\tnight\tlight", "", "2\ttime\tmine", ""].joined(separator: eol)) == tsvWant,
+          "TSV: \(name) rows split, blank line dropped")
+  }
+  check(PlainText.tsvRows("\u{FEFF}word\tcount\r\nnight\t\t1\r\n") == [["word", "count"], ["night", "", "1"]],
+        "TSV: byte-order mark removed, empty fields kept")
+
+  // Index: write, read back, every entry and the source hash identical.
+  let dictFile = tmp.appendingPathComponent("fixture.dict"), idxFile = tmp.appendingPathComponent("fixture.idx")
+  try Data(fixture.utf8).write(to: dictFile)
+  let built = try PronouncingDictionary.buildIndex(from: dictFile, to: idxFile)
+  let pd = try PronouncingDictionary(indexURL: idxFile)
+  check(pd.sourceSHA256 == (try PronouncingDictionary.sha256Hex(of: dictFile)) && pd.sourceSHA256.count == 64,
+        "index keeps the SHA-256 of its source dict: \(pd.sourceSHA256.prefix(12))…")
+  check(pd.wordCount == 46 && pd.pronunciationCount == built.pronunciationCount && pd.pronunciationCount == 49, "index round trip: 46 words, 49 pronunciations")
+  check((0..<pd.wordCount).allSatisfy { pd.word(at: $0) == entries[$0].word && pd.pronunciations(of: entries[$0].word) == entries[$0].pronunciations },
+        "index round trip: every word and pronunciation identical")
+  let raw0 = try Data(contentsOf: idxFile)
+  var raw = raw0
+  raw[raw.count / 2] ^= 0xFF
+  check((try? PronouncingDictionary(indexData: raw)) == nil, "a damaged index is refused (checksum)")
+  check((try? PronouncingDictionary(indexData: raw.prefix(80))) == nil, "a truncated index is refused")
+  check((try? PronouncingDictionary(indexData: Data(fixture.utf8))) == nil, "a file that isn't an index is refused")
+
+  // Structure checks past the checksum: each damaged copy below is resealed with a correct trailing SHA-256.
+  func resealed(_ d: Data) -> Data { var b = Data(d.prefix(d.count - 32)); b.append(contentsOf: Array(SHA256.hash(data: b))); return b }
+  func refusal(_ d: Data) -> String? { do { _ = try PronouncingDictionary(indexData: d); return nil } catch { return "\(error)" } }
+  let W = pd.wordCount, P = pd.pronunciationCount
+  let countsAt = 64 + W, phonesPerAt = 64 + 2 * W, wordsAt = 64 + 2 * W + P
+  check(refusal(resealed(raw0)) == nil, "a resealed but unchanged index loads")
+  var noPron = raw0
+  noPron[countsAt + 1] += noPron[countsAt]; noPron[countsAt] = 0
+  check(refusal(resealed(noPron))?.contains("no pronunciation") == true, "a word with 0 pronunciations is refused: \(refusal(resealed(noPron)) ?? "loaded")")
+  var noPhones = raw0
+  noPhones[phonesPerAt + 1] += noPhones[phonesPerAt]; noPhones[phonesPerAt] = 0
+  check(refusal(resealed(noPhones))?.contains("no phones") == true, "a pronunciation with 0 phones is refused: \(refusal(resealed(noPhones)) ?? "loaded")")
+  var unsorted = raw0
+  unsorted[wordsAt] = UInt8(ascii: "z")
+  check(refusal(resealed(unsorted))?.contains("not sorted") == true, "unsorted words are refused: \(refusal(resealed(unsorted)) ?? "loaded")")
+  var twoWords = try PronouncingDictionary(dictText: "aa AA1\nab AE1\n").indexData()
+  twoWords[64 + 4 + 2 + 3] = UInt8(ascii: "a")   // ab → aa
+  check(refusal(resealed(twoWords))?.contains("repeated") == true, "a repeated word is refused: \(refusal(resealed(twoWords)) ?? "loaded")")
+  var badPhone = raw0
+  badPhone[badPhone.count - 33] = 0xFF
+  check(refusal(resealed(badPhone))?.contains("invalid phone") == true, "an invalid phone code is refused")
+  var badLengths = raw0
+  badLengths[64] += 1
+  check(refusal(resealed(badLengths))?.contains("add up") == true, "section lengths that don't add up are refused")
+  // The reviewer's case: one word, no pronunciation, everything else consistent. Loading it used to work and
+  // syllables("cat") then trapped.
+  var cat = Data("MARGPRON".utf8)
+  for v in [1, 1, 0, 3, 0, 0] as [UInt32] { withUnsafeBytes(of: v.littleEndian) { cat.append(contentsOf: $0) } }
+  cat.append(contentsOf: [UInt8](repeating: 0, count: 32) + [3, 0] + Array("cat".utf8))
+  cat.append(contentsOf: Array(SHA256.hash(data: cat)))
+  check(refusal(cat)?.contains("no pronunciation") == true, "a one-word index with no pronunciation is refused, not loaded")
+
+  // Lookup normalisation.
+  for (input, want) in [("Night,", "night"), ("‘night’", "night"), ("KNIGHT", "knight"), ("“table.”", "table"),
+                        ("’tis", "'tis"), ("o’clock", "o'clock"), ("(able)", "able"), ("A.M.", "a.m."), ("A.", "a")] {
+    check(pd.lookup(input)?.word == want, "lookup \"\(input)\" → \(want) (got \(pd.lookup(input)?.word ?? "nil"))")
+  }
+  check(pd.lookup("zorbleflax") == nil && pd.pronunciations(of: "zorbleflax") == nil, "unknown word: no pronunciation")
+  // Edge apostrophes: never strip one into a different word (th' isn't the letters T-H, fallin' isn't the surname).
+  for w in ["th'", "fallin'", "'n'", "‘n’", "night'", "jus'"] {
+    check(pd.lookup(w) == nil, "lookup \"\(w)\" → unknown, not matched to another word (got \(pd.lookup(w)?.word ?? "nil"))")
+  }
+  check(pd.syllables("th'").isEstimate && pd.syllables("fallin'") == .estimate(2) && pd.syllables("'n'") == .estimate(1),
+        "elided words not in CMUdict get labelled estimates: th' \(pd.syllables("th'")), fallin' \(pd.syllables("fallin'"))")
+  check(pd.rhymeClass("th'", "night") == .unknown && pd.rhymeClass("'n'", "then") == .unknown, "elided words not in CMUdict rhyme as unknown")
+  for (input, want) in [("‘Gain", "gain"), ("'gain", "'gain"), ("’gain", "'gain"), ("‘tis", "'tis"), ("'n", "'n"), ("‘n", "'n"),
+                        ("dogs'", "dogs"), ("'night", "night"), ("'night'", "night"), ("‘a", "a")] {
+    check(pd.lookup(input)?.word == want, "lookup \"\(input)\" → \(want) (got \(pd.lookup(input)?.word ?? "nil"))")
+  }
+  check(pd.rhymeClass("‘Gain", "rain") == .perfect, "an opening quote (U+2018) isn't an elision: ‘Gain / rain perfect")
+  // Spellings CMUdict has in ASCII: diacritics folded, Unicode hyphens read as "-", soft hyphens dropped.
+  check(pd.syllables("naïve") == .dictionary(2) && pd.syllables("café") == .dictionary(2) && pd.syllables("cafe\u{301}") == .dictionary(2),
+        "diacritics folded for lookup: naïve 2, café 2 (also decomposed): \(pd.syllables("naïve")), \(pd.syllables("café"))")
+  check(pd.rhymeClass("café", "day") == .perfect && pd.rhymeClass("Naïve", "naive") == .identical, "café / day perfect; Naïve / naive identical")
+  check(pd.pronunciations(of: "résumé")?.map(\.description) == ["R EH1 Z AH0 M EY2"] && pd.syllables("résumé") == .dictionary(3)
+        && pd.syllables("resume") == .dictionary(2), "résumé keeps only resume's sounded-é pronunciation (3), resume stays the verb (2)")
+  check(pd.lookup("rosé") == nil && pd.syllables("rosé") == .estimate(2), "rosé isn't rose (no sounded final vowel): unknown, estimate 2")
+  check(pd.lookup("x\u{2010}ray")?.word == "x-ray" && pd.lookup("X\u{2011}ray")?.word == "x-ray" && pd.lookup("x\u{2212}ray")?.word == "x-ray"
+        && pd.lookup("ca\u{AD}fe")?.word == "cafe", "U+2010, U+2011, U+2212 read as a hyphen; soft hyphen ignored")
+
+  // Syllables and stress.
+  check(pd.syllables("table") == .dictionary(2) && pd.syllables("Daylight!") == .dictionary(2) && pd.syllables("banana") == .dictionary(3),
+        "dictionary syllables = vowel phones (table 2, daylight 2, banana 3)")
+  check(pd.syllables("hmm") == .dictionary(0), "a word with no vowel phone has 0 syllables")
+  let est = pd.syllables("zorbleflax")
+  check(est.isEstimate && est.source == "estimate" && est.count == 3 && est.description.contains("estimate"),
+        "unknown word gets a syllable estimate, labelled as an estimate: \(est)")
+  check(pd.syllables("1984") == .unknown && pd.syllables("") == .unknown && pd.syllables("—") == .unknown, "no letters → unknown, not estimated")
+  check(pd.stressPattern(of: "table") == [.primary, .unstressed] && pd.stressPattern(of: "daylight") == [.primary, .secondary]
+        && pd.stressPattern(of: "banana")?.map(\.rawValue) == [0, 1, 0], "stress pattern from the first pronunciation (10, 12, 010)")
+  check(pd.stressPattern(of: "zorbleflax") == nil, "stress of an unknown word is never guessed (nil)")
+
+  // Rhyme classes (research/21's definitions).
+  func rc(_ a: String, _ b: String) -> RhymeClass { pd.rhymeClass(a, b) }
+  check(rc("night", "light") == .perfect && rc("table", "able") == .perfect, "perfect: night/light, table/able")
+  check(rc("daylight", "night") == .perfect, "perfect: daylight/night (tail starts at the secondary-stress vowel)")
+  check(pd.rhyme("daylight", "night").tailA?.map(\.symbol) == ["AY2", "T"], "rhyme tail of daylight is AY2 T (stress digit ignored when compared)")
+  check(rc("a", "duh") == .perfect, "no stressed vowel → tail from the last vowel (a AH0 / duh D AH1)")
+  check(rc("cereal", "serial") == .identical && rc("a", "uh") == .identical,
+        "homophones compare base phones, stress digits ignored (cereal IY0 / serial IY2; a AH0 / uh AH1)")
+  check(rc("time", "mine") == .near && rc("free", "freed") == .near, "near: time/mine, free/freed")
+  check(rc("love", "move") == .slant, "slant: love/move")
+  check(rc("cat", "dog") == .none && rc("hmm", "cat") == .none, "none: cat/dog; a word with no vowel rhymes with nothing")
+  check(rc("night", "knight") == .identical && rc("night", "nite") == .identical, "homophones are identical (night/knight/nite)")
+  check(rc("night", "night") == .identical && rc("Night,", "‘night’") == .identical, "the same word is identical, after normalising")
+  check(rc("read", "red") == .identical, "several pronunciations: read(2) = red → identical")
+  check(rc("wind", "find") == .perfect && rc("wind", "pinned") == .perfect, "several pronunciations: wind rhymes with find (wind 2) and pinned (wind 1)")
+  check(pd.rhyme("wind", "find").pronunciationA?.description == "W AY1 N D", "the deciding pronunciation is reported (W AY1 N D)")
+  check(rc("night", "zorbleflax") == .unknown && rc("zorbleflax", "zorbleflax") == .unknown, "unknown word → unknown, never guessed")
+
+  // The rhyme panel.
+  if let g = pd.rhymes(for: "Night") {
+    check(g.word == "night" && Set(g.identical.map(\.word)) == ["knight", "nite"], "panel: homophones listed apart: \(g.identical.map(\.word))")
+    check(g.perfect.map(\.word) == ["light", "daylight"], "panel: perfect rhymes, closest syllable count first: \(g.perfect.map(\.word))")
+    check(g.near.map(\.word) == ["mine", "time", "find", "wind"],
+          "panel: near rhymes, closest ending first (mine, time: one phone off; find, wind: two): \(g.near.map(\.word))")
+    check(g.slant.map(\.word) == ["cat"], "panel: slant rhymes: \(g.slant.map(\.word))")
+    check(!(g.identical + g.perfect + g.near + g.slant).contains { $0.word == "night" || $0.word.contains(".") },
+          "panel: never lists the word itself or abbreviations")
+    check(g.near.first { $0.word == "wind" }?.pronunciation.description == "W AY1 N D", "panel: a candidate's matching pronunciation is kept (wind as W AY1 N D)")
+  } else { check(false, "panel for a known word") }
+  if let g = pd.rhymes(for: "night", limit: 1) {
+    check(g.perfect.count == 1 && g.totals[.perfect] == 2, "panel cap: 1 shown of 2 perfect, total kept")
+  } else { check(false, "panel cap") }
+  for lim in [0, -1] {
+    if let g = pd.rhymes(for: "night", limit: lim) {
+      check((g.identical + g.perfect + g.near + g.slant).isEmpty && g.totals[.perfect] == 2, "panel cap \(lim): nothing shown, no crash, totals kept")
+    } else { check(false, "panel cap \(lim)") }
+  }
+  check(pd.rhymes(for: "cereal")?.identical.map(\.word) == ["serial"], "panel: stress-only homophones listed as identical (cereal → serial)")
+  check(pd.rhymes(for: "zorbleflax") == nil, "panel: unknown word → nothing, never guessed")
+
+  // Phones from outside the index are checked, so a bad stored byte can't decode wrongly or crash later.
+  check(Phone(code: 0)?.symbol == "AA0" && Phone(code: 3) == nil && Phone(code: 156) == nil && Phone(code: 255) == nil,
+        "Phone(code:): AA0 ok; 3 (AA as a consonant), 156, 255 refused")
+  check(Pronunciation(codes: [200]) == nil && Pronunciation(codes: Pronunciation("N AY1 T")!.codes)?.description == "N AY1 T",
+        "Pronunciation(codes:): invalid byte refused, valid codes kept")
+
+  // Long runs of letters (a pasted stretched word) stay fast: the estimator is linear in the length.
+  let longTokens = ["n" + String(repeating: "o", count: 10_000), String(repeating: "a", count: 20_000),
+                    String(String(repeating: "beb", count: 7_000).prefix(20_000))]
+  let tLong = Date()
+  let longCounts = longTokens.map { pd.syllables($0) }
+  let longSecs = Date().timeIntervalSince(tLong)
+  check(longSecs < 1.0 && longCounts.allSatisfy(\.isEstimate), String(format: "three 10–20k-letter tokens estimated in %.3f s (was seconds each)", longSecs))
+
+  // The frozen estimator's rules on a few shapes (no dictionary: the rules alone).
+  let rules = PronouncingDictionary.estimateSyllablesByRules
+  check(rules("glamped") == 1 && rules("rebranded") == 3 && rules("upcycled") == 3, "estimate rules: -ed silent, sounded after d, syllabic -cled")
+  check(rules("technophobia") == 5 && rules("scansion") == 2 && rules("mellifluous") == 4, "estimate rules: -ia split, -sion one, -uou two")
+  check(rules("well-oiled") == 2 && rules("x9") == nil, "estimate rules: hyphen parts added; digits → no estimate")
+  check(rules("trumpism") == 3 && rules("trumpisms") == 3 && rules("spasm") == 2 && rules("spasms") == 2,
+        "estimate rules: syllabic -sm, and its plural -sms the same (trumpisms \(rules("trumpisms") ?? -1))")
+  check(rules("naïve") == 2 && rules("Zoë") == 2 && rules("coöperate") == 4 && rules("Müller") == 2,
+        "estimate rules: a diaeresis after a vowel starts a syllable (naïve 2, Zoë 2, coöperate 4), an umlaut doesn't (Müller 2)")
+  check(rules("rosé") == 2 && rules("clichés") == 2 && rules("Brontë") == 2 && rules("sautéed") == 2,
+        "estimate rules: a sounded final é / ë isn't a silent e (rosé, clichés, Brontë, sautéed: 2)")
 }
 
 print(failures == 0 ? "\nALL PASS" : "\n\(failures) FAILED")

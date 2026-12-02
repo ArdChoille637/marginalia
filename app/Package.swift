@@ -35,6 +35,8 @@ let package = Package(
     ]),
     .executableTarget(name: "Marginalia", dependencies: ["MarginaliaKit", "MarginaliaEngine"]),
     .executableTarget(name: "marginalia-selftest", dependencies: ["MarginaliaKit"]),
+    // CMUdict lookups, syllables and rhyme classes, headless (Phase B, research/21). No model.
+    .executableTarget(name: "marginalia-pronounce", dependencies: ["MarginaliaKit"]),
     .executableTarget(name: "marginalia-check", dependencies: ["MarginaliaKit", "MarginaliaEngine"]),
   ],
   swiftLanguageModes: [.v5]
