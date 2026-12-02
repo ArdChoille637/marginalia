@@ -19,6 +19,8 @@
 | **M8** | Essay mode | Claim inventory (type/stance), Lead Analyst fallacy verdicts (Call 6 + second-pass judge + PD definition table), local contradiction finder, Toulmin argument map (Argdown), metrics logging | Call 6 tested on PD oratory | — |
 | **P2** | Phase 2: monthly recap | Opt-in month-end recap built on the metrics log, with game elements; never in the writing view | metrics log from M3+ | — |
 | M9 | ~~MLX Swift back end~~ → moved into M3 | MLX works without Xcode (research/06) | — | ✅ unblocked |
+| P-fp | **Proposed (prep 2026-12-01, docs/FICTION-POETRY-PREP.md):** rhyme dictionary + meter/beat visualizer (CMUdict, no model) | Michael: OK on CMUdict download and its licence check | — | prep only |
+| P-fp | **Proposed:** fiction beta reader (cited reactions, no rewrites, per scene) | probe P3/P4 first; Michael: decisions 3–4 | — | prep only |
 
 ## Non-code prep we can do now, in order
 1. ✅ Spec, habit catalog, suggestion contract, architecture, roadmap (this pass)
@@ -32,5 +34,6 @@
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-01 | Proposed rows for fiction beta reader, rhyme dictionary, meter/beat visualizers (prep only, docs/FICTION-POETRY-PREP.md) |
 | 0.2 | 2026-11-26 | Swift-native: Python helper removed; FoundationModels is the v0 engine; MLX Swift = M9 |
 | 0.1 | 2026-11-26 | First roadmap |
