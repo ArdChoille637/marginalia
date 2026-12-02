@@ -1,6 +1,6 @@
 # Handoff brief for Gemini: Marginalia
 
-**Version:** 1 · **Date:** 2026-11-30 · **Status:** living doc. Update it when the state changes, and log each change in the iteration log at the bottom.
+**Version:** 2 · **Date:** 2026-12-02 · **Status:** RETIRED. Michael, 2026-12-02: "i'm only working with claude for this project from this point forward." Kept for the record only. Do not send it to Gemini or update it.
 
 **How this gets to Gemini:** Michael relays it. Paste this file, or point Gemini at it in the repo. Gemini reports back by writing to the repo (see "Reporting back"), not in chat.
 
@@ -144,3 +144,4 @@ Do not answer for Michael. Anything that needs a decision goes in the report as 
 ## Iteration log
 
 - **v1, 2026-11-30:** first handoff. Covers slices 1–4 at HEAD `37693b4`, the build and test steps, open items, and suggested read-only asks.
+- **v2, 2026-12-02:** retired. The project is Claude-only from now on.

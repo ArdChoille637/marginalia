@@ -40,7 +40,7 @@
 - Model: Gemma 4 E4B, the same as the essay reader, grammar-constrained output.
 - Reactions appear in the margin, as flags do, in Review only.
 
-**Probe before build (research/20, to be written):**
+**Probe before build (research/21 or later; research/20 is the sweep):**
 1. **Quotes are real.** Every reaction must pass C1 on the probe set.
 2. **No composition.** No output contains words that aren't in the scene, apart from the fixed reaction labels.
 3. **Catches planted problems.** I write scenes with planted issues (lost speaker, no stakes, over-long description) and check the catch rate. Those scenes are mine, so the result is weak evidence. A public-domain fiction set is the second test.
@@ -112,7 +112,23 @@
 | B1 | Build rhyme panel and meter visualizer | P1, P2 passed | — |
 | B2 | Build the beta reader mode | P3, P4 passed | — |
 
-Each probe writes a numbered research note (research/20 onward) with a pass/fail bar set before running it, as in research/18 and research/19.
+Each probe writes a numbered research note (research/21 onward; research/20 is the research sweep) with a pass/fail bar set before running it, as in research/18 and research/19.
+
+---
+
+## 7. Writing provenance and revision history (added 2026-12-02)
+
+Michael's request: "toggle timestamped encrypted keystroke logging for writing provenance and git-like revision history." The design and options are in [research/20 §F](../research/20-fiction-poetry-symbolic-sweep.md).
+
+In short:
+- **Off by default.** A per-folder toggle and a steady indicator while recording.
+- **Marginalia's editor only.** Never system-wide, with no Input Monitoring or Accessibility permission.
+- **Encrypted** with AES-GCM, with the key in the keychain.
+- **Hash-chained**, with an optional Secure Enclave signature.
+- **Exported only when you ask.** The report states plainly that a log shows who typed the text, not who thought of it.
+- **Revision history:** our own snapshots in SQLite (pure Swift), plus "Export as git repo". Each snapshot records the log hash, so the two share one timeline.
+
+Decisions 11–15 are in research/20 §F4.
 
 ---
 
@@ -121,3 +137,4 @@ Each probe writes a numbered research note (research/20 onward) with a pass/fail
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-01 | First prep: fiction beta reader, rhyme dictionary, meter/beat visualizers. Six decisions for Michael; probes P1–P4 proposed. |
+| 0.2 | 2026-12-02 | §7 writing provenance (encrypted, editor-only keystroke log, hash chain) and git-like revision history added; research note renumbered to 21+ |
