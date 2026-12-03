@@ -10,9 +10,15 @@
 //   check-estimates <dev.tsv>     word\tcount[\twhy] → the estimator against hand counts (exact and within ±1)
 //   info                          the index's counts and source hash, and whether it matches cmudict.dict
 //   scan [--meter family:feet] "<line>"   beat pattern (research/22); with no meter: detected family, or plain beats
-//   detect "<line>"               meter family and feet, or unclear (each family's best fit shown)
+//   detect "<line>"               meter family and feet, unclear, or none (each family's best fit shown)
 //   batch-scan <in.tsv>           columns by header (id, meter_given or meter, line, window) →
 //                                 id\tscan\tfamily_line\tfeet_line\tfamily_window\tfeet_window\tunknown_words\tdeviations\tms
+//                                 \tbuilt_words\tcost_line\tcost_window   (new columns after ms, so research/22's stay put)
+//                                 meter_given `free` (or `free verse`, `none`): plain beats, no template (v2-h); the
+//                                 family columns are still the detector's calls with no meter given.
+//                                 Window cell: lines joined with " | " (the extraction format). A cell with no " | " is
+//                                 split on a literal \n, then " // ", then " / " — " / " ONLY as the separator between
+//                                 lines, never inside the row's own line (a slash in the verse itself stays whole).
 // Options: --index <path> (default /Volumes/ExtSSD/Claude/marginalia-build/data/cmudict/cmudict.idx).
 // Environment: MARGINALIA_SCAN_SETTINGS="name=value;…" overrides scan settings (calibration on development lines only).
 import Foundation
@@ -23,6 +29,10 @@ func fail(_ s: String, code: Int32 = 1) -> Never {
 }
 func note(_ s: String) { FileHandle.standardError.write(Data((s + "\n").utf8)) }
 func ms(_ since: Date) -> String { String(format: "%.1f ms", Date().timeIntervalSince(since) * 1000) }
+
+/// A window cell (batch-scan, batch-fits) holds several lines joined with " | "; see `ScanText.splitWindow` for the
+/// fallbacks (" / " only between lines, never inside the row's own line).
+func windowLines(_ cell: String, focus: String) -> [String] { ScanText.splitWindow(cell, focus: focus) }
 
 let usage = """
 usage: marginalia-pronounce [--index <path>] <command> …
@@ -247,8 +257,9 @@ case "scan":
   print(rest[0])
   print(result.scan)
   if let m = result.meter { print("meter   \(m.family.rawValue), \(result.feet ?? 0) feet\(call != nil ? " (detected)" : "")  cost \(String(format: "%.2f", result.cost))") }
-  else { print("meter   none (plain beats: lexical stress only)\(call != nil ? "; family unclear" : "")") }
-  print("words   " + result.words.map { "\($0.text)[\($0.marks)]\($0.unknown ? "?" : "")" }.joined(separator: " "))
+  else { print("meter   none (plain beats: lexical stress only)\(call.map { "; family \($0.label)" } ?? "")") }
+  print("words   " + result.words.map { "\($0.text)[\($0.marks)]\($0.unknown ? "?" : "")\($0.isBuilt ? "+" : "")" }.joined(separator: " "))
+  for w in result.words { if let b = w.built { print("built   \(b)") } }
   if result.meter != nil {
     print("beats   " + result.syllables.map { s in "\(s.beat == true ? "S" : "w")\(s.foot ?? 0)" }.joined(separator: " "))
   }
@@ -262,7 +273,7 @@ case "detect":
   let t = Date()
   let call = sc.detect(rest[0])
   let took = ms(t)
-  print("\(call.label)\(call.feet.map { " \($0) feet" } ?? "")  margin \(String(format: "%.2f", call.margin))")
+  print("\(call.label)\(call.feet.map { " \($0) feet" } ?? "")  margin \(String(format: "%.2f", call.margin))  best cost per syllable \(String(format: "%.3f", call.costPerSyllable))")
   for f in call.fits { print(String(format: "  %-10@ %d feet  cost %.2f  (%.3f per syllable)", f.family.rawValue as NSString, f.feet, f.cost, f.normalisedCost)) }
   note("detected in \(took)")
 
@@ -281,15 +292,9 @@ case "batch-scan":
   let meterC = col("meter_given") ?? col("meter"), windowC = col("window")
   // Beat agreement needs each work's meter: say so when the file can't give it, rather than scan by detection quietly.
   if meterC == nil { note("batch-scan: no meter_given (or meter) column: every line is scanned with its detected family") }
-  /// A window cell holds several lines: separated by a literal \n, " | ", " // " or " / ".
-  func windowLines(_ cell: String) -> [String] {
-    for sep in ["\\n", " | ", " // ", " / "] where cell.contains(sep) {
-      return cell.components(separatedBy: sep).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-    }
-    let t = cell.trimmingCharacters(in: .whitespaces)
-    return t.isEmpty ? [] : [t]
-  }
-  print("id\tscan\tfamily_line\tfeet_line\tfamily_window\tfeet_window\tunknown_words\tdeviations\tms")
+  /// meter_given for free verse: scanned as plain beats with no template (v2-h).
+  let freeMeters: Set<String> = ["free", "free verse", "free-verse", "none", "plain"]
+  print("id\tscan\tfamily_line\tfeet_line\tfamily_window\tfeet_window\tunknown_words\tdeviations\tms\tbuilt_words\tcost_line\tcost_window")
   var total = 0.0, n = 0
   for r in rows {
     func cell(_ c: Int?) -> String { c.flatMap { $0 < r.count ? r[$0] : nil } ?? "" }
@@ -297,24 +302,28 @@ case "batch-scan":
     guard !line.trimmingCharacters(in: .whitespaces).isEmpty else { note("skipped (no line): \(id)"); continue }
     let t = Date()
     let meterCell = cell(meterC).trimmingCharacters(in: .whitespaces)
-    let given = Meter.parse(meterCell)
-    if given == nil && !meterCell.isEmpty {
+    let free = freeMeters.contains(meterCell.lowercased())
+    let given = free ? nil : Meter.parse(meterCell)
+    if given == nil && !meterCell.isEmpty && !free {
       note("batch-scan: \(id): meter \"\(meterCell)\" not understood (no family named): scanned with the detected family")
     }
     let call = sc.detect(line)
     let scanned: LineScan
-    if let g = given { scanned = sc.scan(line, meter: g) }
+    if free { scanned = sc.plainBeats(line) }
+    else if let g = given { scanned = sc.scan(line, meter: g) }
     else if let f = call.family { scanned = sc.scan(line, meter: call.feet.map { Meter(f, feet: $0) } ?? Meter(f)) }
     else { scanned = sc.plainBeats(line) }
-    var window = windowLines(cell(windowC))
-    if !window.contains(where: { $0 == line.trimmingCharacters(in: .whitespaces) }) { window.insert(line, at: 0) }
+    var window = windowLines(cell(windowC), focus: line)
+    let trimmed = line.trimmingCharacters(in: .whitespaces)
+    if !window.contains(where: { $0 == trimmed }) { window.insert(trimmed, at: 0) }
     let wcall = sc.detect(window: window, focus: line)
     let elapsed = Date().timeIntervalSince(t) * 1000
     total += elapsed; n += 1
     let clean = { (s: String) in s.replacingOccurrences(of: "\t", with: " ") }
     print([id, scanned.scan, call.label, call.feet.map(String.init) ?? "", wcall.label, wcall.feet.map(String.init) ?? "",
            scanned.unknownWords.joined(separator: ","), clean(scanned.deviations.joined(separator: "; ")),
-           String(format: "%.1f", elapsed)].joined(separator: "\t"))
+           String(format: "%.1f", elapsed), clean(scanned.builtWords.joined(separator: "; ")),
+           String(format: "%.3f", call.costPerSyllable), String(format: "%.3f", wcall.costPerSyllable)].joined(separator: "\t"))
   }
   if n == 0 { fail("batch-scan: no data row had a line in \(rest[0])") }
   note(String(format: "%d lines, %.1f ms per line on average", n, total / Double(n)))
@@ -337,7 +346,9 @@ case "batch-fits":
     func cell(_ c: Int?) -> String { c.flatMap { $0 < r.count ? r[$0] : nil } ?? "" }
     let id = cell(idC), line = cell(lineC)
     guard !line.trimmingCharacters(in: .whitespaces).isEmpty else { note("skipped (no line): \(id)"); continue }
-    let window = cell(windowC).components(separatedBy: " | ").filter { !$0.isEmpty && $0 != line }
+    // Window lines split as batch-scan splits them; a word split over two lines by a hyphen is joined, as detection does.
+    let window = ScanText.joinSplitWords(windowLines(cell(windowC), focus: line))
+      .filter { $0 != line.trimmingCharacters(in: .whitespaces) }
     for (w, l) in ([line] + window).enumerated() {
       for f in sc.fitCosts(l) {
         let cost = String(format: "%.3f", f.cost)

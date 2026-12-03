@@ -670,7 +670,7 @@ do {
         "ScanSettings.apply: named settings and priors set, the unknown name returned")
 
   // Review fixes before the research/22 freeze. Lines: development lines (Sonnets 1–100, Ancient Mariner Parts 2–7,
-  // Charge stanza V) and other public-domain verse (Milton, Wordsworth, Keats, Cowper, Julius Caesar), plus made-up
+  // Charge stanza V) and other public-domain verse (Milton, Wordsworth, Keats, Julius Caesar), plus made-up
   // phrases; never the probe's test lines. Their CMUdict entries are copied below as for the fixture above (heaven's,
   // armed and the -in' words' bare forms are left out on purpose, so the derivation rules are what is tested).
   let fixture2 = """
@@ -758,7 +758,8 @@ do {
   check(sc2.words("‘Not I’ again she said, and wept anew") == ["Not", "I", "again", "she", "said", "and", "wept", "anew"],
         "words: ‘…’ stripped; I’ closes the quotation rather than being i' = in")
   let notI = sc2.scan("‘Not I’ again she said, and wept anew", meter: i5)
-  check(notI.scan == "x / x/ x / x / x/" && notI.words[1].reading == "i" && !kinds(notI).contains(.headless),
+  // v2: not is an adverb (a content word), and at the line's edge with x beside it it keeps its stress (rule 4 v2).
+  check(notI.scan == "/ x x/ x / x / x/" && notI.words[1].reading == "i" && !kinds(notI).contains(.headless),
         "‘Not I’ scans like ‘Not I,’ (\(notI.scan))")
   let robin = sc2.scan("He sang ‘the robin’ under every eave", meter: i5)
   check(!robin.flagged && robin.words[3].text == "robin", "robin’ closing a quotation is robin, not unknown (\(robin.scan))")
@@ -778,7 +779,7 @@ do {
   check(s1.scan == "x /x /x / x/ x/" && s1.words[5].marks == "x/", "increase as in-CREASE at the line end, not // (Sonnet 1.1) (\(s1.scan))")
 
   // A one-line window is decided like the line.
-  for line in ["Lived on; and so did I.", "Season of mists and mellow fruitfulness,", "Better dwell in the midst of alarms,"] {
+  for line in ["Lived on; and so did I.", "Season of mists and mellow fruitfulness,", "And the moon on the top of the world,"] {
     let l = sc2.detect(line), w = sc2.detect(window: [line], focus: line)
     check(l.label == w.label && l.feet == w.feet, "detect: a one-line window is decided like the line: \(line) (\(l.label) / \(w.label))")
   }
@@ -837,6 +838,245 @@ do {
         "Meter: a count below 1 means any count; counts up to 10 parse")
   let noFocus = sc.detect(window: window, focus: "—")
   check(noFocus.family == .trochaic && noFocus.feet == 4, "detect(window:): a focus with no words takes the first line's feet, not 0 (\(noFocus.feet ?? 0))")
+
+  // research/23 (hand-scan conventions v2). Lines: development lines (Sonnet 151 from research/22's spent set, the
+  // verifier spot-check poems, the Charge, Song of Myself) and made-up phrases; never research/23's test works.
+  let fixture3 = """
+  'twas T W AH1 Z; ah AA1; alarm AH0 L AA1 R M; alas AH0 L AE1 S; bitter B IH1 T ER0; bread B R EH1 D
+  butter B AH1 T ER0; conscience K AA1 N SH AH0 N S; desolate D EH1 S AH0 L AH0 T; desolate(2) D EH1 Z AH0 L AH0 T
+  desolate(3) D EH1 S AH0 L EY2 T; despair D IH0 S P EH1 R; disposition D IH2 S P AH0 Z IH1 SH AH0 N
+  feathers F EH1 DH ER0 Z; flag F L AE1 G; grand G R AE1 N D; grandpre G R AE1 N D P R EY2; guess G EH1 S
+  guest G EH1 S T; hark HH AA1 R K; hope HH OW1 P; hopeful HH OW1 P F AH0 L; how HH AW1; hug HH AH1 G
+  idle AY1 D AH0 L; into IH1 N T UW0; into(2) IH0 N T UW1; into(3) IH0 N T AH0; know N OW1; line L AY1 N
+  lonely L OW1 N L IY0; look L UH1 K; love L AH1 V; lovely L AH1 V L IY0; man M AE1 N
+  margaret M AA1 R G ER0 IH0 T; margaret(2) M AA1 R G R AH0 T; margaret(3) M AA1 R G R IH0 T; mighty M AY1 T IY0
+  mortality M AO0 R T AE1 L AH0 T IY0; must M AH1 S T; now N AW1; pre P R IY1; red R EH1 D; rose R OW1 Z
+  saber S EY1 B ER0; sabre S EY1 B ER0; sea S IY1; song S AO1 NG; stop S T AA1 P; stuff S T AH1 F; try T R AY1
+  turn T ER1 N; turned T ER1 N D; twas T W AH1 Z; upon AH0 P AA1 N; valley V AE1 L IY0; walk W AO1 K
+  walk(2) W AA1 K; walked W AO1 K T; wedding W EH1 D IH0 NG; works W ER1 K S; woven W OW1 V AH0 N; ye Y IY1
+  ye(2) Y EH1; you Y UW1; young Y AH1 NG; zoe Z OW1 IY0
+  """.replacingOccurrences(of: "; ", with: "\n")
+  let sc3 = MeterScanner(dictionary: try PronouncingDictionary(dictText: fixture + "\n" + fixture2 + "\n" + fixture3))
+
+  // [v2-a] Rule 4: a content monosyllable is demoted only next to a stressed syllable in its own phrase; line and
+  // phrase edges count as x, so an initial inversion survives (LOVE is too YOUNG).
+  let love = sc3.scan("Love is too young to know what conscience is", meter: i5)
+  check(love.scan == "/ x x / x / x /x /" && love.deviationDetails.contains { $0.kind == .demotion && $0.text == "demoted: too" }
+        && !love.deviationDetails.contains { $0.text == "demoted: Love" },
+        "v2 rule 4: Love keeps its stress at the line's edge; too (next to young) is demoted (\(love.scan))")
+  let hope = sc3.scan("Hope is the thing with feathers—", meter: Meter(.iambic, feet: 3))
+  check(hope.scan == "/ x x / x /x" && kinds(hope).contains(.inversion), "v2 rule 4: Hope is an initial inversion, not demoted (\(hope.scan))")
+  let look = sc3.scan("Look on my works, ye Mighty, and despair!", meter: i5)
+  check(look.words[0].marks == "/" && look.scan == "/ x x / x /x / x/", "v2 rule 4: Look keeps its stress (\(look.scan))")
+  check(sc.scan("But no sweet bird did follow,", meter: Meter(.iambic, feet: 3)).words[2].marks == "x",
+        "v2 rule 4: sweet, off the beat between no and bird (both /), is still demoted")
+
+  // [v2-b] Word classes: O and oh function words; ah, lo, alas, hark content; now, then, how content; existential
+  // there and 'twas function words; Like opening a phrase is a preposition.
+  let oh = sc3.plainBeats("O lovely oh")
+  check(oh.words[0].functionWord && oh.words[2].functionWord && oh.scan == "x /x x", "v2: O and oh are function words (\(oh.scan))")
+  let ah = sc3.plainBeats("Ah, lo, alas, hark")
+  check(ah.words.allSatisfy { !$0.functionWord } && ah.scan == "/ / x/ /", "v2: ah, lo, alas, hark are content words (\(ah.scan))")
+  let now = sc3.plainBeats("now and then, how sweet")
+  check(now.scan == "/ x / / /" && !now.words[0].functionWord && !now.words[2].functionWord && !now.words[3].functionWord,
+        "v2: now, then, how are content words (\(now.scan))")
+  let thereWas = sc3.plainBeats("There was a man"), lookThere = sc3.plainBeats("Look there!")
+  check(thereWas.words[0].functionWord && thereWas.words[0].marks == "x" && !lookThere.words[1].functionWord && lookThere.words[1].marks == "/",
+        "v2: existential there (before was) is a function word; there as a place is content (\(thereWas.scan) | \(lookThere.scan))")
+  let twas = sc3.plainBeats("'Twas the night")
+  check(twas.words[0].functionWord && twas.words[0].marks == "x", "v2: 'twas is a function word (\(twas.scan))")
+  let likeP = sc3.plainBeats("Like a bird"), likeV = sc3.plainBeats("I like the sea")
+  check(likeP.words[0].functionWord && likeP.words[0].marks == "x" && !likeV.words[1].functionWord && likeV.words[1].marks == "/",
+        "v2: Like opening a line is a preposition; I like is a verb (\(likeP.scan) | \(likeV.scan))")
+
+  // [v2-c] Neutral two-syllable prepositions: the syllable on the beat is /, either way; speech stress with no beat.
+  let walked = sc3.scan("I walked into the sea", meter: Meter(.iambic, feet: 3))
+  let valley = sc3.scan("Into the valley of Death", meter: Meter(.dactylic))
+  check(walked.words[2].marks == "x/" && valley.words[0].marks == "/x" && walked.syllables.filter { $0.word == 2 }.allSatisfy(\.neutral),
+        "v2: into is neutral, in-TO on an iambic beat, IN-to on a dactylic one (\(walked.scan) | \(valley.scan))")
+  check(sc3.plainBeats("into the sea").words[0].marks == "/x" && sc3.plainBeats("upon the sea").words[0].marks == "x/",
+        "v2: with no template, speech stress: IN-to (first syllable), up-ON (second)")
+  // Otherwise CMUdict's first pronunciation; another variant is reported as one.
+  let deso = sc3.scan("The desolate and lonely sea", meter: Meter(.iambic, feet: 4))
+  check(deso.deviations.contains("variant: desolate as D EH1 S AH0 L EY2 T"), "a CMUdict variant is reported: variant: desolate as … (\(deso.deviations))")
+
+  // [v2-d] Built words: marked as built, with their parts, in the API and the deviations (batch output).
+  let built = sc3.plainBeats("The Wedding-Guest stoppeth turn'd")
+  check(built.builtWords == ["wedding-guest = wedding + guest", "stoppeth = stop + -eth", "turn'd = turned, -ed silent"]
+        && !built.words[0].isBuilt && built.words[1].marks == "/xx" && built.deviationDetails.filter { $0.kind == .built }.count == 3
+        && built.deviations.contains("built: wedding-guest = wedding + guest"),
+        "built words carry a built mark naming their parts; a noun + noun compound stresses its first part (\(built.builtWords))")
+  let pre = sc3.plainBeats("Grand-Pré")
+  check(pre.words[0].built?.contains("accent folded") == true && pre.words[0].marks == "x/",
+        "accent folding is never silent: Grand-Pré built, accent as stress (\(pre.words[0].built ?? "nil"))")
+  let sabring = sc3.plainBeats("sabring")
+  check(sabring.syllables.count == 2 && sabring.words[0].isBuilt && !sabring.flagged, "sabring = sabre + -ing: 2 syllables (\(sabring.scan))")
+  let zorb2 = sc3.plainBeats("Zorblax-quux")
+  check(zorb2.flagged && !zorb2.words[0].isBuilt && zorb2.builtWords.isEmpty, "a word that can't be built is unknown, not built")
+
+  // [v2-e] The poet's accent marks win; a diaeresis sounds the vowel; & is and.
+  let marg = sc3.plainBeats("Márgarét, áre you")
+  check(marg.words[0].marks == "/x/" && marg.words[1].marks == "/" && marg.words[0].isBuilt,
+        "accent marks as stress: Márgarét /x/, áre / (\(marg.scan))")
+  let zoe = sc3.plainBeats("Zoë")
+  check(zoe.syllables.count == 2 && zoe.words[0].built?.contains("diaeresis") == true, "diaeresis: Zoë 2 syllables (\(zoe.scan))")
+  let amp = sc3.plainBeats("bread & butter")
+  check(sc3.words("bread & butter") == ["bread", "&", "butter"] && amp.words[1].reading == "and" && amp.words[1].functionWord && amp.scan == "/ x /x",
+        "& is the word and (\(amp.scan))")
+
+  // Non-words: digits and a heading of Roman numerals; a word split over two lines by a hyphen is joined in a window.
+  check(sc3.words("Line 42 of the song") == ["Line", "of", "the", "song"] && sc3.words("XIV.").isEmpty && sc3.words("LIII").isEmpty
+        && sc3.words("I like the sea") == ["I", "like", "the", "sea"], "digits and Roman-numeral headings are not words (I in a line is)")
+  check(ScanText.joinSplitWords(["I caught this morning morning's minion, king-", "dom of daylight's dauphin"])
+        == ["I caught this morning morning's minion, king-dom", "of daylight's dauphin"]
+        && ScanText.joinSplitWords(["the end --", "and more"]) == ["the end --", "and more"],
+        "a trailing hyphen joins the next line's first word (king- / dom); a dash doesn't")
+  // batch-scan's window cell: " | " between lines; " / " only as a last resort and never inside the row's own line.
+  check(ScanText.splitWindow("a line / with a slash | the next line", focus: "a line / with a slash") == ["a line / with a slash", "the next line"]
+        && ScanText.splitWindow("And / or this / the next line", focus: "And / or this") == ["And / or this", "the next line"]
+        && ScanText.splitWindow("one // two") == ["one", "two"] && ScanText.splitWindow("just one") == ["just one"],
+        "window cells: | first; / only between lines, never inside the focus line")
+
+  // [v2] none: free verse (Song of Myself) fits no meter; a window of it is none; plain beats when scanned.
+  let whit = "And as to you Death, and you bitter hug of mortality, it is idle to try to alarm me."
+  let whitCall = sc3.detect(whit)
+  check(whitCall.none && !whitCall.unclear && whitCall.label == "none" && whitCall.family == nil
+        && whitCall.costPerSyllable > ScanSettings.standard.noMeterCeiling,
+        "none: a free-verse line's best fit costs more than the ceiling per syllable (\(whitCall.label), \(String(format: "%.3f", whitCall.costPerSyllable)))")
+  let (whitScan, _) = sc3.scanDetected(whit)
+  check(whitScan.meter == nil && !whitScan.flagged, "none: scanned as plain beats (\(whitScan.scan))")
+  let whitWin = sc3.detect(window: [whit, "I guess it must be the flag of my disposition, out of hopeful green stuff woven."], focus: whit)
+  check(whitWin.label == "none", "none: a free-verse window (got \(whitWin.label), \(String(format: "%.3f", whitWin.costPerSyllable)) per syllable)")
+  let s73call = sc.detect("When yellow leaves, or none, or few, do hang")
+  check(!s73call.none && s73call.costPerSyllable < 0.05 && s73call.label == "iambic", "a regular line is not none (\(s73call.label))")
+  check(sc3.detect("Look there!").label == "unclear", "a phrase of a few syllables is unclear, never none")
+
+  // [fix 6] Short lines: / x x / x / is iambic trimeter with an inversion or a dactylic line; one line can't say.
+  check(sc3.detect("Red as a rose is she;").unclear, "short line /xx/x/: unclear")
+  let wsettings = ScanSettings.standard
+  check(wsettings.shortLineFloor > 0 && wsettings.shortLineInversionMargin >= wsettings.inversionMargin,
+        "short lines need a larger margin (floor \(wsettings.shortLineFloor))")
+
+  // Review fixes before the research/23 freeze (F1–F16). Lines: development lines (Sonnets 1–100, Donne's Holy Sonnet
+  // XIV from the verifier spot-check), other public-domain verse not among research/23's test works (Byron, Herrick,
+  // Wordsworth, Goldsmith, Dryden, Keats, Blake, the KJV Psalm 139, Song of Myself) and made-up phrases.
+  let fixture4 = """
+  aerial EH1 R IY0 AH0 L; batter B AE1 T ER0; break B R EY1 K; cheered CH IH1 R D; comments K AA1 M EH0 N T S
+  compile K AH0 M P AY1 L; compiled K AH0 M P AY1 L D; dead D EH1 D; eloise IH0 L OY1 Z; eloise(2) EH1 L OW0 IY0 Z
+  england IH1 NG G L AH0 N D; far F AA1 R; fen F EH1 N; first F ER1 S T; flowers F L AW1 ER0 Z; fly F L AY1
+  flying F L AY1 IH0 NG; fourth F AO1 R TH; gather G AE1 DH ER0; gathered G AE1 DH ER0 D; gold G OW1 L D
+  hath HH AE1 TH; health HH EH1 L TH; heart HH AA1 R T; his HH IH1 Z; his(2) HH IH0 Z; ill IH1 L
+  increased IH2 N K R IY1 S T; increased(2) IH1 N K R IY2 S T; king K IH1 NG; labour L EY1 B ER0; laugh L AE1 F
+  leaf L IY1 F; may M EY1; met M EH1 T; need N IY1 D; old OW1 L D; person P ER1 S AH0 N; plenty P L EH1 N T IY0
+  plenty(2) P L EH1 N IY0; praise P R EY1 Z; proud P R AW1 D; richly R IH1 CH L IY0; rove R OW1 V
+  roving R OW1 V IH0 NG; self S EH1 L F; side S AY1 D; sleeping S L IY1 P IH0 NG; starred S T AA1 R D
+  sun S AH1 N; swain S W EY1 N; taught T AO1 T; tell T EH1 L; thais T AY1 Z; three TH R IY1; time T AY1 M
+  two T UW1; voice V OY1 S; wander W AA1 N D ER0; weep W IY1 P; while W AY1 L; while(2) HH W AY1 L
+  will W IH1 L; will(2) W AH0 L; would W UH1 D
+  """.replacingOccurrences(of: "; ", with: "\n")
+  let sc4 = MeterScanner(dictionary: try PronouncingDictionary(dictText: [fixture, fixture2, fixture3, fixture4].joined(separator: "\n")))
+  func variantNoted(_ r: LineScan) -> Bool { r.deviations.contains { $0.contains("stress, from its word class") } }
+
+  // [F1] A hyphenated a- / up- compound: the particle or prefix is unstressed, as written solid (a-ROVING, up-GATHERED).
+  let flying = sc4.scan("Old Time is still a-flying;", meter: Meter(.iambic, feet: 3))
+  check(flying.scan == "x / x / x/x" && flying.words[4].marks == "x/x" && !variantNoted(flying),
+        "F1: a-flying is x/x, 3 syllables, no noun / verb variant (Herrick) (\(flying.scan))")
+  check(sc4.plainBeats("a-roving").words[0].marks == "x/x", "F1: a-roving is x/x (Byron)")
+  let upg = sc4.scan("And are up-gathered now like sleeping flowers;", meter: i5)
+  check(upg.scan == "x / x/x / x /x /" && upg.words[2].marks == "x/x",
+        "F1: up-gathered is x/x, and are is promoted (Wordsworth) (\(upg.scan))")
+
+  // [F2, F10] The compound rule decides two-syllable compounds; the noun / verb pair rule no longer overrides it.
+  for (phrase, word, marks) in [("the ill-starred king", 1, "x/"), ("He was self-taught and proud", 2, "x/"),
+                                ("the red-gold sun", 1, "x/"), ("a dead-leaf", 1, "/x"),
+                                ("Batter my heart, three-person'd God; for you", 3, "x/x")] {
+    let r = sc4.plainBeats(phrase)
+    check(r.words[word].marks == marks && r.words[word].isBuilt && !variantNoted(r),
+          "F2/F10: \(r.words[word].text) is \(marks) by the compound rule (got \(r.words[word].marks))")
+  }
+  // A reading against the rule, taken for the meter, is a variant (kind .variant, ScannedWord.variant), not a
+  // CMUdict noun / verb pair.
+  let selfVar = sc4.scan("self-taught", meter: Meter(.trochaic, feet: 1))
+  check(selfVar.words[0].marks == "/x" && selfVar.words[0].variant != nil && selfVar.deviationDetails.contains { $0.kind == .variant }
+        && !variantNoted(selfVar), "F2: self-taught as /x against the rule is reported as a variant (\(selfVar.deviations))")
+
+  // [F3] A word built by inflection gets the syncopes its dictionary form would (lab'ring, wand'rest).
+  let lab = sc4.scan("Where health and plenty cheered the labouring swain,", meter: i5)
+  check(lab.scan == "x / x /x / x /x /" && lab.words[6].marks == "/x" && lab.words[6].isBuilt,
+        "F3: labouring (labour + -ing) as lab'ring, no anapestic substitution (Goldsmith) (\(lab.scan))")
+  let wand = sc4.scan("Where wanderest thou so late beneath the moon?", meter: i5)
+  check(wand.words[1].marks == "/x", "F3: wanderest (wander + -est) as wand'rest (\(wand.scan))")
+
+  // [F4] A diaeresis sounds its vowel: a syllable CMUdict's reading lacks is added.
+  let thais = sc4.scan("The lovely Thaïs by his side", meter: Meter(.iambic, feet: 4))
+  check(thais.scan == "x /x /x / x /" && thais.words[2].marks == "/x" && thais.words[2].built?.contains("diaeresis") == true,
+        "F4: Thaïs is 2 syllables (Dryden) (\(thais.scan))")
+  check(sc4.plainBeats("aërial").syllables.count == 4 && sc4.plainBeats("Eloïse").syllables.count == 3,
+        "F4: aërial 4 syllables, Eloïse 3")
+
+  // [F5] There after a form of be is existential only where the be-form opens the clause (is there, was there).
+  for (phrase, i) in [("I was there", 2), ("My heart is there", 3), ("thou art there", 2)] {
+    let r = sc4.plainBeats(phrase)
+    check(!r.words[i].functionWord && r.words[i].marks == "/", "F5: locative there is content: \(phrase) (\(r.scan))")
+  }
+  let isThere = sc4.plainBeats("Is there a man")
+  check(isThere.words[1].functionWord && isThere.words[1].marks == "x", "F5: existential there in a question stays a function word (\(isThere.scan))")
+
+  // [F6] Why is a content adverb, like how.
+  let why = sc4.scan("Why did I laugh to-night? No voice will tell:", meter: i5)
+  check(why.scan == "/ x x / x/ x / x /", "F6: Why keeps its stress at the line's edge; did is not promoted (Keats) (\(why.scan))")
+  let whyP = sc4.plainBeats("Why do you weep"), howP = sc4.plainBeats("How do you weep")
+  check(!whyP.words[0].functionWord && whyP.scan == howP.scan, "F6: why scans like how (\(whyP.scan) | \(howP.scan))")
+
+  // [F7] A ternary reading exactly the inversion margin better than an inverted iambic one is still within it.
+  let eng = sc4.detect("England hath need of thee: she is a fen")
+  check(eng.unclear, "F7: England hath need of thee… is unclear, not dactylic (Wordsworth) (\(eng.label), margin \(eng.margin))")
+
+  // [F8] A mid-line inversion after a stressed beat that an anapestic reading takes as / x x: unclear within
+  // midInversionMargin (Sonnet 85.2, a development line read as anapestic before).
+  check(sc4.detect("While comments of your praise richly compil’d,").unclear,
+        "F8: a mid-line inversion close to an anapestic reading is unclear")
+
+  // [F9] & is built (the sign read as the word).
+  let ampB = sc4.plainBeats("Gave thee life & bid thee feed.")
+  check(ampB.words[3].isBuilt && ampB.builtWords.contains { $0.hasPrefix("& = and") }, "F9: & is marked built (\(ampB.builtWords))")
+
+  // [F11] A focus line with leading or trailing white space is still the window's one line.
+  for focus in ["Red as a rose is she; ", "  Red as a rose is she;"] {
+    check(sc4.detect(window: [focus], focus: focus).unclear, "F11: a one-line window with spaces is decided like the line: '\(focus)'")
+  }
+  check(sc4.detect(window: ["Look there! "], focus: "Look there! ").label == "unclear", "F11: a short phrase with a trailing space is unclear, not none")
+
+  // [F12] An ordinal in figures is the ordinal word, built; one with no word is unknown, not its letters.
+  let fourth = sc4.scan("We met upon the 4th of May", meter: Meter(.iambic, feet: 4))
+  check(fourth.scan == "x / x/ x / x /" && fourth.words[4].text == "4th" && fourth.words[4].built?.contains("fourth") == true,
+        "F12: 4th is fourth, built (\(fourth.scan))")
+  let ord = sc4.plainBeats("the 1st and the 101st")
+  check(ord.words[1].marks == "/" && ord.words[1].isBuilt && ord.words[4].unknown && ord.unknownWords == ["101st"],
+        "F12: 1st is first; 101st is unknown, not st (\(ord.scan))")
+
+  // [F13] A variant reading is marked as one on the word and in the deviation's kind, even with an -ed sounded.
+  let incr = sc4.scan("Increasèd sorrow", meter: Meter(.trochaic, feet: 2))
+  check(incr.words[0].variant?.contains("IH1 N K R IY2 S T") == true
+        && incr.deviationDetails.contains { $0.kind == .variant && $0.text.hasPrefix("variant: increased") },
+        "F13: increasèd read with CMUdict's variant: ScannedWord.variant set, deviation kind .variant (\(incr.deviationDetails.map { "\($0.kind)" }))")
+
+  // [F14] The poet's accent is its own flag; lexical stress and class stay CMUdict's and the word class's.
+  let margA = sc3.plainBeats("Márgarét, áre you")
+  check(margA.syllables[2].accent && margA.syllables[2].mark == "/" && margA.syllables[2].lexicalStress == .unstressed
+        && margA.syllables[3].accent && margA.syllables[3].lexicalStress == nil && margA.syllables[3].kind == .weakMonosyllable
+        && !margA.syllables[1].accent,
+        "F14: -gét and áre carry the accent flag; -gét is lexically unstressed, áre a function-word monosyllable")
+
+  // [F15] A line of only I is words, not a Roman-numeral heading.
+  check(sc4.words("I!") == ["I"] && sc4.plainBeats("I, I, I.").words.count == 3 && sc4.words("IV.").isEmpty,
+        "F15: I alone is a word; IV. is still a heading")
+
+  // [F16] 'Twere and 'twould are built (it were, it would), not unknown.
+  let twere = sc4.scan("’Twere better far to die", meter: Meter(.iambic, feet: 3))
+  let twould = sc4.scan("’Twould break my heart in two", meter: Meter(.iambic, feet: 3))
+  check(!twere.flagged && twere.scan == "x /x / x /" && twere.words[0].isBuilt && !twould.flagged && twould.scan == "x / x / x /",
+        "F16: 'twere and 'twould scan (\(twere.scan) | \(twould.scan))")
 }
 print(failures == 0 ? "\nALL PASS" : "\n\(failures) FAILED")
 exit(failures == 0 ? 0 : 1)
