@@ -311,8 +311,8 @@ New for research/23:
 6. **No Python anywhere**, including extraction, scoring and checks. Swift, awk and plain shell only.
 
 **Pre-run record** (filled in as each step happens):
-- `test-lines.tsv` SHA-256: *(after extraction)*
-- Gold file SHA-256: *(before the code freeze)*
+- `test-lines.tsv` SHA-256: `af2ea184b7a629098d6677efb0fe9765af6df973ddc54f22fd2dd7eb67566902` (see "Gold fingerprint" below)
+- Gold file SHA-256: `d8d59f52669e8a3cb23a3a9c256e8c6edecd423459396ed7f5c524d80f8c2090` (see "Gold fingerprint" below)
 - Frozen commit: *(at the freeze)*
 
 **Known limits, stated before the run:**
@@ -320,6 +320,20 @@ New for research/23:
 - Locksley Hall windows are 2 lines, and q101's is 2 lines. Psalm of Life gives 9 distinct windows for 12 rows.
 - A, B and the reconciler are all Claude and can share blind spots.
 - 100 lines is a small set.
+
+## Gold fingerprint (committed before the code freeze)
+Recorded 2026-12-03 16:43 EST, after the reconciliation of A and B and before any code freeze. The files stay off-repo in `/Volumes/ExtSSD/Claude/marginalia-build/scansion2-test/` until the run (rule 3). Only these hashes are committed.
+
+| File | SHA-256 (`shasum -a 256`) |
+|---|---|
+| `scans.tsv`, the final gold: 120 rows, `id family work meter_given line window scan alternate notes` | `d8d59f52669e8a3cb23a3a9c256e8c6edecd423459396ed7f5c524d80f8c2090` |
+| `test-lines.tsv` (unchanged since extraction) | `af2ea184b7a629098d6677efb0fe9765af6df973ddc54f22fd2dd7eb67566902` |
+
+- **Labeller agreement, before reconciliation:** 117 of 120 lines identical and 958 of 962 word groups. The 3 disagreements (q053, q076, q110) were all about stress on a monosyllable.
+- **Alternates:** 10 metrical (cap 15) and 1 free verse (cap 5).
+- **Word-class call the conventions leave open:** quantifier *all* and exclamative *such* (q053, q085, q110). Each of these lines declares both readings, so the score doesn't depend on the call.
+- **Records:** every decision is in `scan-labelling-log.md` in the same folder. The awk checks (`check-gold.awk`) pass: 120 rows, groups equal words for every scan and alternate, only `/` and `x`, the alternate caps, no CR, and columns 2–6 byte-identical to `test-lines.tsv`.
+- The reconciler opened no `app/` source, no scanner output, no CMUdict and no published scansion. No Python was used.
 
 ---
 
