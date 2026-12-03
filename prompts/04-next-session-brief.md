@@ -1,12 +1,14 @@
 # Brief for the next build session (Opus, ultracode): fiction, poetry, symbolic checks
 
-**Version:** 4 · **Date:** 2026-12-02 · **Status:** living doc. Update the version and the iteration log at the bottom whenever the plan or the state changes.
+**Version:** 5 · **Date:** 2026-12-03 · **Status:** living doc. Update the version and the iteration log at the bottom whenever the plan or the state changes.
 
 **How to use:** Michael starts a new Claude Code session in `~/Claude/marginalia` with ultracode on and says something like "carry on from prompts/04-next-session-brief.md". That session reads this file first, then the three docs it links.
 
 ---
 
 > **2026-12-02, v4: NO AI MODELS IN THE FINAL APP** (Michael). The shipped app uses only rules, word lists, CMUdict and Apple's built-in `NLTagger`: no LLMs, no embedding models, no MLX. The three model features (essay fallacy checks, claim type/stance, "You also wrote about this") get rule versions, each probed first; one that fails is removed. They stay in the app until then. Full record: [DECISIONS.md](../DECISIONS.md), top entry. **Phase B is done: research/21 PASS** (rhyme 60/60, syllables 200/200, fallback 50/50 within ±1; frozen at `2321ecc`).
+
+> **2026-12-03, v5: PHASE C FAILED (research/22).** The scanner, frozen at `d66041c`, missed three of four bars on 100 hand-scanned lines. Beat agreement was 77/100 (bar 90). Four single lines got the wrong family (bar 0). 93/100 windows were right (bar 100). Coverage passed, 83/100. Two verifiers reproduced every number. The note's "What the next attempt has to fix" lists the defects, led by: a one-syllable word can never open a line with an inversion. **The beat view (half of D) is blocked until a second scansion probe passes on new test lines.** The 100 lines in research/22 are spent. The rhyme panel (the other half of D) only needed research/21, which passed. Next step is Michael's call: see the end of the v5 iteration-log entry.
 
 ## 0. Read first (in this order)
 1. [docs/SPEC.md](../docs/SPEC.md) §2: **the hard rule.** The model never composes. It only flags your exact words, or gives cited, extractive observations.
@@ -73,7 +75,7 @@ From research/20 (§F4, provenance and history):
 |---|---|---|
 | **A. Decisions** | Ask the 15 questions above in one batch. Record the answers in DECISIONS.md and the prep doc. | Answers recorded and committed |
 | **B. P1: pronunciation library** | `MarginaliaKit/Pronounce.swift`: load CMUdict into a compact on-disk index, with lookup returning phones, stress and syllable count. Rhyme classes: perfect, near, slant, identical. Hyphenation fallback labelled as an estimate. Headless self-tests. | Rhyme bar met (below). Self-test green |
-| **C. P2: scansion probe** | `MarginaliaKit/Scansion.swift`: Kiparsky & Hanson constraints, monosyllable demotion, template fit, allowed variations. Probe on hand-scanned public-domain verse from the local Gutenberg ZIM (research/22; research/21 is the pronunciation probe). Also fix the 8 Phase D findings in research/21 §Verification before the panel ships. | Meter bar met (below) |
+| **C. P2: scansion probe** | `MarginaliaKit/Scansion.swift`: Kiparsky & Hanson constraints, monosyllable demotion, template fit, allowed variations. Probe on hand-scanned public-domain verse from the local Gutenberg ZIM (research/22; research/21 is the pronunciation probe). Also fix the 8 Phase D findings in research/21 §Verification before the panel ships. | Meter bar met (below). **v5: FAILED (research/22).** Needs a fix pass and a second probe on new lines (research/23) |
 | **D. B1: build the poetry tools** | Rhyme panel (lookup only, never inserts). Meter/beat view over the selected line or stanza, unknown words marked. Driven test in the app, as slice 4 had. | Driven test passes. BUILD-PLAN gets a slice section |
 | **E. P3/P4: fiction probes** | Rules first: speaker sieve, filter-verb-plus-clause, repetition, pacing proxies. Stakes/want reactions: rules only (no model), probed; dropped if they fail. Planted scenes, then public-domain fiction, then Michael's scenes if he gives them. Dark-fiction and long-scene tests (research/22+). | Fiction bars met |
 | **F. B2: build the beta reader** | Fiction Review mode, with reactions as margin cards. Dialogue skipped by default. | Driven test passes |
@@ -100,6 +102,10 @@ From research/20 (§F4, provenance and history):
 - **Test folders for driving the app** go in the session scratchpad, not the repo. Set the app's folder with `defaults write local.marginalia.app folderPath …` and clear it afterwards with `defaults delete local.marginalia.app`.
 - **Driving the app in the background:** `app_menu` and `app_click` by element index work. Arrow keys and Return don't reach the app.
 - **CLT Swift gotchas:** no `@State` macro (use `@Published` on models), and split long SwiftUI view chains. The "Conflicting identity for mlx-swift" warning is harmless.
+- **Things that bit Phase C** (don't repeat them):
+  - A workflow agent wrote the line extraction in Python. Put "Swift or awk/shell only, no Python" in every agent prompt that writes tooling.
+  - Two dev labels were changed with the scanner's output in view. That tuned the code toward one reading of *into* while the test gold used the other. Freeze dev labels before the code runs on them, or log each change as a convention change.
+  - Before writing a probe's line rule, check that the stanzas and lines it names exist (Mariner I has 20 stanzas; the Evangeline Prelude has 19 lines).
 - **Things that bit slice 4** (don't repeat them):
   - The reloaded editor reports its caret asynchronously. Ignore caret reports for a moment after a programmatic document switch.
   - Don't keep per-claim results across edits.
@@ -116,3 +122,4 @@ From research/20 (§F4, provenance and history):
 - **v2, 2026-12-02:** added writing provenance and revision history (decisions 11–15, phase H, provenance bar). The project is Claude-only; the Gemini handoff is retired.
 - **v3, 2026-12-02:** Phase A done. Michael accepted all 15 recommendations except his own scenes (PD only), put H right after D, and asked for stricter bars (DECISIONS.md has the adopted table). Phase B started in the same session.
 - **v4, 2026-12-02:** Michael: no AI models in the final app ("Rebuild with rules", "Allow Apple's tagger"). E loses the Gemma reactions; G now also rebuilds the three model features with rules; new final phase M removes MLX and the models. Phase B done (research/21 PASS). Order: C → D → H → E → F → G → M.
+- **v5, 2026-12-03:** Phase C ran (research/22): **FAIL**, 3 of 4 bars missed (beat 77/100, 4 wrong single-line families, windows 93/100; coverage 83 passes). The run was verified by two independent checkers, and the write-up was corrected after verification (generous count 85, not 89; 20 lines have a non-CMUdict word, not 5). Line extraction was ported from Python to Swift (byte-identical). Open for Michael: (1) what to do after the FAIL, (2) the inversion convention, (3) how to show words built from CMUdict parts. Commit `9d94550`.
