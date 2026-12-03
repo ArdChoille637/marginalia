@@ -197,7 +197,7 @@ The other four bars are met:
 | alone | gone | 22 | much the same list as *stone* (*upon, in, on, one …*) |
 | river | forever | 17 | *over, never, ever, however, whatever, cover …* |
 
-**Near sorted by coda tier first (26): code.** Near is sorted by coda tier, then by frequency. Tier 1 (distance up to 0.5) is mostly a perfect rhyme plus a final consonant: inflections such as *times, rhymes, stones, remained, streets, marked*. Every tier 1 word comes before every tier 2 word, however common the tier 2 word is.
+**Near sorted by coda tier first (26): code.** Near is sorted by coda tier, then frequency band, then syllable gap, then coda distance, then weighted usage, then A–Z (corrected after verification; the first version said "by coda tier, then by frequency"). Tier 1 (distance up to 0.5) is mostly a perfect rhyme plus a final consonant: inflections such as *times, rhymes, stones, remained, streets, marked*. Every tier 1 word comes before every tier 2 word, however common the tier 2 word is.
 - For 10 of the 21 queries with a near miss, tier 1 fills all 20 near slots.
 - For *rain*, 110 tier 1 words come before *came* and *same*.
 
@@ -273,7 +273,7 @@ Both are lower-case entries in Webster's Second, and both pass the table's rules
 |---|---|
 | Each query in its own process, as the first panel after load | slowest 21.7 ms (*umbrella*), median 9.3 ms, none at 50 ms or over |
 | All 40 queries in one process (`batch-panel`, 3 runs) | slowest 18.4 ms (*umbrella*), median 7.3–7.4 ms |
-| Load (no bar) | index 4.7 ms; common-word table and per-word facts 354–366 ms |
+| Load (no bar) | index 4.7 ms; common-word table 354–366 ms. The timer starts after part of the per-word work, so the real load is longer (one cold run took 778 ms) |
 
 Per-query times: [score/speed-per-query.tsv](probes/rhyme-panel/score/speed-per-query.tsv).
 
@@ -288,3 +288,22 @@ Per-query times: [score/speed-per-query.tsv](probes/rhyme-panel/score/speed-per-
 - **Old books.** The common-word table comes from old, public-domain books, so modern words rank low or are hidden. Here that hit *phone, commuter, bummer, fella* and *mozzarella*. It will reach well past these 40 queries.
 - **No margin on judged junk.** One more name or non-word in the 389 entries would fail that bar.
 - **Small set and one machine.** 40 queries is a small set. Speed was measured on this Mac, warm, with the table already loaded.
+
+## Corrections after verification (2026-12-03)
+A verifier rebuilt the frozen source from `git archive 039540f` with swiftc, re-ran everything, and re-scored the raw files with its own awk. **Every number above reproduces, and the verdict stays FAIL.** It also rebuilt the common-word table from the frozen tool and the local ZIM and got the same SHA-256. It found four things the write-up got wrong or left out:
+
+1. **Test words were used in development, and the write-up didn't say so.** The test set says the 40 words "may not be tuned on". But the frozen self-tests and code comments use test items as examples: *fire / tired* first in near, the *alone* panel, *meadow / shadow*, *willow / pillow*, *borrow / sorrow*, and *night* as a panel query. The panel-only "main stress first" rule was added after the bars were set, prompted by the *-ow* words this note named as risks. Five hits depend on that rule: *tomorrow / sorrow* (perfect), *shadow / shallow* (near), *shadow / meadow* (slant), *tomorrow / follow* (near), *tomorrow / narrow* (slant). Without them, common perfect is 88/96 (still a pass) and near/slant is 43/80. The verdict doesn't change, but "No fixes were made, so there is no tuned re-run" should have said this.
+2. **The regression section ran only research/21's pair classifier,** not the panel's own grouping. The verifier ran research/21's 60 pairs through the panel in both directions: all 60 land in their hand class. But two hand-labelled perfect pairs are marked weak and fall past the default cap of 30: *snow → rainbow* (perfect rank 75) and *mine → sunshine* (rank 37).
+3. **The near sort order was described wrongly.** Corrected in place above.
+4. **The load time leaves part of the load out.** Corrected in place above. There is no bar on load time.
+
+## What the next attempt has to fix
+From the misses above and the verifier's own 20 queries (none in the test set):
+1. **Near ranking.** Tier 1 (mostly inflections of perfect rhymes) fills the list before common tier 2 words. A consonant added or dropped inside the coda costs a full 1.00. The query's own inflections (*remembered, gardens, heavens*) take near slots. Long words (*television*) fill near with words that share only the stressed vowel.
+2. **Slant ranking.** It's by frequency alone, so *for, or, are, that, it* fill the top. Slant needs a closeness order.
+3. **Compounds.** Same-vowel compounds land in near when they're perfect (*night → twilight, eyesight*; *time → lifetime*). The weak rule buries real compound rhymes past the cap (*midnight, daylight, moonlight* at 49–53 for *night*; *yesterday, birthday, holiday* at 83–93 for *day*).
+4. **Pooled pronunciations.** All CMUdict variants count equally: *walk(2)* makes *-ock* words perfect, *wind* the verb fills *wind* the noun's list, *hope* gets *job* through the name *Job*, *smile* gets *hostile* and *fertile* through British variants.
+5. **Junk thresholds.** *sark* and *carte* pass; the judged bar has no margin. Earlier, in review, *kiss* showed *dis, vis, wis, bis, lis*; the fix cleared those, but the thresholds are tuned by hand.
+6. **Old-book frequencies.** Modern words (*phone, commuter, bummer, fella, mozzarella*) rank low or are hidden. Rare dictionary words are hidden instead of ranked last, even when the list has room.
+7. **The expected list.** Fix its three wrong items (*walk / rock*, *walk / clock*, *holden*), and have a second blind labeller, as research/21 did. Because the 40 words have now been seen against the panel, a re-test needs a new set of words.
+8. **Cosmetic.** `panel --all` orders equal hidden-reason counts in Dictionary order, which changes between runs.
