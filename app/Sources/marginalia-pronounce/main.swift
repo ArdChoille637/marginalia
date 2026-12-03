@@ -1,10 +1,14 @@
 // marginalia-pronounce: CMUdict lookups, syllables and rhyme classes from the command line (research/21, Phase B).
-// Same code as the app (MarginaliaKit/Pronounce.swift). Commands:
+// Same code as the app (MarginaliaKit/Pronounce.swift, RhymePanel.swift). Commands:
 //   build-index <cmudict.dict> <out.idx>
-//   lookup <word>                 pronunciations, syllables, stress, rhyme tails
+//   lookup <word>                 pronunciations, syllables, stress, rhyme tails (no-vowel entries flagged)
 //   rhyme <a> <b>                 identical / perfect / near / slant / none / unknown
-//   rhymes <word> [--limit N]     the rhyme panel's groups
-//   syllables <word...>           dictionary count, or an estimate (labelled), or unknown
+//   rhymes <word> [--limit N]     research/21's flat lists (kept for comparison; the panel is `panel`)
+//   panel <word> [--all]          the rhyme panel (research/24): ranked groups, junk and names hidden and counted;
+//                                 --all lists every entry, hidden ones with their reason, no caps
+//   batch-panel <file>            one word per line → word\tgroup\trank\tentry\tsyllables\ttail (default panel)
+//   syllables <word...>           dictionary count, or an estimate (labelled), or unknown; no-vowel entries flagged
+//   hyphenate <word...>           macOS hyphenation pieces and the rules-only estimate (estimator development aid)
 //   batch-rhyme <in.tsv>          id\tword_a\tword_b → id\tword_a\tword_b\tclass\ttail_a\ttail_b
 //   batch-syllables <in.tsv>      word (first column) → word\tsource\tcount\tfirst_pron\tall_variant_counts
 //   check-estimates <dev.tsv>     word\tcount[\twhy] → the estimator against hand counts (exact and within ±1)
@@ -13,7 +17,8 @@
 //   detect "<line>"               meter family and feet, or unclear (each family's best fit shown)
 //   batch-scan <in.tsv>           columns by header (id, meter_given or meter, line, window) →
 //                                 id\tscan\tfamily_line\tfeet_line\tfamily_window\tfeet_window\tunknown_words\tdeviations\tms
-// Options: --index <path> (default /Volumes/ExtSSD/Claude/marginalia-build/data/cmudict/cmudict.idx).
+// Options: --index <path> (default /Volumes/ExtSSD/Claude/marginalia-build/data/cmudict/cmudict.idx),
+//          --wordfreq <path> (default /Volumes/ExtSSD/Claude/marginalia-build/data/wordfreq/wordfreq.tsv; "none" for no table).
 // Environment: MARGINALIA_SCAN_SETTINGS="name=value;…" overrides scan settings (calibration on development lines only).
 import Foundation
 import MarginaliaKit
@@ -25,12 +30,15 @@ func note(_ s: String) { FileHandle.standardError.write(Data((s + "\n").utf8)) }
 func ms(_ since: Date) -> String { String(format: "%.1f ms", Date().timeIntervalSince(since) * 1000) }
 
 let usage = """
-usage: marginalia-pronounce [--index <path>] <command> …
+usage: marginalia-pronounce [--index <path>] [--wordfreq <path>|none] <command> …
   build-index <cmudict.dict> <out.idx>
   lookup <word>
   rhyme <a> <b>
   rhymes <word> [--limit N]
+  panel <word> [--all]
+  batch-panel <file>           (one word per line; blank lines and lines starting "#" skipped)
   syllables <word…>
+  hyphenate <word…>
   batch-rhyme <in.tsv>         (id\\tword_a\\tword_b; header skipped if it starts with "id")
   batch-syllables <in.tsv>     (word in the first column; header skipped if it is "word")
   check-estimates <dev.tsv>    (word\\tcount[\\twhy])
@@ -57,6 +65,13 @@ if let i = args.firstIndex(of: "--meter") {
   guard i + 1 < args.count, let m = Meter.parse(args[i + 1]) else { fail("--meter needs a family, e.g. iambic:5 or \"trochaic octameter\"\n" + usage, code: 2) }
   meterArg = m; args.removeSubrange(i...(i + 1))
 }
+var wordfreqPath: String? = WordFrequencyTable.defaultPath
+if let i = args.firstIndex(of: "--wordfreq") {
+  guard i + 1 < args.count else { fail(usage, code: 2) }
+  wordfreqPath = args[i + 1] == "none" ? nil : args[i + 1]; args.removeSubrange(i...(i + 1))
+}
+var showAll = false
+if let i = args.firstIndex(of: "--all") { showAll = true; args.remove(at: i) }
 guard let command = args.first else { fail(usage, code: 2) }
 let rest = Array(args.dropFirst())
 
@@ -139,10 +154,16 @@ case "lookup":
   guard rest.count == 1 else { fail(usage, code: 2) }
   let d = loadIndex()
   let w = rest[0]
-  if let hit = d.lookup(w), let ps = d.pronunciations(of: w) {
+  let found = d.lookupWord(w)
+  if found.status == .noVowel {
+    // research/24 fix 7: flagged, never shown as 0 syllables.
+    print("\(w) → \(found.word): NO VOWEL in CMUdict, so no syllable count and no rhyme tail (an interjection or abbreviation)")
+    for (i, p) in found.pronunciations.enumerated() { print("  \(i + 1). \(p)\tsyllables: none (no vowel)") }
+  } else if let hit = d.lookup(w), let ps = d.pronunciations(of: w) {
     print("\(w) → \(hit.word)")
     for (i, p) in ps.enumerated() {
-      print("  \(i + 1). \(p)\tsyllables \(p.syllableCount)\tstress \(p.stressPattern)\trhyme tail \(phones(p.rhymeTail))")
+      let syl = p.hasVowel ? "syllables \(p.syllableCount)" : "syllables: none (no vowel)"
+      print("  \(i + 1). \(p)\t\(syl)\tstress \(p.stressPattern)\trhyme tail \(phones(p.rhymeTail))")
     }
   } else {
     print("\(w): not in CMUdict (unknown). Stress and rhyme: unknown, not guessed.")
@@ -179,9 +200,77 @@ case "syllables":
   guard !rest.isEmpty else { fail(usage, code: 2) }
   let d = loadIndex()
   for w in rest {
-    let s = d.syllables(w)
-    print("\(w)\t\(s.source)\t\(s.count.map(String.init) ?? "")")
+    let s = d.lookupWord(w)   // no-vowel entries say so, with no count (research/24 fix 7)
+    print("\(w)\t\(s.status.rawValue)\t\(s.syllables.map(String.init) ?? "")")
   }
+
+case "hyphenate":
+  guard !rest.isEmpty else { fail(usage, code: 2) }
+  print("os\t\(ProcessInfo.processInfo.operatingSystemVersionString)")
+  for w in rest {
+    print("\(w)\t\(PronouncingDictionary.hyphenationPieces(w).joined(separator: "-"))\trules \(PronouncingDictionary.estimateSyllablesByRules(w).map(String.init) ?? "")")
+  }
+
+case "panel":
+  guard rest.count == 1 else { fail(usage, code: 2) }
+  let d = loadIndex()
+  let model = RhymePanelModel(dictionary: d, frequencyPath: wordfreqPath)
+  let tl = model.load()
+  note(tl.table != nil ? String(format: "common-word table loaded in %.1f ms", tl.milliseconds) : "no common-word table: \(tl.error ?? "")")
+  let t = Date()
+  let panel = model.panel(for: rest[0], options: showAll ? .all : .standard)
+  note("panel built in \(ms(t))")
+  switch panel.state {
+  case .unknown, .noVowel:
+    print("\(rest[0]): \(panel.note)")
+  case .found:
+    print("\(panel.word): " + panel.pronunciations.enumerated().map { k, p in
+      "\(p)" + (panel.usedVariants.contains(k) ? "" : " (not used)") + "  [tail \(phones(p.rhymeTail))]"
+    }.joined(separator: " | "))
+    print(model.frequencyStatus)
+    if !panel.note.isEmpty { print(panel.note) }
+    print("A reference list: nothing is inserted.")
+    for g in panel.groups {
+      let hidden = g.hidden.sorted { $0.value > $1.value }.map { "\($0.value) \($0.key.rawValue)" }.joined(separator: ", ")
+      let shown = g.shown.count
+      print("\n\(g.kind.title): \(g.total)\(g.total > shown ? " (first \(shown) shown)" : "")\(hidden.isEmpty ? "" : "; hidden: \(hidden)")")
+      for (k, e) in g.entries.enumerated() {
+        let rank = e.hidden == nil ? String(format: "%3d.", k + 1) : "   -"
+        let near = e.codaDistance.map { String(format: "  coda %.2f (tier %d)", $0, e.codaTier ?? 0) } ?? ""
+        let freq = e.count.map { c in "  \(e.bandLabel) (\(c); weighted \(Int((e.usage ?? 0).rounded())))" } ?? ""
+        let hid = e.hidden.map { "  [hidden: \($0.rawValue)]" } ?? ""
+        let marks = (e.weak ? "  [weak: final stress-2 vowel only]" : "") + (e.bridged ? "  [AA/AO bridged]" : "")
+        print("  \(rank) \(e.word.padding(toLength: 18, withPad: " ", startingAt: 0)) \(e.syllables) syl  tail \(e.tailText)\(e.queryVariant != panel.usedVariants.first || e.weak ? " (vs \(e.queryTailText))" : "")\(near)\(freq)\(marks)\(hid)")
+      }
+    }
+  }
+
+case "batch-panel":
+  guard rest.count == 1 else { fail(usage, code: 2) }
+  guard let text = try? String(contentsOfFile: rest[0], encoding: .utf8) else { fail("can't read \(rest[0]) as UTF-8") }
+  let words = PlainText.lines(text).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty && !$0.hasPrefix("#") }
+  if words.isEmpty { fail("no words in \(rest[0])") }
+  let tIndex = Date()
+  let d = loadIndex()
+  let indexMs = Date().timeIntervalSince(tIndex) * 1000
+  let model = RhymePanelModel(dictionary: d, frequencyPath: wordfreqPath)
+  let tl = model.load()
+  note(tl.table != nil ? String(format: "common-word table loaded (and per-word facts worked out) in %.1f ms", tl.milliseconds)
+                       : "no common-word table: \(tl.error ?? "") — lists are unranked")
+  print("word\tgroup\trank\tentry\tsyllables\ttail")
+  var times: [Double] = []
+  for w in words {
+    let t = Date()
+    let panel = model.panel(for: w)
+    times.append(Date().timeIntervalSince(t) * 1000)
+    if panel.state != .found { print("\(w)\t\(panel.state.rawValue)\t\t\t\t"); continue }
+    for g in panel.groups {
+      for (k, e) in g.entries.enumerated() { print("\(w)\t\(g.kind.rawValue)\t\(k + 1)\t\(e.word)\t\(e.syllables)\t\(e.tailText)") }
+    }
+  }
+  let sorted = times.sorted()
+  note(String(format: "%d queries: median %.1f ms, slowest %.1f ms (%@); index load %.1f ms", times.count, sorted[sorted.count / 2],
+              sorted.last!, words[times.firstIndex(of: sorted.last!)!], indexMs))
 
 case "batch-rhyme":
   guard rest.count == 1 else { fail(usage, code: 2) }
@@ -211,6 +300,8 @@ case "batch-syllables":
     let ps = d.pronunciations(of: w)
     let first = ps?.first?.description ?? ""
     let all = ps?.map { String($0.syllableCount) }.joined(separator: ",") ?? ""
+    // A no-vowel entry (hmm, shh) is flagged, with no count (research/24 fix 7).
+    if d.hasNoVowel(w) { print("\(w)\tno-vowel\t\t\(first)\t"); continue }
     print("\(w)\t\(s.source)\t\(s.count.map(String.init) ?? "")\t\(first)\t\(all)")
   }
 

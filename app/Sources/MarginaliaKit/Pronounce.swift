@@ -87,8 +87,14 @@ public struct Pronunciation: Hashable, Sendable, CustomStringConvertible {
   }
 
   public var phones: [Phone] { codes.map(Phone.init(valid:)) }
-  /// Syllables = vowel phones.
+  /// Syllables = vowel phones. 0 for an entry with no vowel (*hmm*, *shh*): check `hasVowel` and flag those
+  /// rather than showing 0 syllables (research/24 fix 7).
   public var syllableCount: Int { codes.reduce(0) { $0 + ($1 & 3 != 3 ? 1 : 0) } }
+  /// False for CMUdict's few entries with no vowel phone (*hmm* HH M, *shh* SH): no syllable, no rhyme tail.
+  public var hasVowel: Bool { codes.contains { $0 & 3 != 3 } }
+  /// True when some vowel carries stress 1 or 2. False for a weak form such as *the* DH AH0 or *to(3)* T AH0
+  /// (and for an entry with no vowel).
+  public var hasStressedVowel: Bool { codes.contains { $0 & 3 == 1 || $0 & 3 == 2 } }
   /// One stress per syllable, in order.
   public var stresses: [Stress] { codes.compactMap { $0 & 3 != 3 ? Stress(rawValue: Int($0 & 3)) : nil } }
   /// The stresses as digits, e.g. "10" for *table*.
@@ -97,6 +103,9 @@ public struct Pronunciation: Hashable, Sendable, CustomStringConvertible {
   public var rhymeTail: [Phone]? {
     codes.withUnsafeBufferPointer { b in Rhyme.tailStart(b).map { codes[$0...].map(Phone.init(valid:)) } }
   }
+  /// How far this pronunciation's coda (what follows its tail vowel) is from another's: `Rhyme.codaDistance`, the
+  /// distance the panel sorts near rhymes by. Nil if either has no vowel.
+  public func codaDistance(to other: Pronunciation) -> Double? { Rhyme.codaDistance(codes, other.codes) }
   public var description: String { phones.map(\.symbol).joined(separator: " ") }
 }
 
@@ -127,43 +136,197 @@ enum Rhyme {
     return lastVowel
   }
 
-  /// One pronunciation pair, per research/21. Everything is compared on base phones, stress digits ignored:
-  /// cmudict.phones lists 39 phones without stress, so "phone-for-phone the same" means the same base phones
-  /// (cereal / serial, pilot / Pilate are homophones). Tails likewise.
-  /// `codaDistance` (edit distance of what follows the tail vowels) is filled in for `near`, to sort the panel.
-  static func classify(_ a: UnsafeBufferPointer<UInt8>, _ b: UnsafeBufferPointer<UInt8>) -> (RhymeClass, codaDistance: Int) {
-    if a.count == b.count {
-      var same = true
-      var k = 0
-      while k < a.count { if a[k] >> 2 != b[k] >> 2 { same = false; break }; k += 1 }
-      if same { return (.identical, 0) }
-    }
+  /// One pronunciation pair, per research/21 as changed by research/24. Phones are compared as base phones:
+  /// cmudict.phones lists 39 phones without stress. Tails ignore stress digits.
+  /// - Identical (research/24 fix 2): phone-for-phone the same AND the main stress (1) on the same vowels. 2 and 0
+  ///   are not told apart (research/21 finding 6: CMUdict's 2 marks are uneven; *cereal* IY0 / *serial* IY2 stay
+  ///   identical). *billow* / *below* (1 0 / 0 1) and *insight* / *incite* (1 2 / 2 1) fall through to the tail
+  ///   comparison. (research/24's wording, "stressed (1 or 2) in both or unstressed in both", would leave
+  ///   *insight* / *incite* identical, since CMUdict has *incite* IH2 N S AY1 T, and make *cereal* / *serial* none;
+  ///   its examples are what this follows, and research/24's amendment of 2026-12-03 states it.)
+  /// - Slant (research/24 fix 1): what follows the tail vowel is the same AND isn't empty; *tree* / *go* is none.
+  /// `codaDistance` (`Rhyme.codaDistance`, what follows the tail vowels) is filled in for `near`, to sort the panel.
+  static func classify(_ a: UnsafeBufferPointer<UInt8>, _ b: UnsafeBufferPointer<UInt8>) -> (RhymeClass, codaDistance: Double) {
+    if identical(a, b) { return (.identical, 0) }
     guard let sa = tailStart(a), let sb = tailStart(b) else { return (.none, 0) }
-    let la = a.count - sa, lb = b.count - sb
-    let sameVowel = a[sa] >> 2 == b[sb] >> 2
-    var sameRest = la == lb
-    if sameRest { var k = 1; while k < la { if a[sa + k] >> 2 != b[sb + k] >> 2 { sameRest = false; break }; k += 1 } }
-    if sameVowel && sameRest { return (.perfect, 0) }
-    if sameVowel { return (.near, codaDistance(a, sa + 1, b, sb + 1)) }
-    if sameRest { return (.slant, 0) }
-    return (.none, 0)
+    let r = classifyTails(a, sa, b, sb, bridgeCloth: false)
+    return (r.0, r.codaDistance)
   }
 
-  /// Levenshtein distance between a[from...] and b[from...] on base phones.
-  static func codaDistance(_ a: UnsafeBufferPointer<UInt8>, _ fa: Int, _ b: UnsafeBufferPointer<UInt8>, _ fb: Int) -> Int {
+  /// Research/24's identical (fix 2): phone-for-phone the same, with the main stress (1) on the same vowels.
+  static func identical(_ a: UnsafeBufferPointer<UInt8>, _ b: UnsafeBufferPointer<UInt8>) -> Bool {
+    guard a.count == b.count else { return false }
+    var k = 0
+    while k < a.count {
+      let x = a[k], y = b[k]
+      if x >> 2 != y >> 2 { return false }
+      if x & 3 != 3 && (x & 3 == 1) != (y & 3 == 1) { return false }   // main stress on different vowels
+      k += 1
+    }
+    return true
+  }
+
+  /// The class of two tails, a from index `sa` and b from `sb` (perfect, near, slant or none), as `classify` gives
+  /// it after its identical check. `bridgeCloth` (the panel only; research/21's pair classes never bridge): AA and AO
+  /// count as the same vowel when both are followed by a "cloth" consonant, F, TH, S, SH, NG or G (*dog* D AO1 G /
+  /// *frog* F R AA1 G, *cross* AO1 S / *boss* AA1 S, *song* AO1 NG / *pong* AA1 NG). American English splits those
+  /// words between the two vowels unevenly, and CMUdict follows the split word by word, so rhyming families come
+  /// apart (*dog*, *log*: AO; *frog*, *hog*, *jog*: AA). Before other consonants, and at the end of a word, AA and
+  /// AO stay apart (*cot* / *caught*, *doll* / *call*, *car* / *core*). `bridged` says the bridge was used.
+  static func classifyTails(_ a: UnsafeBufferPointer<UInt8>, _ sa: Int, _ b: UnsafeBufferPointer<UInt8>, _ sb: Int,
+                            bridgeCloth: Bool) -> (RhymeClass, codaDistance: Double, bridged: Bool) {
+    let la = a.count - sa, lb = b.count - sb
+    var sameVowel = a[sa] >> 2 == b[sb] >> 2
+    var bridged = false
+    if !sameVowel && bridgeCloth && clothPair(a, sa, b, sb) { sameVowel = true; bridged = true }
+    var sameRest = la == lb
+    if sameRest { var k = 1; while k < la { if a[sa + k] >> 2 != b[sb + k] >> 2 { sameRest = false; break }; k += 1 } }
+    if sameVowel && sameRest { return (.perfect, 0, bridged) }
+    if sameVowel { return (.near, codaDistance(a, sa + 1, b, sb + 1), bridged) }
+    if sameRest && la > 1 { return (.slant, 0, false) }
+    return (.none, 0, false)
+  }
+
+  static let aa = UInt8(Phone.bases.firstIndex(of: "AA")!), ao = UInt8(Phone.bases.firstIndex(of: "AO")!)
+  static let clothConsonants: Set<UInt8> = Set(["F", "TH", "S", "SH", "NG", "G"].map { UInt8(Phone.bases.firstIndex(of: $0)!) })
+  /// AA against AO, each followed by a cloth consonant (see `classifyTails`).
+  static func clothPair(_ a: UnsafeBufferPointer<UInt8>, _ sa: Int, _ b: UnsafeBufferPointer<UInt8>, _ sb: Int) -> Bool {
+    let va = a[sa] >> 2, vb = b[sb] >> 2
+    guard (va == aa && vb == ao) || (va == ao && vb == aa), sa + 1 < a.count, sb + 1 < b.count else { return false }
+    return clothConsonants.contains(a[sa + 1] >> 2) && clothConsonants.contains(b[sb + 1] >> 2)
+  }
+
+  /// The panel's main-stress tail (research/24, the panel only): when a pronunciation's rhyme tail starts on a
+  /// stress-2 vowel with a stress-1 vowel before it, the index of the last stress-1 vowel; else nil. That 2 is often
+  /// CMUdict's mark on an unstressed final syllable (*borrow* B AA1 R OW2, *willow* W IH1 L OW2, *company*
+  /// K AH1 M P AH0 N IY2: research/21 finding 6, research/24's known limits), and sometimes a real secondary stress
+  /// (*daylight* D EY1 L AY2 T). The panel rhymes such a word from its main stress first (*borrow* / *sorrow* AA R OW,
+  /// *willow* / *pillow* IH L OW, *shadow* / *meadow* slant), and from the 2 only when that finds nothing, as a weak
+  /// rhyme (*borrow* / *so*, *night* / *daylight*).
+  static func mainTailStart(_ p: UnsafeBufferPointer<UInt8>) -> Int? {
+    guard let s = tailStart(p), p[s] & 3 == 2 else { return nil }
+    var i = s - 1
+    while i >= 0 { if p[i] & 3 == 1 { return i }; i -= 1 }
+    return nil
+  }
+
+  /// One pair as the rhyme panel classes it (research/24): identical as `classify`; otherwise the main-stress
+  /// tails first (`mainTailStart`, else the rhyme tail), with the AA/AO cloth bridge; if that finds no class and
+  /// either side has a main-stress tail, the rhyme tails (research/21's), marked `weak`.
+  static func classifyForPanel(_ a: UnsafeBufferPointer<UInt8>, _ b: UnsafeBufferPointer<UInt8>)
+    -> (RhymeClass, codaDistance: Double, weak: Bool, bridged: Bool) {
+    guard let ta = tailStart(a), let tb = tailStart(b) else {
+      return (identical(a, b) ? .identical : .none, 0, false, false)
+    }
+    return classifyForPanel(a, ta, mainTailStart(a), b, tb, mainTailStart(b))
+  }
+
+  /// The same, with each side's `tailStart` and `mainTailStart` worked out already (the panel keeps them per
+  /// pronunciation).
+  static func classifyForPanel(_ a: UnsafeBufferPointer<UInt8>, _ ta: Int, _ ma: Int?, _ b: UnsafeBufferPointer<UInt8>,
+                               _ tb: Int, _ mb: Int?) -> (RhymeClass, codaDistance: Double, weak: Bool, bridged: Bool) {
+    if identical(a, b) { return (.identical, 0, false, false) }
+    let m = classifyTails(a, ma ?? ta, b, mb ?? tb, bridgeCloth: true)
+    if m.0 != .none || (ma == nil && mb == nil) { return (m.0, m.codaDistance, false, m.bridged) }
+    let t = classifyTails(a, ta, b, tb, bridgeCloth: true)
+    return (t.0, t.codaDistance, t.0 != .none, t.bridged)
+  }
+
+  // MARK: Coda distance (research/24 fix 5)
+
+  /// Manner, place and voicing of each consonant base phone (index into `Phone.bases`); nil for vowels.
+  struct Features { let manner: UInt8; let place: UInt8; let voiced: Bool }
+  static let features: [Features?] = {
+    // manner: 0 stop, 1 affricate, 2 fricative, 3 nasal, 4 liquid, 5 glide, 6 aspirate
+    // place:  0 labial (bilabial, labiodental, labio-velar), 1 dental, 2 alveolar, 3 post-alveolar, 4 palatal,
+    //         5 velar, 6 glottal
+    let table: [String: (UInt8, UInt8, Bool)] = [
+      "P": (0, 0, false), "B": (0, 0, true), "T": (0, 2, false), "D": (0, 2, true), "K": (0, 5, false), "G": (0, 5, true),
+      "CH": (1, 3, false), "JH": (1, 3, true),
+      "F": (2, 0, false), "V": (2, 0, true), "TH": (2, 1, false), "DH": (2, 1, true), "S": (2, 2, false), "Z": (2, 2, true),
+      "SH": (2, 3, false), "ZH": (2, 3, true), "HH": (6, 6, false),
+      "M": (3, 0, true), "N": (3, 2, true), "NG": (3, 5, true),
+      "L": (4, 2, true), "R": (4, 3, true), "W": (5, 0, true), "Y": (5, 4, true),
+    ]
+    return Phone.bases.map { b in table[b].map { Features(manner: $0.0, place: $0.1, voiced: $0.2) } }
+  }()
+
+  /// Substitution cost between two base phones (0…1), symmetric:
+  /// - the same phone 0;
+  /// - two consonants: 0.40 if the manner differs + 0.35 if the place differs + 0.25 if the voicing differs
+  ///   (t/d 0.25, m/n 0.35, t/s 0.40, t/n 0.65, v/d 0.75, m/t 1.0);
+  /// - two vowels (what follows a tail vowel can hold unstressed syllables): 0.25 for AH / IH (CMUdict writes the
+  ///   same reduced vowel both ways), else 0.5;
+  /// - a vowel and a consonant: 1.
+  static let substitution: [[Double]] = {
+    let n = Phone.bases.count
+    let ah = Phone.bases.firstIndex(of: "AH")!, ih = Phone.bases.firstIndex(of: "IH")!
+    var m = [[Double]](repeating: [Double](repeating: 1, count: n), count: n)
+    for i in 0..<n {
+      for j in 0..<n {
+        if i == j { m[i][j] = 0; continue }
+        switch (features[i], features[j]) {
+        case let (x?, y?):
+          m[i][j] = (x.manner != y.manner ? 0.40 : 0) + (x.place != y.place ? 0.35 : 0) + (x.voiced != y.voiced ? 0.25 : 0)
+        case (nil, nil):
+          m[i][j] = (i == ah && j == ih) || (i == ih && j == ah) ? 0.25 : 0.5
+        default:
+          m[i][j] = 1
+        }
+      }
+    }
+    return m
+  }()
+
+  /// How far apart two codas are (what follows the tail vowels, a[fa...] and b[fb...]): a weighted edit distance on
+  /// base phones. Substitution costs `substitution` (shared manner, place, voicing make phones closer); inserting or
+  /// deleting a phone costs 1. The final phone weighs most: when the two codas end in different phones, 0.25 is
+  /// added (a shared final consonant keeps an ending close). An empty coda against a non-empty one is the inserted
+  /// phones plus that 0.25. Examples (base phones): *night* / *nice* T–S 0.65; *time* / *mine* M–N 0.60;
+  /// *love* / *enough* V–F 0.50.
+  /// One exception: when one coda is the other with consonants added at the end, the shorter one non-empty and kept
+  /// whole (*star* R / *part* R T, *stars* R Z; *fire* ER / *tired* ER D; *bear* R / *stairs* R Z), it costs 0.5
+  /// per added consonant: a writer hears the kept ending first, so a plural, a past form or a kept r plus a stop is
+  /// closer than a changed consonant. An empty coda keeps nothing, so it stays the inserted phones plus 0.25 (*free* /
+  /// *freed* 1.25, *law* / *star* 1.25, *saw* / *dog* 1.25: a vowel left open isn't an ending heard first).
+  static func codaDistance(_ a: UnsafeBufferPointer<UInt8>, _ fa: Int, _ b: UnsafeBufferPointer<UInt8>, _ fb: Int) -> Double {
     let n = a.count - fa, m = b.count - fb
-    if n == 0 { return m }
-    if m == 0 { return n }
-    var prev = Array(0...m), cur = [Int](repeating: 0, count: m + 1)
+    if n != m && n > 0 && m > 0 {
+      // A non-empty coda kept whole, plus added consonants?
+      let (s, fs, ns, l, fl, nl) = n < m ? (a, fa, n, b, fb, m) : (b, fb, m, a, fa, n)
+      var kept = true
+      var k = 0
+      while k < ns { if s[fs + k] >> 2 != l[fl + k] >> 2 { kept = false; break }; k += 1 }
+      if kept {
+        k = ns
+        while k < nl { if l[fl + k] & 3 != 3 { kept = false; break }; k += 1 }   // added phones must be consonants
+      }
+      if kept { return 0.5 * Double(nl - ns) }
+    }
+    let finalDiffers: Double = (n == 0 && m == 0) ? 0 : ((n == 0 || m == 0 || a[a.count - 1] >> 2 != b[b.count - 1] >> 2) ? 0.25 : 0)
+    if n == 0 { return Double(m) + finalDiffers }
+    if m == 0 { return Double(n) + finalDiffers }
+    var prev = (0...m).map(Double.init), cur = [Double](repeating: 0, count: m + 1)
     for i in 1...n {
-      cur[0] = i
+      cur[0] = Double(i)
+      let x = Int(a[fa + i - 1] >> 2)
       for j in 1...m {
-        let cost = a[fa + i - 1] >> 2 == b[fb + j - 1] >> 2 ? 0 : 1
+        let cost = substitution[x][Int(b[fb + j - 1] >> 2)]
         cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
       }
       swap(&prev, &cur)
     }
-    return prev[m]
+    return prev[m] + finalDiffers
+  }
+
+  /// The coda distance between two pronunciations' tails (nil if either has no vowel).
+  static func codaDistance(_ a: [UInt8], _ b: [UInt8]) -> Double? {
+    a.withUnsafeBufferPointer { pa in
+      b.withUnsafeBufferPointer { pb in
+        guard let sa = tailStart(pa), let sb = tailStart(pb) else { return nil }
+        return codaDistance(pa, sa + 1, pb, sb + 1)
+      }
+    }
   }
 
   static func classify(_ a: [UInt8], _ b: [UInt8]) -> RhymeClass {
@@ -669,6 +832,58 @@ public final class PronouncingDictionary: Sendable {
   /// Stress per syllable of the first pronunciation. Nil for an unknown word: stress is never guessed.
   public func stressPattern(of word: String) -> [Stress]? { pronunciations(of: word)?.first?.stresses }
 
+  /// True when the word is in CMUdict but none of its pronunciations has a vowel (*hmm* HH M, *shh* SH, *mm* M).
+  /// Such a word has no syllables to count and no rhyme tail: flag it, don't show 0 (research/24 fix 7).
+  public func hasNoVowel(_ word: String) -> Bool {
+    guard let ps = pronunciations(of: word) else { return false }
+    return !ps.contains(where: \.hasVowel)
+  }
+
+  /// A word looked up, with CMUdict entries that have no vowel flagged instead of counted as 0 syllables
+  /// (research/24 fix 7). `syllables(_:)` is unchanged (it still gives `.dictionary(0)` for *hmm*), for callers
+  /// written against research/21.
+  public struct WordLookup: Hashable, Sendable {
+    public enum Status: String, Sendable, Hashable {
+      /// In CMUdict, with a vowel: `syllables` counts the first pronunciation that has one.
+      case dictionary
+      /// In CMUdict, but no pronunciation has a vowel (*hmm*, *shh*): `syllables` is nil. Not 0.
+      case noVowel = "no-vowel"
+      /// Not in CMUdict: `syllables` is the labelled estimate. Stress and rhyme are never guessed.
+      case estimate
+      /// Not in CMUdict and nothing to count (no letters, digits inside).
+      case unknown
+    }
+    public let input: String
+    /// The dictionary form, or the normalised input when the word isn't in CMUdict.
+    public let word: String
+    public let status: Status
+    /// CMUdict's pronunciations, first = its main one (empty unless the word is in CMUdict).
+    public let pronunciations: [Pronunciation]
+    public let syllables: Int?
+    /// The syllable count as `SyllableCount` (a no-vowel entry gives nil).
+    public var syllableCount: SyllableCount? {
+      switch status {
+      case .dictionary: syllables.map(SyllableCount.dictionary)
+      case .estimate: syllables.map(SyllableCount.estimate)
+      case .noVowel: nil
+      case .unknown: .unknown
+      }
+    }
+  }
+
+  /// Looks a word up: dictionary, no-vowel entry, estimate or unknown.
+  public func lookupWord(_ raw: String) -> WordLookup {
+    if let r = resolve(raw) {
+      if let p = r.pronunciations.first(where: \.hasVowel) {
+        return WordLookup(input: raw, word: r.word, status: .dictionary, pronunciations: r.pronunciations, syllables: p.syllableCount)
+      }
+      return WordLookup(input: raw, word: r.word, status: .noVowel, pronunciations: r.pronunciations, syllables: nil)
+    }
+    let norm = PronouncingDictionary.normalize(raw)
+    if let e = estimateSyllables(raw) { return WordLookup(input: raw, word: norm, status: .estimate, pronunciations: [], syllables: e) }
+    return WordLookup(input: raw, word: norm, status: .unknown, pronunciations: [], syllables: nil)
+  }
+
   // MARK: Rhyme
 
   /// Research/21's class for a pair. Same word → identical. Either word unknown → unknown (never guessed).
@@ -695,15 +910,18 @@ public final class PronouncingDictionary: Sendable {
 
   public func rhymeClass(_ a: String, _ b: String) -> RhymeClass { rhyme(a, b).rhymeClass }
 
-  /// The rhyme panel: every other CMUdict word grouped by its closest class to `word`, capped at `limit` per group.
-  /// Sorted by closeness in syllable count, then alphabetically; near rhymes first by how close their endings are.
+  /// research/21's flat rhyme lists, kept for comparison (the `rhymes` command). The panel the app shows is
+  /// `RhymePanelModel` (research/24): ranked by a common-word table, junk and names hidden.
+  /// Every other CMUdict word grouped by its closest class to `word`, capped at `limit` per group.
+  /// Sorted by closeness in syllable count, then alphabetically; near rhymes first by how close their endings are
+  /// (`Rhyme.codaDistance`).
   /// Abbreviations (words with "." or digits) are left out. Nil for an unknown word. A limit below 0 counts as 0.
   public func rhymes(for word: String, limit: Int = 60) -> RhymeGroups? {
     guard let hit = resolve(word) else { return nil }
     let qProns = hit.pronunciations
     let limit = max(0, limit)
     let qSyl = qProns[0].syllableCount
-    struct Hit { let i: Int; let pron: Int; let qv: Int; let syl: Int; let coda: Int }
+    struct Hit { let i: Int; let pron: Int; let qv: Int; let syl: Int; let coda: Double }
     var groups: [RhymeClass: [Hit]] = [:]
     phoneBytes.withUnsafeBufferPointer { pb in
       wordBytes.withUnsafeBufferPointer { wb in
@@ -712,7 +930,7 @@ public final class PronouncingDictionary: Sendable {
           var skip = false
           for k in wordStart[i]..<wordStart[i + 1] { let c = wb[k]; if c == 46 || (c >= 48 && c <= 57) { skip = true; break } }
           if skip { continue }
-          var best: (RhymeClass, Int, Int, Int)?   // class, coda distance, pron index, query variant
+          var best: (RhymeClass, Double, Int, Int)?   // class, coda distance, pron index, query variant
           for p in pronFirst[i]..<pronFirst[i + 1] {
             let cand = UnsafeBufferPointer(rebasing: pb[phoneStart[p]..<phoneStart[p + 1]])
             for (qv, q) in qs.enumerated() {
@@ -777,6 +995,11 @@ extension PronouncingDictionary {
 
   /// Steps 0–2 only, with no dictionary.
   public static func estimateSyllablesByRules(_ raw: String) -> Int? { SyllableEstimator.estimate(raw, known: nil) }
+
+  /// macOS's hyphenation pieces for a lower-case word (en_US), as the estimator reads them (research/20 §A2): the
+  /// estimator splits vowel pairs where these break. Public so self-tests can pin them: the hyphenation data isn't
+  /// pinned across macOS versions, so a change shows up as a failing test (research/24 fix 8).
+  public static func hyphenationPieces(_ word: String) -> [String] { SyllableEstimator.hyphenationPieces(word.lowercased()) }
 }
 
 enum SyllableEstimator {
@@ -884,17 +1107,46 @@ enum SyllableEstimator {
     let s = Array(w)
     let n = s.count
     if n == 0 { return 0 }
-    // Which letters are vowels: a e i o u; y unless word-initial or a glide before a vowel (except before i: -ying);
-    // u after q, and u after g before e/i/a, is a consonant.
+    // Which letters are vowels: a e i o u; y unless word-initial or a glide before a vowel; u after q, and u after g
+    // before e/i/a, is a consonant. Y before a vowel (research/24 fix 8): before i, a vowel after a consonant (-ying);
+    // before a, e, o, u, a vowel after a consonant (cry|o, em|bry|o, hy|e|na, dry|ad), so the y + vowel hiatus pairs
+    // below can run; but a glide where macOS hyphenation breaks right before it (court|yard, hal|yard), after n
+    // (canyon, banyan; but any|one) and after a vowel + w (lawyer, sawyer).
+    let breaks = hyphenBreaks(w)
+    let breakBefore = Set(breaks)
     var vowel = [Bool](repeating: false, count: n)
     for i in 0..<n {
       let c = s[i]
       if vowelLetters.contains(c) { vowel[i] = true }
       if c == "y" {
         if i == 0 { vowel[i] = false }
-        else if i + 1 < n, vowelLetters.contains(s[i + 1]) { vowel[i] = s[i + 1] == "i" && !vowelLetters.contains(s[i - 1]) }
+        else if i + 1 < n, vowelLetters.contains(s[i + 1]) {
+          let p = s[i - 1]
+          if s[i + 1] == "i" { vowel[i] = !vowelLetters.contains(p) }
+          else {
+            let afterVowelW = p == "w" && i >= 2 && vowelLetters.contains(s[i - 2])
+            let rest = String(s[(i + 1)...])
+            let yOne = rest == "one" || rest == "ones"   // any|one, every|one
+            vowel[i] = !vowelLetters.contains(p) && p != "y" && (p != "n" || yOne) && !afterVowelW && !breakBefore.contains(i)
+          }
+        }
         else { vowel[i] = !vowelLetters.contains(s[i - 1]) }
       }
+    }
+    // A compound's second part that starts with y is a glide (court|yard, mid|year, half|yearly, high|yield,
+    // un|yielding, thank|you): y followed by a common y-word, alone or with an inflection, after a part with a vowel.
+    if n >= 5 {
+      for i in 2..<(n - 2) where s[i] == "y" && vowel[i] && s[..<i].contains(where: { vowelLetters.contains($0) }) {
+        let rest = String(s[i...])
+        if yWords.contains(where: { y in rest == y || (rest.hasPrefix(y) && yWordEndings.contains(String(rest.dropFirst(y.count)))) }) {
+          vowel[i] = false
+        }
+      }
+    }
+    // The silent e of dye-, bye-, rye-, lye-, stye- before more letters (dye|ing, dye|able, bye|law, rye|grass,
+    // dyes): one syllable, not y|e. Not before r (dy|er, dy|ers).
+    for m in ["bye", "dye", "rye", "lye", "stye"] where n > m.count && w.hasPrefix(m) && s[m.count] != "r" {
+      vowel[m.count - 1] = false
     }
     for i in 1..<n where s[i] == "u" {
       if s[i - 1] == "q" { vowel[i] = false } else if s[i - 1] == "g", i + 1 < n, "eia".contains(s[i + 1]) { vowel[i] = false }
@@ -904,7 +1156,7 @@ enum SyllableEstimator {
     // Forced breaks between two vowel letters: from hyphenation, and after a vowel-final prefix. Not when the left
     // vowel is a silent e before a vowel suffix (binge|able, like|able).
     var forced = Set<Int>()   // a break before index k
-    for b in hyphenBreaks(w) where b > 0 && b < n && vowel[b - 1] && vowel[b] {
+    for b in breaks where b > 0 && b < n && vowel[b - 1] && vowel[b] {
       let rest = String(s[b..<min(n, b + 4)])   // the longest vowel suffix has 4 letters
       let syllabicLe = b >= 2 && s[b - 2] == "l" && cons(b - 3)
       let silentE = s[b - 1] == "e" && cons(b - 2) && !syllabicLe && firstVowel < b - 2
@@ -953,8 +1205,15 @@ enum SyllableEstimator {
     // Syllabic -sm (prism, spasm) and its plural -sms: the s of -sm, then a vowel before it.
     let smS = w.hasSuffix("sms") ? n - 3 : (w.hasSuffix("sm") ? n - 2 : -1)
     if smS > 0, vowel[smS - 1] { count += 1 }
+    // every- in a compound is two syllables, ev'ry, as CMUdict has it in everyone, everything, everywhere.
+    if n > 5 && w.hasPrefix("every") && count > 2 { count -= 1 }
     return max(count, 1)
   }
+
+  /// Common words that start with y, for compounds whose second part is one (*mid|year*, *court|yard*, *thank|you*).
+  static let yWords = ["year", "yard", "you", "your", "yours", "young", "yield", "yell", "yellow", "yoke", "york", "yarn", "yawn"]
+  /// What may follow such a word in a compound: nothing, or an inflection (*midyears*, *halfyearly*, *unyielding*).
+  static let yWordEndings: Set<String> = ["s", "ly", "ing", "ed", "er", "ers", "ings"]
 
   /// Does the vowel pair s[k], s[k+1] (inside one vowel group) belong to two syllables?
   static func hiatus(_ s: [Character], _ k: Int, groupStart: Int, groupEnd: Int) -> Bool {
@@ -974,7 +1233,10 @@ enum SyllableEstimator {
     switch (a, b) {
     case ("i", "a"): return !palatal(false)
     case ("i", "o"), ("i", "u"): return !palatal(true)
-    case ("i", "i"), ("a", "o"), ("y", "i"), ("y", "a"), ("y", "o"), ("y", "e"): return true
+    case ("i", "i"), ("a", "o"), ("y", "i"), ("y", "a"), ("y", "o"): return true
+    case ("y", "e"):
+      // hy|e|na, fly|er, poly|ester; but a final -ye, -yes, -yed is one syllable (rye, dyes, dyed, goodbye)
+      return !(restCount == 0 || (restCount == 1 && (after == "s" || after == "d")))
     case ("e", "o"): return !(before.map { "gc".contains($0) } ?? false)
     case ("u", "a"), ("u", "o"): return true
     case ("u", "e"):

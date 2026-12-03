@@ -35,6 +35,14 @@ Only two of the 8 fixes change a definition. The other six change ranking, filte
 - **Slant:** what follows the tail vowel is the same, **and it isn't empty,** but the vowel differs. (Fix 1.) *tree / go* is now none.
 - **None, several pronunciations, unknown:** unchanged.
 
+**Amendment, 2026-12-03 (after a code review of the panel, before the frozen run; the bars and the expected list are unchanged, and the expected list wasn't opened):**
+- **Identical, as built and as scored:** phone-for-phone the same, with the main stress (1) on the same vowels. 2 and 0 aren't told apart. The wording above can't give its own examples. CMUdict has *insight* IH1 N S AY2 T and *incite* IH2 N S AY1 T, so every vowel is stressed (1 or 2) in both, and by that wording the pair would stay identical. The wording would also make *cereal* (IY0) / *serial* (IY2), a true homophone pair, not identical. The code follows the examples: *billow / below* and *insight / incite* aren't identical, and *cereal / serial* is.
+- **Panel-only rules.** research/21's pair classes are unchanged, so the regression re-run isn't affected.
+  - **Main stress first.** When a word's tail starts on a 2 with a 1 before it (*borrow* B AA1 R OW2, *willow*, *company*), the panel first compares from that last 1 (*borrow / sorrow*, *willow / pillow*). A match found only through the research/21 tail (*borrow / so*, *sea / company*) is marked **weak**. It is listed after every other entry in its group.
+  - **AA/AO bridge.** AA and AO count as one vowel when both are followed by F, TH, S, SH, NG or G (*dog / frog*). These matches are marked as bridged.
+  - **Reduced forms.** A CMUdict variant that only drops final consonants from an earlier one, like *don't(2)* D OW1 N, isn't matched.
+  - **Near tiers.** Near entries are sorted into tiers by coda distance: 1 up to 0.5, 2 up to 0.75, 3 up to 1.25, 4 up to 2, 5 beyond. A non-empty coda that is kept whole, with consonants added, costs 0.5 per added consonant (*star / part*).
+
 **The other six fixes:**
 - **Fix 3, ranking:** groups are ranked by a common-word table, not by syllable distance and A–Z. Names are kept out.
 - **Fix 4, filter:** abbreviations, leading-apostrophe clitics, possessives and unstressed function words are filtered out.
