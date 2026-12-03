@@ -8,6 +8,8 @@ A native macOS writing app for a writer who edits constantly in their head. It g
 
 ## 2. The hard rule (non-negotiable)
 
+> **2026-12-02 — no AI models in the final app** (Michael; [DECISIONS.md](../DECISIONS.md)). The shipped app has no LLMs and no embedding models; only rules, word lists, CMUdict and Apple's built-in `NLTagger`. The "model" wording below describes the current, transitional build. Each model feature is being rebuilt with rules (probed first) or removed, and the hard rule then holds by construction: nothing in the app can compose.
+
 The model may produce exactly one kind of output: **a flag on a span of your text, plus 2–3 replacement options for that span only.** Each option may link to a real public-domain passage that handles the same pattern well.
 
 It may never:
@@ -127,6 +129,7 @@ The full detail is in the UI section of [ARCHITECTURE.md](ARCHITECTURE.md#ui-wor
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.4 | 2026-12-02 | No AI models in the final app: rules + CMUdict + Apple NLTagger only; model features rebuilt with rules (probed) or removed |
 | 0.3 | 2026-11-26 | Debate project carried into essay mode: claim types/stance, full Lead Analyst fallacy verdicts (tiers, thresholds, exact words, table definitions), local contradiction finder, Toulmin map. Scores hidden but logged; metrics log for Phase 2 monthly gamified recap. |
 | 0.2 | 2026-11-26 | Swift-native, no Python |
 | 0.1 | 2026-11-26 | First draft from brainstorm + sweep |

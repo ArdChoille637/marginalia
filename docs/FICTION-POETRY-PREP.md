@@ -37,7 +37,7 @@
 - Chunk by scene, about 2,000 tokens per window ([PROMPTS.md, line 234](PROMPTS.md)).
 - Only scenes changed since the last run are read again. The same per-paragraph cache as essay Review applies.
 - Each reaction goes through the same validator as flags (C1: the quoted words must appear verbatim in the file). A reaction with no verbatim quote is dropped and logged.
-- Model: Gemma 4 E4B, the same as the essay reader, grammar-constrained output.
+- ~~Model: Gemma 4 E4B~~ **No model (2026-12-02, no AI models in the final app).** Every reaction comes from rules: speaker sieve, filter-verb rule, repetition, pacing proxies. Stakes and want need a rule version that passes a probe, or they are dropped.
 - Reactions appear in the margin, as flags do, in Review only.
 
 **Probe before build (research/21 or later; research/20 is the sweep):**
@@ -141,3 +141,4 @@ Decisions 11–15 are in research/20 §F4.
 | 0.1 | 2026-12-01 | First prep: fiction beta reader, rhyme dictionary, meter/beat visualizers. Six decisions for Michael; probes P1–P4 proposed. |
 | 0.2 | 2026-12-02 | §7 writing provenance (encrypted, editor-only keystroke log, hash chain) and git-like revision history added; research note renumbered to 21+ |
 | 0.3 | 2026-12-02 | §5 answered: all as recommended except no own scenes (PD only); provenance after poetry; stricter bars |
+| 0.4 | 2026-12-02 | No AI models in the final app: beta reader is rules only; stakes/want need a rule version that passes, or are dropped |

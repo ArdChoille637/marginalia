@@ -2,6 +2,22 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-12-02: No AI models in the final app (Michael)
+
+Michael: "i want this to not use ai models for the final application." Asked in one batch: **"Rebuild with rules"** and **"Allow Apple's tagger"**.
+
+- **The shipped app contains no LLMs and no embedding models.** Gemma 4 E4B, Qwen3.5-4B, Qwen3-Embedding and MLX all leave the app.
+- **Allowed:** Apple's built-in `NLTagger` (parts of speech, names, word roots). It's offline, non-generative and part of macOS. **My reading:** this covers the tagger only. `NLEmbedding` and `NLContextualEmbedding` (word and sentence vectors) are not used, since they do the job the embedding model is being removed from. Say if you'd rather allow them.
+- **The three model features get rule-based versions, each probed against a bar before it replaces the model version. One that fails is removed:**
+  - **Essay fallacy checks** (Call 6 + judge) → rule cues only. Card text comes from the fixed definitions table; there's no model-written "why". Prior evidence (research/15–17): cues needed the Gemma judge, and dilemma/slope cues gave 19 false and 0 true flags. The "people" cues may survive on their own; the probe decides.
+  - **Claim type and stance** → marker words plus `NLTagger`.
+  - **"You also wrote about this"** → shared content-word retrieval. research/19's TF-IDF scored 23% same-topic / 57% unrelated against a 70/10 bar, so this is likely to fail and be removed.
+- **Nothing breaks mid-way:** each current model feature stays in the app until its rule version passes. The last phase removes MLX and the models from the package.
+- **New features are rules only.** The fiction beta reader's stakes and want reactions were planned on Gemma. They now need a rule version that passes a probe, or they're dropped.
+- **The hard rule (SPEC §2) still holds.** With no generative model, nothing in the app can compose.
+- **Development may still use AI.** Claude writes code and labels probe sets; only the shipped app is model-free.
+- **Phase order:** B → C → D → H → E → F → **G (essay rules: the three symbolic checks plus the rule rebuilds above)** → **M (remove MLX and models; app is model-free)**. New probe bars are about 5 points stricter than the model versions' bars, per the decision above.
+
 ## 2026-12-02: Fiction, poetry, symbolic checks, provenance — Michael's 15 answers (Phase A)
 
 Asked in one batch (prompts/04 v2 §3). Michael: **"Accept all 15 (Recommended)"**, provenance **"After poetry tools"**, bars **"Stricter bars"**, his scenes **"Public-domain only"**.
