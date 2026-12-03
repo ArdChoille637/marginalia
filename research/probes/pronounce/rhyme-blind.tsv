@@ -1,0 +1,61 @@
+id	word_a	word_b	class	why
+r01	clean	ocean	none	tails /in/ vs /oʊʃən/: vowel and coda both differ
+r02	home	hope	near	same tail vowel /oʊ/, coda /m/ vs /p/
+r03	shoe	blue	perfect	both end /u/
+r04	doctor	teacher	none	tails /ɑktər/ vs /itʃər/: vowel and what follows differ
+r05	delight	bright	perfect	stressed -light /aɪt/ = /aɪt/
+r06	dream	stream	perfect	both /im/
+r07	dead	made	slant	coda /d/ same, vowel /ɛ/ vs /eɪ/
+r08	rainbow	snow	perfect	rainbow has secondary stress on -bow (MW ˈrān-ˌbō), tail /oʊ/ = snow /oʊ/
+r09	machine	engine	none	tails /in/ vs /ɛndʒən/
+r10	green	purple	none	tails /in/ vs /ɜrpəl/
+r11	break	speak	slant	coda /k/ same, vowel /eɪ/ vs /i/
+r12	winter	splinter	perfect	both /ɪntər/
+r13	feet	sleep	near	same vowel /i/, coda /t/ vs /p/
+r14	great	late	perfect	both /eɪt/
+r15	bread	head	perfect	both /ɛd/
+r16	cold	coal	near	same vowel /oʊ/, /ld/ vs /l/
+r17	fish	wish	perfect	both /ɪʃ/
+r18	lemon	demon	slant	following /mən/ same, vowel /ɛ/ vs /i/
+r19	happy	money	none	tails /æpi/ vs /ʌni/: vowel and consonant differ
+r20	rose	road	near	same vowel /oʊ/, coda /z/ vs /d/
+r21	food	good	slant	coda /d/ same, vowel /u/ vs /ʊ/
+r22	laugh	stuff	slant	coda /f/ same, vowel /æ/ vs /ʌ/
+r23	laughter	daughter	none	tails /æftər/ vs /ɔtər/ (or /ɑtər/): vowel differs AND /ft/ vs /t/ after it; eye-rhyme only
+r24	garden	broken	none	tails /ɑrdən/ vs /oʊkən/
+r25	map	mat	near	same vowel /æ/, coda /p/ vs /t/
+r26	cake	lake	perfect	both /eɪk/
+r27	fate	fade	near	same vowel /eɪ/, coda /t/ vs /d/
+r28	country	county	none	tails /ʌntri/ vs /aʊnti/: vowel differs and /ntr/ vs /nt/
+r29	remain	train	perfect	stressed -main /eɪn/ = /eɪn/
+r30	child	children	none	tails /aɪld/ vs /ɪldrən/
+r31	cup	tree	none	nothing shared
+r32	river	driver	slant	following /vər/ same, vowel /ɪ/ vs /aɪ/
+r33	go	goat	near	same vowel /oʊ/, nothing vs /t/ after it (like free/freed)
+r34	stomach	attack	none	tails /ʌmək/ vs /æk/
+r35	basket	pocket	none	tails /æskət/ vs /ɑkət/: vowel differs and /sk/ vs /k/
+r36	stone	bone	perfect	both /oʊn/
+r37	tough	though	none	tails /ʌf/ vs /oʊ/; eye-rhyme only
+r38	rattle	battle	perfect	both /ætəl/
+r39	jump	bump	perfect	both /ʌmp/
+r40	moon	spoon	perfect	both /un/
+r41	table	maple	near	same vowel /eɪ/, /bəl/ vs /pəl/
+r42	touch	couch	slant	coda /tʃ/ same, vowel /ʌ/ vs /aʊ/
+r43	sun	sum	near	same vowel /ʌ/, coda /n/ vs /m/; not homophones
+r44	sign	signal	none	tails /aɪn/ vs /ɪgnəl/
+r45	cat	hat	perfect	both /æt/
+r46	letter	better	perfect	both /ɛtər/
+r47	bomb	comb	slant	coda /m/ same, vowel /ɑ/ vs /oʊ/; eye-rhyme
+r48	bottle	simple	none	tails /ɑtəl/ vs /ɪmpəl/
+r49	pretty	city	perfect	both /ɪti/ (MW ˈpri-tē)
+r50	give	five	slant	coda /v/ same, vowel /ɪ/ vs /aɪ/
+r51	begin	cabin	none	stress on -gin: /ɪn/ vs cabin /æbən/
+r52	apple	kitchen	none	tails /æpəl/ vs /ɪtʃən/
+r53	motion	potion	perfect	both /oʊʃən/
+r54	hint	pint	slant	coda /nt/ same, vowel /ɪ/ vs /aɪ/; eye-rhyme
+r55	sunshine	mine	perfect	sunshine has secondary stress on -shine (MW ˈsən-ˌshīn), tail /aɪn/ = mine /aɪn/
+r56	cough	bough	none	tails /ɔf/ vs /aʊ/; eye-rhyme only
+r57	nation	national	none	tails /eɪʃən/ vs /æʃənəl/: vowel and following differ
+r58	foreign	reign	none	stress on for-: /ɔrən/ vs /eɪn/
+r59	hidden	kitten	near	same vowel /ɪ/, /dən/ vs /tən/
+r60	honey	funny	perfect	both /ʌni/

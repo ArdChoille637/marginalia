@@ -1,10 +1,12 @@
 # Brief for the next build session (Opus, ultracode): fiction, poetry, symbolic checks
 
-**Version:** 3 · **Date:** 2026-12-02 · **Status:** living doc. Update the version and the iteration log at the bottom whenever the plan or the state changes.
+**Version:** 4 · **Date:** 2026-12-02 · **Status:** living doc. Update the version and the iteration log at the bottom whenever the plan or the state changes.
 
 **How to use:** Michael starts a new Claude Code session in `~/Claude/marginalia` with ultracode on and says something like "carry on from prompts/04-next-session-brief.md". That session reads this file first, then the three docs it links.
 
 ---
+
+> **2026-12-02, v4: NO AI MODELS IN THE FINAL APP** (Michael). The shipped app uses only rules, word lists, CMUdict and Apple's built-in `NLTagger`: no LLMs, no embedding models, no MLX. The three model features (essay fallacy checks, claim type/stance, "You also wrote about this") get rule versions, each probed first; one that fails is removed. They stay in the app until then. Full record: [DECISIONS.md](../DECISIONS.md), top entry. **Phase B is done: research/21 PASS** (rhyme 60/60, syllables 200/200, fallback 50/50 within ±1; frozen at `2321ecc`).
 
 ## 0. Read first (in this order)
 1. [docs/SPEC.md](../docs/SPEC.md) §2: **the hard rule.** The model never composes. It only flags your exact words, or gives cited, extractive observations.
@@ -71,11 +73,12 @@ From research/20 (§F4, provenance and history):
 |---|---|---|
 | **A. Decisions** | Ask the 15 questions above in one batch. Record the answers in DECISIONS.md and the prep doc. | Answers recorded and committed |
 | **B. P1: pronunciation library** | `MarginaliaKit/Pronounce.swift`: load CMUdict into a compact on-disk index, with lookup returning phones, stress and syllable count. Rhyme classes: perfect, near, slant, identical. Hyphenation fallback labelled as an estimate. Headless self-tests. | Rhyme bar met (below). Self-test green |
-| **C. P2: scansion probe** | `MarginaliaKit/Scansion.swift`: Kiparsky & Hanson constraints, monosyllable demotion, template fit, allowed variations. Probe on hand-scanned public-domain verse (research/21). | Meter bar met (below) |
+| **C. P2: scansion probe** | `MarginaliaKit/Scansion.swift`: Kiparsky & Hanson constraints, monosyllable demotion, template fit, allowed variations. Probe on hand-scanned public-domain verse from the local Gutenberg ZIM (research/22; research/21 is the pronunciation probe). Also fix the 8 Phase D findings in research/21 §Verification before the panel ships. | Meter bar met (below) |
 | **D. B1: build the poetry tools** | Rhyme panel (lookup only, never inserts). Meter/beat view over the selected line or stanza, unknown words marked. Driven test in the app, as slice 4 had. | Driven test passes. BUILD-PLAN gets a slice section |
-| **E. P3/P4: fiction probes** | Rules first: speaker sieve, filter-verb-plus-clause, repetition, pacing proxies. Then the Gemma stakes/want reactions under C1 (verbatim quote). Planted scenes, then public-domain fiction, then Michael's scenes if he gives them. Dark-fiction and long-scene tests (research/22+). | Fiction bars met |
+| **E. P3/P4: fiction probes** | Rules first: speaker sieve, filter-verb-plus-clause, repetition, pacing proxies. Stakes/want reactions: rules only (no model), probed; dropped if they fail. Planted scenes, then public-domain fiction, then Michael's scenes if he gives them. Dark-fiction and long-scene tests (research/22+). | Fiction bars met |
 | **F. B2: build the beta reader** | Fiction Review mode, with reactions as margin cards. Dialogue skipped by default. | Driven test passes |
-| **G. Symbolic essay checks** | Circular support, unsupported "therefore", exact-negation pairs, each probed on Paine and the test essays. | Bars met, or written up as a fail |
+| **G. Essay mode, rules only** | The three symbolic checks (circular support, unsupported "therefore", exact-negation pairs), **plus rule rebuilds of the model features:** fallacy cues with no judge (card text from the definitions table), claim type and stance from marker words + `NLTagger`, and same-topic retrieval from shared content words (research/19 TF-IDF scored 23/57 against 70/10, so expect a fail → remove). Each probed on Paine and the test essays. | Each bar met, or the feature removed and written up |
+| **M. Remove the models** | Delete `MarginaliaEngine`, MLX, mlx-swift-lm, swift-huggingface, swift-transformers from Package.swift; remove model loading, the metallib and model paths from bundle.sh and the app. Self-test and driven test with no model files present. | App builds and runs with no model on disk; `otool -L` and the bundle show no MLX |
 | **H. Provenance and history** | `MarginaliaKit/Provenance.swift`: edit records from the NSTextView delegate (never an event tap), per-second batches, AES-GCM at rest, SHA-256 hash chain, optional SE P-256 signature. `MarginaliaKit/History.swift`: content-addressed snapshots in `app.sqlite`, word-level diff, restore (saves current first), "Export as git repo". Toggle off by default with a steady indicator. Self-tests: chain tamper detection, decrypt round trip, restore. Could run before or after D–G; Michael picks. | Tamper test catches every altered, dropped or reordered record. Restore is lossless. Report includes the "typed, not originated" limit |
 
 **Proposed bars** (write them into each probe note *before* running; Michael may change them):
@@ -92,6 +95,7 @@ From research/20 (§F4, provenance and history):
 - **Build:** `cd app && DEVELOPER_DIR=/Library/Developer/CommandLineTools swift build -c release --scratch-path /Volumes/ExtSSD/Claude/marginalia-build/app-build`. Bundle and sign with `./bundle.sh`.
 - **Self-test:** `/Volumes/ExtSSD/Claude/marginalia-build/app-build/release/marginalia-selftest` (expect ALL PASS).
 - **Data location:** downloaded data (CMUdict and the rest) goes to `/Volumes/ExtSSD/Claude/marginalia-build/data/`, never into the repo. Licence notices go into the app bundle and `docs/`.
+- **Project Gutenberg is local (Michael, 2026-12-02):** `/Volumes/ExtSSD/ProjGuten/gutenberg_en_all_2025-11.zim` (Kiwix, 221 GB, ZIM v6.3, zstd clusters). Read it with [research/probes/zim/zimprobe.swift](../research/probes/zim/zimprobe.swift) (`swiftc -O`; `find <words>` lists entries, `get <index>` prints one; decompresses with the Homebrew `zstd` CLI already installed, no new dependency). Book pages are named `<Title>.<PG id>`: Sonnets 1041, Hiawatha 19, Dickinson 2678/2679/12241/12242, *The Raven* in 55749. Strip PG headers and licence text before use. **Moby (#3205) is only its readme in the ZIM**, not the data file; still blocked on gutenberg.org (503 on 2026-12-02), and it's only a cross-check.
 - **Public-domain texts** for probes live in `/Volumes/ExtSSD/Claude/marginalia-build/pdtext/`, one paragraph per line. The Paine files are already there.
 - **Test folders for driving the app** go in the session scratchpad, not the repo. Set the app's folder with `defaults write local.marginalia.app folderPath …` and clear it afterwards with `defaults delete local.marginalia.app`.
 - **Driving the app in the background:** `app_menu` and `app_click` by element index work. Arrow keys and Return don't reach the app.
@@ -111,3 +115,4 @@ From research/20 (§F4, provenance and history):
 - **v1, 2026-12-02:** first brief, written after research/20. Ten decisions pending. Phases A–G with proposed bars.
 - **v2, 2026-12-02:** added writing provenance and revision history (decisions 11–15, phase H, provenance bar). The project is Claude-only; the Gemini handoff is retired.
 - **v3, 2026-12-02:** Phase A done. Michael accepted all 15 recommendations except his own scenes (PD only), put H right after D, and asked for stricter bars (DECISIONS.md has the adopted table). Phase B started in the same session.
+- **v4, 2026-12-02:** Michael: no AI models in the final app ("Rebuild with rules", "Allow Apple's tagger"). E loses the Gemma reactions; G now also rebuilds the three model features with rules; new final phase M removes MLX and the models. Phase B done (research/21 PASS). Order: C → D → H → E → F → G → M.

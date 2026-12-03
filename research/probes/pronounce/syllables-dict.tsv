@@ -1,0 +1,201 @@
+word	count	alternates	why
+cat	1		easy: closed monosyllable
+dog	1		easy: closed monosyllable
+house	1		easy: silent final e after diphthong
+tree	1		easy: open monosyllable
+book	1		easy: double-o one vowel
+light	1		easy: silent gh
+night	1		easy: silent gh
+strength	1		easy: long consonant clusters, one vowel
+through	1		easy: ough = one vowel
+thought	1		easy: ough = one vowel
+school	1		easy: oo one vowel
+green	1		easy: ee one vowel
+bread	1		easy: ea one vowel
+string	1		easy: cluster onset
+squeeze	1		easy: ee + silent final e
+world	1		easy: r-colored vowel + l, one syllable
+clothes	1		easy: MW \klō(th)z\, not clo-thes
+sky	1		easy: y as vowel
+blue	1		easy: ue one vowel
+friend	1		easy: ie one vowel
+water	2		easy two-syllable
+happy	2		easy: final y = syllable
+garden	2		easy two-syllable
+window	2		easy two-syllable
+mother	2		easy two-syllable
+river	2		easy two-syllable
+morning	2		easy two-syllable
+yellow	2		easy two-syllable
+paper	2		easy two-syllable
+silver	2		easy two-syllable
+button	2		easy: syllabic n
+kitchen	2		easy two-syllable
+sister	2		easy two-syllable
+pencil	2		easy two-syllable
+doctor	2		easy two-syllable
+basket	2		easy two-syllable
+winter	2		easy two-syllable
+forest	2		easy two-syllable
+music	2		easy two-syllable
+open	2		easy two-syllable
+teacher	2		easy two-syllable
+letter	2		easy two-syllable
+rabbit	2		easy two-syllable
+dinner	2		easy two-syllable
+mountain	2		easy: ai = one vowel (syllabic n)
+money	2		easy: final ey = syllable
+summer	2		easy two-syllable
+heavy	2		easy two-syllable
+picture	2		easy two-syllable
+city	2		easy two-syllable
+baby	2		easy two-syllable
+ocean	2		easy: ea = one vowel (o-shən)
+island	2		easy: silent s
+listen	2		easy: silent t
+often	2		easy: MW \ȯ-fən, ȯf-tən\, both 2
+wanted	2		-ed after t: extra syllable
+needed	2		-ed after d: extra syllable
+started	2		-ed after t: extra syllable
+decided	3		-ed after d: extra syllable
+walked	1		-ed after voiceless k: /t/, no syllable
+jumped	1		-ed after voiceless p: /t/, no syllable
+watched	1		-ed after ch: /t/, no syllable
+judged	1		-ed after j: /d/, no syllable
+called	1		-ed after l: /d/, no syllable
+naked	2		not a suffix: -ed is a syllable
+hundred	2		not a suffix: -red is a syllable
+supposedly	4		-edly keeps -ed- as syllable (sup-pos-ed-ly)
+hoped	1		silent e + -ed /t/
+movement	2		silent e before suffix
+completely	3		silent e before suffix
+recipe	3		final e IS sounded (res-ə-pē)
+acne	2		final e IS sounded (ak-nē)
+apostrophe	4		final e IS sounded
+epitome	4		final e IS sounded (i-pi-tə-mē)
+hyperbole	4		final e IS sounded (hī-pər-bə-lē)
+karate	3		final e IS sounded (kə-rä-tē)
+ukulele	4		final e IS sounded (yü-kə-lā-lē)
+fire	1	2	r-diphthong: MW \fī(-ə)r\, optional schwa
+hour	1	2	r-diphthong: MW \au̇(-ə)r\, optional schwa
+flower	2	1	r-diphthong: MW \flau̇(-ə)r\; -er spelling usually counted 2
+our	1	2	r-diphthong: MW \au̇(-ə)r, är\
+tired	1	2	r-diphthong + -ed: MW \tī(-ə)rd\
+power	2	1	r-diphthong: MW \pau̇(-ə)r\; -er spelling usually counted 2
+choir	1	2	r-diphthong: MW \kwī(-ə)r\
+lawyer	2		y-glide: MW \lȯ-yər, lȯi-ər\, both 2
+player	2		y-glide: play-er
+layer	2	1	y-glide: MW \lā-ər, ler\
+mayor	2	1	y-glide: MW \mā-ər, mer\
+foyer	2		y-glide: 2 by spelling (foy-er); MW \fȯi(-ə)r, fȯi-ā\; 1-syll smoothing not counted (reconciled)
+employer	3		y-glide: em-ploy-er
+annoying	3		y-glide: an-noy-ing
+kayak	2		y-glide: kī-ak
+papaya	3		y-glide: pə-pī-ə
+prism	2		-ism: syllabic zəm (pri-zəm)
+criticism	4		-ism: cri-ti-ci-zəm
+realism	4		-ism + hiatus: MW \rē-ə-li-zəm\ (reconciled: no 3-syll alt)
+baptism	3		-ism: bap-ti-zəm
+mechanism	4		-ism: me-kə-ni-zəm
+question	2		-tion: kwes-chən
+vision	2		-sion: vi-zhən
+million	2		-ion as yən: mil-yən
+onion	2		-ion as yən: ən-yən
+education	4		-tion: e-jə-kā-shən
+union	2		-ion as yən: yün-yən
+lion	2		-ion hiatus: lī-ən
+ion	2		-ion hiatus: MW \ī-ən, ī-än\, both 2
+media	3		-ia hiatus: mē-dē-ə
+bacteria	4		-ia hiatus: bak-tir-ē-ə
+militia	3		-tia = shə: mə-li-shə
+dahlia	2		-lia = lyə: MW \da-lyə, dä-, dā-\, all 2 (reconciled: no 3-syll alt)
+nostalgia	3		-gia = jə: MW \nä-stal-jə, nə-\ (reconciled: no 4-syll alt)
+magnolia	3	4	-lia: MW \mag-nōl-yə, -nō-lē-ə\, both common GA (reconciled: alt 4 added)
+usual	3	2	-ual: MW \yü-zhə-wəl, yüzh-wəl\
+actual	3	2	-ual: MW \ak-chə-wəl, -chəl\
+dual	2		-ual: MW \dü-əl also dyü-\, both 2 (reconciled: no 1-syll alt)
+curious	3		-ious hiatus: kyu̇r-ē-əs
+obvious	3		-ious hiatus: äb-vē-əs
+delicious	3		-cious = shəs: di-li-shəs
+conscious	2		-scious = shəs: kän-shəs
+mysterious	4		-ious hiatus: mi-stir-ē-əs
+gorgeous	2		-geous = jəs: gȯr-jəs
+righteous	2		-teous = chəs: rī-chəs
+spontaneous	4		-eous hiatus: spän-tā-nē-əs
+nauseous	2	3	-eous: MW \nȯ-shəs, nȯ-zē-əs\
+idea	3		hiatus: ī-dē-ə
+poem	2	1	hiatus: MW \pō-əm also pōm\
+create	2		hiatus: krē-āt
+being	2		hiatus: bē-iŋ
+video	3		hiatus: vi-dē-ō
+react	2		hiatus: rē-akt
+science	2		hiatus: sī-əns
+violin	3		hiatus: vī-ə-lin
+quiet	2		hiatus: kwī-ət
+reality	4		hiatus: rē-a-lə-tē
+museum	3		hiatus: myü-zē-əm
+naive	2		hiatus: nä-ēv
+archaeology	5		hiatus: är-kē-ä-lə-jē
+zoology	4		hiatus: zō-ä-lə-jē
+anxiety	4		hiatus: aŋ-zī-ə-tē
+theory	3	2	hiatus: MW \thē-ə-rē, thir-ē\
+cooperate	4		hiatus: kō-ä-pə-rāt
+chaos	2		hiatus: kā-äs
+every	2	3	elision: MW \ev-rē\; ev-er-y in careful/poetic speech
+family	2	3	elision: MW \fam-lē, fa-mə-lē\
+camera	2	3	elision: MW \kam-rə, ka-mə-rə\
+different	2	3	elision: MW \di-fərnt, di-f(ə-)rənt\
+interesting	3	4	elision: MW \in-t(ə-)rə-stiŋ\
+vegetable	3	4	elision: MW \vej-tə-bəl, ve-jə-tə-bəl\
+comfortable	3	4	elision: MW \kəm(p)f-tə(r)-bəl, kəm(p)-fər-tə-bəl\
+chocolate	2	3	elision: MW \chä-k(ə-)lət\
+general	2	3	elision: MW \jen-rəl, je-nə-rəl\
+orange	2	1	elision: MW \är-inj, är(-ə)nj\
+evening	2		elision: noun MW \ēv-niŋ\ (not even-ing)
+business	2		elision: MW \biz-nəs\
+wednesday	2		elision: MW \wenz-dā\
+february	4		MW \fe-b(y)ə-wer-ē, fe-brə-wer-ē\, both 4
+cupboard	2		compound w/ silent p: kə-bərd
+butterfly	3		compound
+grandmother	3		compound
+watermelon	4		compound
+headquarters	3		compound
+nevertheless	4		compound
+typewriter	3		compound: silent w
+bookkeeper	3		compound
+handkerchief	3		compound: silent d (haŋ-kər-chəf)
+forehead	2		compound: MW \fȯr-həd, fȯr-hed\, both 2
+encyclopedia	6		long: in-sī-klə-pē-dē-ə
+responsibility	6		long: ri-spän-sə-bi-lə-tē
+autobiography	6		long: ȯ-tə-bī-ä-grə-fē
+incomprehensible	6		long: in-käm-pri-hen-sə-bəl
+deterioration	6		long: di-tir-ē-ə-rā-shən
+interdisciplinary	7		long: in-tər-di-sə-plə-ner-ē
+antidisestablishmentarianism	12		long: an-tī-dis-i-stab-lish-mən-ter-ē-ə-ni-zəm
+identification	6		long: ī-den-tə-fə-kā-shən
+authoritarian	6		long: ə-thär-ə-ter-ē-ən
+individuality	7		long: in-də-vi-jə-wa-lə-tē
+hippopotamus	5		long
+houses	2		plural -es after s
+churches	2		plural -es after ch
+judges	2		plural -es after j
+wolves	1		plural f->ves, no extra syllable
+analyses	4		plural -is->-es: ə-na-lə-sēz
+children's	2		possessive, no extra syllable
+dog's	1		possessive, no extra syllable
+horse's	2		possessive after s: extra syllable
+boss's	2		possessive after s: extra syllable
+table	2		-le: syllabic l
+little	2		-le: syllabic l
+bottle	2		-le: syllabic l
+castle	2		-le + silent t
+people	2		-le: syllabic l
+handled	2		-led: no extra syllable (han-dᵊld)
+article	3		-le: är-ti-kəl
+miracle	3		-le: mir-i-kəl
+bicycle	3		-le: bī-si-kəl
+muscle	2		-le + silent c
+incredible	4		-ble: in-kre-də-bəl
+rhythm	2		syllabic m, no written vowel (ri-thəm)
+colonel	2		silent letters: kər-nᵊl
+aisle	1		silent s + e

@@ -1,0 +1,61 @@
+id	word_a	word_b	class	why
+r01	clean	ocean	none	tails in / oʊʃən: vowel and what follows both differ (eye-rhyme on -ean)
+r02	home	hope	near	tail vowel oʊ = oʊ; m vs p
+r03	shoe	blue	perfect	tails u = u (open syllable; spelling differs)
+r04	doctor	teacher	none	tails ɑktɚ / itʃɚ: share only the unstressed -er
+r05	delight	bright	perfect	tails aɪt = aɪt (stress on -light)
+r06	dream	stream	perfect	tails im = im
+r07	dead	made	slant	d = d after the vowel; vowel ɛ vs eɪ
+r08	rainbow	snow	perfect	tails oʊ = oʊ (secondary stress on -bow, MW ˈrān-ˌbō)
+r09	machine	engine	none	tails in / ɛndʒən: stress on different syllables (eye -ine)
+r10	green	purple	none	tails in / ɝpəl
+r11	break	speak	slant	k = k after the vowel; vowel eɪ vs i (eye-rhyme)
+r12	winter	splinter	perfect	tails ɪntɚ = ɪntɚ (feminine)
+r13	feet	sleep	near	tail vowel i = i; t vs p
+r14	great	late	perfect	tails eɪt = eɪt (spelling differs)
+r15	bread	head	perfect	tails ɛd = ɛd (spelling differs)
+r16	cold	coal	near	tail vowel oʊ = oʊ; ld vs l
+r17	fish	wish	perfect	tails ɪʃ = ɪʃ
+r18	lemon	demon	slant	mən = mən after the vowel; vowel ɛ vs i (feminine)
+r19	happy	money	none	tails æpi / ʌni: share only the unstressed -y
+r20	rose	road	near	tail vowel oʊ = oʊ; z vs d
+r21	food	good	slant	d = d after the vowel; vowel u vs ʊ
+r22	laugh	stuff	slant	f = f after the vowel; vowel æ vs ʌ
+r23	breakfast	fast	none	tails ɛkfəst / æst: -fast is unstressed in breakfast (MW ˈbrek-fəst); vowel and what follows both differ. REPLACES laughter/daughter (see rhyme-labelling-log.md)
+r24	garden	broken	none	tails ɑrdən / oʊkən: share only the unstressed -en
+r25	map	mat	near	tail vowel æ = æ; p vs t
+r26	cake	lake	perfect	tails eɪk = eɪk
+r27	fate	fade	near	tail vowel eɪ = eɪ; t vs d
+r28	country	county	none	tails ʌntri / aʊnti: vowel differs and ntri vs nti
+r29	remain	train	perfect	tails eɪn = eɪn (stress on -main)
+r30	child	children	none	tails aɪld / ɪldrən: related words, not rhymes
+r31	cup	tree	none	tails ʌp / i: vowel differs and p vs nothing
+r32	river	driver	slant	vɚ = vɚ after the vowel; vowel ɪ vs aɪ (eye-rhyme, feminine)
+r33	go	goat	near	tail vowel oʊ = oʊ; nothing vs t (like free/freed)
+r34	stomach	attack	none	tails ʌmək / æk
+r35	basket	pocket	none	tails æskət / ɑkət: vowel differs and sk vs k
+r36	stone	bone	perfect	tails oʊn = oʊn
+r37	tough	though	none	tails ʌf / oʊ: vowel differs and f vs nothing (eye-rhyme)
+r38	rattle	battle	perfect	tails ætəl = ætəl (feminine)
+r39	jump	bump	perfect	tails ʌmp = ʌmp
+r40	moon	spoon	perfect	tails un = un
+r41	table	maple	near	tail vowel eɪ = eɪ; bəl vs pəl (feminine)
+r42	touch	couch	slant	tʃ = tʃ after the vowel; vowel ʌ vs aʊ (eye-rhyme)
+r43	sun	sum	near	tail vowel ʌ = ʌ; n vs m (not homophones)
+r44	sign	signal	none	tails aɪn / ɪgnəl: related words, not rhymes
+r45	cat	hat	perfect	tails æt = æt
+r46	letter	better	perfect	tails ɛtɚ = ɛtɚ (feminine)
+r47	bomb	comb	slant	m = m after the vowel; vowel ɑ vs oʊ (eye-rhyme)
+r48	bottle	simple	none	tails ɑtəl / ɪmpəl: share only the unstressed -le
+r49	pretty	city	perfect	tails ɪti = ɪti (MW first ˈpri-tē; closest pronunciation counts)
+r50	give	five	slant	v = v after the vowel; vowel ɪ vs aɪ (eye-rhyme)
+r51	begin	cabin	none	tails ɪn / æbən: stress on different syllables (eye -in)
+r52	apple	kitchen	none	tails æpəl / ɪtʃən
+r53	motion	potion	perfect	tails oʊʃən = oʊʃən (feminine)
+r54	hint	pint	slant	nt = nt after the vowel; vowel ɪ vs aɪ (eye-rhyme)
+r55	sunshine	mine	perfect	tails aɪn = aɪn (secondary stress on -shine, MW ˈsən-ˌshīn)
+r56	cough	bough	none	tails ɔf / aʊ: vowel differs and f vs nothing (eye-rhyme)
+r57	nation	national	none	tails eɪʃən / æʃənəl: related words, not rhymes
+r58	foreign	reign	none	tails ɔrən / eɪn: stress on for- (eye-rhyme)
+r59	hidden	kitten	near	tail vowel ɪ = ɪ; dən vs tən (feminine)
+r60	honey	funny	perfect	tails ʌni = ʌni (feminine; spelling differs)

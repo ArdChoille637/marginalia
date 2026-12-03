@@ -1,0 +1,201 @@
+word	count	alternates	why
+cat	1		one vowel
+dog	1		one vowel
+house	1		diphthong ow, final e silent
+tree	1		one vowel
+book	1		one vowel
+light	1		one vowel
+night	1		one vowel
+strength	1		one vowel, heavy cluster
+through	1		one vowel
+thought	1		one vowel
+school	1		one vowel
+green	1		one vowel
+bread	1		one vowel
+string	1		one vowel
+squeeze	1		one vowel, final e silent
+world	1		one vowel (r-colored)
+clothes	1		MW klo(th)z; e silent
+sky	1		y = vowel
+blue	1		one vowel
+friend	1		one vowel
+water	2		wa-ter
+happy	2		hap-py
+garden	2		gar-den
+window	2		win-dow
+mother	2		moth-er
+river	2		riv-er
+morning	2		morn-ing
+yellow	2		yel-low
+paper	2		pa-per
+silver	2		sil-ver
+button	2		but-ton (syllabic n)
+kitchen	2		kitch-en
+sister	2		sis-ter
+pencil	2		pen-cil
+doctor	2		doc-tor
+basket	2		bas-ket
+winter	2		win-ter
+forest	2		for-est
+music	2		mu-sic
+open	2		o-pen
+teacher	2		teach-er
+letter	2		let-ter
+rabbit	2		rab-bit
+dinner	2		din-ner
+mountain	2		moun-tain (syllabic n)
+money	2		mon-ey
+summer	2		sum-mer
+heavy	2		heav-y
+picture	2		pic-ture
+city	2		cit-y
+baby	2		ba-by
+ocean	2		o-cean
+island	2		is-land
+listen	2		lis-ten (t silent)
+often	2		of-ten
+wanted	2		want-ed: -ed after t is syllabic
+needed	2		need-ed: -ed after d is syllabic
+started	2		start-ed: -ed after t is syllabic
+decided	3		de-cid-ed: -ed after d is syllabic
+walked	1		-ed = t, not syllabic
+jumped	1		-ed = t, not syllabic
+watched	1		-ed = t, not syllabic
+judged	1		-ed = d, not syllabic
+called	1		-ed = d, not syllabic
+naked	2		na-ked: adjective, -ed syllabic
+hundred	2		hun-dred
+supposedly	4		sup-pos-ed-ly: -ed- syllabic here
+hoped	1		-ed = t, e silent
+movement	2		move-ment: medial e silent
+completely	3		com-plete-ly: medial e silent
+recipe	3		rec-i-pe: final e voiced
+acne	2		ac-ne: final e voiced
+apostrophe	4		a-pos-tro-phe: final e voiced
+epitome	4		e-pit-o-me: final e voiced
+hyperbole	4		hy-per-bo-le: final e voiced
+karate	3		ka-ra-te: final e voiced
+ukulele	4		u-ku-le-le
+fire	1	2	MW fi(-e)r, no syllable dot; optional schwa gives 2
+hour	1	2	MW au(-e)r, no syllable dot; optional schwa gives 2
+flower	2	1	MW flow-er (syllable dot); smoothed form 1
+our	1	2	MW au(-e)r or ar; optional schwa gives 2
+tired	1	2	MW ti(-e)rd; optional schwa gives 2
+power	2	1	MW pow-er (syllable dot); smoothed form 1
+choir	1	2	MW kwi(-e)r; optional schwa gives 2
+lawyer	2		law-yer
+player	2		play-er
+layer	2	1	MW la-er, also ler
+mayor	2	1	MW ma-er, also mer
+foyer	2	1	MW foi(-e)r / foi-ay; smoothed form 1
+employer	3		em-ploy-er
+annoying	3		an-noy-ing
+kayak	2		kay-ak
+papaya	3		pa-pa-ya
+prism	2		pri-zem: -sm takes a schwa
+criticism	4		crit-i-ci-zem
+realism	4	3	re-a-li-zem; ree-li-zem heard
+baptism	3		bap-ti-zem
+mechanism	4		mech-a-ni-zem
+question	2		ques-tion: -tion one syllable
+vision	2		vi-sion: -sion one syllable
+million	2		mil-yen: -ion one syllable
+onion	2		on-yen
+education	4		ed-u-ca-tion
+union	2		un-yen
+lion	2		li-on: io hiatus
+ion	2		i-on: hiatus
+media	3		me-di-a: hiatus
+bacteria	4		bac-te-ri-a
+militia	3		mi-li-tia: -tia one syllable
+dahlia	2	3	MW dal-ye; dah-li-a heard
+nostalgia	3	4	nos-tal-gia; MW also -ji-a
+magnolia	3	4	MW mag-nol-ye; also -no-li-a
+usual	3	2	MW yu-zhe-wel; also yuzh-wel
+actual	3	2	MW ak-che-wel; also ak-chel
+dual	2	1	du-al; smoothed dool
+curious	3		cu-ri-ous
+obvious	3		ob-vi-ous
+delicious	3		de-li-cious: -cious one syllable
+conscious	2		con-scious
+mysterious	4		mys-te-ri-ous
+gorgeous	2		gor-geous: -geous one syllable
+righteous	2		right-eous: -teous = chus
+spontaneous	4		spon-ta-ne-ous
+nauseous	2	3	MW naw-shes first; naw-zee-es also
+idea	3		i-de-a
+poem	2	1	po-em; MW also pohm
+create	2		cre-ate
+being	2		be-ing
+video	3		vid-e-o
+react	2		re-act
+science	2		sci-ence
+violin	3		vi-o-lin
+quiet	2		qui-et
+reality	4		re-al-i-ty
+museum	3		mu-se-um
+naive	2		na-ive
+archaeology	5		ar-chae-ol-o-gy
+zoology	4		zo-ol-o-gy
+anxiety	4		anx-i-e-ty
+theory	3	2	MW thee-e-ree; also theer-ee
+cooperate	4		co-op-er-ate
+chaos	2		cha-os
+every	2	3	MW ev-ree; ev-er-ee also
+family	2	3	MW fam-lee first; fam-e-lee also
+camera	2	3	MW kam-re first; kam-e-re also
+different	2	3	MW dif-ernt first; dif-er-ent also
+interesting	3	4	MW in-tre-sting; in-ter-est-ing also
+vegetable	3	4	MW vej-te-bel; vej-e-te-bel also
+comfortable	3	4	MW kumf-ter-bel; kum-fer-te-bel also
+chocolate	2	3	MW chok-lat; chok-e-lat also
+general	2	3	MW jen-rel; jen-e-rel also
+orange	2	1	MW ar-inj; one-syllable arnj also
+evening	2		eve-ning (noun)
+business	2		biz-ness
+wednesday	2		wenz-day
+february	4		feb-(y)u-ar-y / feb-ru-ar-y
+cupboard	2		cub-berd
+butterfly	3		but-ter-fly
+grandmother	3		grand-moth-er
+watermelon	4		wa-ter-mel-on
+headquarters	3		head-quar-ters
+nevertheless	4		nev-er-the-less
+typewriter	3		type-writ-er
+bookkeeper	3		book-keep-er
+handkerchief	3		hand-ker-chief
+forehead	2		MW for-ed first; fore-head also 2
+encyclopedia	6		en-cy-clo-pe-di-a
+responsibility	6		re-spon-si-bil-i-ty
+autobiography	6		au-to-bi-og-ra-phy
+incomprehensible	6		in-com-pre-hen-si-ble
+deterioration	6		de-te-ri-o-ra-tion
+interdisciplinary	7		in-ter-dis-ci-pli-nar-y
+antidisestablishmentarianism	12		an-ti-dis-es-tab-lish-men-tar-i-an-is-m (12)
+identification	6		i-den-ti-fi-ca-tion
+authoritarian	6		au-thor-i-tar-i-an
+individuality	7		in-di-vid-u-al-i-ty
+hippopotamus	5		hip-po-pot-a-mus
+houses	2		hous-es: -es after s syllabic
+churches	2		church-es: -es after ch syllabic
+judges	2		judg-es: -es after j syllabic
+wolves	1		-es = z, not syllabic
+analyses	4		a-nal-y-ses
+children's	2		chil-dren's: 's after n not syllabic
+dog's	1		's after g not syllabic
+horse's	2		hors-es: 's after s syllabic
+boss's	2		boss-es: 's after s syllabic
+table	2		ta-ble: syllabic l
+little	2		lit-tle: syllabic l
+bottle	2		bot-tle: syllabic l
+castle	2		cas-tle: syllabic l, t silent
+people	2		peo-ple: syllabic l
+handled	2		han-dled: syllabic l survives -ed
+article	3		ar-ti-cle: syllabic l
+miracle	3		mir-a-cle: syllabic l
+bicycle	3		bi-cy-cle: syllabic l
+muscle	2		mus-cle: syllabic l, c silent
+incredible	4		in-cred-i-ble
+rhythm	2		rhy-thm: syllabic m
+colonel	2		ker-nel
+aisle	1		ile

@@ -1,0 +1,61 @@
+id	word_a	word_b	class	why
+r01	clean	ocean	none	in / oʊʃən: eye-rhyme
+r02	home	hope	near	oʊm / oʊp: m vs p
+r03	shoe	blue	perfect	u = u (open; spelling differs)
+r04	doctor	teacher	none	ɑktɚ / itʃɚ: share only unstressed -er
+r05	delight	bright	perfect	aɪt = aɪt (prefix de-; stress on 2nd syllable)
+r06	dream	stream	perfect	im = im
+r07	dead	made	slant	ɛd / eɪd
+r08	rainbow	snow	perfect	oʊ = oʊ (secondary stress: ˈreɪnˌboʊ)
+r09	machine	engine	none	in / ɛndʒən: stress on different syllables (eye -ine)
+r10	green	purple	none	in / ɝpəl
+r11	break	speak	slant	eɪk / ik: eye-rhyme
+r12	winter	splinter	perfect	ɪntɚ = ɪntɚ (feminine)
+r13	feet	sleep	near	it / ip: t vs p
+r14	great	late	perfect	eɪt = eɪt (spelling differs)
+r15	bread	head	perfect	ɛd = ɛd (spelling differs)
+r16	cold	coal	near	oʊld / oʊl: extra d
+r17	fish	wish	perfect	ɪʃ = ɪʃ
+r18	lemon	demon	slant	ɛmən / imən (feminine)
+r19	happy	money	none	æpi / ʌni: share only unstressed -y
+r20	rose	road	near	oʊz / oʊd: z vs d
+r21	food	good	slant	ud / ʊd
+r22	laugh	stuff	slant	æf / ʌf
+r23	laughter	daughter	none	æftɚ / ɔtɚ: eye-rhyme; f extra
+r24	garden	broken	none	ɑrdən / oʊkən: share only unstressed -en
+r25	map	mat	near	æp / æt: vowel same, p vs t
+r26	cake	lake	perfect	eɪk = eɪk
+r27	fate	fade	near	eɪt / eɪd: t vs d
+r28	country	county	none	ʌntri / aʊnti: look alike; vowel and r differ
+r29	remain	train	perfect	eɪn = eɪn (prefix re-; stress on 2nd syllable)
+r30	child	children	none	aɪld / ɪldrən: related words, not rhymes
+r31	cup	tree	none	ʌp / i
+r32	river	driver	slant	ɪvɚ / aɪvɚ: eye-rhyme (feminine)
+r33	go	goat	near	oʊ / oʊt: open vs t
+r34	stomach	attack	none	ʌmək / æk
+r35	basket	pocket	none	æskət / ɑkət: vowel and s differ
+r36	stone	bone	perfect	oʊn = oʊn
+r37	tough	though	none	ʌf / oʊ: eye-rhyme; vowel and coda differ
+r38	rattle	battle	perfect	ætəl = ætəl (feminine)
+r39	jump	bump	perfect	ʌmp = ʌmp
+r40	moon	spoon	perfect	un = un
+r41	table	maple	near	eɪbəl / eɪpəl: b vs p (feminine)
+r42	touch	couch	slant	ʌtʃ / aʊtʃ: eye-rhyme
+r43	sun	sum	near	ʌn / ʌm: n vs m
+r44	sign	signal	none	aɪn / ɪgnəl: related words, not rhymes
+r45	cat	hat	perfect	æt = æt
+r46	letter	better	perfect	ɛtɚ = ɛtɚ (feminine)
+r47	bomb	comb	slant	ɑm / oʊm: eye-rhyme
+r48	bottle	simple	none	ɑtəl / ɪmpəl: share only unstressed -le
+r49	pretty	city	perfect	ɪti = ɪti (feminine)
+r50	give	five	slant	ɪv / aɪv: eye-rhyme
+r51	begin	cabin	none	ɪn / æbən: stress on different syllables (eye -in)
+r52	apple	kitchen	none	æpəl / ɪtʃən
+r53	motion	potion	perfect	oʊʃən = oʊʃən (feminine)
+r54	hint	pint	slant	ɪnt / aɪnt: eye-rhyme, vowel differs
+r55	sunshine	mine	perfect	aɪn = aɪn (secondary stress: ˈsʌnˌʃaɪn)
+r56	cough	bough	none	ɔf / aʊ: eye-rhyme; vowel and coda differ
+r57	nation	national	none	eɪʃən / æʃənəl: related words, not rhymes
+r58	foreign	reign	none	ɔrən / eɪn: eye-rhyme
+r59	hidden	kitten	near	ɪdən / ɪtən: d vs t (feminine)
+r60	honey	funny	perfect	ʌni = ʌni (feminine; spelling differs)
