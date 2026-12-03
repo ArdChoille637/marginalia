@@ -1,0 +1,101 @@
+id	family	feet	beat_ok	matched	family_line	feet_line	line_call	family_window	feet_window	window_call	unknown_words	ms
+c001	iambic	5	1	scan	iambic	5	right	iambic	5	right		17.0
+c002	iambic	5	1	alternate	iambic	5	right	iambic	5	right		6.3
+c003	iambic	5	1	scan	iambic	5	right	iambic	5	right		6.0
+c004	iambic	5	1	scan	iambic	5	right	iambic	5	right		6.7
+c005	iambic	5	1	scan	iambic	5	right	iambic	5	right		6.3
+c006	iambic	5	1	scan	iambic	5	right	iambic	5	right		6.2
+c007	iambic	5	0	miss	unclear		unclear	iambic	5	right		6.0
+c008	iambic	5	0	miss	unclear		unclear	iambic	5	right	tyrannous	7.5
+c009	iambic	5	1	scan	iambic	5	right	iambic	5	right		6.3
+c010	iambic	5	1	scan	iambic	5	right	iambic	5	right		6.3
+c011	iambic	5	0	miss	iambic	5	right	iambic	5	right		5.8
+c012	iambic	5	1	scan	iambic	5	right	iambic	5	right		5.8
+c013	iambic	5	0	miss	unclear		unclear	iambic	5	right		6.0
+c014	iambic	4	1	scan	unclear		unclear	trochaic	3	WRONG		4.7
+c015	iambic	3	1	scan	unclear		unclear	trochaic	4	WRONG		4.6
+c016	iambic	4	1	scan	unclear		unclear	iambic	4	right		4.8
+c017	iambic	3	1	scan	iambic	3	right	iambic	3	right		4.3
+c018	iambic	4	0	miss	iambic	4	right	iambic	4	right		6.5
+c019	iambic	3	0	miss	dactylic	2	WRONG	iambic	3	right		4.9
+c020	iambic	4	1	scan	iambic	4	right	iambic	4	right		4.7
+c021	iambic	3	1	scan	unclear		unclear	iambic	3	right		4.1
+c022	iambic	4	1	scan	iambic	4	right	iambic	4	right		5.0
+c023	iambic	3	1	scan	iambic	3	right	iambic	3	right		4.6
+c024	iambic	4	1	scan	iambic	4	right	iambic	4	right		4.4
+c025	iambic	3	1	scan	unclear		unclear	iambic	4	right		4.5
+c026	trochaic	4	1	scan	unclear		unclear	trochaic	4	right		5.4
+c027	trochaic	4	1	scan	unclear		unclear	trochaic	4	right		5.0
+c028	trochaic	4	1	scan	trochaic	4	right	trochaic	4	right		5.1
+c029	trochaic	4	1	scan	trochaic	4	right	trochaic	4	right		4.8
+c030	trochaic	4	1	scan	trochaic	4	right	trochaic	4	right		4.9
+c031	trochaic	4	1	scan	trochaic	4	right	trochaic	4	right		4.8
+c032	trochaic	4	1	scan	trochaic	4	right	trochaic	4	right		5.4
+c033	trochaic	4	1	scan	trochaic	4	right	trochaic	4	right		4.9
+c034	trochaic	4	1	scan	trochaic	4	right	trochaic	4	right		5.1
+c035	trochaic	4	0	miss	trochaic	4	right	trochaic	4	right	Minnehaha	6.5
+c036	trochaic	4	1	scan	trochaic	4	right	trochaic	4	right		4.8
+c037	trochaic	4	0	miss	trochaic	4	right	trochaic	4	right		5.8
+c038	trochaic	4	1	scan	unclear		unclear	trochaic	4	right		4.8
+c039	trochaic	8	1	scan	trochaic	8	right	trochaic	8	right		9.5
+c040	trochaic	8	1	scan	trochaic	8	right	trochaic	8	right		10.1
+c041	trochaic	8	1	scan	trochaic	8	right	trochaic	8	right		9.6
+c042	trochaic	8	1	scan	trochaic	8	right	trochaic	8	right		9.4
+c043	trochaic	8	0	miss	trochaic	8	right	trochaic	8	right		11.3
+c044	trochaic	8	0	miss	trochaic	8	right	trochaic	8	right		10.1
+c045	trochaic	8	1	scan	trochaic	8	right	trochaic	8	right		11.1
+c046	trochaic	8	1	scan	trochaic	8	right	trochaic	8	right		11.9
+c047	trochaic	8	0	miss	dactylic	6	WRONG	trochaic	8	right		11.3
+c048	trochaic	8	1	scan	trochaic	8	right	trochaic	8	right		9.7
+c049	trochaic	8	1	scan	trochaic	8	right	trochaic	8	right		9.6
+c050	trochaic	8	1	scan	trochaic	8	right	trochaic	8	right		12.2
+c051	anapestic	4	0	miss	anapestic	4	right	anapestic	4	right		7.7
+c052	anapestic	4	1	scan	anapestic	4	right	iambic	5	WRONG		8.3
+c053	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		7.0
+c054	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		8.2
+c055	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		7.3
+c056	anapestic	4	0	miss	anapestic	4	right	anapestic	4	right		6.8
+c057	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		7.8
+c058	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		7.7
+c059	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		8.4
+c060	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		7.7
+c061	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		7.9
+c062	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		7.2
+c063	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		7.3
+c064	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		8.0
+c065	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		7.6
+c066	anapestic	4	0	miss	anapestic	4	right	anapestic	4	right		7.1
+c067	anapestic	4	0	miss	anapestic	4	right	anapestic	4	right		7.1
+c068	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		8.2
+c069	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		8.5
+c070	anapestic	4	0	miss	anapestic	4	right	anapestic	4	right		7.4
+c071	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		7.5
+c072	anapestic	4	0	miss	anapestic	4	right	anapestic	4	right		6.5
+c073	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		6.7
+c074	anapestic	4	1	scan	anapestic	4	right	anapestic	4	right		7.7
+c075	anapestic	4	0	miss	anapestic	4	right	anapestic	4	right	unsmote	8.5
+c076	dactylic	6	1	scan	dactylic	6	right	dactylic	6	right		10.5
+c077	dactylic	6	1	scan	dactylic	6	right	dactylic	6	right		10.6
+c078	dactylic	6	0	miss	dactylic	6	right	dactylic	6	right	Acadie	11.3
+c079	dactylic	6	0	miss	dactylic	6	right	dactylic	6	right	Acadian	11.2
+c080	dactylic	6	1	scan	dactylic	6	right	dactylic	6	right		11.0
+c081	dactylic	6	1	scan	dactylic	6	right	dactylic	6	right		10.8
+c082	dactylic	6	0	miss	dactylic	6	right	dactylic	6	right		10.0
+c083	dactylic	6	1	scan	unclear		unclear	dactylic	6	right		10.7
+c084	dactylic	6	0	miss	dactylic	6	right	dactylic	6	right		10.6
+c085	dactylic	6	1	scan	dactylic	5	right	dactylic	5	right		10.8
+c086	dactylic	6	1	scan	dactylic	6	right	dactylic	6	right		9.7
+c087	dactylic	6	1	scan	dactylic	6	right	dactylic	6	right		10.0
+c088	dactylic	6	1	scan	dactylic	6	right	dactylic	6	right		11.0
+c089	dactylic	2	1	scan	unclear		unclear	dactylic	2	right		3.7
+c090	dactylic	2	1	scan	dactylic	2	right	dactylic	2	right		3.4
+c091	dactylic	2	1	scan	dactylic	3	right	dactylic	3	right		3.9
+c092	dactylic	2	1	scan	unclear		unclear	iambic	3	WRONG		3.5
+c093	dactylic	2	1	scan	iambic	3	WRONG	iambic	3	WRONG		3.7
+c094	dactylic	2	1	scan	unclear		unclear	iambic	3	WRONG		3.7
+c095	dactylic	2	1	scan	dactylic	2	right	dactylic	2	right		3.7
+c096	dactylic	2	1	scan	dactylic	2	right	dactylic	2	right		3.7
+c097	dactylic	2	1	scan	dactylic	2	right	dactylic	2	right		3.7
+c098	dactylic	2	1	scan	iambic	3	WRONG	iambic	3	WRONG		3.8
+c099	dactylic	2	1	scan	unclear		unclear	dactylic	2	right		3.8
+c100	dactylic	2	0	miss	unclear		unclear	dactylic	3	right		4.4
