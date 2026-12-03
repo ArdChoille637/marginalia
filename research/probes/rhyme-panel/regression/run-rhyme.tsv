@@ -1,0 +1,61 @@
+id	word_a	word_b	class	tail_a	tail_b
+r01	clean	ocean	none	IY1 N	OW1 SH AH0 N
+r02	home	hope	near	OW1 M	OW1 P
+r03	shoe	blue	perfect	UW1	UW1
+r04	doctor	teacher	none	AA1 K T ER0	IY1 CH ER0
+r05	delight	bright	perfect	AY1 T	AY1 T
+r06	dream	stream	perfect	IY1 M	IY1 M
+r07	dead	made	slant	EH1 D	EY1 D
+r08	rainbow	snow	perfect	OW2	OW1
+r09	machine	engine	none	IY1 N	EH1 N JH AH0 N
+r10	green	purple	none	IY1 N	ER1 P AH0 L
+r11	break	speak	slant	EY1 K	IY1 K
+r12	winter	splinter	perfect	IH1 N T ER0	IH1 N T ER0
+r13	feet	sleep	near	IY1 T	IY1 P
+r14	great	late	perfect	EY1 T	EY1 T
+r15	bread	head	perfect	EH1 D	EH1 D
+r16	cold	coal	near	OW1 L D	OW1 L
+r17	fish	wish	perfect	IH1 SH	IH1 SH
+r18	lemon	demon	slant	EH1 M AH0 N	IY1 M AH0 N
+r19	happy	money	none	AE1 P IY0	AH1 N IY0
+r20	rose	road	near	OW1 Z	OW1 D
+r21	food	good	slant	UW1 D	UH1 D
+r22	laugh	stuff	slant	AE1 F	AH1 F
+r23	breakfast	fast	none	EH1 K F AH0 S T	AE1 S T
+r24	garden	broken	none	AA1 R D AH0 N	OW1 K AH0 N
+r25	map	mat	near	AE1 P	AE1 T
+r26	cake	lake	perfect	EY1 K	EY1 K
+r27	fate	fade	near	EY1 T	EY1 D
+r28	country	county	none	AH1 N T R IY0	AW1 N T IY0
+r29	remain	train	perfect	EY1 N	EY1 N
+r30	child	children	none	AY1 L D	IH1 L D R AH0 N
+r31	cup	tree	none	AH1 P	IY1
+r32	river	driver	slant	IH1 V ER0	AY1 V ER0
+r33	go	goat	near	OW1	OW1 T
+r34	stomach	attack	none	AH1 M AH0 K	AE1 K
+r35	basket	pocket	none	AE1 S K AH0 T	AA1 K AH0 T
+r36	stone	bone	perfect	OW1 N	OW1 N
+r37	tough	though	none	AH1 F	OW1
+r38	rattle	battle	perfect	AE1 T AH0 L	AE1 T AH0 L
+r39	jump	bump	perfect	AH1 M P	AH1 M P
+r40	moon	spoon	perfect	UW1 N	UW1 N
+r41	table	maple	near	EY1 B AH0 L	EY1 P AH0 L
+r42	touch	couch	slant	AH1 CH	AW1 CH
+r43	sun	sum	near	AH1 N	AH1 M
+r44	sign	signal	none	AY1 N	IH1 G N AH0 L
+r45	cat	hat	perfect	AE1 T	AE1 T
+r46	letter	better	perfect	EH1 T ER0	EH1 T ER0
+r47	bomb	comb	slant	AA1 M	OW1 M
+r48	bottle	simple	none	AA1 T AH0 L	IH1 M P AH0 L
+r49	pretty	city	perfect	IH1 T IY0	IH1 T IY0
+r50	give	five	slant	IH1 V	AY1 V
+r51	begin	cabin	none	IH1 N	AE1 B AH0 N
+r52	apple	kitchen	none	AE1 P AH0 L	IH1 CH AH0 N
+r53	motion	potion	perfect	OW1 SH AH0 N	OW1 SH AH0 N
+r54	hint	pint	slant	IH1 N T	AY1 N T
+r55	sunshine	mine	perfect	AY2 N	AY1 N
+r56	cough	bough	none	AA1 F	AW1
+r57	nation	national	none	EY1 SH AH0 N	AE1 SH AH0 N AH0 L
+r58	foreign	reign	none	AO1 R AH0 N	EY1 N
+r59	hidden	kitten	near	IH1 D AH0 N	IH1 T AH0 N
+r60	honey	funny	perfect	AH1 N IY0	AH1 N IY0

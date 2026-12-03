@@ -1,0 +1,27 @@
+# research/24 score (2026-12-03 18:16)
+frozen commit   039540f2313b8194b73522ea637874d9af9329b9
+HEAD            039540f2313b8194b73522ea637874d9af9329b9
+app/ vs frozen  no changes (git diff 039540f2313b8194b73522ea637874d9af9329b9 -- app/ is empty; no untracked files under app/)
+binary          2026-12-03 18:07:28 /Volumes/ExtSSD/Claude/marginalia-build/rhyme-build/out/Products/Release/marginalia-pronounce
+newest source   2026-12-03 18:05:41 /Volumes/ExtSSD/Claude/marginalia-rhyme/app/Sources/MarginaliaKit/Pronounce.swift
+sources newer than the binary: 0
+index           cmudict sha256 81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22 (matches cmudict.dict)
+wordfreq        sha256 5098f601490c9b1df44e70411e6adfc310ded6b9cb6fbb0a4036cb6163cda873  /Volumes/ExtSSD/Claude/marginalia-build/data/wordfreq/wordfreq.tsv
+selftest        416 ok, 0 FAIL, last line: ALL PASS (exit ok)
+
+common perfect      89/96 in top 15 perfect (bar >=87)  MET
+common near/slant   47/80 in top 15 of the hand-class group (bar >=64)  NOT MET;  near 30/56, slant 17/24;  in top 15 of near or slant: 47/80
+must_not_show       1/80 shown in a top 20 (bar 0)  NOT MET
+judged junk         2 marked by the judge (bar <=2)  MET; 0 of them not in a top 15 perfect list
+                    lists judged: 35 queries with a perfect list, 389 entries in their top 15 lists
+speed (own process) slowest 21.7 ms (umbrella), median 9.3 ms, 40 queries (bar: every query <50 ms)  MET
+speed (batch)       batch run 1: common-word table loaded (and per-word facts worked out) in 357.6 ms | 40 queries: median 7.3 ms, slowest 18.4 ms (umbrella); index load 4.7 ms | byte-identical to run-panel.tsv
+speed (batch)       batch run 2: common-word table loaded (and per-word facts worked out) in 360.4 ms | 40 queries: median 7.3 ms, slowest 18.4 ms (umbrella); index load 4.8 ms | byte-identical to run-panel.tsv
+speed (batch)       batch run 3: common-word table loaded (and per-word facts worked out) in 357.8 ms | 40 queries: median 7.4 ms, slowest 18.4 ms (umbrella); index load 4.7 ms | byte-identical to run-panel.tsv
+regression          rhyme: 60/60 exact class (bar >=59/60); slant 10/10; perfect 20/20; near 10/10; none 20/20
+regression          syllables: 200/200 with declared alternates (bar >=199/200); 188/200 on the main count alone
+regression          fallback not exact: yclept hand 2 got 1 [estimate]
+regression          fallback: 50/50 within +-1 (bar >=48/50); 49/50 exact; 0 not from the estimator
+regression          run-rhyme: 0 changed lines vs research/21's raw run (see regression/run-rhyme.diff)
+regression          run-syll-dict: 0 changed lines vs research/21's raw run (see regression/run-syll-dict.diff)
+regression          run-syll-unknown: 2 changed lines vs research/21's raw run (see regression/run-syll-unknown.diff)

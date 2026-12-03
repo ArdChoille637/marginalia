@@ -117,4 +117,174 @@ Fixes 7 and 8 touch syllable counts. The regression bar covers them.
 
 ## Results
 
-(Filled in after the check.)
+**Verdict: FAIL.** Two of the six bars are missed:
+- **Common near and slant:** 47 of 80 are in the top 15 of their group. The bar is 64.
+- **Junk, listed:** 1 item is shown, and the bar is 0. It's *holden*, at rank 2 in *golden*'s perfect list.
+
+The other four bars are met:
+- common perfect: 89/96;
+- judged junk: 2, against a bar of at most 2, so it's met with no margin;
+- the research/21 regression: 60/60, 200/200 and 50/50;
+- speed: the slowest query took 21.7 ms.
+
+**Frozen commit:** `039540f2313b8194b73522ea637874d9af9329b9` ("Phase D (rhyme): panel fixes from research/21, common-word ranking from local Gutenberg, RhymePanel model, panel/batch-panel CLI, self-tests — frozen for research/24").
+- HEAD was this commit when scored. `git diff 039540f… -- app/` is empty, and nothing under `app/` is untracked.
+- The binary `marginalia-pronounce` was built at 18:07:28. The last source edit was `Pronounce.swift` at 18:05:41. No source file is newer than the binary.
+- `marginalia-selftest` (built 18:07:57) runs 416 checks: ALL PASS. These include the self-tests this check asked for:
+  - *tree / go* is none;
+  - *billow / below* and *insight / incite* aren't identical;
+  - true homophones are still identical;
+  - one check for each filter in fix 4.
+
+**Data:**
+- **CMUdict index:** 126,052 words and 135,164 pronunciations. Source SHA-256 `81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22`, which matches `cmudict.dict`.
+- **Common-word table:** `/Volumes/ExtSSD/Claude/marginalia-build/data/wordfreq/wordfreq.tsv`, SHA-256 `5098f601490c9b1df44e70411e6adfc310ded6b9cb6fbb0a4036cb6163cda873`. That's the hash its README gives.
+  - It was built by `tools/build-wordfreq.swift` from two local sources:
+    - the Gutenberg ZIM `gutenberg_en_all_2025-11.zim`: every 30th book page, giving 1,965 books and 121,349,100 tokens;
+    - macOS `/usr/share/dict/words` (Webster's Second, 1934).
+  - Nothing was downloaded.
+
+**Run:**
+- [run-panel.tsv](probes/rhyme-panel/run-panel.tsv) is the default panel for the 40 queries (`batch-panel`). Three re-runs of the frozen binary gave byte-identical output.
+- The judge's marks are in [junk-judged.tsv](probes/rhyme-panel/junk-judged.tsv).
+- Scored by [score-panel.sh](probes/rhyme-panel/score-panel.sh), in shell and awk with no Python. Its outputs are in [score/](probes/rhyme-panel/score/) and [regression/](probes/rhyme-panel/regression/). [score/misses.tsv](probes/rhyme-panel/score/misses.tsv) shows where each miss sits in the full panel (`panel --all`).
+- No fixes were made, so there is no tuned re-run.
+
+| Test | Set | Bar | Result | |
+|---|---|---|---|---|
+| Common perfect | 96 words, 34 queries | ≥87/96 in the top 15 perfect | **89/96** (92.7%) | PASS |
+| Common near and slant | 80 words, 40 queries | ≥64/80 in the top 15 of the hand-class group | **47/80** (58.8%): near 30/56, slant 17/24. Corrected for 2 wrong hand classes (not the frozen result): 49/80 | **FAIL** |
+| Junk, listed | 80 items | 0 in the top 20 of any group | **1**: *holden* for *golden*, perfect rank 2 | **FAIL** |
+| Junk, judged | top 15 perfect lists: 35 queries have one, 389 entries | ≤2 | **2**: *sark*, *carte* | PASS, at the limit |
+| Regression | research/21's 60 pairs, 200 words and 50 words | ≥59/60, ≥199/200, ≥48/50 within ±1 | **60/60, 200/200, 50/50** | PASS |
+| Speed | 40 queries, after load | every query <50 ms | slowest **21.7 ms** (*umbrella*) | PASS |
+
+**More numbers:**
+- **Near or slant, top 15 of either group (no bar):** 47/80. No expected word turned up in the other of the two groups.
+- **Classes are right; ranking isn't.** In the full panel, 78 of the 80 near and slant words are in their hand-class group. The two that aren't are *walk / rock* and *walk / clock*.
+- **Where the 33 near and slant misses sit:**
+  - 9 are in the default list, at ranks 16–20;
+  - 22 are past the cap of 20, at ranks 22 to 140;
+  - the 2 *walk* words are in the perfect list.
+- **Common perfect misses:** 2 are listed below rank 15 (*stalk* 17, *phone* 28). 5 are hidden (*bummer, commuter, shooter, fella, mozzarella*).
+- **Five queries show no perfect list:** *month, orange, purple, window* (as expected) and *umbrella*. Two of *umbrella*'s expected perfect rhymes are hidden.
+
+### Misses: common perfect (7)
+| Query | Expected | Where it is | Cause |
+|---|---|---|---|
+| walk | stalk | perfect rank 17 | **CMUdict, and code.** CMUdict's *walk(2)* is W AA1 K, the cot–caught merged form. Through it, 13 *-ock* words are perfect and rank ahead: *rock, stock, o'clock, shock, clock, block, lock, knock, flock, cock, mock, dock, frock*. The code ranks matches from every pronunciation it uses in one list, with no preference for the first. *stalk* is also only "uncommon" in the sample (794 uses). |
+| alone | phone | perfect rank 28 | **Frequency data.** It has 690 uses (weighted 138) in the old-book sample, so 27 older words outrank it (*own, known, stone … flown*). |
+| summer | bummer | hidden: unattested | **Code, on frequency data.** It has 13 uses in 8 books. The rule needs 25 plain uses in 18 books, and the code hides a rare word-list word instead of ranking it last. *summer* shows only 5 perfect rhymes, so there was room. |
+| computer | commuter | hidden: unattested | **Code, on frequency data.** It has 15 uses in 8 books. *computer* shows only 7 perfect rhymes. |
+| computer | shooter | hidden: fragment | **Code.** 103 of its 168 uses are hyphenated (*sharp-shooter*). It's used plain and in lower case in 24 books, one short of the fragment rule's 25, so the rule takes a real word for half of a hyphenated one. |
+| umbrella | fella | hidden: unattested | **Code, on frequency data.** It isn't in Webster's Second. It's in 22 books, and a word not in the list needs 70. *umbrella* shows no perfect rhymes at all. |
+| umbrella | mozzarella | hidden: unattested | **Frequency data, and code.** It never occurs in the sample (0 uses), so the code hides it. |
+
+### Misses: common near and slant (33)
+**Hand class wrong (2): an expected-list error, coming from CMUdict.**
+- *walk / rock* is at perfect rank 2, and *walk / clock* at perfect rank 6.
+- CMUdict has *walk(2)* W AA1 K. research/21's rule for several pronunciations takes the closest class over every pair, so both pairs are perfect, not slant.
+- The expected log named this risk. Under the definitions the panel is right and the hand class is wrong.
+- The corrected count, marked as such, is 49/80. It counts both words in their corrected group, perfect, where both are in the top 15. It's still under the bar.
+
+**Slant ranked by frequency alone (5): code.** Slant has no closeness order. It's sorted by frequency band, then by the gap in syllables. So very common one-syllable words that share only the last consonant fill the top.
+
+| Query | Expected | Slant rank | What ranks ahead |
+|---|---|---|---|
+| fire | power | 19 | *for, or, are, their, there, more, our, your, where …*, through *fire(2)* F AY1 R |
+| night | late | 26 | *that, it, at, not, but, what, out, great, about, yet …* |
+| stone | gone | 19 | *in, on, one, an, when, been, then, than, man, can …* |
+| alone | gone | 22 | much the same list as *stone* (*upon, in, on, one …*) |
+| river | forever | 17 | *over, never, ever, however, whatever, cover …* |
+
+**Near sorted by coda tier first (26): code.** Near is sorted by coda tier, then by frequency. Tier 1 (distance up to 0.5) is mostly a perfect rhyme plus a final consonant: inflections such as *times, rhymes, stones, remained, streets, marked*. Every tier 1 word comes before every tier 2 word, however common the tier 2 word is.
+- For 10 of the 21 queries with a near miss, tier 1 fills all 20 near slots.
+- For *rain*, 110 tier 1 words come before *came* and *same*.
+
+The distance scale also pushes common words down:
+- One consonant changed in place or manner costs 0.60–0.75. That's tier 2.
+- One consonant added or dropped **inside** the coda costs a full 1.00, which is tier 3. For example, *summer / number* (M ER0 vs M B ER0) and *water / quarter*. A swap like *summer / cover* costs only 0.40, which is tier 1.
+- In a vowel-final query (*sea, blue*), every near entry adds a coda. So all of them are tier 3 or worse, and the order is by frequency alone: *these, here, each, seen …* come first.
+
+| Query | Expected | Near rank | Coda distance (tier) | What pushes it down |
+|---|---|---|---|---|
+| song | gone | 16 | 0.60 (2) | 14 tier 1 words ahead (*songs, belonged, longed …*) |
+| computer | future | 16 | 0.75 (2) | 13 tier 1 words ahead (*suitors, tutors, shooters …*), then 2 commoner tier 2 words |
+| time | mine | 17 | 0.60 (2) | 14 tier 1 words ahead (*times, climbed, rhymes …*) |
+| umbrella | yellow | 17 | 0.75 (2) | 15 tier 1 words ahead (*jealous, develop, umbrellas …*), then *fellow* |
+| window | widow | 17 | 1.00 (3) | N dropped inside the coda |
+| blue | moon | 18 | 1.25 (3) | vowel-final query: frequency only |
+| month | once | 24 | 0.60 (2) | tier 1 fills the top 20 |
+| stone | home | 30 | 0.60 (2) | tier 1 fills the top 20 (*don't, won't, stones, bones …*) |
+| alone | home | 30 | 0.60 (2) | the same as *stone* |
+| water | quarter | 32 | 1.00 (3) | R added inside the coda |
+| dark | heart | 41 | 0.60 (2) | tier 1 fills the top 20 |
+| dark | start | 43 | 0.60 (2) | the same as *dark / heart* |
+| sea | dream | 44 | 1.25 (3) | vowel-final query: frequency only |
+| summer | number | 45 | 1.00 (3) | B added inside the coda |
+| morning | dawning | 50 | 1.00 (3) | R dropped inside the coda |
+| golden | frozen | 53 | 1.40 (4) | two phones differ |
+| morning | boring | 54 | 1.00 (3) | N dropped inside the coda |
+| summer | slumber | 55 | 1.00 (3) | B added inside the coda |
+| heart | dark | 56 | 0.60 (2) | tier 1 fills the top 20 |
+| river | silver | 65 | 1.00 (3) | L added inside the coda |
+| sweet | sleep | 78 | 0.60 (2) | tier 1 fills the top 20 |
+| window | pillow | 90 | 1.40 (4) | two phones differ |
+| rain | came | 112 | 0.60 (2) | 110 tier 1 words ahead |
+| rain | same | 113 | 0.60 (2) | the same as *came* |
+| light | life | 136 | 1.00 (3) | F for T costs a full 1.00 |
+| believe | need | 140 | 1.00 (3) | D for V costs a full 1.00 |
+
+### Junk, listed (1)
+*holden* for *golden* is at perfect rank 2 of 3 (*olden, holden, beholden*).
+- **Cause: an expected-list error.** Webster's Second has *holden* as a lower-case word: an archaic past participle of *hold*. The sample uses it in lower case in 68 books. By research/24's own junk rules, an archaic dictionary word is a word. The labeller listed it only as a name.
+- The panel's name rule never treats a word as a name if it's used plain and in lower case in 30 or more books. It worked as written.
+- The rules fix the list, so the frozen count stays at 1 and the bar is missed. Without *holden*, it would be 0 of 79.
+
+### Junk, judged (2)
+The judge marked 2 of the 389 entries and marked none as unsure:
+- *sark* (for *dark*, rank 15): "a place name and surname, otherwise a Scots word for 'shirt'".
+- *carte* (for *heart*, rank 13): "French, used in English only inside phrases".
+
+Both are lower-case entries in Webster's Second, and both pass the table's rules:
+- *sark* has 53 plain uses in 23 books. 14 of its 46 mid-sentence uses are capitalised.
+- *carte* is foreign or italic in 23% of its uses (by the rule's measure), under the rule's 30%.
+
+**Cause:** code (the thresholds), on frequency data. The bar allows 2, so it's met with no margin.
+
+### Regression: research/21 on the frozen code
+| Set | Bar | research/21 (2321ecc) | Now (039540f) | Lines changed |
+|---|---|---|---|---|
+| Rhyme, 60 pairs | ≥59/60 exact class | 60/60 | **60/60**: perfect 20/20, near 10/10, slant 10/10, none 20/20 | 0 |
+| Syllables, 200 words | ≥199/200 | 200/200 (188 on main counts alone) | **200/200** (188 on main counts alone) | 0 |
+| Fallback, 50 words | ≥48/50 within ±1 | 50/50; 48/50 exact | **50/50; 49/50 exact** | 1 |
+
+- **Rhyme:** no class changed, as worked out before the code. All 60 output lines, tails included, are byte-identical to research/21's run.
+- **Syllables:** all 200 lines are byte-identical. None of the words is a no-vowel entry, so fix 7 doesn't touch this list.
+- **Fallback:** one change. **cryoprotectant went from 4 to 5, the hand count.**
+  - Fix 8 lets the *y* + vowel hiatus rules run, so *cryo* now counts as 2.
+  - This is the word fix 8 came from, so this line is "tuned on the probe set". It isn't new evidence.
+  - Leave it out and the fallback is unchanged from research/21: 49/49 within ±1, 48/49 exact.
+  - *yclept* still comes back 1, against a hand count of 2. That's within ±1, as in research/21.
+- **A stale input file:** research/21's `rhyme-blind-input.tsv` still has r23 as *laughter / daughter*, the pair it replaced. research/21's raw run has *breakfast / fast*. So the re-run reads `rhyme-pairs.tsv` (its first three columns), and that matches.
+
+### Speed
+| Measure | Result |
+|---|---|
+| Each query in its own process, as the first panel after load | slowest 21.7 ms (*umbrella*), median 9.3 ms, none at 50 ms or over |
+| All 40 queries in one process (`batch-panel`, 3 runs) | slowest 18.4 ms (*umbrella*), median 7.3–7.4 ms |
+| Load (no bar) | index 4.7 ms; common-word table and per-word facts 354–366 ms |
+
+Per-query times: [score/speed-per-query.tsv](probes/rhyme-panel/score/speed-per-query.tsv).
+
+### Known limits
+- **One labeller.** The expected list had one labeller, and three of its items were wrong:
+  - two near or slant classes (*walk / rock*, *walk / clock*), which are perfect under CMUdict's *walk(2)*;
+  - one junk item (*holden*), which is a dictionary word.
+- **The judge's file is partial.** It holds only the entries the judge marked as junk, with reasons. Its OK marks for the other 387 entries aren't saved one by one. That the judge didn't build the panel or see its code rests on the workflow that ran it.
+- **Matching is exact,** as the rules say. *nother* is at rank 6 in *mother*'s perfect list. It's the listed junk *'nother* without its apostrophe, so it doesn't count. The judge marked it OK, since Webster's Second has *nother*. If it were counted, listed junk would be 2.
+- **thyme:** CMUdict gives it as TH AY1 M. So this homophone of *time* shows as a perfect rhyme (rank 11), not in the identical group.
+- **Weak matches fill thin lists.** When a query has few strong perfect rhymes, weak matches fill its top 15. *shadow* and *tomorrow* list *so, no, know, go, though …*, marked weak and sorted last. The judge counted them as words, which they are, but a writer may not call them rhymes.
+- **Old books.** The common-word table comes from old, public-domain books, so modern words rank low or are hidden. Here that hit *phone, commuter, bummer, fella* and *mozzarella*. It will reach well past these 40 queries.
+- **No margin on judged junk.** One more name or non-word in the 389 entries would fail that bar.
+- **Small set and one machine.** 40 queries is a small set. Speed was measured on this Mac, warm, with the table already loaded.
