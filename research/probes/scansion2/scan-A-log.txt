@@ -1,0 +1,15 @@
+Labeller A log, research/23 (second scansion probe), 2026-12-03
+
+Output: scan-A.tsv in this folder (121 lines = header + 120 rows; 9 alternates: q011 q012 q032 q044 q076 q077 q081 q085 metrical, q110 free verse).
+Input: test-lines.tsv in this folder, SHA-256 af2ea184b7a629098d6677efb0fe9765af6df973ddc54f22fd2dd7eb67566902.
+The task named research/probes/scansion2/test-lines.tsv in the repo; no such file exists there. This folder is where research/23 rule 3 keeps test lines, A, B and gold until the run, so input was read here and scan-A.tsv was written here, not into the repo.
+
+Opened: research/23-scansion-probe-2.md (whole note: conventions v2, meter family, rules) and test-lines.tsv. A directory listing of research/probes/scansion2/ (file names only) and of this folder (which showed scan-B.tsv by name).
+Not opened: anything else in research/probes/scansion2/, scan-B.tsv, research/probes/scansion/ (incl. run-scan.tsv), research/probes/scansion-dev/, any Swift source under app/, any marginalia binary or scanner output, CMUdict, the saved test texts, the ZIM, or any published scansion.
+Method: marks by ear, following conventions v2 as written; template positions set from meter_given and the window. No Python. Checks by awk only: every row has one group per word (convention 7 split on spaces, em/en dashes and --, tokens with no letter dropped), only / and x, 120 ids, alternates the same group count.
+
+Class calls used throughout (stated so the reconciler can compare):
+- not = adverb (content). Copula be forms = function (like auxiliaries). have/do/let as main verbs = content.
+- Determiners (this, that, such, all, no) = function; numerals = content; impersonal one = pronoun (function).
+- Particles up/out/down and adverbs close/round/just/best/yet/then/here/too/so/how = content.
+- Elisions: every 2, hour 1, heavens 2, dangerous 2, funeral 2 (alternates give 3 for the last two); heavenly 3, even 2, congenial 4 (alternate 3), cerements 2.

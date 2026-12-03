@@ -313,7 +313,7 @@ New for research/23:
 **Pre-run record** (filled in as each step happens):
 - `test-lines.tsv` SHA-256: `af2ea184b7a629098d6677efb0fe9765af6df973ddc54f22fd2dd7eb67566902` (see "Gold fingerprint" below)
 - Gold file SHA-256: `d8d59f52669e8a3cb23a3a9c256e8c6edecd423459396ed7f5c524d80f8c2090` (see "Gold fingerprint" below)
-- Frozen commit: *(at the freeze)*
+- Frozen commit: `16d130d93255ecebb6ff43f61cb1ebb7111b1e3a` (2026-12-03 18:07; recorded at scoring, see Results)
 
 **Known limits, stated before the run:**
 - Some words are probably not in CMUdict and can't be built: the Snark's nonsense names (*Snark*, *Boojum*, *Bandersnatch*, *Jubjub*) and the Native American names in *Miles Standish*. A line where the scanner reports one as unknown is a miss under the unchanged bar. The lines are chosen by position, so how many fall on such words isn't known yet. This is accepted with the works, as decision 9 ("show unknown first") stands.
@@ -338,4 +338,160 @@ Recorded 2026-12-03 16:43 EST, after the reconciliation of A and B and before an
 ---
 
 ## Results
-(Filled in after the run.)
+
+**Verdict: FAIL.** One of the five bars is met. Beat agreement passes, by one line: 91/100 (bar 90). The other four fail. One single line is named as the wrong family (bar 0). Only 73 single lines get a definite family (bar 80). 98 of 100 windows are named right (bar 100). 12 of 20 free-verse windows are left without a meter (bar 18). Of the 9 beat misses, 6 are words CMUdict doesn't have, 2 are code bugs and 1 is a CMUdict variant. Every family and free-verse failure is a detector failure. The beat view stays blocked.
+
+**Frozen commit:** `16d130d93255ecebb6ff43f61cb1ebb7111b1e3a` ("Phase C2: Scansion.swift v2 …", 2026-12-03 18:07:20). HEAD was this commit when scored. `git diff 16d130d -- app/` is empty, and nothing under `app/` is untracked or ignored. The binary `marginalia-pronounce` was built at 18:06:33, after the last source edit (`Scansion.swift`, 18:06:05). The self-test binary from the same build (18:06:58) passes 342/342, 141 of them under Scansion. No Swift was edited and nothing was rebuilt for scoring. The index matches `cmudict.dict` (SHA-256 `81917843…`): 126,052 words, 135,164 pronunciations.
+
+**Gold fingerprint check: passed.** The fingerprint commit `cff595b` (16:45:07) is an ancestor of the frozen commit. For the run, the gold and its records were copied unchanged (`cp -p`) from `marginalia-build/scansion2-test/` into [probes/scansion2/](probes/scansion2/): `scans.tsv`, `test-lines.tsv`, `scan-A.tsv`, `scan-B.tsv`, `scan-A-log.txt`, `scan-labelling-log.md`, `check-gold.awk`. In the repo, `scans.tsv` hashes to `d8d59f52669e8a3cb23a3a9c256e8c6edecd423459396ed7f5c524d80f8c2090` and `test-lines.tsv` to `af2ea184b7a629098d6677efb0fe9765af6df973ddc54f22fd2dd7eb67566902`. Both match the fingerprint. `check-gold.awk` still reports `problems=0`.
+
+**Run:** 2026-12-03, `marginalia-pronounce batch-scan scans.tsv` with the default index. Raw output: [run-scan.tsv](probes/scansion2/run-scan.tsv). Scored with awk, no Python: [score-scan.sh](probes/scansion2/score-scan.sh) (adapted from research/22's) writes [score-scan.tsv](probes/scansion2/score-scan.tsv). A separate awk one-liner gives the same five bar numbers. A second run, and a run on `test-lines.tsv` (which has no gold columns), give the same output apart from timing. So the gold doesn't leak into the result. No fixes were made, so there is no tuned re-run.
+
+Ids: `q001`–`q100` are the metrical lines and `q101`–`q120` the free-verse lines. (A research/22-style `c`*nnn* is `q`*nnn*, and `f`*nnn* is `q`(100+*nnn*), as the extraction log says.)
+
+| Test | Bar | Result | |
+|---|---|---|---|
+| Beat agreement (meter given) | ≥90/100 | **91/100** (90 on the scan, 1 on the alternate) | PASS |
+| Wrong family, single line | 0 | **1** (q042: trochaic, called iambic) | FAIL |
+| Coverage, single line | ≥80/100 definite | **73/100** (72 right, 1 wrong, 27 unclear, 0 none) | FAIL |
+| Wrong family, stanza window | 100/100 right | **98/100** (q096 `none`, q099 anapestic) | FAIL |
+| Free verse not given a meter, window | ≥18/20 | **12/20** (all 12 `none`; 8 named a meter) | FAIL |
+
+**More numbers (no bars):**
+- Beat agreement on the 20 free-verse lines (no template, rule 11): 18/20. The misses are q106 (code) and q109 (unknown word).
+- Family calls on the 20 single free-verse lines: 11 without a meter (10 unclear, 1 `none`, q107). 9 named a meter: 7 of 10 Whitman lines (q102 dactylic 4, q103 anapestic 5, q104 trochaic 8, q106 anapestic 4, q108 dactylic 8, q109 trochaic 8, q110 trochaic 8) and 2 of 10 Crane lines (q115 iambic 4, q116 dactylic 4).
+- The two free-verse works fail in opposite places. All 10 Whitman windows are `none`, but 7 of his single lines get a meter. 8 of 10 Crane windows get a meter, but only 2 of his single lines do.
+- Foot count, single line: 72 of the 72 right definite calls.
+- Foot count, window: 96 of the 98 right windows. Off: q040 and q045 (Psalm of Life), 3, not 4. Both gold scans open on an off-beat, and the best trochaic fit of each line alone is 3 feet.
+- Alternates: 10 metrical declared. The run matched the main scan on 7, the alternate on 1 (q077, *WELL-worn*) and neither on 2 (q053, q081). The one free-verse alternate line (q110) matched on the main scan.
+- Every unknown-word line is right on every other word. With those six words known, beat agreement would be 97/100.
+- 95% interval (Wilson) for 91/100: about 84–95%. For coverage, 73/100: about 64–81%.
+
+### Per family
+| Family | Beat | Single line: right / wrong / unclear | Feet, line (of right) | Window right | Feet, window (of right) |
+|---|---|---|---|---|---|
+| Iambic | 24/25 | 21 / 0 / 4 | 21/21 | 25/25 | 25/25 |
+| Trochaic | 25/25 | 18 / 1 / 6 | 18/18 | 25/25 | 23/25 |
+| Anapestic | 22/25 | 20 / 0 / 5 | 20/20 | 25/25 | 25/25 |
+| Dactylic | 20/25 | 13 / 0 / 12 | 13/13 | 23/25 | 23/23 |
+| **All metrical** | **91/100** | **72 / 1 / 27** | **72/72** | **98/100** | **96/98** |
+| Free verse | 18/20 | 11 of 20 without a meter | — | 12 of 20 without a meter | — |
+
+### Per work
+| Work | Beat | Single line: right / wrong / unclear | Window right | Mean ms per line |
+|---|---|---|---|---|
+| Ulysses | 13/13 | 11 / 0 / 2 | 13/13 | 7.58 |
+| John Gilpin | 11/12 | 10 / 0 / 2 | 12/12 | 4.58 |
+| Locksley Hall | 13/13 | 13 / 0 / 0 | 13/13 | 7.10 |
+| A Psalm of Life | 12/12 | 5 / 1 / 6 | 12/12 | 4.90 |
+| The Hunting of the Snark | 10/13 | 11 / 0 / 2 | 13/13 | 7.10 |
+| Alexander Selkirk | 12/12 | 9 / 0 / 3 | 12/12 | 5.27 |
+| Miles Standish | 9/13 | 11 / 0 / 2 | 13/13 | 11.18 |
+| The Bridge of Sighs | 11/12 | 2 / 0 / 10 | 10/12 | 3.58 |
+
+| Free-verse work | Beat | Single line without a meter | Window without a meter | Mean ms per line |
+|---|---|---|---|---|
+| Crossing Brooklyn Ferry | 8/10 | 3/10 | 10/10 | 10.85 |
+| The Black Riders | 10/10 | 8/10 | 2/10 | 4.32 |
+
+### Beat misses (9 metrical, 2 free verse)
+Causes: **(a)** code bug against the conventions, **(b)** CMUdict stress or variant, **(c)** a defensible reading the gold didn't declare, **(d)** gold-label error, **(e)** unknown word.
+**Tally, metrical: (a) 2, (b) 1, (c) 0, (d) 0, (e) 6. Free verse: (a) 1, (e) 1.** q086 is disputed between (a) and (c). The beat bar passes either way.
+
+| id | Line | Gold (alt) | Got | Cause |
+|---|---|---|---|---|
+| q022 | The calendrer, amazed to see | `x /xx x/ x /` | `x ??? x/ x /` | **(e)** *calendrer*, an old spelling. CMUdict has *calender*, not *calendrer* or *calenderer*. The other words match. |
+| q051 | “Just the place for a Snark!” the Bellman cried, | `/ x / x x / x /x /` | `/ x / x x ? x /x /` | **(e)** *Snark*, as the note predicted. The other words match. The line-opening inversion on *Just* is right. |
+| q052 | With an impudent wag of the head: | `x x /xx / x x /` | `x x ??? / x x /` | **(e)** *impudent*, an ordinary word CMUdict lacks (so is *impudence*). The other words match. |
+| q053 | Such solemnity, too! One could see he was wise, | `/ x/xx / x x / x x /` (`x x/xx / x x / x x /`) | `/ x/xx / / x / x x /` | **(a)** *One*. The code's word list makes *one* a content word everywhere (`WordClasses.content`). Here it is the generic pronoun, so rule 3 makes it a function word, `x`, as both labellers marked it. As a content word just after the "!" phrase edge, the code keeps it stressed. The open call on *Such* isn't what missed: the code matched the main scan there. |
+| q081 | Through the congenial gloom of the forest silent and sombre, | `/ x x/xx / x x /x /x x /x` (`/ x x/x / x x /x /x x /x`) | `/ x x/x / x x /x /x x ??` | **(e)** *sombre*. CMUdict has only *somber*. The code doesn't fold *-re* to *-er*. The other words match the alternate. |
+| q082 | Not from the cannon's mouth were the tongues of fire they spake with!" | `/ x x /x / x x / x / x / x` | `/ x x /x / x x / x /x x / x` | **(b)** *fire*. CMUdict's first entry is two syllables (`F AY1 ER0`); the gold reads one (`F AY1 R`, the second). The hexameter takes either (*FIRE they \| SPAKE with* or *FI-re they \| SPAKE with*), so the code kept the first entry, as v2 asks. Its reading is defensible too; the gold declared no alternate. |
+| q086 | By and by they shall marry; and there will be plenty of children!" | `/ x / x x /x x / x x /x x /x` | `/ x x / x /x x / x x /x x /x` | **(a), disputed.** *by and by*. The tagger reads both *by* as prepositions. So the code puts the second beat on *they* (promoted) and leaves the second *by* `x`. *By and by* is an adverb ("in time"), and v2-b makes adverbs content words; that gives only the gold's *by and BY*. But the gold's own note says "By, by promoted", that is, function words. Read that way, the code's alignment (a dactyl first, then a trochee) is a second rule-consistent one, which would be (c). The gold's is the natural reading. |
+| q088 | Softly the youth and the maiden repeated the words of betrothal, | `/x x / x x /x x/x x / x x/x` | `/x x / x x /x x/x x / x ???` | **(e)** *betrothal*. CMUdict has neither *betrothal* nor *betroth*. The other words match. |
+| q090 | Clinging like cerements; | `/x x /x` | `/x x ??` | **(e)** *cerements*. The other words match. |
+| q106 (free) | The dark threw its patches down upon me also, | `x / / x /x / x/ x /x` | `x / / x /x x x/ x /x` | **(a)** *down* is an adverb here (*threw … down*), so a content word, `/` (rules 4 and 11). The code leaves *down* to the tagger, which reads it as a preposition before *upon me*. |
+| q109 (free) | Stand up, tall masts of Mannahatta! stand up, beautiful hills of Brooklyn! | `/ / / / x xx/x / / /xx / x /x` | `/ / / / x ???? / / /xx / x /x` | **(e)** *Mannahatta*. The other words match. |
+
+**The code bugs are word-class errors,** one hard-coded (*one*) and two from the tagger (*by and by*, *down upon*). research/22's other beat defects don't show here. The code chose no dictionary variant on its own (see "Built words, variants and unknown words"). All 9 words from v2-c's list match the gold: *until*, *behind* twice (once an adverb), *before* twice, *below*, *upon* twice and *among*. The line-opening inversions the reconciler lists are all kept: q003 *Vext*, q010 *Souls*, q051 *Just*, q061 *Let*, q096 *Made*.
+
+### Family misses
+| id | Test | Line or window | Expected | Got | Cause |
+|---|---|---|---|---|---|
+| q042 | Single line | Is our destined end or way; | trochaic | iambic 4 (margin 0.50) | **(a) detector, helped by (b).** CMUdict's first *our* is two syllables (`AW1 ER0`). That makes the line a perfect iambic tetrameter (cost 0.00). The trochaic reading needs *our* as one syllable and a catalectic last foot (cost 0.50). An 8-syllable reading needs a margin of 0.35, so the call was definite. Read alone, the line is the textbook ambiguity: 7-syllable catalectic trochaic or headless iambic. The honest call was unclear. Its window (trochaic 4) is right. |
+| q096 | Window | Made her tremble and shiver; … Mad from life's history, | dactylic | `none` (0.190 per syllable) | **(a) detector.** The new window ceiling is 0.15 per syllable. Hood's stanza is irregular here (*But not the dark arch* fits no dactylic template cheaply; its best fit alone is anapestic 2), and the window costs more than the ceiling. The code's comment says the correctly named development windows cost at most 0.135, so the room under the ceiling was thin. |
+| q099 | Window | Thro' muddy impurity, … Fix'd on futurity. | dactylic | anapestic 2 | **(a) detector.** Two of the four lines open on an off-beat (*Thro' MUD-dy*, *As WHEN*). Summed over the window, anapestic costs 3.20 and dactylic 3.30 (trochaic 3.30), so anapestic wins by 0.10. A window has no unclear margin (`windowUnclearMargin` is 0). The single line is unclear. |
+| q113–q120 | Free-verse windows (8) | Crane, *The Black Riders*, poems XVI–LXV | `none` or `unclear` | q113 anapestic 3, q114 trochaic 3, q115 iambic 4, q116 anapestic 4, q117 anapestic 2, q118 trochaic 4, q119 trochaic 3, q120 trochaic 3 | **(a) detector.** Crane's lines are short, and each fits some template cheaply. These windows cost 0.05–0.15 per syllable, at or under the 0.15 ceiling (q115 sits exactly on it), and the irregularity rule (foot counts 3 apart, 2 lines fitting another family) didn't fire. The code's comment puts the development free-verse windows' median at 0.15. A ceiling there lets through about half of the free-verse windows that the irregularity rule doesn't catch. |
+
+**Coverage (73, bar 80).** 27 single lines are unclear. 16 of them have 7 syllables or fewer. The Bridge of Sighs, whose lines are 4–7 syllables, gets a definite call on only 2 of 12. That is the cost of research/22's short-line fix: a short line needs a margin of at least 0.6, and 1.0 when its iambic reading opens with an inversion. The one wrong call (q042) is 7 syllables in the gold, but the detector read it as 8, so the short-line margin didn't apply. The code's own comment says its settings gave 78.4% coverage on the development lines, already under the bar before the run.
+
+### Cause checks (frozen binary, edited input, not scored)
+- q053 with *We* for *One*: the gold scan.
+- q081 with *somber*: the gold's alternate.
+- q082 with *flame* for *fire*: the gold scan.
+- q106 (free verse) with a comma after *down*, or as *threw down its patches*: *down* is `/`.
+- `detect` on q042: iambic 4 cost 0.00, trochaic 4 cost 0.50. `lookup our`: `AW1 ER0` first, then `AW1 R` and `AA1 R`.
+- `lookup`, and a grep of `cmudict.dict`: *calendrer, calenderer, Snark, impudent, impudence, sombre, betrothal, betroth, cerements, cerement, Mannahatta* aren't in CMUdict. *calender*, *somber* and *fire* (2 entries) are.
+
+### Built words, variants and unknown words
+- **Built words: 31 on 25 lines** (22 words on 18 metrical lines, 9 on 7 free-verse lines). Every one is marked as built, in the `built_words` column and in the deviations. All 25 lines are right on beat.
+  - Printed *-'d* forms (11): *toil'd, flow'd, widow'd, rain'd, widen'd, match'd, sigh'd, Fashion'd, cross'd, call'd, lower'd*.
+  - Other printed elisions (3): *tho', Thro', o'er*.
+  - Affixes (9): *braying, returnest, shipwrecked, thimbles, tameness, slenderly, nighest, Eve's*, and *Vext* as archaic *vexed*.
+  - Hyphenated compounds (6): *marriage-pillows, well-worn, thumb-marks, mast-hemm'd*, and *flood-tide* twice.
+  - Hyphen dropped (2): *to-day, to-night*.
+- **No silent builds.** An awk check of every test word against `cmudict.dict` finds 37 words that aren't in it: 30 of the built words and the 7 unknown ones. The 31st built word, *tho'*, is in CMUdict as *tho*. The code marks it built anyway (as an elision of *though*), which is harmless.
+- **Variants: none chosen.** No line reports a variant. An awk check of every scanned word against CMUdict's first entry finds no unreported departure. The only syllable-count differences are the 5 reported meter elisions: *every* 2 and *hour* 1 (q006), *dangerous* 2 (q032), *our* 1 (q042), *funeral* 2 (q044). The first entry's primary stress is `/` on every polysyllable. One compound is read against the code's own compound rule, with a deviation note: q077 *WELL-worn*. That matched the gold's alternate.
+- **Unknown words: 7 on 7 lines** (6 metrical, 1 free verse): *calendrer* (q022), *Snark* (q051), *impudent* (q052), *sombre* (q081), *betrothal* (q088), *cerements* (q090), *Mannahatta* (q109). Only *Snark* and *Mannahatta* are names. The note predicted the Snark's names and the Native American names in *Miles Standish*. The sample caught one Snark name and none of the others. What it did catch is ordinary words: *impudent*, *betrothal* and *cerements* aren't in CMUdict, and *sombre* is there only as *somber*.
+
+### Labelling
+- **Agreement before reconciliation** ([log](probes/scansion2/scan-labelling-log.md)): A and B gave the same whole scan on 117 of 120 lines, and the same word group on 958 of 962. The 3 disagreements (q053, q076, q110) were all stress on a monosyllable. All three took B's scan, with A's as the alternate.
+- On those lines the run matched the gold on q076 and q110. On q053 it matched B on *Such* and missed on *One* (above).
+- **Alternates:** 10 metrical (cap 15) and 1 free verse (cap 5). The open word-class call (quantifier *all*, exclamative *such*) didn't decide any score: q085 and q110 matched the main scan, and q053 missed on another word.
+- **Extraction** ([log](probes/scansion2/extraction-log.md), [test-lines.tsv](probes/scansion2/test-lines.tsv)): every line and window the note names exists. Nothing was substituted. Swift and awk only.
+- **Rule 2's overlap check has no record before labelling, so it was run at scoring.** The extraction log leaves it "for the next steps", and no later log mentions it. At scoring, all 452 window lines (the 120 test lines included) were normalised to lower-case letters and spaces and searched with awk in `app/`, `research/probes/` (except `scansion2/`), `pdtext/zim-verse/` and `zim-verse-dev/`. Counts only. **0 hits.** The same search finds known development lines (Sonnet 18's first line is in 5 files). A count-only grep of `app/` for the ten works' titles and the unknown words also finds nothing. So no row would have moved. But the check came after labelling, not before it as rule 2 says.
+- **Blindness:** the extractor, labeller A and the reconciler logged what they opened and didn't. **Labeller B left no log,** although rule 4 asks for one. B's file holds only scans and notes. Nothing records what B opened.
+
+### Timings
+- 120 lines in 0.81 s wall (`time -p`), process start and index load (5.9 ms) included.
+- Per line (scan with the meter, detect the line, detect the window): mean 6.67 ms, median 6.10 ms, range 3.3–18.9 ms. The 18.9 ms is the first line.
+- By work: *Miles Standish* (11.18 ms) and *Crossing Brooklyn Ferry* (10.85 ms), the long lines, are slowest. *The Bridge of Sighs* is fastest at 3.58 ms.
+
+### Known limits
+- The labels are by Claude, not a human prosodist. A, B and the reconciler are all Claude and can share blind spots.
+- 100 lines is a small set. Beat agreement clears the bar by one line, and its 95% interval (84–95%) runs well below the bar.
+- The beat pass counts 6 unknown-word lines as misses, as the bar says. Three code bugs are left, all word classes: hard-coded *one*, and the tagger on *by and by* and on *down upon*.
+- q086's cause depends on whether *by* in *by and by* is an adverb (the conventions' class, so (a)) or a function word (the gold's own note, so (c)).
+- q082: the gold reads *fire* as one syllable and the code as two. The meter takes both, and no alternate was declared.
+- Family detection is the weak part. research/22's short-line wrong calls are gone, but coverage paid for it (73, bar 80). The free-verse window ceiling sits at the development free-verse median, and Crane's short lines fall under it. The single-line ceiling (0.25 per syllable) lets 7 of 10 Whitman lines through (no bar on that).
+- The run prints a window cost of 0.000 when no family fits every line (q108, q110). That is a missing value, not a perfect fit.
+- The window foot count is compared with the test line's own count. q040 and q045 are off (3, not 4) on lines that open on an off-beat.
+- Rule 2's overlap check came after labelling (0 hits). Labeller B left no blindness log.
+- The gold files are copied into the repo with these results and weren't committed when scored. That they came before the code rests on the fingerprint commit `cff595b`, an ancestor of the freeze.
+- The two verifiers that "Rules for the run" call for re-scored the run after this was written; see "Corrections after verification".
+
+## Corrections after verification (2026-12-03)
+Two verifiers re-ran the frozen binary, and one compiled the frozen source (`git archive 16d130d`) with swiftc. Both re-scored the raw files with their own awk and re-ran rule 2's overlap check (0 hits). **Every number above reproduces, and the verdict stays FAIL: 1 of 5 bars met.** One verifier also re-checked all 120 gold scans by ear against conventions v2 and found none wrong against the written rules. Corrections:
+
+1. **The code-bug list is incomplete.** "Three code bugs are left, all word classes" leaves out a fourth: **auxiliaries classed as content words.** In q010 *have*, q015 *doth*, q021 *did* and q087 *doth*, the run's deviations say "demoted", and only content monosyllables can be demoted. So the scanner took these auxiliaries for content words, against rule 3, and demotion hid it. The four lines scored as right. Outside the test set the same defect shows: *Generations have trod, have trod, have trod* comes out with *HAVE* on a beat three times. Auxiliary detection depends on the tagger reading the next word as a verb, so it fails on archaic and irregular participles.
+2. **q082 is better labelled (c) than (b).** The write-up already calls the code's two-syllable *fire* defensible, with no alternate declared, and that's the definition of (c). Both labellers read one syllable, which looks like a shared blind spot. With an alternate, beat agreement would be 92/100. The tally becomes **(a) 2, (b) 0, (c) 1, (d) 0, (e) 6**, or (a) 1, (c) 2 if q086 goes to (c).
+3. **q081 *sombre* is also a builder gap.** It's (e), an unknown word, but the builder already folds accents, archaic *-t*, *-'d* and dropped hyphens, and doesn't fold British *-re* to *-er*.
+4. **"With those six words known, beat agreement would be 97/100" overstates it.** *cerements* (q090) has a standard three-syllable pronunciation that wouldn't match the gold's two. One verifier gave the six lines stand-in words with the gold's stress, and all six then matched; that shows the other words are right, not what the code would do with the real word.
+5. **"research/22's short-line wrong calls are gone" overstates it.** q042 is the same short-line ambiguity (7-syllable trochaic or headless iambic). It escaped the short-line margin only because CMUdict's first *our* is two syllables.
+6. **"The first entry's primary stress is `/` on every polysyllable"** is imprecise. CMUdict's *mankind* has two primary stresses, and the code reads two-primary words as flexible (q037 *x/*, which matches the gold).
+7. **Process gap not listed:** rule 3 says the `test-lines.tsv` SHA-256 goes into the note right after extraction. It went into the extraction log and commit b20bbc6 at 16:18, but into the note only at cff595b (16:45), still before any label was used and before the code freeze.
+8. **Small:** "37 words that aren't in it" counts tokens (*flood-tide* twice); it's 36 distinct words. The Black Riders has 38 double hyphens on 33 lines.
+
+### What the verifiers found outside the test set
+One verifier ran 56 unseen public-domain lines, chosen to be hard (Keats, Shakespeare, Marlowe, Donne, Shelley, Blake, Arnold, Coleridge, Wordsworth, Whitman, Crane, Masters, Dickinson's 1890 editions, two ballads, Hopkins with accents added). With the meter given: **35 match, 3 debatable, 18 miss.** That can't be compared with 91/100, because the set was picked to be hard. The misses:
+- **Unknown words (10 lines):** 5 are ordinary English (*darkling, bleared, impudent*-type gaps). Closed compounds aren't split (*whitebeam, straightway*).
+- **Spaced contractions (2 lines):** the 1890s Dickinson texts print *'T is*, *They 'd*, *there 's*. *'T* and *'d* come out unknown, and *'s* becomes its own syllable and can even take a beat. 96 lines of those editions have this.
+- **Word classes (3 lines):** *where* is always a function word, even as an interrogative adverb (*Ay, where are they?*). Particles are left to the tagger (*Then up an' spake*). Auxiliaries, as above.
+- **Alignment (3 lines):** a merged *-ing* gets demoted against rule 2 (*Whát Crying*); a silent *-ed* reading demotes *age* in Keats's *Cool'd a long age*; *I'll tell you how the sun rose* puts *rose* off the beat.
+- **The beat view, as Phase D would use it** (detect the meter, then scan with it): 7 of 8 free-verse windows (Whitman, Crane, Masters) were named a meter, and the scan then forced stresses (*a MAN said TO the U-ni-VERSE*). Common-metre lines that open with an anapest get a phantom fourth beat (*And a wealthy wife was she*). *To be, or not to be* alone is called dactylic 4.
+
+**What worked there:** Hopkins's accents read as stresses and marked built; hyphenated compounds (*full-throated, to-morrow*); Dickinson's spaced dashes.
+
+**Also noted:** the tagger decides *by, down, up, over*, and Apple may change NLTagger between macOS versions. These results reproduce on this Mac and OS build, not necessarily on another. Of two equal-cost hexameter alignments for q086, the code picks the unnatural one. A window that no family fits prints cost 0.000 (q108, q110): a missing value, not a perfect fit.
+
+### Gold notes from the by-ear check
+No gold scan is wrong against v2. These deserved an alternate or a cleaner note, and only q082 affects the score: q082 (*fire*, two syllables), q090 (*cerements*, three syllables, which gives Hood's full dimeter), q008 (Tennyson's slow *by slow prudence to make mild*, which reads with spondees; q011, q012 and q046 got spondee alternates and q008 didn't), q076 (the natural *in the OLD COL-o-ny* is only the alternate), q086 (above).
