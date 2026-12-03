@@ -1,0 +1,294 @@
+# Phase C development lines (research/22): hand scans by Claude, written before comparing with the scanner.
+# Only development regions: Sonnets 1-100; Ancient Mariner Parts 2-7; Hiawatha Introduction and XIV onward;
+# The Raven stanzas 13-18; Evangeline lines away from the test lines (no Prelude, no line 1-5 of any section);
+# Charge of the Light Brigade stanzas V-VI; other public-domain verse (Byron's other Hebrew Melodies, Works Vol. 3).
+# Format: id|family|meter_given|source file|line (matched against the source, quotes normalised)|scan (conventions 1-8)
+# build-dev.swift turns this into dev-lines.tsv with each line's stanza window. Dropped on purpose: lines whose
+# text also occurs in a test region (Mariner Part 2 echoes of Part 1: "Out of the sea came he", "Went down into the sea",
+# "Came to the mariners' hollo"; Charge V lines 1, 2, 4, 5, which repeat stanza III word for word).
+# Corrected 2026-12-03, with the scanner's output in view (to keep my own conventions, not to match it): r13-02 and
+# r17-02 read "into" x/ mid-line (CMUdict's variant, as the meter needs; line-initial "Into" stays /x); r14-02 gives
+# Seraphim its dictionary primary on -phim (convention 2: a primary is always /).
+# family-dev.tsv (2026-12-03, review of the frozen-candidate code): 250 more development lines with family labels only,
+# no hand scans, for family detection (single line and window); its beat numbers mean nothing. All 14 lines of Sonnets
+# 1, 8, 15, 22, 33, 36 (lines 1-12: its couplet is printed twice in the text), 43, 50, 57, 60, 64, 66, 71, 78, 85, 92,
+# 99 (every 7th from 1, plus 33, 60, 66 that the review quoted), and Wordsworth's "The world is too much with us"
+# (1807); windows as below (the line plus up to 3 neighbours, after it where it can).
+#
+# Iambic: Shakespeare, Sonnets 18, 29, 30, 73 (PG 1041)
+s018-01|iambic|iambic pentameter|sonnets.txt|Shall I compare thee to a summer's day?|x / x/ x / x /x /
+s018-02|iambic|iambic pentameter|sonnets.txt|Thou art more lovely and more temperate:|x / x /x / x /xx
+s018-03|iambic|iambic pentameter|sonnets.txt|Rough winds do shake the darling buds of May,|x / x / x /x / x /
+s018-04|iambic|iambic pentameter|sonnets.txt|And summer's lease hath all too short a date:|x /x / x / x / x /
+s018-05|iambic|iambic pentameter|sonnets.txt|Sometime too hot the eye of heaven shines,|// x / x / x /x /
+s018-07|iambic|iambic pentameter|sonnets.txt|And every fair from fair sometime declines,|x /x / x / // x/
+s018-09|iambic|iambic pentameter|sonnets.txt|But thy eternal summer shall not fade,|x / x/x /x / x /
+s018-10|iambic|iambic pentameter|sonnets.txt|Nor lose possession of that fair thou ow'st,|x / x/x / x / x /
+s018-13|iambic|iambic pentameter|sonnets.txt|So long as men can breathe, or eyes can see,|x / x / x / x / x /
+s018-14|iambic|iambic pentameter|sonnets.txt|So long lives this, and this gives life to thee.|x / x / x / x / x /
+s029-01|iambic|iambic pentameter|sonnets.txt|When in disgrace with fortune and men's eyes|x / x/ x /x / x /
+s029-02|iambic|iambic pentameter|sonnets.txt|I all alone beweep my outcast state,|x / x/ x/ x /x /
+s029-03|iambic|iambic pentameter|sonnets.txt|And trouble deaf heaven with my bootless cries,|x /x / / x x /x /
+s029-04|iambic|iambic pentameter|sonnets.txt|And look upon myself, and curse my fate,|x / x/ x/ x / x /
+s029-08|iambic|iambic pentameter|sonnets.txt|With what I most enjoy contented least;|x / x / x/ x/x /
+s029-09|iambic|iambic pentameter|sonnets.txt|Yet in these thoughts my self almost despising,|x / x / x / // x/x
+s029-10|iambic|iambic pentameter|sonnets.txt|Haply I think on thee, and then my state,|/x x / x / x / x /
+s029-11|iambic|iambic pentameter|sonnets.txt|Like to the lark at break of day arising|x / x / x / x / x/x
+s030-01|iambic|iambic pentameter|sonnets.txt|When to the sessions of sweet silent thought|x / x /x / x /x /
+s030-02|iambic|iambic pentameter|sonnets.txt|I summon up remembrance of things past,|x /x / x/x / x /
+s030-03|iambic|iambic pentameter|sonnets.txt|I sigh the lack of many a thing I sought,|x / x / x /x x / x /
+s030-04|iambic|iambic pentameter|sonnets.txt|And with old woes new wail my dear time's waste:|x / x / x / x / x /
+s030-06|iambic|iambic pentameter|sonnets.txt|For precious friends hid in death's dateless night,|x /x / x / x /x /
+s030-08|iambic|iambic pentameter|sonnets.txt|And moan the expense of many a vanish'd sight:|x / x x/ x /x x /x /
+s030-09|iambic|iambic pentameter|sonnets.txt|Then can I grieve at grievances foregone,|x / x / x /xx x/
+s030-10|iambic|iambic pentameter|sonnets.txt|And heavily from woe to woe tell o'er|x /xx x / x / x /
+s030-14|iambic|iambic pentameter|sonnets.txt|All losses are restor'd and sorrows end.|x /x / x/ x /x /
+s073-01|iambic|iambic pentameter|sonnets.txt|That time of year thou mayst in me behold|x / x / x / x / x/
+s073-02|iambic|iambic pentameter|sonnets.txt|When yellow leaves, or none, or few, do hang|x /x / x / x / x /
+s073-03|iambic|iambic pentameter|sonnets.txt|Upon those boughs which shake against the cold,|x/ x / x / x/ x /
+s073-04|iambic|iambic pentameter|sonnets.txt|Bare ruin'd choirs, where late the sweet birds sang.|x /x / x / x / x /
+s073-05|iambic|iambic pentameter|sonnets.txt|In me thou see'st the twilight of such day|x / x / x /x / x /
+s073-07|iambic|iambic pentameter|sonnets.txt|Which by and by black night doth take away,|x / x / x / x / x/
+s073-11|iambic|iambic pentameter|sonnets.txt|As the death-bed, whereon it must expire,|x x // x/ x / x/
+s073-13|iambic|iambic pentameter|sonnets.txt|This thou perceiv'st, which makes thy love more strong,|x / x/ x / x / x /
+s073-14|iambic|iambic pentameter|sonnets.txt|To love that well, which thou must leave ere long.|x / x / x / x / x /
+#
+# Iambic, common metre: Coleridge, The Rime of the Ancient Mariner Parts 2, 4 (PG 151)
+m2-01|iambic|common metre: iambic 4 / 3|mariner.txt|The Sun now rose upon the right:|x / x / x/ x /
+m2-03|iambic|common metre: iambic 4 / 3|mariner.txt|Still hid in mist, and on the left|x / x / x / x /
+m2-05|iambic|common metre: iambic 4 / 3|mariner.txt|And the good south wind still blew behind|x x / x / x / x/
+m2-06|iambic|common metre: iambic 4 / 3|mariner.txt|But no sweet bird did follow,|x / x / x /x
+m2-07|iambic|common metre: iambic 4 / 3|mariner.txt|Nor any day for food or play|x /x / x / x /
+m2-09|iambic|common metre: iambic 4 / 3|mariner.txt|The fair breeze blew, the white foam flew,|x / x / x / x /
+m2-10|iambic|common metre: iambic 4 / 3|mariner.txt|The furrow followed free:|x /x /x /
+m2-11|iambic|common metre: iambic 4 / 3|mariner.txt|We were the first that ever burst|x / x / x /x /
+m2-12|iambic|common metre: iambic 4 / 3|mariner.txt|Into that silent sea.|/x x /x /
+m2-13|iambic|common metre: iambic 4 / 3|mariner.txt|Down dropt the breeze, the sails dropt down,|x / x / x / x /
+m2-14|iambic|common metre: iambic 4 / 3|mariner.txt|'Twas sad as sad could be;|x / x / x /
+m2-15|iambic|common metre: iambic 4 / 3|mariner.txt|And we did speak only to break|x / x / /x x /
+m2-16|iambic|common metre: iambic 4 / 3|mariner.txt|The silence of the sea!|x /x / x /
+m2-17|iambic|common metre: iambic 4 / 3|mariner.txt|Day after day, day after day,|x /x / x /x /
+m2-18|iambic|common metre: iambic 4 / 3|mariner.txt|As idle as a painted ship|x /x / x /x /
+m2-19|iambic|common metre: iambic 4 / 3|mariner.txt|Upon a painted ocean.|x/ x /x /x
+m2-20|iambic|common metre: iambic 4 / 3|mariner.txt|Water, water, every where,|/x /x /x /
+m2-21|iambic|common metre: iambic 4 / 3|mariner.txt|Nor any drop to drink.|x /x / x /
+m2-22|iambic|common metre: iambic 4 / 3|mariner.txt|The very deep did rot: O Christ!|x /x / x / x /
+m2-23|iambic|common metre: iambic 4 / 3|mariner.txt|About, about, in reel and rout|x/ x/ x / x /
+m2-24|iambic|common metre: iambic 4 / 3|mariner.txt|The death-fires danced at night;|x /x / x /
+m2-25|iambic|common metre: iambic 4 / 3|mariner.txt|Instead of the cross, the Albatross|x/ x x / x /x/
+m2-26|iambic|common metre: iambic 4 / 3|mariner.txt|About my neck was hung.|x/ x / x /
+m4-01|iambic|common metre: iambic 4 / 3|mariner.txt|Alone, alone, all, all alone,|x/ x/ / / x/
+m4-02|iambic|common metre: iambic 4 / 3|mariner.txt|Alone on a wide wide sea!|x/ x x / x /
+m4-03|iambic|common metre: iambic 4 / 3|mariner.txt|And never a saint took pity on|x /x x / x /x /
+m4-04|iambic|common metre: iambic 4 / 3|mariner.txt|My soul in agony.|x / x /xx
+#
+# Trochaic: Longfellow, The Song of Hiawatha, Introduction, XIV, XXII (PG 19)
+h00-01|trochaic|trochaic tetrameter|hiawatha.txt|Should you ask me, whence these stories?|/ x / x / x /x
+h00-02|trochaic|trochaic tetrameter|hiawatha.txt|Whence these legends and traditions,|/ x /x / x/x
+h00-03|trochaic|trochaic tetrameter|hiawatha.txt|With the odors of the forest|/ x /x / x /x
+h00-04|trochaic|trochaic tetrameter|hiawatha.txt|With the dew and damp of meadows,|/ x / x / x /x
+h00-05|trochaic|trochaic tetrameter|hiawatha.txt|With the curling smoke of wigwams,|/ x /x / x /x
+h00-06|trochaic|trochaic tetrameter|hiawatha.txt|With the rushing of great rivers,|/ x /x / x /x
+h00-07|trochaic|trochaic tetrameter|hiawatha.txt|With their frequent repetitions,|/ x /x /x/x
+h00-08|trochaic|trochaic tetrameter|hiawatha.txt|And their wild reverberations|/ x / x/x/x
+h00-09|trochaic|trochaic tetrameter|hiawatha.txt|As of thunder in the mountains?|/ x /x / x /x
+h00-10|trochaic|trochaic tetrameter|hiawatha.txt|I should answer, I should tell you,|/ x /x / x / x
+h00-11|trochaic|trochaic tetrameter|hiawatha.txt|"From the forests and the prairies,|/ x /x / x /x
+h00-12|trochaic|trochaic tetrameter|hiawatha.txt|From the great lakes of the Northland,|/ x / x / x /x
+h00-15|trochaic|trochaic tetrameter|hiawatha.txt|Feeds among the reeds and rushes.|/ x/ x / x /x
+h00-16|trochaic|trochaic tetrameter|hiawatha.txt|I repeat them as I heard them|/ x/ x / x / x
+h00-17|trochaic|trochaic tetrameter|hiawatha.txt|Found these songs so wild and wayward,|/ x / x / x /x
+h00-18|trochaic|trochaic tetrameter|hiawatha.txt|In the lodges of the beaver,|/ x /x / x /x
+h00-19|trochaic|trochaic tetrameter|hiawatha.txt|In the melancholy marshes;|/ x /x/x /x
+h00-20|trochaic|trochaic tetrameter|hiawatha.txt|In the green and silent valley,|/ x / x /x /x
+h00-21|trochaic|trochaic tetrameter|hiawatha.txt|By the pleasant water-courses,|/ x /x /x/x
+h00-22|trochaic|trochaic tetrameter|hiawatha.txt|Round about the Indian village|/ x/ x /x /x
+h00-23|trochaic|trochaic tetrameter|hiawatha.txt|Spread the meadows and the corn-fields,|/ x /x / x /x
+h00-24|trochaic|trochaic tetrameter|hiawatha.txt|Green in Summer, white in Winter,|/ x /x / x /x
+h00-25|trochaic|trochaic tetrameter|hiawatha.txt|Ever sighing, ever singing.|/x /x /x /x
+h14-01|trochaic|trochaic tetrameter|hiawatha.txt|"Great men die and are forgotten,|/ x / x / x/x
+h14-02|trochaic|trochaic tetrameter|hiawatha.txt|Wise men speak; their words of wisdom|/ x / x / x /x
+h14-03|trochaic|trochaic tetrameter|hiawatha.txt|Perish in the ears that hear them,|/x / x / x / x
+h14-04|trochaic|trochaic tetrameter|hiawatha.txt|Do not reach the generations|/ x / x /x/x
+h14-05|trochaic|trochaic tetrameter|hiawatha.txt|In the great, mysterious darkness|/ x / x/x /x
+h14-06|trochaic|trochaic tetrameter|hiawatha.txt|Of the speechless days that shall be!|/ x /x / x / x
+h14-07|trochaic|trochaic tetrameter|hiawatha.txt|Cannot send our voices from us|/x / x /x / x
+h14-08|trochaic|trochaic tetrameter|hiawatha.txt|Took his paints of different colors,|/ x / x /x /x
+h14-09|trochaic|trochaic tetrameter|hiawatha.txt|Painted many shapes and figures,|/x /x / x /x
+h14-10|trochaic|trochaic tetrameter|hiawatha.txt|Wonderful and mystic figures,|/xx x /x /x
+h14-11|trochaic|trochaic tetrameter|hiawatha.txt|And each figure had a meaning,|/ x /x / x /x
+h22-01|trochaic|trochaic tetrameter|hiawatha.txt|In the pleasant Summer morning,|/ x /x /x /x
+h22-02|trochaic|trochaic tetrameter|hiawatha.txt|All the air was full of freshness,|/ x / x / x /x
+h22-03|trochaic|trochaic tetrameter|hiawatha.txt|All the earth was bright and joyous,|/ x / x / x /x
+h22-04|trochaic|trochaic tetrameter|hiawatha.txt|And before him, through the sunshine,|/ x/ x / x /x
+h22-05|trochaic|trochaic tetrameter|hiawatha.txt|Passed the bees, the honey-makers,|/ x / x /x/x
+h22-06|trochaic|trochaic tetrameter|hiawatha.txt|Burning, singing in the sunshine.|/x /x / x /x
+h22-07|trochaic|trochaic tetrameter|hiawatha.txt|Bright above him shone the heavens,|/ x/ x / x /x
+h22-08|trochaic|trochaic tetrameter|hiawatha.txt|Level spread the lake before him;|/x / x / x/ x
+h22-09|trochaic|trochaic tetrameter|hiawatha.txt|Every tree-top had its shadow,|/x /x / x /x
+h22-10|trochaic|trochaic tetrameter|hiawatha.txt|Motionless beneath the water.|/xx x/ x /x
+#
+# Trochaic: Poe, The Raven, stanzas 13-18 (PG 55749)
+r13-01|trochaic|trochaic octameter|raven.txt|This I sat engaged in guessing, but no syllable expressing|/ x / x/ x /x / x /xx x/x
+r13-02|trochaic|trochaic octameter|raven.txt|To the fowl whose fiery eyes now burned into my bosom's core;|/ x / x /x / x / x/ x /x /
+r13-03|trochaic|trochaic octameter|raven.txt|This and more I sat divining, with my head at ease reclining|/ x / x / x/x / x / x / x/x
+r13-04|trochaic|trochaic octameter|raven.txt|On the cushion's velvet lining that the lamp-light gloated o'er,|/ x /x /x /x / x /x /x /
+r13-05|trochaic|trochaic octameter|raven.txt|But whose velvet violet lining with the lamp-light gloating o'er,|/ x /x /x /x / x /x /x /
+r13-06|trochaic|trochaic tetrameter|raven.txt|She shall press, ah, nevermore!|/ x / x /x/
+r14-01|trochaic|trochaic octameter|raven.txt|Then, methought, the air grew denser, perfumed from an unseen censer|/ x/ x / x /x /x / x /x /x
+r14-02|trochaic|trochaic octameter|raven.txt|Swung by Seraphim whose foot-falls tinkled on the tufted floor.|/ x /x/ x /x /x / x /x /
+r14-03|trochaic|trochaic octameter|raven.txt|"Wretch," I cried, "thy God hath lent thee--by these angels he hath sent thee|/ x / x / x / x / x /x / x / x
+r14-04|trochaic|trochaic octameter|raven.txt|Respite--respite and nepenthe from thy memories of Lenore;|/x /x / x/x / x /x / x/
+r14-05|trochaic|trochaic octameter|raven.txt|Quaff, oh quaff this kind nepenthe and forget this lost Lenore!"|/ x / x / x/x / x/ x / x/
+r14-06|trochaic|trochaic tetrameter|raven.txt|Quoth the Raven, "Nevermore."|/ x /x /x/
+r15-01|trochaic|trochaic octameter|raven.txt|"Prophet!" said I, "thing of evil!--prophet still, if bird or devil!--|/x / x / x /x /x / x / x /x
+r15-02|trochaic|trochaic octameter|raven.txt|Whether Tempter sent, or whether tempest tossed thee here ashore,|/x /x / x /x /x / x / x/
+r15-03|trochaic|trochaic octameter|raven.txt|Desolate yet all undaunted, on this desert land enchanted--|/xx x / x/x / x /x / x/x
+r15-04|trochaic|trochaic octameter|raven.txt|On this home by Horror haunted--tell me truly, I implore--|/ x / x /x /x / x /x / x/
+r15-05|trochaic|trochaic octameter|raven.txt|Is there--is there balm in Gilead?--tell me--tell me, I implore!"|/ x / x / x /x / x / x / x/
+r16-02|trochaic|trochaic octameter|raven.txt|By that Heaven that bends above us--by that God we both adore--|/ x / x / x/ x / x / x / x/
+r16-03|trochaic|trochaic octameter|raven.txt|Tell this soul with sorrow laden if, within the distant Aidenn,|/ x / x /x /x / x/ x /x /x
+r16-04|trochaic|trochaic octameter|raven.txt|It shall clasp a sainted maiden whom the angels name Lenore--|/ x / x /x /x / x /x / x/
+r16-05|trochaic|trochaic octameter|raven.txt|Clasp a rare and radiant maiden whom the angels name Lenore."|/ x / x /x /x / x /x / x/
+r17-02|trochaic|trochaic octameter|raven.txt|"Get thee back into the tempest and the Night's Plutonian shore!|/ x / x/ x /x / x / x/x /
+r17-03|trochaic|trochaic octameter|raven.txt|Leave no black plume as a token of that lie thy soul hath spoken!|/ x / x / x /x / x / x / x /x
+r17-04|trochaic|trochaic octameter|raven.txt|Leave my loneliness unbroken!--quit the bust above my door!|/ x /xx x/x / x / x/ x /
+r17-05|trochaic|trochaic octameter|raven.txt|Take thy beak from out my heart, and take thy form from off my door!"|/ x / x / x / x / x / x / x /
+r18-01|trochaic|trochaic octameter|raven.txt|And the Raven, never flitting, still is sitting, still is sitting|/ x /x /x /x / x /x / x /x
+r18-02|trochaic|trochaic octameter|raven.txt|On the pallid bust of Pallas just above my chamber door;|/ x /x / x /x / x/ x /x /
+r18-03|trochaic|trochaic octameter|raven.txt|And his eyes have all the seeming of a demon's that is dreaming,|/ x / x / x /x / x /x / x /x
+r18-04|trochaic|trochaic octameter|raven.txt|And the lamp-light o'er him streaming throws his shadow on the floor;|/ x /x / x /x / x /x / x /
+r18-05|trochaic|trochaic octameter|raven.txt|And my soul from out that shadow that lies floating on the floor|/ x / x / x /x / x /x / x /
+r18-06|trochaic|trochaic tetrameter|raven.txt|Shall be lifted--nevermore!|/ x /x /x/
+#
+# Anapestic: Byron, other Hebrew Melodies, Works Vol. 3 (PG 21811); not "The Destruction of Sennacherib"
+# "Jephtha's Daughter" (anapestic trimeter)
+jd-01|anapestic|anapestic trimeter|byron3.txt|Since our Country, our God--Oh, my Sire!|x x /x x / x x /
+jd-02|anapestic|anapestic trimeter|byron3.txt|Demand that thy Daughter expire;|x/ x x /x x/
+jd-03|anapestic|anapestic trimeter|byron3.txt|Since thy triumph was bought by thy vow--|x x /x x / x x /
+jd-04|anapestic|anapestic trimeter|byron3.txt|Strike the bosom that's bared for thee now!|/ x /x x / x x /
+jd-05|anapestic|anapestic trimeter|byron3.txt|And the voice of my mourning is o'er,|x x / x x /x x /
+jd-06|anapestic|anapestic trimeter|byron3.txt|And the mountains behold me no more:|x x /x x/ x x /
+jd-07|anapestic|anapestic trimeter|byron3.txt|If the hand that I love lay me low,|x x / x x / x x /
+jd-08|anapestic|anapestic trimeter|byron3.txt|There cannot be pain in the blow!|x /x x / x x /
+jd-09|anapestic|anapestic trimeter|byron3.txt|And of this, oh, my Father! be sure--|x x / x x /x x /
+jd-10|anapestic|anapestic trimeter|byron3.txt|That the blood of thy child is as pure|x x / x x / x x /
+jd-11|anapestic|anapestic trimeter|byron3.txt|As the blessing I beg ere it flow,|x x /x x / x x /
+jd-12|anapestic|anapestic trimeter|byron3.txt|And the last thought that soothes me below.|x x / x x / x x/
+jd-13|anapestic|anapestic trimeter|byron3.txt|Though the virgins of Salem lament,|x x /x x /x x/
+jd-14|anapestic|anapestic trimeter|byron3.txt|Be the judge and the hero unbent!|x x / x x /x x/
+jd-15|anapestic|anapestic trimeter|byron3.txt|I have won the great battle for thee,|x x / x x /x x /
+jd-16|anapestic|anapestic trimeter|byron3.txt|And my Father and Country are free!|x x /x x /x x /
+jd-17|anapestic|anapestic trimeter|byron3.txt|When this blood of thy giving hath gushed,|x x / x x /x x /
+jd-18|anapestic|anapestic trimeter|byron3.txt|Let my memory still be thy pride,|/ x /xx / x x /
+jd-19|anapestic|anapestic trimeter|byron3.txt|And forget not I smiled as I died!|x x/ x x / x x /
+# "Were my Bosom as False as thou deem'st it to be" (anapestic tetrameter)
+wb-01|anapestic|anapestic tetrameter|byron3.txt|Were my bosom as false as thou deem'st it to be,|x x /x x / x x / x x /
+wb-02|anapestic|anapestic tetrameter|byron3.txt|I need not have wandered from far Galilee;|x / x x /x x / /x/
+wb-03|anapestic|anapestic tetrameter|byron3.txt|It was but abjuring my creed to efface|x / x x/x x / x x/
+wb-04|anapestic|anapestic tetrameter|byron3.txt|The curse which, thou say'st, is the crime of my race.|x / x x / x x / x x /
+wb-05|anapestic|anapestic tetrameter|byron3.txt|If the bad never triumph, then God is with thee!|x x / /x /x x / x x /
+wb-06|anapestic|anapestic tetrameter|byron3.txt|If the slave only sin--thou art spotless and free!|x x / /x / x x /x x /
+wb-07|anapestic|anapestic tetrameter|byron3.txt|If the Exile on earth is an Outcast on high,|x x /x x / x x /x x /
+wb-08|anapestic|anapestic tetrameter|byron3.txt|Live on in thy faith--but in mine I will die.|x / x x / x x / x x /
+wb-09|anapestic|anapestic tetrameter|byron3.txt|I have lost for that faith more than thou canst bestow,|x x / x x / x x / x x/
+wb-10|anapestic|anapestic tetrameter|byron3.txt|As the God who permits thee to prosper doth know;|x x / x x/ x x /x x /
+wb-11|anapestic|anapestic tetrameter|byron3.txt|In his hand is my heart and my hope--and in thine|x x / x x / x x / x x /
+wb-12|anapestic|anapestic tetrameter|byron3.txt|The land and the life which for him I resign.|x / x x / x x / x x/
+# "On the Day of the Destruction of Jerusalem by Titus" (anapestic tetrameter)
+ti-01|anapestic|anapestic tetrameter|byron3.txt|From the last hill that looks on thy once holy dome,|x x / x x / x x / /x /
+ti-02|anapestic|anapestic tetrameter|byron3.txt|I beheld thee, oh Sion! when rendered to Rome:|x x/ x x /x x /x x /
+ti-03|anapestic|anapestic tetrameter|byron3.txt|'Twas thy last sun went down, and the flames of thy fall|x x / x x / x x / x x /
+ti-04|anapestic|anapestic tetrameter|byron3.txt|Flashed back on the last glance I gave to thy wall.|x / x x / x x / x x /
+ti-05|anapestic|anapestic tetrameter|byron3.txt|I looked for thy temple--I looked for my home,|x / x x /x x / x x /
+ti-06|anapestic|anapestic tetrameter|byron3.txt|And forgot for a moment my bondage to come;|x x/ x x /x x /x x /
+ti-07|anapestic|anapestic tetrameter|byron3.txt|I beheld but the death-fire that fed on thy fane,|x x/ x x /x x / x x /
+ti-08|anapestic|anapestic tetrameter|byron3.txt|And the fast-fettered hands that made vengeance in vain.|x x /xx / x x /x x /
+ti-09|anapestic|anapestic tetrameter|byron3.txt|Had reflected the last beam of day as it blazed;|x x/x x / x x / x x /
+ti-10|anapestic|anapestic tetrameter|byron3.txt|While I stood on the height, and beheld the decline|x x / x x / x x/ x x/
+ti-11|anapestic|anapestic tetrameter|byron3.txt|Of the rays from the mountain that shone on thy shrine.|x x / x x /x x / x x /
+ti-12|anapestic|anapestic tetrameter|byron3.txt|And now on that mountain I stood on that day,|x / x x /x x / x x /
+ti-13|anapestic|anapestic tetrameter|byron3.txt|But I marked not the twilight beam melting away;|x x / x x /x x /x x/
+ti-14|anapestic|anapestic tetrameter|byron3.txt|Oh! would that the lightning had glared in its stead,|x / x x /x x / x x /
+ti-15|anapestic|anapestic tetrameter|byron3.txt|And the thunderbolt burst on the Conqueror's head!|x x /xx / x x /xx /
+ti-16|anapestic|anapestic tetrameter|byron3.txt|But the Gods of the Pagan shall never profane|x x / x x /x x /x x/
+ti-17|anapestic|anapestic tetrameter|byron3.txt|The shrine where Jehovah disdained not to reign;|x / x x/x x/ x x /
+ti-18|anapestic|anapestic tetrameter|byron3.txt|And scattered and scorned as thy people may be,|x /x x / x x /x x /
+ti-19|anapestic|anapestic tetrameter|byron3.txt|Our worship, oh Father! is only for thee.|x /x x /x x /x x /
+# "By the Waters of Babylon" (anapestic tetrameter)
+bw-01|anapestic|anapestic tetrameter|byron3.txt|In the valley of waters we wept on the day|x x /x x /x x / x x /
+bw-02|anapestic|anapestic tetrameter|byron3.txt|When the host of the Stranger made Salem his prey;|x x / x x /x x /x x /
+bw-03|anapestic|anapestic tetrameter|byron3.txt|And our heads on our bosoms all droopingly lay,|x x / x x /x x /xx /
+bw-04|anapestic|anapestic tetrameter|byron3.txt|And our hearts were so full of the land far away!|x x / x x / x x / x x/
+bw-05|anapestic|anapestic tetrameter|byron3.txt|The song they demanded in vain--it lay still|x / x x/x x / x x /
+bw-06|anapestic|anapestic tetrameter|byron3.txt|In our souls as the wind that hath died on the hill--|x x / x x / x x / x x /
+bw-07|anapestic|anapestic tetrameter|byron3.txt|They called for the harp--but our blood they shall spill|x / x x / x x / x x /
+bw-08|anapestic|anapestic tetrameter|byron3.txt|Ere our right hands shall teach them one tone of their skill.|x x / x x / x x / x x /
+bw-09|anapestic|anapestic tetrameter|byron3.txt|All stringlessly hung in the willow's sad tree,|x /xx / x x /x x /
+bw-10|anapestic|anapestic tetrameter|byron3.txt|As dead as her dead-leaf, those mute harps must be:|x / x x /x x / x x /
+bw-11|anapestic|anapestic tetrameter|byron3.txt|Our hands may be fettered--our tears still are free|x / x x /x x / x x /
+bw-12|anapestic|anapestic tetrameter|byron3.txt|For our God--and our Glory--and Sion, Oh Thee!|x x / x x /x x /x x /
+# "By the Rivers of Babylon We Sat Down and Wept" (anapestic trimeter, feminine endings alternate)
+br-01|anapestic|anapestic trimeter|byron3.txt|We sate down and wept by the waters|x / x x / x x /x
+br-02|anapestic|anapestic trimeter|byron3.txt|Of Babel, and thought of the day|x /x x / x x /
+br-03|anapestic|anapestic trimeter|byron3.txt|When our foe, in the hue of his slaughters,|x x / x x / x x /x
+br-04|anapestic|anapestic trimeter|byron3.txt|Made Salem's high places his prey;|x /x x /x x /
+br-05|anapestic|anapestic trimeter|byron3.txt|And Ye, oh her desolate daughters!|x / x x /xx /x
+br-06|anapestic|anapestic trimeter|byron3.txt|While sadly we gazed on the river|x /x x / x x /x
+br-07|anapestic|anapestic trimeter|byron3.txt|They demanded the song; but, oh never|x x/x x / x x /x
+br-08|anapestic|anapestic trimeter|byron3.txt|May this right hand be withered for ever,|x x / x x /x x /x
+br-09|anapestic|anapestic trimeter|byron3.txt|Ere it string our high harp for the foe!|x x / x x / x x /
+br-10|anapestic|anapestic trimeter|byron3.txt|On the willow that harp is suspended,|x x /x x / x x/x
+br-11|anapestic|anapestic trimeter|byron3.txt|And the hour when thy glories were ended|x x / x x /x x /x
+br-12|anapestic|anapestic trimeter|byron3.txt|And ne'er shall its soft tones be blended|x / x x / x x /x
+#
+# Dactylic: Longfellow, Evangeline, Part I §I lines 14-38, Part II §III lines 25-40 (PG 2039)
+ev-01|dactylic|dactylic hexameter|evangeline.txt|Strongly built were the houses, with frames of oak and of chestnut,|/x / x x /x x / x / x x /x
+ev-02|dactylic|dactylic hexameter|evangeline.txt|Such as the peasants of Normandy built in the reign of the Henries.|/ x x /x x /xx / x x / x x /x
+ev-03|dactylic|dactylic hexameter|evangeline.txt|There in the tranquil evenings of summer, when brightly the sunset|/ x x /x /x x /x x /x x /x
+ev-04|dactylic|dactylic hexameter|evangeline.txt|Lighted the village street, and gilded the vanes on the chimneys,|/x x /x / x /x x / x x /x
+ev-05|dactylic|dactylic hexameter|evangeline.txt|Matrons and maidens sat in snow-white caps and in kirtles|/x x /x / x /x / x x /x
+ev-06|dactylic|dactylic hexameter|evangeline.txt|Mingled their sound with the whir of the wheels and the songs of the maidens.|/x x / x x / x x / x x / x x /x
+ev-07|dactylic|dactylic hexameter|evangeline.txt|Solemnly down the street came the parish priest, and the children|/xx / x / x x /x / x x /x
+ev-08|dactylic|dactylic hexameter|evangeline.txt|Paused in their play to kiss the hand he extended to bless them.|/ x x / x / x / x x/x x / x
+ev-09|dactylic|dactylic hexameter|evangeline.txt|Softly the Angelus sounded, and over the roofs of the village|/x x /xx /x x /x x / x x /x
+ev-10|dactylic|dactylic hexameter|evangeline.txt|Columns of pale blue smoke, like clouds of incense ascending,|/x x / x / x / x /x x/x
+ev-11|dactylic|dactylic hexameter|evangeline.txt|Rose from a hundred hearths, the homes of peace and contentment.|/ x x /x / x / x / x x/x
+ev-12|dactylic|dactylic hexameter|evangeline.txt|Neither locks had they to their doors, nor bars to their windows;|/x / x x / x / x / x x /x
+ev-13|dactylic|dactylic hexameter|evangeline.txt|But their dwellings were open as day and the hearts of the owners;|/ x /x x /x x / x x / x x /x
+ev-14|dactylic|dactylic hexameter|evangeline.txt|There the richest was poor, and the poorest lived in abundance.|/ x /x x / x x /x / x x/x
+ev-15|dactylic|dactylic hexameter|evangeline.txt|Mounted upon his horse, with Spanish saddle and stirrups,|/x x/ x / x /x /x x /x
+ev-16|dactylic|dactylic hexameter|evangeline.txt|Sat a herdsman, arrayed in gaiters and doublet of deerskin.|/ x /x x/ x /x x /x x /x
+ev-17|dactylic|dactylic hexameter|evangeline.txt|Gazed on the peaceful scene, with the lordly look of its master.|/ x x /x / x x /x / x x /x
+ev-18|dactylic|dactylic hexameter|evangeline.txt|Slowly lifting the horn that hung at his side, and expanding|/x /x x / x / x x / x x/x
+ev-19|dactylic|dactylic hexameter|evangeline.txt|Suddenly out of the grass the long white horns of the cattle|/xx / x x / x / x / x x /x
+ev-20|dactylic|dactylic hexameter|evangeline.txt|Silent a moment they gazed, then bellowing rushed o'er the prairie,|/x x /x x / x /xx / x x /x
+ev-21|dactylic|dactylic hexameter|evangeline.txt|Saw he the forms of the priest and the maiden advancing to meet him.|/ x x / x x / x x /x x/x x / x
+#
+# Dactylic: Tennyson, "The Charge of the Light Brigade", stanzas V-VI (PG 23597)
+cl-03|dactylic|dactylic dimeter|tennyson-beauties.txt|Cannon behind them|/x x/ x
+cl-06|dactylic|dactylic dimeter|tennyson-beauties.txt|While horse and hero fell,|x / x /x /
+cl-07|dactylic|dactylic dimeter|tennyson-beauties.txt|They that had fought so well|/ x x / x /
+cl-08|dactylic|dactylic dimeter|tennyson-beauties.txt|Came thro' the jaws of Death,|/ x x / x /
+cl-09|dactylic|dactylic dimeter|tennyson-beauties.txt|Back from the mouth of Hell,|/ x x / x /
+cl-10|dactylic|dactylic dimeter|tennyson-beauties.txt|All that was left of them,|/ x x / x x
+cl-11|dactylic|dactylic dimeter|tennyson-beauties.txt|Left of six hundred.|/ x x /x
+cl-12|dactylic|dactylic dimeter|tennyson-beauties.txt|When can their glory fade?|/ x x /x /
+cl-13|dactylic|dactylic dimeter|tennyson-beauties.txt|O the wild charge they made!|/ x x / x /
+cl-14|dactylic|dactylic dimeter|tennyson-beauties.txt|All the world wondered.|/ x x /x
+cl-15|dactylic|dactylic dimeter|tennyson-beauties.txt|Honor the charge they made!|/x x / x /
+cl-16|dactylic|dactylic dimeter|tennyson-beauties.txt|Honor the Light Brigade,|/x x / x/
+cl-17|dactylic|dactylic dimeter|tennyson-beauties.txt|Noble six hundred!|/x x /x
+#
+# Dactylic: Byron, "Song of Saul before his Last Battle", Works Vol. 3 (PG 21811) (dactylic tetrameter catalectic)
+ss-01|dactylic|dactylic tetrameter|byron3.txt|Warriors and chiefs! should the shaft or the sword|/x x / x x / x x /
+ss-02|dactylic|dactylic tetrameter|byron3.txt|Pierce me in leading the host of the Lord,|/ x x /x x / x x /
+ss-03|dactylic|dactylic tetrameter|byron3.txt|Heed not the corse, though a King's, in your path:|/ x x / x x / x x /
+ss-04|dactylic|dactylic tetrameter|byron3.txt|Bury your steel in the bosoms of Gath!|/x x / x x /x x /
+ss-05|dactylic|dactylic tetrameter|byron3.txt|Thou who art bearing my buckler and bow,|/ x x /x x /x x /
+ss-07|dactylic|dactylic tetrameter|byron3.txt|Stretch me that moment in blood at thy feet!|/ x x /x x / x x /
+ss-08|dactylic|dactylic tetrameter|byron3.txt|Mine be the doom which they dared not to meet.|/ x x / x x / x x /
+ss-09|dactylic|dactylic tetrameter|byron3.txt|Farewell to others, but never we part,|// x /x x /x x /
+ss-10|dactylic|dactylic tetrameter|byron3.txt|Heir to my Royalty--Son of my heart!|/ x x /xx / x x /
+ss-11|dactylic|dactylic tetrameter|byron3.txt|Bright is the diadem, boundless the sway,|/ x x /xx /x x /
+ss-12|dactylic|dactylic tetrameter|byron3.txt|Or kingly the death, which awaits us to-day!|x /x x / x x/ x x/

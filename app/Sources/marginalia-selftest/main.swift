@@ -504,5 +504,339 @@ do {
         "estimate rules: a sounded final é / ë isn't a silent e (rosé, clichés, Brontë, sautéed: 2)")
 }
 
+
+print("\nScansion (Phase C, research/22)")
+do {
+  // CMUdict's entries for these checks' words (and the stems the derivation rules look up), copied from
+  // cmudict.dict so the checks never need ExtSSD; "; " separates entries. The lines are development lines from
+  // research/probes/scansion-dev (never the probe's test lines), plus a few made-up phrases.
+  let fixture = """
+  'tis T IH1 Z; a AH0; a(2) EY1; above AH0 B AH1 V; adore AH0 D AO1 R; air EH1 R; all AO1 L; an AE1 N; an(2) AH0 N
+  and AH0 N D; and(2) AE1 N D; are AA1 R; are(2) ER0; as AE1 Z; as(2) EH1 Z; ascend AH0 S EH1 N D
+  ascending AH0 S EH1 N D IH0 NG; at AE1 T; be B IY1; be(2) B IY0; before B IH0 F AO1 R; before(2) B IY2 F AO1 R
+  beheld B IY0 HH EH1 L D; bellow B EH1 L OW0; bellowing B EH1 L OW0 IH0 NG; bend B EH1 N D; bends B EH1 N D Z
+  bir B ER1; bird B ER1 D; blue B L UW1; bosom B UH1 Z AH0 M; both B OW1 TH; bove B OW1 V; bright B R AY1 T
+  built B IH1 L T; but B AH1 T; by B AY1; can K AE1 N; can(2) K AH0 N; cat K AE1 T; cloud K L AW1 D
+  clouds K L AW1 D Z; column K AA1 L AH0 M; columns K AA1 L AH0 M Z; compare K AH0 M P EH1 R; d D IY1; day D EY1
+  deem D IY1 M; devil D EH1 V AH0 L; di D IY1; di(2) D AY1; did D IH1 D; did(2) D IH0 D; dismay D IH0 S M EY1
+  dismayed D IH0 S M EY1 D; do D UW1; dog D AO1 G; dore D AO1 R; e IY1; earth ER1 TH; en EH1 N; end EH1 N D
+  ever EH1 V ER0; every EH1 V ER0 IY0; every(2) EH1 V R IY0; evil IY1 V AH0 L; executor IH0 G Z EH1 K Y AH0 T ER0
+  false F AO1 L S; few F Y UW1; flower F L AW1 ER0; follow F AA1 L OW0; for F AO1 R; for(2) F ER0; for(3) F R ER0
+  fore F AO1 R; foregone F AO1 R G AO1 N; forest F AO1 R AH0 S T; forest(2) F AO1 R IH0 S T; fresh F R EH1 SH
+  freshness F R EH1 SH N AH0 S; from F R AH1 M; full F UH1 L; gaz G AA1 Z; gaz(2) G AE1 Z; gaze G EY1 Z
+  gazed G EY1 Z D; go G OW1; god G AA1 D; grievance G R IY1 V AH0 N S; grievances G R IY1 V AH0 N S AH0 Z
+  grievances(2) G R IY1 V AH0 N S IH0 Z; grieve G R IY1 V; hang HH AE1 NG; hap HH AE1 P; heaven HH EH1 V AH0 N
+  heavin HH EH1 V IH0 N; held HH EH1 L D; henri HH EH1 N R IY0; henri(2) AO2 R IY1; henri(3) AA2 N R IY1
+  henrie HH EH1 N ER0 IY0; henry HH EH1 N R IY0; here HH IY1 R; him HH IH1 M; him(2) IH0 M; i AY1; if IH1 F
+  if(2) IH0 F; in IH0 N; in(2) IH1 N; incense IH2 N S EH1 N S; incense(2) IH1 N S EH2 N S; is IH1 Z; is(2) IH0 Z
+  it IH1 T; it(2) IH0 T; joyous JH OY1 AH0 S; leave L IY1 V; leaves L IY1 V Z; like L AY1 K; loss L AO1 S
+  losses L AO1 S AH0 Z; losses(2) L AO1 S IH0 Z; moment M OW1 M AH0 N T; morn M AO1 R N; morning M AO1 R N IH0 NG
+  mountain M AW1 N T AH0 N; my M AY1; ne N IY1; ne(2) N EY1; ne'er N EH1 R; neer N IH1 R; neier N AY1 ER0
+  neighbor N EY1 B ER0; neighboring N EY1 B ER0 IH0 NG; neuer N OY1 ER0; never N EH1 V ER0
+  nevermore N EH1 V ER0 M AO2 R; no N OW1; none N AH1 N; normandy N AO1 R M AH0 N D IY0; o OW1; o' OW1; of AH1 V
+  oh OW1; on AA1 N; on(2) AO1 N; or AO1 R; or(2) ER0; over OW1 V ER0; pale P EY1 L; peasant P EH1 Z AH0 N T
+  peasants P EH1 Z AH0 N T S; pleasant P L EH1 Z AH0 N T; prairie P R EH1 R IY0; prophet P R AA1 F AH0 T
+  quoth K W OW1 TH; raven R EY1 V AH0 N; ray R EY1; rays R EY1 Z; re R EY1; re(2) R IY1; reign R EY1 N
+  render R EH1 N D ER0; rendered R EH1 N D ER0 D; restore R IH0 S T AO1 R; restored R IH0 S T AO1 R D; rome R OW1 M
+  rush R AH1 SH; rushed R AH1 SH T; s EH1 S; sai S AY1; sai(2) EH1 S EY1 AY1; said S EH1 D; sat S AE1 T
+  shall SH AE1 L; shone SH OW1 N; shrine SH R AY1 N; silent S AY1 L AH0 N T; smoke S M OW1 K; sorrow S AA1 R OW0
+  sorrows S AA1 R OW0 Z; state S T EY1 T; still S T IH1 L; such S AH1 CH; summer S AH1 M ER0; summer's S AH1 M ER0 Z
+  summers S AH1 M ER0 Z; sunshine S AH1 N SH AY2 N; sweet S W IY1 T; t T IY1; th T IY1 EY1 CH; that DH AE1 T
+  that(2) DH AH0 T; the DH AH0; the(2) DH AH1; the(3) DH IY0; thee DH IY1; then DH EH1 N; there DH EH1 R
+  they DH EY1; thing TH IH1 NG; think TH IH1 NG K; thou DH AW1; through TH R UW1; thy DH AY1; ti T IY1; tis T IH1 Z
+  to T UW1; to(2) T IH0; to(3) T AH0; toward T AH0 W AO1 R D; toward(2) T AO1 R D; u Y UW1; unto AH1 N T UW0
+  us AH1 S; us(2) Y UW2 EH1 S; wa W AA1; was W AA1 Z; was(2) W AH0 Z; wat W AO1 T; water W AO1 T ER0; we W IY1
+  were W ER1; westward W EH1 S T W ER0 D; when W EH1 N; when(2) HH W EH1 N; when(3) W IH1 N; when(4) HH W IH1 N
+  where W EH1 R; where(2) HH W EH1 R; yellow Y EH1 L OW0
+  """.replacingOccurrences(of: "; ", with: "\n")
+  let sc = MeterScanner(dictionary: try PronouncingDictionary(dictText: fixture))
+  func kinds(_ r: LineScan) -> Set<Deviation.Kind> { Set(r.deviationDetails.map(\.kind)) }
+
+  // Tokenisation (convention 7).
+  check(sc.words("Shall I compare thee to a summer’s day?") == ["Shall", "I", "compare", "thee", "to", "a", "summer's", "day"],
+        "words: split on spaces, edge punctuation stripped, curly apostrophe kept inside (summer's)")
+  check(sc.words("Is there—is there balm in Gilead?—tell me") == ["Is", "there", "is", "there", "balm", "in", "Gilead", "tell", "me"],
+        "words: em dashes split words, like spaces")
+  check(sc.words("“Prophet!” said I, “thing of evil!—prophet") == ["Prophet", "said", "I", "thing", "of", "evil", "prophet"],
+        "words: quotation marks stripped")
+  check(sc.words("Get thee back--into the snow-white tempest") == ["Get", "thee", "back", "into", "the", "snow-white", "tempest"],
+        "words: a plain-text -- splits; a hyphen stays inside the word")
+  check(sc.words("Th' executor, 'tis o'er") == ["Th'", "executor", "'tis", "o'er"], "words: th' and 'tis keep their apostrophes")
+
+  // Elision (convention 5): marked in the text.
+  let el = sc.plainBeats("heav'n o'er e'er ne'er ev'ry flow'r 'tis dismay'd")
+  check(el.words.map(\.marks) == ["/", "x", "/", "/", "/x", "/", "x", "x/"],
+        "elision marked in the text: heav'n 1, o'er 1, e'er 1, ne'er 1, ev'ry 2, flow'r 1, 'tis 1, dismay'd 2 (\(el.scan))")
+  check(el.deviationDetails.filter { $0.kind == .elision }.count >= 6 && !el.flagged,
+        "elision marked in the text: each reported as an elision, none unknown (\(el.deviationDetails.map { "\($0.kind): \($0.text)" }))")
+  let restored = sc.scan("All losses are restor’d and sorrows end.", meter: Meter(.iambic, feet: 5))
+  check(restored.scan == "x /x / x/ x /x /" && restored.deviations.contains { $0.contains("restor'd") && $0.contains("-ed silent") },
+        "elision: restor'd is 2 syllables, -ed silent (\(restored.scan))")
+  // Elision the meter needs: heaven as one syllable in a trochaic octameter line.
+  let raven = sc.scan("By that Heaven that bends above us—by that God we both adore—", meter: Meter.parse("trochaic octameter")!)
+  check(raven.scan == "/ x / x / x/ x / x / x / x/" && raven.words[2].marks == "/",
+        "elision the meter needs: Heaven 1 syllable in trochaic octameter (\(raven.scan))")
+  check(raven.deviationDetails.contains { $0.kind == .elision && $0.text.contains("heaven") }, "elision the meter needs: reported (syncope of -en)")
+  // th' joins a vowel-initial word: one syllable, which belongs to th'.
+  let th = sc.scan("And th' executor", meter: Meter(.iambic))
+  check(th.words.map(\.marks) == ["/", "x", "/xx"] && th.syllables.count == 5 && th.syllables[1].merged,
+        "elision: th' + executor share one syllable, marked merged (\(th.scan))")
+
+  // Monosyllables (conventions 3 and 4): function words x, content words /, promotion and demotion by the meter.
+  let plain = sc.plainBeats("The dog and the cat")
+  check(plain.scan == "x / x x /" && plain.words.map(\.functionWord) == [true, false, true, true, false] && plain.meter == nil,
+        "monosyllables: articles and conjunctions x, nouns / (plain beats, no meter)")
+  check(plain.syllables.allSatisfy { $0.beat == nil && $0.foot == nil && $0.position == nil },
+        "plain beats: no template positions")
+  let s18 = sc.scan("Shall I compare thee to a summer’s day?", meter: Meter(.iambic, feet: 5))
+  check(s18.scan == "x / x/ x / x /x /", "regular iambic pentameter: research/22's own example (\(s18.scan))")
+  check(s18.deviationDetails.filter { $0.kind == .promotion }.map(\.text) == ["promoted: I", "promoted: to"],
+        "promotion: function words on a beat between two x (I, to)")
+  let m206 = sc.scan("But no sweet bird did follow,", meter: Meter.parse("common metre: iambic 4 (odd lines) / 3 (even lines)")!)
+  check(m206.scan == "x / x / x /x" && m206.feet == 3 && m206.deviationDetails.contains { $0.kind == .demotion && $0.text.hasSuffix("sweet") },
+        "demotion: a content word off the beat next to a beat (sweet) (\(m206.scan))")
+
+  // The template: regular line, inversion, feminine ending, catalexis.
+  let s73 = sc.scan("When yellow leaves, or none, or few, do hang", meter: Meter(.iambic, feet: 5))
+  check(s73.scan == "x /x / x / x / x /" && s73.cost == 0 && s73.deviations.isEmpty,
+        "regular iambic line: cost 0, no deviations (\(s73.scan))")
+  check(s73.syllables.map { $0.beat == true ? "S" : "w" }.joined() == "wSwSwSwSwS" && s73.syllables.map { $0.foot ?? 0 } == [1, 1, 2, 2, 3, 3, 4, 4, 5, 5],
+        "regular iambic line: beats alternate, feet 1–5")
+  let haply = sc.scan("Haply I think on thee, and then my state,", meter: Meter(.iambic, feet: 5))
+  check(haply.scan == "/x x / x / x / x /" && haply.deviationDetails.contains { $0.kind == .inversion && $0.text == "inversion at foot 1" },
+        "inversion at foot 1 (\(haply.scan))")
+  check(!haply.flagged && haply.words[0].reading.contains("hap"), "a word derived by rule (haply = hap + -ly) is not unknown")
+  check(m206.deviationDetails.contains { $0.kind == .feminineEnding } && m206.syllables.last!.deviations.contains("feminine ending"),
+        "feminine ending, on the last syllable")
+  check(raven.feet == 8 && raven.deviationDetails.contains { $0.kind == .catalexis }, "catalexis: trochaic octameter, last foot one syllable")
+  let short = sc.scan("“Prophet!” said I, “thing of evil!—prophet still, if bird or devil!—", meter: Meter.parse("trochaic tetrameter")!)
+  check(short.feet == 8 && short.deviationDetails.contains { $0.kind == .feetMismatch && $0.text == "8 feet, not 4" },
+        "given meter with the wrong foot count: the line's own count, reported (8 feet, not 4)")
+
+  // Phase D's API: lexical stress, mark, template position, deviations per syllable.
+  check(s18.syllables.count == 10 && s18.syllables.allSatisfy { $0.position != nil && $0.beat != nil },
+        "every syllable of a metered scan has a position and a beat")
+  check(s18.syllables[2].lexicalStress == .unstressed && s18.syllables[3].lexicalStress == .primary && s18.syllables[0].lexicalStress == nil,
+        "lexical stress for polysyllables (com-PARE), nil for monosyllables")
+  check(s18.syllables[1].deviations == ["promoted: I"], "deviations attached to the syllables they touch")
+  let again = sc.scan("Shall I compare thee to a summer’s day?", meter: Meter(.iambic, feet: 5))
+  check(again.scan == s18.scan && again.deviations == s18.deviations && again.cost == s18.cost, "the same line scans the same way twice")
+
+  // Noun / verb stress pairs: the tagger's class picks CMUdict's variant.
+  check(sc.plainBeats("clouds of incense").words[2].marks == "/x" && sc.plainBeats("they incense him").words[1].marks == "x/",
+        "incense: IN-cense as a noun, in-CENSE as a verb")
+
+  // Family detection, no meter given (clear development lines), and unclear on an ambiguous one.
+  let fam: [(String, MeterFamily, Int)] = [
+    ("When yellow leaves, or none, or few, do hang", .iambic, 5),
+    ("“Prophet!” said I, “thing of evil!—prophet still, if bird or devil!—", .trochaic, 8),
+    ("Of the rays from the mountain that shone on thy shrine.", .anapestic, 4),
+    ("Such as the peasants of Normandy built in the reign of the Henries.", .dactylic, 6),
+  ]
+  for (line, f, feet) in fam {
+    let call = sc.detect(line)
+    check(call.family == f && call.feet == feet, "detect: \(f) \(feet) (got \(call.label) \(call.feet ?? 0), margin \(String(format: "%.2f", call.margin)))")
+  }
+  for line in ["Water, water, every where,", "Quoth the Raven, “Nevermore.”"] {
+    let call = sc.detect(line)
+    check(call.unclear && call.fits.count == 4, "detect: unclear on /x/x/x/ (headless iambic = catalectic trochaic): \(line)")
+  }
+  let (det, detCall) = sc.scanDetected("Water, water, every where,")
+  check(detCall.unclear && det.meter == nil && det.scan == "/x /x /xx x",
+        "unclear: falls back to plain beats, dictionary stress only (every 3 syllables, where x) (\(det.scan))")
+  let window = ["All the air was full of freshness,", "All the earth was bright and joyous,", "And before him, through the sunshine,",
+                "Westward toward the neighboring forest"]
+  let wcall = sc.detect(window: window, focus: window[0])
+  check(wcall.family == .trochaic && wcall.feet == 4, "detect: a stanza window (Hiawatha) is trochaic 4 (got \(wcall.label))")
+
+  // Unknown words: shown as ?, never given a stress, and the line is flagged.
+  let sion = sc.scan("I beheld thee, oh Sion! when rendered to Rome:", meter: Meter(.anapestic, feet: 4))
+  let sionSyl = sion.syllables.filter { $0.word == 4 }
+  check(sion.words[4].marks == "?" && sion.flagged && sion.unknownWords == ["Sion"], "unknown word: Sion shown as ?, line flagged (\(sion.scan))")
+  check(sionSyl.allSatisfy { $0.kind == .unknown && $0.mark == "?" && $0.lexicalStress == nil },
+        "unknown word: its syllables carry no stress at all")
+  check(sion.deviationDetails.contains { $0.kind == .unknownWord }, "unknown word: reported")
+  let zorb = sc.plainBeats("Zorblax the cat")
+  check(zorb.words[0].unknown && zorb.words[0].marks.allSatisfy { $0 == "?" } && zorb.scan.hasSuffix(" x /"),
+        "unknown word in plain beats: only ?, the rest scanned (\(zorb.scan))")
+
+  // Meters and settings.
+  check(Meter.parse("common metre: iambic 4 (odd lines) / 3 (even lines)") == Meter(.iambic, anyOf: [4, 3])
+        && Meter.parse("trochaic octameter") == Meter(.trochaic, feet: 8) && Meter.parse("dactylic:6") == Meter(.dactylic, feet: 6)
+        && Meter.parse("free verse") == nil, "Meter.parse: common metre, foot names, family:n; nil with no family")
+  var st = ScanSettings.standard
+  let bad = st.apply("unclearMargin=0.6; feet.iambic.8=2; family.dactylic=0.1; nonsense=1")
+  check(st.unclearMargin == 0.6 && st.feetPrior[.iambic]?[8] == 2 && st.familyPrior[.dactylic] == 0.1 && bad == ["nonsense=1"],
+        "ScanSettings.apply: named settings and priors set, the unknown name returned")
+
+  // Review fixes before the research/22 freeze. Lines: development lines (Sonnets 1–100, Ancient Mariner Parts 2–7,
+  // Charge stanza V) and other public-domain verse (Milton, Wordsworth, Keats, Cowper, Julius Caesar), plus made-up
+  // phrases; never the probe's test lines. Their CMUdict entries are copied below as for the fixture above (heaven's,
+  // armed and the -in' words' bare forms are left out on purpose, so the derivation rules are what is tested).
+  let fixture2 = """
+  again AH0 G EH1 N; again(2) AH0 G EY1 N; alarms AH0 L AA1 R M Z; alchemy AE1 L K AH0 M IY0; anew AH0 N UW1
+  anew(2) AH0 N Y UW1; arm AA1 R M; art AA1 R T; awakened AH0 W EY1 K AH0 N D; away AH0 W EY1; back B AE1 K
+  being B IY1 IH0 NG; beneath B IH0 N IY1 TH; better B EH1 T ER0; blaze B L EY1 Z; blessed B L EH1 S T; boon B UW1 N
+  came K EY1 M; come K AH1 M; creatures K R IY1 CH ER0 Z; dark D AA1 R K; death D EH1 TH; desire D IH0 Z AY1 ER0
+  die D AY1; done D AH1 N; dwell D W EH1 L; eave IY1 V; evening IY1 V N IH0 NG; eye AY1; eyes AY1 Z; face F EY1 S
+  fairest F EH1 R IH0 S T; flatter F L AE1 T ER0; forth F AO1 R TH; fought F AO1 T; fruitful F R UW1 T F AH0 L
+  gate G EY1 T; getting G EH1 T IH0 NG; getting(2) G IH1 T IH0 NG; gilding G IH1 L D IH0 NG; given G IH1 V AH0 N
+  given(2) G IH1 V IH0 N; gives G IH1 V Z; glittering G L IH1 T ER0 IH0 NG; glorious G L AO1 R IY0 AH0 S
+  golden G OW1 L D AH0 N; green G R IY1 N; grow G R OW1; had HH AE1 D; have HH AE1 V; he HH IY1; hear HH IY1 R
+  hearts HH AA1 R T S; heavenly HH EH1 V AH0 N L IY0; heavens HH EH1 V AH0 N Z; hell HH EH1 L; high HH AY1; hmm HH M
+  increase IH2 N K R IY1 S; increase(2) IH1 N K R IY2 S; jaws JH AO1 Z; kissing K IH1 S IH0 NG; late L EY1 T
+  lay L EY1; left L EH1 F T; life L AY1 F; little L IH1 T AH0 L; lived L IH1 V D; lived(2) L AY1 V D
+  lives L IH1 V Z; lives(2) L AY1 V Z; lo L OW1; long L AO1 NG; loving L AH1 V IH0 NG; many M EH1 N IY0; me M IY1
+  meadows M EH1 D OW2 Z; mellow M EH1 L OW0; men M EH1 N; midst M IH1 D S T; midst(2) M IH1 S T; mists M IH1 S T S
+  moon M UW1 N; more M AO1 R; mouth M AW1 TH; much M AH1 CH; muse M Y UW1 Z; music M Y UW1 Z IH0 K
+  nature N EY1 CH ER0; night N AY1 T; nineteen N AY1 N T IY1 N; not N AA1 T; our AW1 ER0; our(2) AW1 R; our(3) AA1 R
+  ours AW1 ER0 Z; ours(2) AA1 R Z; ours(3) AW1 R Z; out AW1 T; outside AW1 T S AY1 D; powers P AW1 ER0 Z
+  princes P R IH1 N S AH0 Z; princes(2) P R IH1 N S IH0 Z; psyche S AY1 K IY0; robin R AA1 B AH0 N
+  robin(2) R AA1 B IH0 N; rock R AA1 K; roll R OW1 L; sadly S AE1 D L IY0; sang S AE1 NG; season S IY1 Z AH0 N
+  secret S IY1 K R AH0 T; secret(2) S IY1 K R IH0 T; see S IY1; seeing S IY1 IH0 NG; seen S IY1 N; she SH IY1
+  shh SH; should SH UH1 D; sing S IH1 NG; slave S L EY1 V; so S OW1; sons S AH1 N Z; soon S UW1 N
+  sordid S AO1 R D AH0 D; sovereign S AA1 V R AH0 N; spending S P EH1 N D IH0 NG; stars S T AA1 R Z
+  streams S T R IY1 M Z; tend T EH1 N D; than DH AE1 N; than(2) DH AH0 N; them DH EH1 M; them(2) DH AH0 M
+  themselves DH EH0 M S EH1 L V Z; themselves(2) DH AH0 M S EH1 L V Z; this DH IH1 S; this(2) DH IH0 S
+  tired T AY1 ER0 D; too T UW1; top T AA1 P; top(2) T AO1 P; tops T AA1 P S; tried T R AY1 D; under AH1 N D ER0
+  up AH1 P; vain V EY1 N; waste W EY1 S T; well W EH1 L; wept W EH1 P T; what W AH1 T; what(2) HH W AH1 T; why W AY1
+  why(2) HH W AY1; wind W AY1 N D; wind(2) W IH1 N D; winged W IH1 NG D; with W IH1 DH; with(2) W IH1 TH
+  with(3) W IH0 TH; with(4) W IH0 DH; world W ER1 L D; your Y AO1 R; your(2) Y UH1 R
+  """.replacingOccurrences(of: "; ", with: "\n")
+  let sc2 = MeterScanner(dictionary: try PronouncingDictionary(dictText: fixture + "\n" + fixture2))
+  let i5 = Meter(.iambic, feet: 5)
+
+  // A polysyllabic first-foot inversion costs about what a monosyllabic one does, so it beats a headless line plus an
+  // elision the meter doesn't need (convention 5), and family detection no longer reads such lines as ternary.
+  let s57 = sc2.scan("Being your slave what should I do but tend,", meter: i5)
+  check(s57.scan == "/x x / x / x / x /" && kinds(s57).contains(.inversion) && !kinds(s57).contains(.headless)
+        && !kinds(s57).contains(.elision), "inversion, not headless + elision: Being has 2 syllables (Sonnet 57.1) (\(s57.scan))")
+  let seeing = sc2.scan("Seeing the world grow dark beneath the moon", meter: i5)
+  check(seeing.scan == "/x x / x / x/ x /" && !kinds(seeing).contains(.headless), "inversion, not headless + elision: Seeing (\(seeing.scan))")
+  for line in ["Music to hear, why hear’st thou music sadly?", "Little we see in Nature that is ours;"] {
+    let c = sc2.detect(line)
+    check(c.family == nil || c.family == .iambic, "detect: an inverted iambic line isn't named another family: \(line) (got \(c.label))")
+  }
+  let s33 = ["Full many a glorious morning have I seen", "Flatter the mountain tops with sovereign eye,",
+             "Kissing with golden face the meadows green,", "Gilding pale streams with heavenly alchemy;"]
+  let ww = ["The world is too much with us; late and soon,", "Getting and spending, we lay waste our powers;—",
+            "Little we see in Nature that is ours;", "We have given our hearts away, a sordid boon!"]
+  for (name, w) in [("Sonnet 33", s33), ("Wordsworth", ww)] {
+    let c = sc2.detect(window: w, focus: w[0])
+    check(c.family == .iambic, "detect: a quatrain of inverted lines is iambic as a window (\(name): got \(c.label))")
+  }
+  let charge = ["They that had fought so well", "Came thro' the jaws of Death,", "Back from the mouth of Hell,", "All that was left of them,"]
+  check(sc2.detect(window: charge, focus: charge[0]).family == .dactylic,
+        "detect: the Charge's /xx/x/ lines stay dactylic as a window (a monosyllabic inversion gets no discount)")
+
+  // -en syncope before an inflection (heavens, heavenly), and in a possessive the rules derive (heaven's).
+  let milton = sc2.scan("Sing, Heavenly Muse, that on the secret top", meter: i5)
+  check(milton.scan == "/ /x / x / x /x /" && milton.deviations.contains { $0.contains("heavenly: 2 syllables (syncope of -en)") },
+        "syncope of -en before -ly: heav'nly, no anapestic substitution (\(milton.scan))")
+  let caesar = sc2.scan("The heavens themselves blaze forth the death of princes.", meter: i5)
+  check(caesar.scan == "x / x/ x / x / x /x", "syncope of -en before -s: heav'ns (\(caesar.scan))")
+  let gate = sc2.scan("To heaven’s high gate", meter: Meter(.iambic, feet: 2))
+  check(gate.words[1].marks == "/" && gate.words[1].reading.contains("heaven") && gate.deviations.contains { $0.contains("syncope of -en") },
+        "a derived possessive keeps the syncope: heaven's (not in this fixture) as heav'n's (\(gate.scan))")
+
+  // -èd: sounded, whether or not CMUdict has a sounded variant (it has neither for winged nor blessed).
+  let keats = sc2.scan("The wingèd Psyche with awaken’d eyes?", meter: i5)
+  check(!keats.flagged && keats.words[1].marks == "/x" && keats.scan == "x /x /x / x/x /",
+        "-èd sounded: wingèd 2 syllables, not unknown (\(keats.scan))")
+  let blest = sc2.scan("Thou art more blessèd than the sons of men", meter: i5)
+  check(!blest.flagged && blest.words[3].marks == "/x" && blest.deviations.contains { $0.hasPrefix("-ed sounded") },
+        "-èd sounded: blessèd 2 syllables (\(blest.scan))")
+  let armed = sc2.plainBeats("armèd men")
+  check(!armed.flagged && armed.words[0].marks == "/x", "-èd on a word CMUdict lacks: the stem (arm) plus a sounded syllable (\(armed.scan))")
+
+  // CMUdict's spelled-out variants are not readings: us(2) is "U.S.".
+  let ww1 = sc2.scan(ww[0], meter: i5)
+  check(ww1.scan == "x / x / x / x / x /" && ww1.words[6].marks == "x" && !ww1.deviations.contains { $0.contains("Y UW2 EH1 S") },
+        "a spelled-out variant (us as U.S.) is never a reading (\(ww1.scan))")
+
+  // Single quotation marks against apostrophes (convention 7), and trailing elisions CMUdict lacks.
+  check(sc2.words("‘Not I’ again she said, and wept anew") == ["Not", "I", "again", "she", "said", "and", "wept", "anew"],
+        "words: ‘…’ stripped; I’ closes the quotation rather than being i' = in")
+  let notI = sc2.scan("‘Not I’ again she said, and wept anew", meter: i5)
+  check(notI.scan == "x / x/ x / x / x/" && notI.words[1].reading == "i" && !kinds(notI).contains(.headless),
+        "‘Not I’ scans like ‘Not I,’ (\(notI.scan))")
+  let robin = sc2.scan("He sang ‘the robin’ under every eave", meter: i5)
+  check(!robin.flagged && robin.words[3].text == "robin", "robin’ closing a quotation is robin, not unknown (\(robin.scan))")
+  check(sc2.words("‘Tis done, and th’ executor") == ["'Tis", "done", "and", "th'", "executor"]
+        && sc2.words("‘Lo, th’ executor’") == ["Lo", "th'", "executor"],
+        "words: ‘Tis keeps its apostrophe (a front elision); th’ stays an elision even inside a quotation")
+  let rock = sc2.plainBeats("Rock an' roll wi' me")
+  check(!rock.flagged && rock.words[1].reading == "and" && rock.words[3].reading == "with" && rock.words[1].functionWord,
+        "an' = and, wi' = with (\(rock.scan))")
+  let gdrop = sc2.plainBeats("mornin' lovin' evenin'")
+  check(!gdrop.flagged && gdrop.words.map(\.reading) == ["morning", "loving", "evening"], "-in' = -ing (\(gdrop.scan))")
+  let vain = sc2.plainBeats("‘I tried, but all in vain’, she said")
+  check(!vain.flagged && vain.words[5].text == "vain", "a quotation's closing mark after -in is stripped: vain (\(vain.scan))")
+
+  // Noun / verb stress pairs: the other pattern is its own option, so the tagger's primary is not a soft stress.
+  let s1 = sc2.scan("From fairest creatures we desire increase,", meter: i5)
+  check(s1.scan == "x /x /x / x/ x/" && s1.words[5].marks == "x/", "increase as in-CREASE at the line end, not // (Sonnet 1.1) (\(s1.scan))")
+
+  // A one-line window is decided like the line.
+  for line in ["Lived on; and so did I.", "Season of mists and mellow fruitfulness,", "Better dwell in the midst of alarms,"] {
+    let l = sc2.detect(line), w = sc2.detect(window: [line], focus: line)
+    check(l.label == w.label && l.feet == w.feet, "detect: a one-line window is decided like the line: \(line) (\(l.label) / \(w.label))")
+  }
+
+  // Deviations per syllable: a repeated label covers every syllable it applies to.
+  let s18x = sc2.scan("So long lives this, and this gives life to thee.", meter: i5)
+  let pro = s18x.deviationDetails.filter { $0.text == "promoted: this" }
+  check(pro.count == 1 && pro[0].syllables == [3, 5] && s18x.syllables[5].deviations.contains("promoted: this"),
+        "a word promoted twice: one label, both syllables (\(pro.map(\.syllables)))")
+  check(s18x.syllables.indices.allSatisfy { i in s18x.syllables[i].mark == "/" || !s18x.syllables[i].deviations.contains { $0.hasPrefix("promoted") } }
+        && s18x.deviationDetails.allSatisfy { !$0.syllables.isEmpty || $0.kind == .feetMismatch },
+        "every promotion label sits on a / syllable")
+
+  // NLTagger is told the text is English.
+  let die = sc2.plainBeats("Then die, die, die!")
+  check(die.scan == "/ / / /" && !die.words[1].functionWord, "die is an English verb, not the German article (\(die.scan))")
+
+  // Plain beats merge a proclitic the text marks, as a metered scan does.
+  let thx = sc2.plainBeats("And th' executor")
+  check(thx.scan == "x x /xx" && thx.syllables.count == 5 && thx.syllables[1].merged
+        && !thx.deviations.contains { $0.contains("own syllable") }, "plain beats: th' joins executor (\(thx.scan))")
+
+  // Two equal primaries (outside, nineteen) show as stresses in plain beats, and are primaries lexically.
+  let eq = sc2.plainBeats("Outside, nineteen")
+  check(eq.scan == "// //" && eq.syllables.allSatisfy { $0.lexicalStress == .primary && $0.equalStress },
+        "two equal primaries: / in plain beats, lexical stress primary (\(eq.scan))")
+
+  // CMUdict entries with no vowel are shown as ? and flagged, like unknown words.
+  let hmm = sc2.plainBeats("Hmm, said the cat, shh")
+  check(hmm.flagged && hmm.unknownWords == ["Hmm", "shh"] && hmm.deviationDetails.filter { $0.kind == .unknownWord }.count == 2,
+        "hmm / shh: ?, flagged and reported (\(hmm.scan))")
+
+  // A long word: paths through it are merged by state, so time is linear in its syllables.
+  let long = Array(repeating: "glittering", count: 12).joined(separator: "-")
+  let t0 = Date()
+  _ = sc2.scanDetected(long)
+  let took = Date().timeIntervalSince(t0)
+  check(took < 0.5, "12 × glittering joined by hyphens scans in \(Int(took * 1000)) ms (was seconds)")
+
+  // Word ranges in the line as given (Phase D places marks over words).
+  let line18 = "Shall I compare thee to a summer’s day?"
+  let r18 = sc2.scan(line18, meter: i5)
+  check(String(line18[r18.range(ofWord: 6)]) == "summer’s" && r18.words[6].text == "summer's" && String(line18[r18.range(ofWord: 0)]) == "Shall",
+        "word ranges: summer’s found in the line as given, though its text is straightened")
+  check(s18x.words[3].range != s18x.words[5].range && String(s18x.line[s18x.range(ofWord: 5)]) == "this", "word ranges: a repeated word has its own range")
+
+  // Foot counts: 9–10 feet scanned as they are; no fit explained; a count below 1 means none given.
+  let ten = "The day is done, the night is come, the stars are out, the moon is up, the wind is still"
+  let tenScan = sc2.scan(ten, meter: Meter(.iambic))
+  check(tenScan.feet == 10 && tenScan.scan == "x / x / x / x / x / x / x / x / x / x /" && tenScan.cost == 0,
+        "iambic with no count: a 10-foot line is 10 feet, not squeezed into 8 (\(tenScan.feet ?? 0) feet: \(tenScan.scan), cost \(tenScan.cost))")
+  let tooLong = sc2.scan(String(repeating: "the day is done, ", count: 9), meter: Meter(.iambic, feet: 8))
+  check(tooLong.meter == nil && tooLong.deviationDetails.contains { $0.kind == .feetMismatch && $0.text.hasPrefix("no iambic fit within 10 feet") },
+        "no fit at all: plain beats, and the reason given")
+  check(Meter(.iambic, feet: 0).feet.isEmpty && Meter(.iambic, anyOf: [0, 5]).feet == [5] && Meter.parse("iambic:10") == Meter(.iambic, feet: 10),
+        "Meter: a count below 1 means any count; counts up to 10 parse")
+  let noFocus = sc.detect(window: window, focus: "—")
+  check(noFocus.family == .trochaic && noFocus.feet == 4, "detect(window:): a focus with no words takes the first line's feet, not 0 (\(noFocus.feet ?? 0))")
+}
 print(failures == 0 ? "\nALL PASS" : "\n\(failures) FAILED")
 exit(failures == 0 ? 0 : 1)

@@ -9,7 +9,12 @@
 //   batch-syllables <in.tsv>      word (first column) → word\tsource\tcount\tfirst_pron\tall_variant_counts
 //   check-estimates <dev.tsv>     word\tcount[\twhy] → the estimator against hand counts (exact and within ±1)
 //   info                          the index's counts and source hash, and whether it matches cmudict.dict
+//   scan [--meter family:feet] "<line>"   beat pattern (research/22); with no meter: detected family, or plain beats
+//   detect "<line>"               meter family and feet, or unclear (each family's best fit shown)
+//   batch-scan <in.tsv>           columns by header (id, meter_given or meter, line, window) →
+//                                 id\tscan\tfamily_line\tfeet_line\tfamily_window\tfeet_window\tunknown_words\tdeviations\tms
 // Options: --index <path> (default /Volumes/ExtSSD/Claude/marginalia-build/data/cmudict/cmudict.idx).
+// Environment: MARGINALIA_SCAN_SETTINGS="name=value;…" overrides scan settings (calibration on development lines only).
 import Foundation
 import MarginaliaKit
 
@@ -30,6 +35,10 @@ usage: marginalia-pronounce [--index <path>] <command> …
   batch-syllables <in.tsv>     (word in the first column; header skipped if it is "word")
   check-estimates <dev.tsv>    (word\\tcount[\\twhy])
   info
+  scan [--meter family:feet] "<line>"
+  detect "<line>"
+  batch-scan <in.tsv>          (header row starting "id"; columns id, meter_given (or meter), line, window found by name)
+  batch-fits <in.tsv>          (calibration: each family's raw cost per foot count for each line and window line)
 """
 
 var args = Array(CommandLine.arguments.dropFirst())
@@ -42,6 +51,11 @@ var limit = 60
 if let i = args.firstIndex(of: "--limit") {
   guard i + 1 < args.count, let n = Int(args[i + 1]), n > 0 else { fail(usage, code: 2) }
   limit = n; args.removeSubrange(i...(i + 1))
+}
+var meterArg: Meter?
+if let i = args.firstIndex(of: "--meter") {
+  guard i + 1 < args.count, let m = Meter.parse(args[i + 1]) else { fail("--meter needs a family, e.g. iambic:5 or \"trochaic octameter\"\n" + usage, code: 2) }
+  meterArg = m; args.removeSubrange(i...(i + 1))
 }
 guard let command = args.first else { fail(usage, code: 2) }
 let rest = Array(args.dropFirst())
@@ -57,6 +71,15 @@ func loadIndex() -> PronouncingDictionary {
   }
 }
 
+/// The scanner, with MARGINALIA_SCAN_SETTINGS="name=value;…" applied if set (calibration on development lines only).
+func makeScanner() -> MeterScanner {
+  var settings = ScanSettings.standard
+  if let spec = ProcessInfo.processInfo.environment["MARGINALIA_SCAN_SETTINGS"], !spec.isEmpty {
+    let bad = settings.apply(spec)
+    if !bad.isEmpty { fail("MARGINALIA_SCAN_SETTINGS: not understood: \(bad.joined(separator: ", "))", code: 2) }
+  }
+  return MeterScanner(dictionary: loadIndex(), settings: settings)
+}
 func phones(_ p: [Phone]?) -> String { p.map { $0.map(\.symbol).joined(separator: " ") } ?? "" }
 
 /// TSV rows (PlainText.tsvRows: LF, CRLF or CR line ends; empty fields kept; blank lines and a BOM dropped).
@@ -212,6 +235,117 @@ case "check-estimates":
   let pct = { (k: Int) in n == 0 ? 0 : Double(k) * 100 / Double(n) }
   print(String(format: "\nexact %d/%d (%.1f%%), within ±1 %d/%d (%.1f%%)%@", exact, n, pct(exact), within, n, pct(within),
                inDict > 0 ? " — \(inDict) word(s) are in CMUdict" : ""))
+
+case "scan":
+  guard rest.count == 1 else { fail(usage, code: 2) }
+  let sc = makeScanner()
+  let t = Date()
+  let result: LineScan
+  var call: FamilyCall?
+  if let m = meterArg { result = sc.scan(rest[0], meter: m) } else { (result, call) = sc.scanDetected(rest[0]) }
+  let took = ms(t)
+  print(rest[0])
+  print(result.scan)
+  if let m = result.meter { print("meter   \(m.family.rawValue), \(result.feet ?? 0) feet\(call != nil ? " (detected)" : "")  cost \(String(format: "%.2f", result.cost))") }
+  else { print("meter   none (plain beats: lexical stress only)\(call != nil ? "; family unclear" : "")") }
+  print("words   " + result.words.map { "\($0.text)[\($0.marks)]\($0.unknown ? "?" : "")" }.joined(separator: " "))
+  if result.meter != nil {
+    print("beats   " + result.syllables.map { s in "\(s.beat == true ? "S" : "w")\(s.foot ?? 0)" }.joined(separator: " "))
+  }
+  for d in result.deviations { print("  - \(d)") }
+  if result.flagged { print("FLAGGED: unknown word(s) \(result.unknownWords.joined(separator: ", ")); their stress is not guessed") }
+  note("scanned in \(took)")
+
+case "detect":
+  guard rest.count == 1 else { fail(usage, code: 2) }
+  let sc = makeScanner()
+  let t = Date()
+  let call = sc.detect(rest[0])
+  let took = ms(t)
+  print("\(call.label)\(call.feet.map { " \($0) feet" } ?? "")  margin \(String(format: "%.2f", call.margin))")
+  for f in call.fits { print(String(format: "  %-10@ %d feet  cost %.2f  (%.3f per syllable)", f.family.rawValue as NSString, f.feet, f.cost, f.normalisedCost)) }
+  note("detected in \(took)")
+
+case "batch-scan":
+  guard rest.count == 1 else { fail(usage, code: 2) }
+  let sc = makeScanner()
+  var rows = tsvRows(rest[0])
+  guard let header = rows.first, header.first?.trimmingCharacters(in: .whitespaces).lowercased().hasPrefix("id") == true else {
+    fail("batch-scan: the first row must be a header starting with \"id\" (columns id, meter_given, line, window)")
+  }
+  rows.removeFirst()
+  requireRows(rows, rest[0])
+  let cols = header.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+  func col(_ name: String) -> Int? { cols.firstIndex(of: name) }
+  guard let idC = col("id"), let lineC = col("line") else { fail("batch-scan: header needs at least id and line columns: \(header)") }
+  let meterC = col("meter_given") ?? col("meter"), windowC = col("window")
+  // Beat agreement needs each work's meter: say so when the file can't give it, rather than scan by detection quietly.
+  if meterC == nil { note("batch-scan: no meter_given (or meter) column: every line is scanned with its detected family") }
+  /// A window cell holds several lines: separated by a literal \n, " | ", " // " or " / ".
+  func windowLines(_ cell: String) -> [String] {
+    for sep in ["\\n", " | ", " // ", " / "] where cell.contains(sep) {
+      return cell.components(separatedBy: sep).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+    let t = cell.trimmingCharacters(in: .whitespaces)
+    return t.isEmpty ? [] : [t]
+  }
+  print("id\tscan\tfamily_line\tfeet_line\tfamily_window\tfeet_window\tunknown_words\tdeviations\tms")
+  var total = 0.0, n = 0
+  for r in rows {
+    func cell(_ c: Int?) -> String { c.flatMap { $0 < r.count ? r[$0] : nil } ?? "" }
+    let id = cell(idC), line = cell(lineC)
+    guard !line.trimmingCharacters(in: .whitespaces).isEmpty else { note("skipped (no line): \(id)"); continue }
+    let t = Date()
+    let meterCell = cell(meterC).trimmingCharacters(in: .whitespaces)
+    let given = Meter.parse(meterCell)
+    if given == nil && !meterCell.isEmpty {
+      note("batch-scan: \(id): meter \"\(meterCell)\" not understood (no family named): scanned with the detected family")
+    }
+    let call = sc.detect(line)
+    let scanned: LineScan
+    if let g = given { scanned = sc.scan(line, meter: g) }
+    else if let f = call.family { scanned = sc.scan(line, meter: call.feet.map { Meter(f, feet: $0) } ?? Meter(f)) }
+    else { scanned = sc.plainBeats(line) }
+    var window = windowLines(cell(windowC))
+    if !window.contains(where: { $0 == line.trimmingCharacters(in: .whitespaces) }) { window.insert(line, at: 0) }
+    let wcall = sc.detect(window: window, focus: line)
+    let elapsed = Date().timeIntervalSince(t) * 1000
+    total += elapsed; n += 1
+    let clean = { (s: String) in s.replacingOccurrences(of: "\t", with: " ") }
+    print([id, scanned.scan, call.label, call.feet.map(String.init) ?? "", wcall.label, wcall.feet.map(String.init) ?? "",
+           scanned.unknownWords.joined(separator: ","), clean(scanned.deviations.joined(separator: "; ")),
+           String(format: "%.1f", elapsed)].joined(separator: "\t"))
+  }
+  if n == 0 { fail("batch-scan: no data row had a line in \(rest[0])") }
+  note(String(format: "%d lines, %.1f ms per line on average", n, total / Double(n)))
+
+
+case "batch-fits":
+  // Calibration aid: every family's raw cost at each foot count, for each row's line (which = 0) and window lines (1…).
+  guard rest.count == 1 else { fail(usage, code: 2) }
+  let sc = makeScanner()
+  var rows = tsvRows(rest[0])
+  guard let header = rows.first, header.first?.lowercased().hasPrefix("id") == true else { fail("batch-fits: header row starting \"id\" needed") }
+  rows.removeFirst()
+  requireRows(rows, rest[0])
+  let cols = header.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+  guard let idC = cols.firstIndex(of: "id"), let lineC = cols.firstIndex(of: "line") else { fail("batch-fits: needs id and line columns") }
+  let windowC = cols.firstIndex(of: "window")
+  print("id\twhich\tfamily\tfeet\tcost\tsyllables")
+  for r in rows {
+    // Short rows (fewer fields than the header) read missing fields as empty, as batch-scan does.
+    func cell(_ c: Int?) -> String { c.flatMap { $0 < r.count ? r[$0] : nil } ?? "" }
+    let id = cell(idC), line = cell(lineC)
+    guard !line.trimmingCharacters(in: .whitespaces).isEmpty else { note("skipped (no line): \(id)"); continue }
+    let window = cell(windowC).components(separatedBy: " | ").filter { !$0.isEmpty && $0 != line }
+    for (w, l) in ([line] + window).enumerated() {
+      for f in sc.fitCosts(l) {
+        let cost = String(format: "%.3f", f.cost)
+        print("\(id)\t\(w)\t\(f.family.rawValue)\t\(f.feet)\t\(cost)\t\(f.syllables)")
+      }
+    }
+  }
+
 
 default:
   fail(usage, code: 2)
