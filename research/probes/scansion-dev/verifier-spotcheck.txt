@@ -1,0 +1,46 @@
+# Verifier spot-check lines (research/22 verification, 2026-12-03), typed from public-domain sources. DEVELOPMENT ONLY: these poems are excluded from any later test set.
+id|meter_given|line|window
+a01|iambic:5|Much have I travell'd in the realms of gold,|Much have I travell'd in the realms of gold, / And many goodly states and kingdoms seen; / Round many western islands have I been / Which bards in fealty to Apollo hold.
+a02|iambic:5|Death, be not proud, though some have called thee|Death, be not proud, though some have called thee / Mighty and dreadful, for thou art not so; / For those whom thou think'st thou dost overthrow / Die not, poor Death, nor yet canst thou kill me.
+a03|iambic:5|Batter my heart, three-person'd God; for you|Batter my heart, three-person'd God; for you / As yet but knock, breathe, shine, and seek to mend;
+a04|iambic:5|Look on my works, ye Mighty, and despair!|Look on my works, ye Mighty, and despair! / Nothing beside remains. Round the decay / Of that colossal wreck, boundless and bare / The lone and level sands stretch far away.
+a05|iambic:5|Earth has not anything to show more fair:|Earth has not anything to show more fair: / Dull would he be of soul who could pass by / A sight so touching in its majesty: / This City now doth, like a garment, wear
+a06|iambic:5|Know then thyself, presume not God to scan;|Know then thyself, presume not God to scan; / The proper study of mankind is man.
+a07|iambic:5|Th' infernal Serpent; he it was, whose guile|Th' infernal Serpent; he it was, whose guile / Stird up with Envy and Revenge, deceiv'd
+b01|iambic:5|Of Man's first disobedience, and the fruit|Of Man's first disobedience, and the fruit / Of that forbidden tree whose mortal taste / Brought death into the World, and all our woe, / With loss of Eden, till one greater Man
+b02|iambic:5|Of that forbidden tree whose mortal taste|Of Man's first disobedience, and the fruit / Of that forbidden tree whose mortal taste / Brought death into the World, and all our woe, / With loss of Eden, till one greater Man
+b03|iambic:5|Brought death into the World, and all our woe,|Of Man's first disobedience, and the fruit / Of that forbidden tree whose mortal taste / Brought death into the World, and all our woe, / With loss of Eden, till one greater Man
+b04|iambic:5|With loss of Eden, till one greater Man|Of Man's first disobedience, and the fruit / Of that forbidden tree whose mortal taste / Brought death into the World, and all our woe, / With loss of Eden, till one greater Man
+k01|iambic:4|O what can ail thee, knight-at-arms,|O what can ail thee, knight-at-arms, / Alone and palely loitering? / The sedge has withered from the lake, / And no birds sing.
+k02|iambic:4|Alone and palely loitering?|O what can ail thee, knight-at-arms, / Alone and palely loitering? / The sedge has withered from the lake, / And no birds sing.
+k03|iambic:2|And no birds sing.|O what can ail thee, knight-at-arms, / Alone and palely loitering? / The sedge has withered from the lake, / And no birds sing.
+x01|iambic:4|In Xanadu did Kubla Khan|In Xanadu did Kubla Khan / A stately pleasure-dome decree: / Where Alph, the sacred river, ran / Through caverns measureless to man
+x02|iambic:4|Where Alph, the sacred river, ran|In Xanadu did Kubla Khan / A stately pleasure-dome decree: / Where Alph, the sacred river, ran / Through caverns measureless to man
+v01|iambic:3|A breach, but an expansion,|Our two souls therefore, which are one, / Though I must go, endure not yet / A breach, but an expansion, / Like gold to airy thinness beat.
+t01|trochaic:4|Tyger Tyger, burning bright,|Tyger Tyger, burning bright, / In the forests of the night; / What immortal hand or eye, / Could frame thy fearful symmetry?
+t02|trochaic:4|In the forests of the night;|Tyger Tyger, burning bright, / In the forests of the night; / What immortal hand or eye, / Could frame thy fearful symmetry?
+t03|iambic:4|Could frame thy fearful symmetry?|Tyger Tyger, burning bright, / In the forests of the night; / What immortal hand or eye, / Could frame thy fearful symmetry?
+n01|anapestic:4|I sprang to the stirrup, and Joris, and he;|I sprang to the stirrup, and Joris, and he; / I galloped, Dirck galloped, we galloped all three;
+n02|anapestic:4|I galloped, Dirck galloped, we galloped all three;|I sprang to the stirrup, and Joris, and he; / I galloped, Dirck galloped, we galloped all three;
+j01|iambic:4|'Twas brillig, and the slithy toves|'Twas brillig, and the slithy toves / Did gyre and gimble in the wabe: / All mimsy were the borogoves, / And the mome raths outgrabe.
+j02|iambic:4|Did gyre and gimble in the wabe:|'Twas brillig, and the slithy toves / Did gyre and gimble in the wabe: / All mimsy were the borogoves, / And the mome raths outgrabe.
+d01|iambic:4|Because I could not stop for Death –|Because I could not stop for Death – / He kindly stopped for me – / The Carriage held but just Ourselves – / And Immortality.
+d02|iambic:3|He kindly stopped for me –|Because I could not stop for Death – / He kindly stopped for me – / The Carriage held but just Ourselves – / And Immortality.
+d03|iambic:4|I heard a Fly buzz – when I died –|I heard a Fly buzz – when I died – / The Stillness in the Room / Was like the Stillness in the Air – / Between the Heaves of Storm –
+d04|iambic:3|Hope is the thing with feathers—|Hope is the thing with feathers— / That perches in the soul— / And sings the tune without the words— / And never stops—at all—
+d05|iambic:4|And never stops—at all—|Hope is the thing with feathers— / That perches in the soul— / And sings the tune without the words— / And never stops—at all—
+d06|iambic:4|Tell all the truth but tell it slant —|Tell all the truth but tell it slant — / Success in Circuit lies
+d07|iambic:4|I heard a Fly buzz - when I died -|I heard a Fly buzz - when I died - / The Stillness in the Room
+d08|iambic:4|I heard a Fly buzz--when I died--|I heard a Fly buzz--when I died-- / The Stillness in the Room
+p01|iambic:5|Glory be to God for dappled things—|Glory be to God for dappled things— / For skies of couple-colour as a brinded cow; / For rose-moles all in stipple upon trout that swim;
+p02|iambic:5|I caught this morning morning's minion, king-|I caught this morning morning's minion, king- / dom of daylight's dauphin, dapple-dawn-drawn Falcon, in his riding
+p03|iambic:5|dom of daylight's dauphin, dapple-dawn-drawn Falcon, in his riding|I caught this morning morning's minion, king- / dom of daylight's dauphin, dapple-dawn-drawn Falcon, in his riding
+p04|trochaic:4|Márgarét, áre you gríeving|Márgarét, áre you gríeving / Over Goldengrove unleaving? / Leáves, líke the things of man, you / With your fresh thoughts care for, can you?
+p05|trochaic:4|Leáves, líke the things of man, you|Márgarét, áre you gríeving / Over Goldengrove unleaving? / Leáves, líke the things of man, you / With your fresh thoughts care for, can you?
+w01|iambic:5|I celebrate myself, and sing myself,|I celebrate myself, and sing myself, / And what I assume you shall assume, / For every atom belonging to me as good belongs to you.
+w02|iambic:5|I lean and loafe at my ease observing a spear of summer grass.|I loafe and invite my soul, / I lean and loafe at my ease observing a spear of summer grass.
+w03|iambic:5|When lilacs last in the dooryard bloom'd,|When lilacs last in the dooryard bloom'd, / And the great star early droop'd in the western sky in the night, / I mourn'd, and yet shall mourn with ever-returning spring.
+w04|iambic:5|Out of the cradle endlessly rocking,|Out of the cradle endlessly rocking, / Out of the mocking-bird's throat, the musical shuttle, / Out of the Ninth-month midnight,
+w05|iambic:5|Over the sterile sands and the fields beyond, where the child leaving his bed wander'd alone, bareheaded, barefoot,|Out of the Ninth-month midnight, / Over the sterile sands and the fields beyond, where the child leaving his bed wander'd alone, bareheaded, barefoot,
+g01|iambic:5|THE CURFEW TOLLS THE KNELL OF PARTING DAY,|THE CURFEW TOLLS THE KNELL OF PARTING DAY,
+g02|iambic:5|The curfew tolls the knell of parting day,|The curfew tolls the knell of parting day, / The lowing herd wind slowly o'er the lea, / The plowman homeward plods his weary way, / And leaves the world to darkness and to me.

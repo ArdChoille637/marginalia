@@ -2,6 +2,14 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-12-03: After the scansion FAIL: fix and re-test; inversions shown; built words marked (Michael)
+
+research/22 failed: beat agreement 77/100 against a bar of 90, plus 4 wrong single-line families and 93/100 windows. Asked in one batch, Michael chose all three recommendations:
+
+- **"Fix, re-test."** Fix the defects listed in research/22 ("What the next attempt has to fix"), then run a second probe, research/23, on **100 new test lines from works not used before**, with the bars written down first. The research/22 lines are spent as a test set; from now on they are development lines. **The bars are unchanged.** The beat view stays blocked until research/23 passes. **The rhyme panel is built at the same time**, since research/21 passed; its 8 fixes from research/21 §Verification come first.
+- **"Show the inversion."** A strong one-syllable word that opens a line or phrase keeps its stress, as an initial inversion, even with no punctuation after it (*LOVE is too YOUNG*). This adopts research/22's reconciliation reading 1 as a convention. Rule 4 now reads "next to a stressed beat", not "next to a beat position".
+- **"Show, marked as built."** A word not in CMUdict that can be built from CMUdict parts is scanned, but marked as built, with the parts named (*Wedding-Guest* = wedding + guest; *stoppeth* = stop + -eth; *turn'd* = turned, -ed silent). Hyphenated compounds and accent-folded words count as built. Words that can't be built stay **unknown**. This refines decision 9 (2026-12-02, "show unknown first"): built readings are shown, but never passed off as dictionary readings.
+
 ## 2026-12-02: No AI models in the final app (Michael)
 
 Michael: "i want this to not use ai models for the final application." Asked in one batch: **"Rebuild with rules"** and **"Allow Apple's tagger"**.
