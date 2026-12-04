@@ -45,6 +45,17 @@ Michael: "meter should be detected, the syllable stress should be visualized and
 - **"This line only."** Click a syllable to switch it between stressed and light. Your marks are kept for that line, in the folder's database, never in the file. The beats re-fit around them. A mark you set is shown as yours, so it's never mistaken for the dictionary's reading. A line whose text changes loses its marks.
 - **"Lock and encrypt a folder."** A chosen folder is kept encrypted on disk and opens only after Touch ID (or the Mac password). True passkeys (WebAuthn) need a paid Apple developer account and a website, which Marginalia doesn't have, so the Mac's own Touch ID does the job locally. **My plan, to confirm before building:** the folder lives in a macOS encrypted disk image (AES-256, made with the system's `hdiutil`; nothing downloaded). Its password is kept in your keychain, and the app asks for Touch ID before using it. While unlocked, the files are plain Markdown inside the mounted image, so Obsidian can still read them. While locked, nothing can.
 
+## 2026-12-03: Beat view build: a meter choice is kept per poem (my reading; still holds under 2026-12-04 as the choice that overrides detection)
+
+Building the beat view (Phase D) needed one detail the decision below didn't settle: what "a passage" is when the writer picks a meter. **My reading, not yet confirmed by Michael:**
+
+- **A meter choice belongs to one poem**: the text under the nearest Markdown heading above the cursor, or the whole document when it has no headings. A file of several poems can hold a sonnet, a hymn in common metre and a free-verse piece, each with its own choice. A new poem (a new heading) starts with no choice, and the panel asks.
+- **The choice is stored in the folder's database** (`beat_choice`, keyed by file and heading), not in the file. The text is never touched, and the choice follows a renamed file.
+- **Renaming a heading forgets that poem's choice**: the panel goes back to "Choose the meter…" rather than carry a guess across. A selection that spans two poems uses the meter of the poem it starts in.
+- **(Superseded 2026-12-04: the app now names a meter when detection is sure.)** Nothing is pre-selected until research/27 passes. The beats-a-line stepper starts at 5 for iambic and 4 for the other families only once the writer has picked a family.
+
+Say if a choice should instead cover the whole file, or follow a heading rename.
+
 ## 2026-12-03: After research/23 and research/24: the writer picks the meter; rhyme panel waits for near and slant (Michael)
 
 research/23 (second scansion probe) failed, with 1 of 5 bars met: beat agreement **with the meter given** was 91/100 (bar 90, passed by one line), but naming the meter on its own failed all four of its bars, and a verifier found that a detected meter forces false beats onto free verse. research/24 (rhyme panel check) passed perfect rhymes (89/96), speed and regression, but failed near/slant ranking (47/80, bar 64) and listed junk (1, *holden*, a labelling error). Asked in one batch, Michael chose:

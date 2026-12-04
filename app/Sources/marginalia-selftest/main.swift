@@ -23,6 +23,13 @@ try put(".hidden.md", "hidden")
 try put(".obsidian/workspace.md", "settings")
 try Data([0xFF, 0xFE, 0x00, 0xD8]).write(to: tmp.appendingPathComponent("broken.md"))
 
+beatPassageChecks()
+try writerMarkChecks()
+try beatReview3Checks()
+try beatReview4Checks()
+try beatReview5Checks()
+try beatReview6Checks()
+
 print("Workspace")
 let ws = Workspace(root: tmp)
 var files = try ws.list()
@@ -2084,6 +2091,85 @@ do {
   let crlfScan = sc6.scanPassage(crlf, choice: .commonMetre)
   check(crlf.count == 4 && crlfScan.map { $0.lineInStanza ?? 0 } == [1, 2, 0, 1] && crlfScan[1].scan == "x x /x / x /",
         "review fix 9: \\r\\n ends a line once; no stanza break after every line (\(crlf.count) lines, \(crlfScan.map(\.scan)))")
+
+  // [research/25a] Plain wording only: three gaps research/25's verifier found in the notes under a line. Each line
+  // must keep the scan it had before the change (checked here; research/25's scorer checks every set). Lines: the
+  // verifier's examples (research/25, Verification), one development line (s018-05), and made-up lines.
+  let fixture7 = """
+  a AH0; a(2) EY1; all AO1 L; and AH0 N D; and(2) AE1 N D; as AE1 Z; as(2) EH1 Z; auburn AA1 B ER0 N
+  blooms B L UW1 M Z; boat B OW1 T; call K AO1 L; cheered CH IH1 R D; coffins K AO1 F IH0 N Z; dark D AA1 R K
+  delayed D IH0 L EY1 D; down D AW1 N; eye AY1; for F AO1 R; for(2) F ER0; for(3) F R ER0; hangs HH AE1 NG Z
+  has HH AE1 Z; has(2) HH AH0 Z; health HH EH1 L TH; heaven HH EH1 V AH0 N; hill HH IH1 L; hot HH AA1 T; how HH AW1
+  is IH1 Z; is(2) IH0 Z; it IH1 T; it(2) IH0 T; labour L EY1 B ER0; lay L EY1; lingering L IH1 NG G ER0 IH0 NG
+  lingering(2) L IH1 NG G R IH0 NG; long L AO1 NG; loud L AW1 D; loved L AH1 V D; lovely L AH1 V L IY0; me M IY1
+  missed M IH1 S T; much M AH1 CH; night N AY1 T; of AH1 V; our AW1 ER0; our(2) AW1 R; our(3) AA1 R; over OW1 V ER0
+  parting P AA1 R T IH0 NG; plain P L EY1 N; plenty P L EH1 N T IY0; plenty(2) P L EH1 N IY0; river R IH1 V ER0
+  road R OW1 D; sea S IY1; shines SH AY1 N Z; shook SH UH1 K; sings S IH1 NG Z; sometime S AH1 M T AY2 M
+  still S T IH1 L; summer S AH1 M ER0; sung S AH1 NG; swain S W EY1 N; sweet S W IY1 T; that DH AE1 T
+  that(2) DH AH0 T; the DH AH0; the(2) DH AH1; the(3) DH IY0; three TH R IY1; thrush TH R AH1 SH; to T UW1
+  to(2) T IH0; to(3) T AH0; too T UW1; village V IH1 L AH0 JH; village(2) V IH1 L IH0 JH
+  wanderer W AA1 N D ER0 ER0; was W AA1 Z; was(2) W AH0 Z; we W IY1; where W EH1 R; where(2) HH W EH1 R
+  woman W UH1 M AH0 N; years Y IH1 R Z; years(2) Y ER0 Z; you Y UW1
+  """.replacingOccurrences(of: "; ", with: "\n")
+  let sc7 = MeterScanner(dictionary: try PronouncingDictionary(dictText: fixture7))
+  func passageLine(_ line: String, _ m: Meter) -> LineScan { sc7.scanPassage([line], choice: .meter(m))[0] }
+  let r25a = [
+    passageLine("Hangs a Thrush that sings loud, it has sung for three years:", Meter(.anapestic, feet: 4)),
+    passageLine("Woman much missed, how you call to me, call to me,", Meter(.dactylic, feet: 4)),
+    passageLine("Over the hill, down to the sea", Meter(.dactylic, feet: 3)),
+    passageLine("Sometime too hot the eye of heaven shines,", iam5),
+    passageLine("Sweet Auburn! loveliest village of the plain,", iam5),
+    passageLine("Where health and plenty cheer'd the labouring swain,", iam5),
+    passageLine("The wanderer's road is long", iam3),
+    passageLine("And parting summer's lingering blooms delay'd:", iam5),
+    passageLine("Shook all our coffins as we lay,", iam4),
+    passageLine("We lov'd the river, cheer'd the boat", iam4),
+    passageLine("The night was dark, and heav'n was still", iam4),
+  ]
+  let r25aScans = ["/ x / x x / x x / x x /", "/x x / / x / x x / x x", "/x x / / x x /", "// x / x / x /x /",
+                   "x /x /x /x / x /", "x / x /x / x /x /", "x /x / x /", "x /x /x /x / x/", "x / x /x / x /",
+                   "x / x /x / x /", "x / x / x / x /"]
+  check(r25a.map(\.scan) == r25aScans, "25a: every line keeps the scan it had before the wording change (\(r25a.map(\.scan)))")
+  // Item 1. A stressed syllable off the beat got no note when its beat was stressed too (Hangs, how). Now it does, tied
+  // to the stressed syllables; a beat that is light keeps its own note (sea).
+  let hangs = r25a[0], woman = r25a[1], down = r25a[2], sometime = r25a[3]
+  check(hangs.plainDeviations.contains("Hangs is stressed but isn't on a beat; beat 1, Thrush, is stressed too.")
+        && hangs.plainDeviations(atSyllable: 0).contains("Hangs is stressed but isn't on a beat; beat 1, Thrush, is stressed too.")
+        && hangs.deviationDetails.contains { $0.kind == .offBeatStress && $0.syllables == [0, 2] },
+        "25a item 1: Hangs (anapestic) gets a note that it is stressed off the beat beside a stressed beat (\(hangs.plainDeviations))")
+  check(woman.plainDeviations.contains("how is stressed but isn't on a beat; beat 2, missed, is stressed too."),
+        "25a item 1: how (dactylic) gets the same note (\(woman.plainDeviations))")
+  check(down.plainDeviations.contains("down is stressed but isn't on a beat; beat 2, hill, is stressed too.")
+        && down.plainDeviations.contains("sea is stressed but falls between beats, beside beat 3, which is light."),
+        "25a item 1: made-up line: down gets the new note; sea, beside a light beat, keeps the old one (\(down.plainDeviations))")
+  check(sometime.plainDeviations.contains("Sometime is stressed on two syllables, but only one of them is on a beat (beat 1).")
+        && sometime.deviations.contains("stress off the beat at foot 1, beside a stressed beat"),
+        "25a item 1: a word stressed on two syllables, one off the beat (iambic, s018-05) (\(sometime.plainDeviations))")
+  // Item 2. A built word read shorter lost its said length (loveliest = lovely + -est, said in 2).
+  let auburn = r25a[4], health = r25a[5], wanderer = r25a[6]
+  check(auburn.plainDeviations.contains("loveliest is said shorter, in 2 syllables.")
+        && auburn.plainDeviations.contains("loveliest isn't in the dictionary as spelled, so it is read as lovely + -est."),
+        "25a item 2: loveliest: its parts and its length, 2 syllables (\(auburn.plainDeviations))")
+  check(health.plainDeviations.contains("labouring is said shorter, in 2 syllables."),
+        "25a item 2: labouring is said in 2 syllables (\(health.plainDeviations))")
+  check(wanderer.plainDeviations.contains("wanderer's is said shorter, in 2 syllables."),
+        "25a item 2: made-up line: wanderer's (wanderer + 's) is said in 2 syllables (\(wanderer.plainDeviations))")
+  // Item 3. "Said shorter" only below the word's usual length: cheer'd, lov'd (1), delay'd (2), our (1: the dictionary
+  // has it so), lingering (2: likewise) are ordinary. heav'n (1, from heaven's 2) is shorter.
+  let summer = r25a[7], shook = r25a[8], loved = r25a[9], heav = r25a[10]
+  check(health.plainDeviations.contains("cheer'd is said in 1 syllable.")
+        && summer.plainDeviations.contains("delay'd is said in 2 syllables.")
+        && summer.plainDeviations.contains("lingering is said in 2 syllables.")
+        && shook.plainDeviations.contains("our is said in 1 syllable.")
+        && loved.plainDeviations.contains("lov'd is said in 1 syllable.") && loved.plainDeviations.contains("cheer'd is said in 1 syllable."),
+        "25a item 3: ordinary lengths are said plainly (\(health.plainDeviations + summer.plainDeviations + shook.plainDeviations + loved.plainDeviations))")
+  check(!(r25a.flatMap(\.plainDeviations)).contains { $0.contains("shorter") && !["loveliest", "labouring", "wanderer's", "heav'n"].contains(String($0.split(separator: " ")[0])) }
+        && heav.plainDeviations.contains("heav'n is said shorter, in 1 syllable."),
+        "25a item 3: 'shorter' only for loveliest, labouring, wanderer's and heav'n (\(r25a.flatMap(\.plainDeviations).filter { $0.contains("shorter") }))")
+  check(health.deviations.contains("elision: cheer'd = cheered, -ed silent") && shook.deviations.contains("elision: our: 1 syllable (vowel + r merged)"),
+        "25a items 2-3: the research labels are unchanged; only the plain wording is new (\(health.deviations); \(shook.deviations))")
+  let r25aJargon = r25a.flatMap(\.plainDeviations).filter { p in jargon.contains { p.lowercased().contains($0.lowercased()) } }
+  check(r25aJargon.isEmpty, "25a: no term to look up in the new plain wording (\(r25aJargon))")
 }
 
 // research/27: sure meter for a passage (MeterScanner.detectPassage / detectAndScanPassage). Development material only

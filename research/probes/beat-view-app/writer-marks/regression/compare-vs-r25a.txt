@@ -1,0 +1,7 @@
+set a   baseline 94/100  now 94/100  right->wrong 0  wrong->right 0  ok
+set b   baseline 19/20  now 19/20  right->wrong 0  wrong->right 0  ok
+set c   baseline 84/100  now 84/100  right->wrong 0  wrong->right 0  ok
+set d   baseline 337/357  now 337/357  right->wrong 0  wrong->right 0  ok
+set e   baseline 38/54  now 38/54  right->wrong 0  wrong->right 0  ok
+set e2  baseline 2/4  now 2/4  right->wrong 0  wrong->right 0  ok
+named checks 14/14 ok

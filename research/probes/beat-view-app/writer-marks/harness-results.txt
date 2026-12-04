@@ -1,0 +1,182 @@
+Before any mark
+  ok   no writer marks to start with (x / x/ x / x /x /)
+  rendered 1-before.png
+Click com- (cycle): stressed
+  ok   click 1: com- is the writer's / (x x // x / x /x /)
+  ok   click 1: kept in the folder database under the line's text
+  ok   the piece over com- carries the writer flag (drawn underlined)
+  ok   VoiceOver: 'com: stressed, your mark'
+  ok   VoiceOver line summary includes the plain note: Shall I compare thee to a summer's day? The cursor's line. Beats on: I, pare, to, summ, day. Stressed off the beat: com. Light syllable on a beat: I. You marked com (in compare) as stressed; the dictionary reads it light. to takes a beat between two light syllables. compare is stressed on two syllables, but only one of them is on a beat (beat 2).
+  rendered 2-com-stressed.png
+Mark -pare light (menu)
+  ok   beats re-fit around the marks: com- now on the beat (x / x/ x / x /x / → / x /x x / x /x /)
+  rendered 3-com-stressed-pare-light.png
+  rendered 3b-dark-theme.png
+  rendered 4-panel-header-footer.png
+Other lines keep the dictionary's reading; plain stress keeps the marks
+  ok   the second line has no marks
+  ok   plain stress: the writer's marks shown (x x /x x x x /x /)
+  rendered 5-plain-stress.png
+Cycle back to the dictionary
+  ok   the third click forgets com-'s mark in the database; -pare's is kept
+Clear my marks in this stanza; reload; a changed line
+  ok   Clear my marks in this stanza: none left in the database
+  ok   a fresh model (the document opened again) reads the marks back
+  ok   opening the document with that line changed forgets its marks
+
+Review 3, finding 1: a click never erases the writer's mark on another syllable
+  ok   under iambic 5, nal has sum-'s old place and the mark is still on sum- (/ x/x xx / x /)
+  ok   one click on nal: nal is the writer's /, sum- keeps the writer's x, both in the database (/ x// xx / x /)
+  rendered 6-review3-nal-and-sum.png
+Review 3, finding 2: th' joined to e- doesn't move a mark
+  ok   under iambic 4 (th'e- one syllable) both marks are where the writer put them: nal and sum- (x // xx / x /; You marked nal (in eternal) as stressed; the dictionary reads it light.)
+Review 3, finding 5: marks under another meter's reading; marks this meter leaves out
+  ok   anapestic 4: marking -ry (power's old place) keeps power's mark (x / x x /x x /x/ x)
+  ok   iambic 5 reads ev'ry: 2 marks shown (ry, power), 3 kept, so the footer offers to clear them and says some don't show
+  ok   review 4, D: the note says one mark is hidden (One of your marks on these lines is on a syllable this meter leaves out (every said as ev'ry). It is kept. It shows again under a meter that keeps that syllable.)
+  rendered 7-review3-footer-hidden-marks.png
+  ok   Clear my marks: the one this meter leaves out goes too
+Review 3, finding 3: a refrain's copies keep their own marks
+  ok   stanza 1's copy, never touched, shows no mark
+  ok   Clear my marks in stanza 1 leaves stanza 2's copy its mark
+  ok   poem Two's copy, in another poem, shows no mark either
+Review 3, finding 7: a click on a line that just changed isn't lost
+  ok   the click on the out-of-date line isn't taken (nothing stored under the old text)
+  ok   the same click once the panel shows the new line: taken and kept
+Review 3, finding 4: two poems named Untitled keep their own meter when one is added above
+  ok   while typing: the woods poem, now the second Untitled, still has iambic 4
+  ok   the sonnet, now the third, still has iambic 5
+  ok   the new poem has no meter until the writer picks one
+  ok   picking for the new poem stores each choice under its poem's key now (["Untitled\u{1F}3": "iambic 5", "Untitled": "plain", "Untitled\u{1F}2": "iambic 4"])
+  ok   opening the file again keeps all three
+Review 3, finding 8: a piece over several syllables
+  ok   the piece over w holds 3 syllables ([1, 2, 3])
+  ok   VoiceOver and the tooltip say which syllable a click changes, and how to choose another
+  ok   the mark a click changes is shaded
+  rendered 8-review3-w-piece.png
+
+Review 4, A: each copy of a refrain keeps its own marks when a copy above is added, deleted or changed
+  ok   set up: A on the top copy, B on the bottom copy
+  ok   (c) the top copy edited, while typing: the untouched bottom copy shows its own B ([9]); the edited line shows none ([])
+  ok   (c) opened again: only B is kept; A, on the changed line, is forgotten (not moved)
+  ok   (c) and the bottom copy still shows B ([9])
+  ok   (a) a stanza starting with the refrain added above: new copy none, top A, bottom B ([], [0], [9])
+  ok   (a) and the same after opening the file again ([], [0], [9])
+  (the poem had lost its meter choice: chosen again)
+  ok   (b) the first stanza deleted: the copy left shows its own B ([9])
+  ok   (b) opened again: B kept, A forgotten
+Review 4, A: a refrain whose neighbour is edited too
+  ok   the line under the top copy edited: each copy keeps its own ([0], [9])
+  ok   a second later the top copy's marks are stored with its new neighbour (["Old age should burn and rage at close of day;", ""])
+  ok   then a stanza starting with the refrain added above: still each its own ([[], [0], [9]])
+  ok   and after opening the file again ([[], [0], [9]])
+Review 4, A: marking a line again stores its neighbours now
+  ok   B is stored with the line above it
+  ok   the line above it edited: B still shows (the only marked copy, found by its copy number); not certain, so not stored again
+  ok   the bottom copy marked again: its marks are stored with the edited line above it, once (["Though wise men at their end know dark is right;"])
+Review 4, A: two identical lines side by side
+  ok   set up: two different sets of marks on two identical lines side by side ([[0, 9], [1, 9]])
+  ok   the line above them edited: each keeps its own ([[0, 9], [1, 9]])
+  ok   then a stanza starting with the same line added above: the new copy has none ([[], [0, 9], [1, 9]])
+Review 4, B: a meter choice stays with a poem whose first line was revised, when a poem of the same name is added above
+  ok   not stored on the keystroke
+  ok   a second later the choice is stored with the revised first line
+  ok   a third Untitled added between: the revised poem keeps anapestic 4
+  ok   the new poem has no meter
+  ok   opened again: stored under the revised poem (["Untitled\u{1F}3": "anapestic 4"])
+Review 4, D: when the note on hidden marks shows
+  ok   just after choosing a meter, before its scan arrives: no note
+  ok   the only mark hidden: the note says so, not "some" (Your mark on these lines is on a syllable this meter leaves out (every said as ev'ry). It is kept. It shows again under a meter that keeps that syllable.)
+  rendered 9-review4-footer-all-hidden.png
+  ok   no meter chosen: the mark is kept, and no note about a meter
+
+Review-4 follow-up, A1: a refrain at the end of the poem (a chorus couplet)
+  ok   A1 set up: tag 1 on the top C2, tag 2 on the bottom C2 ([[0], [2]])
+  ok   A1 (c) top C2 edited: the bottom C2 keeps its own tag 2 ([2]); the edited line has none ([])
+  ok   A1 (c) after reopening: still ([2], [])
+  (the poem had lost its meter choice: chosen again)
+  ok   A1 (b) the first stanza deleted: the C2 left shows its own tag 2 ([2])
+  ok   A1 (b) after reopening: still tag 2 ([2])
+  ok   A1 (a) a stanza 'new verse / C1 / C2' added above: new none, old top tag 1, old bottom tag 2 ([[], [0], [2]])
+  ok   A1 (a) after reopening: still ([[], [0], [2]])
+  ok   A1 (c) made in another program, then opened: [[]] (want [[]])
+  (the poem had lost its meter choice: chosen again)
+  ok   A1 (b) made in another program, then opened: [[]] (want [[]])
+  (the poem had lost its meter choice: chosen again)
+  ok   A1 (a) made in another program, then opened: [[], [], []] (want [[], [], []])
+Review-4 follow-up, A2: marks of an edited or deleted copy never come back on another line
+  ok   A2 (1) top R edited, then a third stanza pasted at the end: the new R has none ([[2], [], []])
+  ok   A2 (1) after reopening: still ([[2], [], []])
+  (the poem had lost its meter choice: chosen again)
+  ok   A2 (2) first stanza deleted, a new stanza with R typed at the end: the new R has none ([[2], []])
+  ok   A2 (2) after reopening: still ([[2], []])
+  ok   A2 (3) villanelle: an A2 inserted under stanza 2's A1, then stanza 3's A2 deleted: the inserted line has none ([[0], []])
+  ok   A2 (3) and the A1 copies keep their own ([[0], [1], [2]])
+  ok   A2 (3) after reopening: still ([[0], []])
+  ok   A2 (4) stanza 4 cleared, reopened, top A1 edited: stanza 4's A1 stays clear ([[1], [], []])
+  ok   A2 (4) after reopening: still ([[1], []])
+  ok   A2 (5) middle R edited, then both neighbours of the third R changed: the third R keeps its own ([[0], [2]])
+  ok   A2 (5) after reopening: still ([[0], [2]])
+  ok   A2 (5) the same, the third stanza pasted over in one go: never the middle copy's mark ([[0], []])
+  ok   A2 (5) after reopening: still ([[0], []])
+Review-4 follow-up, A3: twins side by side, one retyped keystroke by keystroke
+  ok   A3 set up: tag 1 on the first twin, tag 2 on the second ([[0], [2]])
+  ok   A3 the first twin emptied and retyped key by key: the second twin keeps tag 2, the new line none ([[2], []])
+  ok   A3 after reopening: still ([[2], []])
+Review-4 follow-up, B: meter choices
+  ok   B1 two identical choruses with a choice: the revised verse keeps anapestic, the new verse has none (["Verse#3:anapestic 4", "Verse#2:none", "Chorus:iambic 4"])
+  ok   B1 after reopening (["Chorus": "iambic 4", "Verse\u{1F}3": "anapestic 4"])
+  ok   B2 after a heading with a choice was renamed: the revised poem keeps anapestic, the new one none (["Untitled#3:anapestic 4", "Untitled#2:none", "Summer:none"])
+  ok   B2 after reopening (["Untitled\u{1F}3": "anapestic 4"])
+  ok   B5 one edit revises the first line and adds a same-named poem above: the new poem never gets the choice (["Untitled#2:none", "Untitled#3:none"])
+  ok   B5 after reopening: not on the new poem ([:])
+Review-4 follow-up, D1: no false note between a click and the rescan
+  ok   D1 straight after a click on a shown syllable, before the rescan: no note (nil)
+  ok   D1 after the rescan: no note
+Review-4 follow-up: when an edit can't be followed; when the last marked line goes
+  ok   an edit report that doesn't fit: the mark is read back from the database, not wiped ([1])
+  ok   the only marked line deleted: a second later the database holds no mark for it
+
+Review 5, item 4: meter choices follow the editor's edits with the panel closed too
+  ok   B-P1 panel closed, a poem of the same name pasted in: the choice is stored under its own poem, now the third (["Untitled\u{1F}3": "anapestic 4"])
+  ok   B-P1 panel opened again: its own poem has it, the new one none (["Untitled#3:anapestic 4", "Untitled#2:none"])
+  ok   B-P1b panel closed, the poem's first line revised: the choice stays, stored with the new first line
+  ok   B-P1b opened again: still on its poem (Untitled#2:anapestic 4)
+  ok   B-P1c reopened at once after a poem of the same name was added above: stored under its own poem (["Untitled\u{1F}3": "anapestic 4"])
+  ok   B-P1c and shown there only (["Untitled#3:anapestic 4", "Untitled#2:none", "Untitled:none"])
+  ok   B-P7 a heading renamed and renamed back, then reopened at once: the choice was lost, not brought back ([:])
+  ok   B-P6 the chosen first line now on two poems of the name: dropped (["Untitled#2:none", "Untitled#3:none"], [:])
+  ok   B-P6 the same with the copy added on top: dropped (["Untitled:none", "Untitled#3:none"])
+  ok   control: a poem with another first line added on top: kept by its first line (["Untitled#3:anapestic 4", "Untitled:none"])
+Review 5, item 1: marks after a change made in another program
+  ok   set up: three copies of a refrain, each with its own mark ([[0], [1], [2]])
+  ok   O1 the middle stanza deleted in another program: copies 3 → 2, so every mark on the refrain is dropped ([[], []])
+  ok   O2 the line under the first copy changed in another program: that copy can't be told apart by its neighbours, so every mark on the refrain is dropped, none shows on another copy ([[], [], []])
+  ok   O3 a copy with the same neighbours as the first added in another program: copies 3 → 4, all dropped ([[], [], [], []])
+  ok   control: a line next to no copy changed in another program: each copy keeps its own ([[0], [1], [2]])
+Review 5, item 3: a line broken with <br>, and a comment opened above it
+  ok   set up: the mark on the first T of 'T<br>T %% T'
+  (the poem had lost its meter choice: chosen again)
+  ok   '%%' typed on a new line at the top: the line's other part now shows (the third T), with no mark ([])
+  ok   the comment taken out again: the mark is back on the first T ([0])
+  ok   '%%' typed again and the file opened again: still no mark on the third T ([])
+  ok   and nothing stored under another line ([])
+
+Review 6, finding 1: the choice for the lines above the first heading follows edits too
+  ok   T1 a heading typed above the chosen lines, then a new poem above it: the new poem never shows the choice, and nothing is stored ([":none", "Poem:none"], [:])
+  ok   T1b the intro deleted and a new one typed: the new one has no choice (:none, [:])
+  ok   T1b after reopening: still none (:none)
+  ok   T1c the same change in another program: dropped ([":none", "Poem:none"], [:])
+  ok   the top first line revised with the panel closed: the choice stays, stored with the new line
+  ok   and opened again: still there (:iambic 4)
+
+Review 6, finding 2: same-named poems with the same first line, swapped in another program
+  ok   T2 the drafts swapped: draft two never shows draft one's choice (["Untitled:none", "Untitled#2:none"])
+  ok   T2 and swapped back: the choice was dropped, not kept somewhere to come back (Untitled:none)
+
+Review 6, finding 3: marks after a change in another program
+  ok   T6 the marked version commented out and the old one uncommented: the old line shows no mark ([])
+  ok   K1 the two verses' first lines swapped: neither chorus shows the mark ([[], []])
+  ok   (control) a stanza added far below: the mark is back on its own chorus ([[0], []])
+
+HARNESS PASS

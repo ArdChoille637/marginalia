@@ -67,11 +67,24 @@ public struct Workspace: Sendable {
     return (s, modified(f) ?? Date())
   }
 
-  /// Atomic write; returns the file's new modification date.
+  /// Atomic write; returns the file's new modification date. The file keeps its creation date (an atomic write
+  /// makes a new file, so it is put back): that date is how Marginalia tells a file from a new one at the same path.
   @discardableResult
   public func write(_ text: String, to f: DocFile) throws -> Date {
+    let created = self.created(f)
     try Data(text.utf8).write(to: f.url, options: .atomic)
+    if let created { try? FileManager.default.setAttributes([.creationDate: created], ofItemAtPath: f.url.path) }
     return modified(f) ?? Date()
+  }
+
+  /// When the file was made (nil if it can't be read). Read fresh each time, never from a cache.
+  public func created(_ f: DocFile) -> Date? {
+    (try? FileManager.default.attributesOfItem(atPath: f.url.path))?[.creationDate] as? Date
+  }
+
+  /// The same, for a path inside the folder.
+  public func created(relativePath: String) -> Date? {
+    (try? FileManager.default.attributesOfItem(atPath: root.appendingPathComponent(relativePath).path))?[.creationDate] as? Date
   }
 
   public func modified(_ f: DocFile) -> Date? {

@@ -1,0 +1,43 @@
+# The review-4 follow-up repros (review5.swift) run against the code before the redesign (0afef49), edits sent
+# as text changes only (that code has no edit hook). 30 FAILED here; 0 on the new code (harness-results.txt).
+Review-4 follow-up, A1: a refrain at the end of the poem (a chorus couplet)
+  ok   A1 set up: tag 1 on the top C2, tag 2 on the bottom C2 ([[0], [2]])
+  FAIL A1 (c) top C2 edited: the bottom C2 keeps its own tag 2 ([0]); the edited line has none ([])
+  FAIL A1 (c) after reopening: still ([0], [])
+  FAIL A1 (b) the first stanza deleted: the C2 left shows its own tag 2 ([0])
+  FAIL A1 (b) after reopening: still tag 2 ([0])
+  FAIL A1 (a) a stanza 'new verse / C1 / C2' added above: new none, old top tag 1, old bottom tag 2 ([[2], [0], []])
+  FAIL A1 (a) after reopening: still ([[2], [0], []])
+  FAIL A1 (c) made in another program, then opened: [[0]] (want [[2]])
+  FAIL A1 (b) made in another program, then opened: [[0]] (want [[2]])
+  FAIL A1 (a) made in another program, then opened: [[2], [0], []] (want [[], [0], [2]])
+Review-4 follow-up, A2: marks of an edited or deleted copy never come back on another line
+  FAIL A2 (1) top R edited, then a third stanza pasted at the end: the new R has none ([[2], [0], []])
+  FAIL A2 (1) after reopening: still ([[2], [0], []])
+  FAIL A2 (2) first stanza deleted, a new stanza with R typed at the end: the new R has none ([[2], [0]])
+  FAIL A2 (2) after reopening: still ([[2], [0]])
+  FAIL A2 (3) villanelle: an A2 inserted under stanza 2's A1, then stanza 3's A2 deleted: the inserted line has none ([[0], [3]])
+  ok   A2 (3) and the A1 copies keep their own ([[0], [1], [2]])
+  FAIL A2 (3) after reopening: still ([[0], [3]])
+  FAIL A2 (4) stanza 4 cleared, reopened, top A1 edited: stanza 4's A1 stays clear ([[1], [0], []])
+  FAIL A2 (4) after reopening: still ([[1], [0]])
+  FAIL A2 (5) middle R edited, then both neighbours of the third R changed: the third R keeps its own ([[0], [1]])
+  FAIL A2 (5) after reopening: still ([[0], [1]])
+  FAIL A2 (5) the same, the third stanza pasted over in one go: never the middle copy's mark ([[0], [1]])
+  FAIL A2 (5) after reopening: still ([[0], [1]])
+Review-4 follow-up, A3: twins side by side, one retyped keystroke by keystroke
+  ok   A3 set up: tag 1 on the first twin, tag 2 on the second ([[0], [2]])
+  FAIL A3 the first twin emptied and retyped key by key: the second twin keeps tag 2, the new line none ([[0], []])
+  FAIL A3 after reopening: still ([[0], []])
+Review-4 follow-up, B: meter choices
+  FAIL B1 two identical choruses with a choice: the revised verse keeps anapestic, the new verse has none (["Verse#3:none", "Verse#2:anapestic 4", "Chorus:iambic 4"])
+  FAIL B1 after reopening (["Chorus": "iambic 4", "Verse\u{1F}2": "anapestic 4"])
+  FAIL B2 after a heading with a choice was renamed: the revised poem keeps anapestic, the new one none (["Untitled#3:none", "Untitled#2:anapestic 4", "Summer:none"])
+  FAIL B2 after reopening (["Untitled\u{1F}2": "anapestic 4"])
+  FAIL B5 one edit revises the first line and adds a same-named poem above: the new poem never gets the choice (["Untitled#2:anapestic 4", "Untitled#3:none"])
+  FAIL B5 after reopening: not on the new poem (["Untitled\u{1F}2": "anapestic 4"])
+Review-4 follow-up, D1: no false note between a click and the rescan
+  FAIL D1 straight after a click on a shown syllable, before the rescan: no note (Your mark on these lines is on a syllable this meter leaves out (every said as ev'ry). It is kept. It shows again under a meter that keeps that syllable.)
+  ok   D1 after the rescan: no note
+
+30 FAILED

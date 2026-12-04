@@ -166,6 +166,10 @@ public struct ScannedSyllable: Sendable, Hashable {
   /// The poet's acute or grave accent is on this syllable (v2-e: Márgarét, áre): its mark is `/` whatever its lexical
   /// stress (`kind`, `lexicalStress`) says.
   public let accent: Bool
+  /// The writer set this syllable's mark themselves (DECISIONS 2026-12-04, "This line only"; `WriterStress`): `mark`
+  /// is theirs, kept as given, and the beats were fitted around it. It is never the dictionary's reading: `kind` and
+  /// `lexicalStress` still say what the dictionary (and the word-class rules) give the syllable.
+  public internal(set) var writerMark: Bool = false
   /// CMUdict's stress for a syllable of a polysyllable (nil for monosyllables, whose class decides, and unknown words).
   public var lexicalStress: Stress? {
     switch kind {
@@ -187,6 +191,8 @@ public struct Deviation: Sendable, Hashable, CustomStringConvertible {
     case variant
     /// A word not in CMUdict as spelled, scanned from CMUdict parts ("built: wedding-guest = wedding + guest").
     case built
+    /// A mark the writer set on a syllable (`WriterStress`): "You marked gar (in garden) as stressed."
+    case writerMark
   }
   public let kind: Kind
   /// Human-readable label, e.g. "inversion at foot 1", "elision: heaven: 1 syllable (syncope of -en)". The research
@@ -252,18 +258,29 @@ enum PlainWords {
     }
   }
 
-  /// A word's reading note (elision and the like) in plain words.
-  static func note(_ note: String, word: String, syllables: Int, builtPlain: String? = nil) -> String {
+  /// A word's reading note (elision and the like) in plain words. `usual`: the fewest syllables the word is said in
+  /// without any shortening (`MeterScanner.usualSyllables`); nil when not known.
+  static func note(_ note: String, word: String, syllables: Int, usual: Int? = nil, builtPlain: String? = nil) -> String {
     if note.contains("joins the next word") || note.hasPrefix("synaloepha") {
       return "\(word) runs into the next word: the two share a syllable."
     }
     if note.contains("read as its own syllable") { return "\(word) is said as a syllable of its own, though printed short." }
     if note.hasPrefix("-ed sounded") { return "The -ed of \(word) is said as a syllable of its own." }
-    if note.hasPrefix("elision") {
-      return "\(word) is said shorter, in \(syllables) syllable\(syllables == 1 ? "" : "s")."
+    // research/25a: a built word's parts note can carry an elision after it ("loveliest: lovely + -est; elision: …").
+    // Its said length is reported like any other word's; its parts are the built mark's own note.
+    if note.hasPrefix("elision") || note.contains("; elision") {
+      return length(word: word, syllables: syllables, usual: usual)
     }
     // A note that only names the parts ("summer's: summer + 's"): the same words as the built mark, so a view shows it once.
     return builtPlain ?? "\(word) is read as \(note.components(separatedBy: ": ").dropFirst().joined(separator: ": "))."
+  }
+
+  /// How many syllables a word is said in (research/25a). "Shorter" only when that is below the word's usual length
+  /// (heav'n in 1, earliest in 2); an ordinary length is said plainly (cheer'd in 1, delay'd in 2, our in 1).
+  static func length(word: String, syllables: Int, usual: Int?) -> String {
+    let n = "\(syllables) syllable\(syllables == 1 ? "" : "s")"
+    if let usual, syllables < usual { return "\(word) is said shorter, in \(n)." }
+    return "\(word) is said in \(n)."
   }
 
   /// A built mark's reading ("whitebeam = white + beam (closed compound)": the part after " = ") with its rule named
@@ -330,6 +347,9 @@ public struct ScannedWord: Sendable, Hashable {
   /// clitic has a light syllable of its own: `clitic` is false, its marks are `x` (or `/` if promoted), and the built
   /// mark is on the host only.
   public var joinedWith: Int? = nil
+  /// The writer set the mark on at least one of this word's syllables (`ScannedSyllable.writerMark`): `marks` holds
+  /// their mark there, not the dictionary's.
+  public internal(set) var writerMarked: Bool = false
 }
 
 public struct LineScan: Sendable {
@@ -355,6 +375,27 @@ public struct LineScan: Sendable {
   public var builtWords: [String] { words.filter { !$0.clitic }.compactMap(\.built) }
   /// A line with an unknown word is flagged: its scan is incomplete by design.
   public var flagged: Bool { words.contains(where: \.unknown) }
+  /// The syllables whose mark the writer set (`ScannedSyllable.writerMark`), in order.
+  public var writerMarks: [Int] { syllables.indices.filter { syllables[$0].writerMark } }
+  /// Where syllable `i` sits in its word (0-based), as the writer's marks count it (`WriterStress.part`): a syllable
+  /// merged across two words (th'e-) is the first of the word after (eternal), and that word's own syllables follow it.
+  public func part(ofSyllable i: Int) -> Int { writerStress(true, atSyllable: i).part ?? 0 }
+
+  /// A mark the writer sets on syllable `i`, with the word, part and syllable count that place it (`WriterStress`), so
+  /// it stays on the same syllable of the same word under another meter.
+  public func writerStress(_ stressed: Bool, atSyllable i: Int) -> WriterStress {
+    let s = syllables[i], w = s.merged ? s.word + 1 : s.word
+    let own = WriterStress.slots(syllables.map { ($0.word, $0.merged) })[w] ?? [i]
+    return WriterStress(stressed: stressed, word: w, part: own.firstIndex(of: i) ?? 0, of: own.count)
+  }
+
+  /// The syllable a writer's mark falls on in this scan, by its word and part (`WriterStress`). Nil when it doesn't
+  /// fall on any (this reading of the word lacks that syllable), or when the mark has no word and part (such a mark is
+  /// placed by its key in `pinned`, not by itself).
+  public func syllable(of mark: WriterStress) -> Int? {
+    guard let w = mark.word, let part = mark.part else { return nil }
+    return WriterStress.place(word: w, part: part, of: mark.of, WriterStress.slots(syllables.map { ($0.word, $0.merged) }))
+  }
   /// The i-th word's range in `line`, for placing its marks over it in the editor.
   public func range(ofWord i: Int) -> Range<String.Index> {
     let r = words[i].range
@@ -420,6 +461,79 @@ public enum BeatChoice: Sendable, Hashable {
   case commonMetre
   /// Plain stress for free verse (rule 11): each word's dictionary stress and word class, no template, no beats.
   case plain
+}
+
+/// A stress the writer set on one syllable (DECISIONS 2026-12-04, "This line only"). The scanner keeps it as given
+/// (`/` or `x`), never reports it as the dictionary's reading (`ScannedSyllable.writerMark`), and fits the beats
+/// around it as a fixed stress. Passed to `MeterScanner.scan(_:meter:pinned:)`, `plainBeats(_:pinned:)` and
+/// `scanPassage(_:choice:pinned:)`. A mark with a word and part is placed by them (`LineScan.syllable(of:)`), and its
+/// key in the `pinned` dictionary only orders it (a later key wins when two marks land on one syllable). A mark
+/// without them is placed by its key: the syllable's index in the line's scan (`LineScan.syllables`).
+public struct WriterStress: Sendable, Hashable {
+  /// True: the writer marked the syllable stressed (`/`); false: light (`x`).
+  public let stressed: Bool
+  /// The word (index into `LineScan.words`) and which of its syllables (0-based) the mark was set on. A syllable a
+  /// word shares with the one before it (the e- of th'eternal, read as one syllable with th') counts as the first
+  /// syllable of its own word (eternal), not of th': so the mark stays on e- whether or not a meter joins the two
+  /// (`LineScan.writerStress(_:atSyllable:)`). When both are given they place the mark, whatever the syllable's index is
+  /// now: a meter that reads an earlier word in fewer syllables moves the index, not the mark. Nil: the index alone
+  /// places the mark.
+  public let word: Int?
+  public let part: Int?
+  /// How many syllables the word had in the reading the mark was set in (counting a shared first syllable). In a
+  /// reading with another count (ev'ry for every), the first and last syllables still find their own; a middle one
+  /// would be ambiguous, so its mark is left unused there and comes back with a reading that has it. Nil: placed by
+  /// `part` alone.
+  public let of: Int?
+
+  public init(stressed: Bool, word: Int? = nil, part: Int? = nil, of: Int? = nil) {
+    self.stressed = stressed; self.word = word; self.part = part; self.of = of
+  }
+
+  /// `/` stressed, `x` light; any other character is not a mark (nil).
+  public init?(mark: Character, word: Int? = nil, part: Int? = nil, of: Int? = nil) {
+    guard mark == "/" || mark == "x" else { return nil }
+    self.init(stressed: mark == "/", word: word, part: part, of: of)
+  }
+
+  public var mark: Character { stressed ? "/" : "x" }
+
+  /// The same mark, stressed or light as given (where it goes unchanged).
+  public func with(stressed s: Bool) -> WriterStress { WriterStress(stressed: s, word: word, part: part, of: of) }
+
+  /// Each word's syllables as the writer's marks count them, from a line's syllables in scan order (their word and
+  /// whether they were merged across two words): a merged syllable belongs to the word after its own.
+  static func slots(_ syls: [(word: Int, merged: Bool)]) -> [Int: [Int]] {
+    var own: [Int: [Int]] = [:]
+    for (k, s) in syls.enumerated() { own[s.merged ? s.word + 1 : s.word, default: []].append(k) }
+    return own
+  }
+
+  /// Where marks fall among a line's syllables (see `slots`): syllable index → stressed. A mark with a word and part
+  /// goes on that syllable of that word; when the word now has another number of syllables than `of`, only its first
+  /// and last syllables are matched (the last only if the word still has two or more), and a middle one is unused.
+  /// One without goes on its key (none past the line's end). Marks are placed in key order; a later one on the same
+  /// syllable wins.
+  static func place(_ pins: [Int: WriterStress], _ syls: [(word: Int, merged: Bool)]) -> [Int: Bool] {
+    var out: [Int: Bool] = [:]
+    let own = slots(syls)
+    for (k, p) in pins.sorted(by: { $0.key < $1.key }) {
+      if let w = p.word, let part = p.part {
+        if let at = place(word: w, part: part, of: p.of, own) { out[at] = p.stressed }
+      } else if syls.indices.contains(k) {
+        out[k] = p.stressed
+      }
+    }
+    return out
+  }
+
+  static func place(word w: Int, part: Int, of: Int?, _ own: [Int: [Int]]) -> Int? {
+    guard let ks = own[w], !ks.isEmpty, part >= 0 else { return nil }
+    if of == nil || of == ks.count { return ks.indices.contains(part) ? ks[part] : nil }
+    if part == 0 { return ks[0] }
+    if let of, part == of - 1, ks.count > 1 { return ks[ks.count - 1] }
+    return nil
+  }
 }
 
 /// The best fit of one family.
@@ -3064,18 +3178,62 @@ public final class MeterScanner: Sendable {
                               paired: an.paired[i], neutral: o.opt.neutral), word: i, o)
   }
 
+  // MARK: The writer's marks (DECISIONS 2026-12-04)
+
+  /// Where the writer's marks fall among `syls` (a line's syllables in scan order): syllable index → stressed. A mark
+  /// with a word and part goes on that syllable of that word (a merged syllable counts as the first of the word after
+  /// it; see `WriterStress.place`); one without goes on its index (none past the line's end). Marks are placed in key
+  /// order; a later one on the same syllable wins.
+  func placeWriterMarks(_ pins: [Int: WriterStress], _ syls: [Syl]) -> [Int: Bool] {
+    WriterStress.place(pins, syls.map { ($0.word, $0.merged) })
+  }
+
+  /// `syls` as the fitting and the marks see them once the writer has marked some: a neutral preposition with a marked
+  /// syllable is no longer free to follow the beat (its other syllable keeps its speech stress). With `asStresses`,
+  /// each marked syllable also becomes a fixed stress for the alignment: stressed as a primary, light as an unstressed
+  /// syllable, neither yielding (the word it belongs to is unchanged).
+  func withWriterMarks(_ syls: [Syl], _ placed: [Int: Bool], asStresses: Bool) -> [Syl] {
+    let words = Set(placed.keys.map { syls[$0].word })
+    return syls.enumerated().map { k, s in
+      var t = s
+      if words.contains(s.word) { t.neutral = false }
+      if asStresses, let st = placed[k] {
+        t = Syl(kind: st ? .primary : .unstressed, word: s.word, phraseStart: s.phraseStart, merged: s.merged, soft: false)
+      }
+      return t
+    }
+  }
+
   /// Best fit for each foot count (1…maxFeet) of one family.
-  func fits(_ an: Analysed, _ f: MeterFamily) -> [Int: Fit] {
+  /// `frozen` (with `pins`): the writer's marks are set. Each word keeps the reading (and the merges) of `frozen`, the
+  /// choices of the fit the marks were placed on, so syllable indexes don't move; `pins` (syllable index → stressed)
+  /// are fixed stresses there, and only the beats are fitted again. Nil: every reading is tried, as always.
+  func fits(_ an: Analysed, _ f: MeterFamily, frozen: [Choice]? = nil, pins: [Int: Bool] = [:]) -> [Int: Fit] {
     let n = an.tokens.count
     guard n > 0 else { return [:] }
     var layers = [[Key: Entry]](repeating: [:], count: n + 1)
     let start = Key(a: AState(foot: 0, phase: 0), p: Prev(kind: 6, beat: false, phraseStart: false, left: 0, soft: false))
     layers[0][start] = Entry(cost: 0, from: nil, fromLayer: -1, choice: nil, beats: [], labels: [])
+    // The frozen choices by first word, with their syllables as the alignment sees them (marks as fixed stresses).
+    var fixed: [Int: (Choice, [Syl])] = [:]
+    if let frozen {
+      let all = frozen.map { choiceSyllables(an, $0) }
+      let seen = withWriterMarks(all.flatMap { $0 }, pins, asStresses: true)
+      var at = 0
+      for (ch, s) in zip(frozen, all) { fixed[ch.word] = (ch, Array(seen[at..<(at + s.count)])); at += s.count }
+    }
 
     for i in 0..<n {
       if layers[i].isEmpty { continue }
       // Choices at word i: each option alone, or a proclitic option merged into an option of word i + 1.
       var choices: [(Choice, [Syl], Double, Int)] = []   // choice, syllables, option cost, next layer
+      if frozen != nil {
+        if let (ch, syls) = fixed[i] {
+          let oc = ch.mergeOption.map { an.options[i][ch.option].opt.cost + an.options[i + 1][$0].opt.cost }
+            ?? an.options[i][ch.option].opt.cost
+          choices.append((ch, syls, oc, ch.mergeOption == nil ? i + 1 : i + 2))
+        }
+      } else {
       for (oi, o) in an.options[i].enumerated() {
         if o.opt.proclitic {
           guard i + 1 < n, startsWithVowel(an.tokens[i + 1].text) else { continue }
@@ -3087,6 +3245,7 @@ public final class MeterScanner: Sendable {
           let ch = Choice(word: i, option: oi, mergeOption: nil)
           choices.append((ch, choiceSyllables(an, ch), o.opt.cost, i + 1))
         }
+      }
       }
       for (key, entry) in layers[i].sorted(by: { Key.ordered($0.key, $1.key) }) {
         for (choice, syls, oc, next) in choices {
@@ -3185,7 +3344,9 @@ public final class MeterScanner: Sendable {
   /// Performance marks for an aligned line. First marks (rules 2–4): a primary `/`, a secondary `/` on a beat and `x`
   /// off it, unstressed `x`, a content monosyllable `/`, a function word `x`; a neutral preposition `/` on its beat
   /// syllable and `x` on the other (speech stress when neither is on a beat). Then demotion and promotion.
-  func marks(_ syls: [Syl], beats: [Bool]?) -> (marks: [Character], promoted: [Int], demoted: [Int]) {
+  /// `pins`: the writer's marks (syllable index → stressed). Each is the syllable's mark as given, read as such by its
+  /// neighbours, and never demoted or promoted.
+  func marks(_ syls: [Syl], beats: [Bool]?, pins: [Int: Bool] = [:]) -> (marks: [Character], promoted: [Int], demoted: [Int]) {
     // A neutral word with a syllable on a beat follows the beat (v2-c).
     var neutralOnBeat = Set<Int>()
     if let beats { for i in syls.indices where syls[i].neutral && beats[i] { neutralOnBeat.insert(syls[i].word) } }
@@ -3200,6 +3361,7 @@ public final class MeterScanner: Sendable {
       case .unknown: return "?"
       }
     }
+    for (i, st) in pins { m[i] = st ? "/" : "x" }
     guard let beats else { return (m, [], []) }
     var promoted: [Int] = [], demoted: [Int] = []
     // Demotion first, judged on the first marks (rule 4, v2-a): a content monosyllable on an off-beat with a `/`
@@ -3208,12 +3370,12 @@ public final class MeterScanner: Sendable {
     // function word on a beat between two x syllables (after demotion; the line's edges count as x) is /.
     // Fix 6: a content polysyllable read in one syllable by an elision (Crying, heav'n) keeps its primary: never demoted.
     let first = m
-    for i in syls.indices where syls[i].kind == .strongMonosyllable && !beats[i] && !syls[i].elided {
+    for i in syls.indices where syls[i].kind == .strongMonosyllable && !beats[i] && !syls[i].elided && pins[i] == nil {
       let leftStress = i > 0 && !syls[i].phraseStart && first[i - 1] == "/"
       let rightStress = i + 1 < syls.count && !syls[i + 1].phraseStart && first[i + 1] == "/"
       if leftStress || rightStress { m[i] = "x"; demoted.append(i) }
     }
-    for i in syls.indices where syls[i].kind == .weakMonosyllable && beats[i] {
+    for i in syls.indices where syls[i].kind == .weakMonosyllable && beats[i] && pins[i] == nil {
       let l: Character = i > 0 ? m[i - 1] : "x"
       let r: Character = i + 1 < syls.count ? m[i + 1] : "x"
       if l == "x" && r == "x" { m[i] = "/"; promoted.append(i) }
@@ -3232,7 +3394,41 @@ public final class MeterScanner: Sendable {
     return secondary.subtracting(primary)
   }
 
-  func build(_ an: Analysed, fit: Fit?, meter: Meter?, extra: [Deviation] = []) -> LineScan {
+  /// research/25a: the fewest syllables a word is said in with nothing shortened, so its plain note can tell a
+  /// shortening (heav'n, earliest in 2, loveliest in 2) from an ordinary length (cheer'd in 1, delay'd in 2, our in 1).
+  /// The shortest of: the word's own readings that carry no elision and sound no -ed (a built word's parts give its
+  /// built length), and every CMUdict reading of the form it was read as, or of the full form an elision note names
+  /// (our's one-syllable reading counts; 'twere = it were is two). Nil when none is known. Wording only: no mark,
+  /// beat or cost reads it.
+  func usualSyllables(_ lex: WordLex, option o: WordOption) -> Int? {
+    var counts = lex.options.filter { op in
+      let n = op.note ?? ""
+      return !op.proclitic && !n.contains("elision") && !n.contains("-ed sounded")
+    }.map(\.specs.count).filter { $0 > 0 }
+    var forms = [o.reading]
+    if let note = o.note,
+       let seg = note.components(separatedBy: "; ").first(where: { $0.hasPrefix("elision: ") && $0.contains(" = ") }),
+       let eq = seg.range(of: " = ") {
+      var full = String(seg[eq.upperBound...])
+      for cut in [", ", " (", " less ", " + "] { if let c = full.range(of: cut) { full = String(full[..<c.lowerBound]) } }
+      forms.append(full)
+    }
+    for form in forms where !form.isEmpty && !form.contains("+") {
+      var total = 0, known = true
+      for w in form.split(separator: " ").map(String.init) {
+        let ps = dictionary.pronunciations(of: w) ?? []
+        let ns = ps.enumerated().filter { $0.offset == 0 || !Lexicon.spelledOut($0.element, word: w) }
+          .map(\.element.syllableCount).filter { $0 > 0 }
+        guard let m = ns.min() else { known = false; break }
+        total += m
+      }
+      if known { counts.append(total) }
+    }
+    return counts.min()
+  }
+
+  /// `pins`: the writer's marks (`WriterStress`), placed on this scan's syllables by `placeWriterMarks`.
+  func build(_ an: Analysed, fit: Fit?, meter: Meter?, extra: [Deviation] = [], pins: [Int: WriterStress] = [:]) -> LineScan {
     let syls: [Syl]
     var choices: [Choice]
     if let fit { syls = fit.syllables; choices = fit.choices }
@@ -3270,12 +3466,15 @@ public final class MeterScanner: Sendable {
       }
       syls = s
     }
-    var (mk, promoted, demoted) = marks(syls, beats: fit?.beats)
+    let placed = pins.isEmpty ? [:] : placeWriterMarks(pins, syls)
+    var (mk, promoted, demoted) = placed.isEmpty ? marks(syls, beats: fit?.beats)
+      : marks(withWriterMarks(syls, placed, asStresses: false), beats: fit?.beats, pins: placed)
     // A word CMUdict gives two equal primary stresses (outside, thirteen: kind secondary, either may take a beat)
     // shows them as / in a plain display, where no beat decides between them (convention 2).
     let equal = equalStressWords(syls)
     if fit == nil {
-      for i in syls.indices where syls[i].kind == .secondary && equal.contains(syls[i].merged ? syls[i].word + 1 : syls[i].word) {
+      for i in syls.indices where syls[i].kind == .secondary && equal.contains(syls[i].merged ? syls[i].word + 1 : syls[i].word)
+        && placed[i] == nil {
         mk[i] = "/"
       }
     }
@@ -3340,12 +3539,14 @@ public final class MeterScanner: Sendable {
       }
       if let note = o?.note {
         devs.append(Deviation(kind: o!.noteKind, text: note, syllables: sylsOf(i),
-                              plain: PlainWords.note(note, word: noteWord, syllables: sylsOf(i).count, builtPlain: builtPlain)))
+                              plain: PlainWords.note(note, word: noteWord, syllables: sylsOf(i).count,
+                                                     usual: usualSyllables(an.lexes[i], option: o!), builtPlain: builtPlain)))
       }
       words.append(ScannedWord(text: t.text, range: t.start..<t.end, reading: o?.reading ?? an.lexes[i].reading,
                                marks: groups[i], unknown: an.lexes[i].unknown, functionWord: an.function[i],
                                built: built, variant: o?.variant,
                                clitic: an.clitic[i], joinedWith: an.partner[i]))
+      if !placed.isEmpty && sylsOf(i).contains(where: { placed[$0] != nil }) { words[words.count - 1].writerMarked = true }
       // Built words are shown as built, with their parts (convention 10). A spaced contraction's two words share one
       // built mark (one deviation, on the host's syllables).
       if let b = built, let plain = builtPlain {
@@ -3368,7 +3569,31 @@ public final class MeterScanner: Sendable {
       for i in syls.indices where !fit.beats[i] && mk[i] == "/" {
         guard let ft = feetOf[i], !reported.contains(ft) else { continue }
         let inFoot = syls.indices.filter { feetOf[$0] == ft }
-        if let b = inFoot.first(where: { fit.beats[$0] }), mk[b] == "x" {
+        guard let b = inFoot.first(where: { fit.beats[$0] }) else { continue }
+        if mk[b] == "/" {
+          // research/25a: a stressed syllable off the beat whose beat is stressed too (HANGS a THRUSH, anapestic;
+          // MISSED, HOW you, dactylic) had no note. Marks and beats are unchanged; this only says what they show.
+          reported.insert(ft)
+          let off = inFoot.filter { !fit.beats[$0] && mk[$0] == "/" }
+          let bw = an.tokens[syls[b].word].text
+          var others: [String] = []
+          for k in off where syls[k].word != syls[b].word {
+            let w = an.tokens[syls[k].word].text
+            if !others.contains(w) { others.append(w) }
+          }
+          var plain: [String] = []
+          if !others.isEmpty {
+            let one = others.count == 1
+            plain.append("\(others.joined(separator: " and ")) \(one ? "is" : "are") stressed but \(one ? "isn't" : "aren't") on a beat; beat \(ft), \(bw), is stressed too.")
+          }
+          if off.contains(where: { syls[$0].word == syls[b].word }) {
+            plain.append("\(bw) is stressed on two syllables, but only one of them is on a beat (beat \(ft)).")
+          }
+          devs.append(Deviation(kind: .offBeatStress, text: "stress off the beat at foot \(ft), beside a stressed beat",
+                                syllables: (off + [b]).sorted(), plain: plain.joined(separator: " ")))
+          continue
+        }
+        if mk[b] == "x" {
           reported.insert(ft)
           let sw = an.tokens[syls[i].word].text, bw = an.tokens[syls[b].word].text
           if meter.family.binary {
@@ -3388,11 +3613,62 @@ public final class MeterScanner: Sendable {
     }
     for (i, w) in words.enumerated() where w.unknown {
       let why = an.lexes[i].noVowel ? "CMUdict gives it no vowel" : "not in CMUdict"
+      // Syllables of the word the writer marked show their marks, not ?.
+      let own = sylsOf(i), marked = own.filter { placed[$0] != nil }.count
+      if marked > 0 && !own.isEmpty {
+        let all = marked == own.count
+        let plain = "\(w.text) isn't in the pronouncing dictionary; " + (all ? "the stress shown is your mark." : "only the syllables you marked show a stress (the rest show ?).")
+        devs.append(Deviation(kind: .unknownWord, text: "unknown word: \(w.text) (\(why); \(all ? "your marks shown" : "your marks shown, the rest as ?"))",
+                              syllables: own, plain: plain))
+        continue
+      }
       let plain = an.lexes[i].noVowel ? "The dictionary gives \(w.text) no vowel, so its stress isn't shown (?)."
         : "\(w.text) isn't in the pronouncing dictionary, so its stress isn't shown (?)."
       devs.append(Deviation(kind: .unknownWord, text: "unknown word: \(w.text) (\(why); shown as ?)", syllables: sylsOf(i), plain: plain))
     }
     devs += extra
+    func scanned(_ devs: [Deviation]) -> [ScannedSyllable] {
+      syls.enumerated().map { i, s in
+        // An accented syllable reports its lexical class (CMUdict's stress, or a monosyllable's word class) as its kind,
+        // and the accent apart; its mark is the accent's `/`.
+        let k = s.lexical ?? s.kind
+        var out = ScannedSyllable(word: s.word, kind: k, position: positions[i], foot: feetOf[i], beat: fit?.beats[i], mark: mk[i],
+                                  merged: s.merged, deviations: devs.filter { $0.syllables.contains(i) }.map(\.text),
+                                  equalStress: k == .secondary && equal.contains(s.merged ? s.word + 1 : s.word),
+                                  neutral: s.neutral, accent: s.accent)
+        out.writerMark = placed[i] != nil
+        return out
+      }
+    }
+    if !placed.isEmpty {
+      // The writer's marks come first, one note each: whose mark it is, on which part of which word, and (when it
+      // differs) what the dictionary says, so a mark of theirs is never read as the dictionary's.
+      let probe = LineScan(line: an.line, words: words, syllables: scanned([]), meter: nil, feet: nil, cost: 0, deviationDetails: [])
+      let chars = Array(an.line)
+      var notes: [Deviation] = []
+      for i in placed.keys.sorted() {
+        let st = placed[i]!, s = syls[i]
+        let w = an.tokens[s.word].text
+        let r = probe.characterRange(ofSyllable: i).clamped(to: 0..<chars.count)
+        let piece = r.isEmpty ? w : String(chars[r])
+        let which = sylsOf(s.word).count > 1 && piece != w ? "\(piece) (in \(w))" : w
+        let k = s.lexical ?? s.kind
+        let dictionary: Bool? = s.neutral || s.accent ? nil : {
+          switch k {
+          case .primary, .strongMonosyllable: return true
+          case .unstressed, .weakMonosyllable: return false
+          case .secondary, .unknown: return nil
+          }
+        }()
+        var plain = "You marked \(which) as \(st ? "stressed" : "light")"
+        if k == .unknown { plain += "; the dictionary doesn't have this word." }
+        else if let d = dictionary, d != st { plain += "; the dictionary reads it \(d ? "stressed" : "light")." }
+        else { plain += "." }
+        notes.append(Deviation(kind: .writerMark, text: "writer's mark: syllable \(i + 1) (\(piece == w ? w : "\(piece) in \(w)")) \(st ? "/" : "x")",
+                               syllables: [i], plain: plain))
+      }
+      devs = notes + devs
+    }
     // One deviation per label: the same label twice (a repeated word promoted twice, a double feminine ending's two
     // syllables) becomes one deviation covering every syllable it touches.
     var merged: [Deviation] = []
@@ -3405,16 +3681,7 @@ public final class MeterScanner: Sendable {
       } else { at[d.text] = merged.count; merged.append(d) }
     }
     devs = merged
-    let out = syls.enumerated().map { i, s in
-      // An accented syllable reports its lexical class (CMUdict's stress, or a monosyllable's word class) as its kind,
-      // and the accent apart; its mark is the accent's `/`.
-      let k = s.lexical ?? s.kind
-      return ScannedSyllable(word: s.word, kind: k, position: positions[i], foot: feetOf[i], beat: fit?.beats[i], mark: mk[i],
-                             merged: s.merged, deviations: devs.filter { $0.syllables.contains(i) }.map(\.text),
-                             equalStress: k == .secondary && equal.contains(s.merged ? s.word + 1 : s.word),
-                             neutral: s.neutral, accent: s.accent)
-    }
-    return LineScan(line: an.line, words: words, syllables: out, meter: meter, feet: fit?.feet, cost: fit?.cost ?? 0,
+    return LineScan(line: an.line, words: words, syllables: scanned(devs), meter: meter, feet: fit?.feet, cost: fit?.cost ?? 0,
                     deviationDetails: devs)
   }
 
@@ -3431,10 +3698,22 @@ public final class MeterScanner: Sendable {
     return scan(an, meter: meter)
   }
 
-  /// `cached`: this family's fits for the line, already worked out (`detectAndScanPassage`); the same as computing them.
-  func scan(_ an: Analysed, meter: Meter, cached: [Int: Fit]? = nil) -> LineScan {
-    let all = cached ?? fits(an, meter.family)
-    let allowed = meter.feet
+  /// Scan with a meter given and the writer's marks kept (DECISIONS 2026-12-04, "This line only"). `pinned` maps a
+  /// syllable's index in the line's scan (as `scan(_:meter:)` gives it) to the writer's `/` or `x`
+  /// (`WriterStress`). Each word keeps the reading that scan chose, so no index moves; the marked syllables keep the
+  /// writer's marks, are never promoted or demoted, and count as fixed stresses (stressed as a word's main stress,
+  /// light as an unstressed syllable) when the beats are fitted again around them. The result says which marks are
+  /// the writer's (`ScannedSyllable.writerMark`, `ScannedWord.writerMarked`, `LineScan.writerMarks`), with a plain note
+  /// for each ("You marked gar (in garden) as stressed."). With `pinned` empty this is `scan(_:meter:)`, exactly.
+  public func scan(_ line: String, meter: Meter, pinned: [Int: WriterStress]) -> LineScan {
+    let an = analyse(line)
+    if an.tokens.isEmpty { return build(an, fit: nil, meter: nil) }
+    return scan(an, meter: meter, pins: pinned)
+  }
+
+  /// The best of a family's fits for a meter: the cheapest once a foot count outside the meter's costs `feetMismatch`
+  /// per foot (ties: nearer the counts asked for, then fewer feet). Nil when no foot count fits at all.
+  func bestFit(_ all: [Int: Fit], _ allowed: [Int]) -> (fit: Fit, off: Int)? {
     var best: (Double, Fit, Int)?
     // Any foot count the template reaches (1 to `maxFeet`): with no count given, a 9- or 10-foot line is scanned as
     // it is, not squeezed into 8; with counts given, other counts cost `feetMismatch` per foot.
@@ -3443,18 +3722,40 @@ public final class MeterScanner: Sendable {
       let c = fit.cost + Double(off) * settings.feetMismatch
       if best == nil || c < best!.0 || (c == best!.0 && (off, feet) < (best!.2, best!.1.feet)) { best = (c, fit, off) }
     }
-    guard let (_, fit, off) = best else {
+    return best.map { ($0.1, $0.2) }
+  }
+
+  /// `cached`: this family's fits for the line, already worked out (`detectAndScanPassage`); the same as computing them.
+  /// It feeds only the first fit: a refit around the writer's marks is always worked out here.
+  func scan(_ an: Analysed, meter: Meter, cached: [Int: Fit]? = nil, pins: [Int: WriterStress] = [:]) -> LineScan {
+    let allowed = meter.feet
+    guard let (fit, off) = bestFit(cached ?? fits(an, meter.family), allowed) else {
       // No fit at all (a line too long for `maxFeet` feet of this family): plain beats, and say why.
       let why = Deviation(kind: .feetMismatch, text: "no \(meter.family) fit within \(MeterScanner.maxFeet) feet: plain beats shown",
                           syllables: [])
-      return build(an, fit: nil, meter: nil, extra: [why])
+      return build(an, fit: nil, meter: nil, extra: [why], pins: pins)
     }
-    let extra = off > 0 ? [Deviation(kind: .feetMismatch, text: "\(fit.feet) feet, not \(allowed.map(String.init).joined(separator: " or "))", syllables: [])] : []
-    return build(an, fit: fit, meter: Meter(meter.family, anyOf: meter.feet), extra: extra)
+    func mismatch(_ f: Fit, _ off: Int) -> [Deviation] {
+      off > 0 ? [Deviation(kind: .feetMismatch, text: "\(f.feet) feet, not \(allowed.map(String.init).joined(separator: " or "))", syllables: [])] : []
+    }
+    if !pins.isEmpty {
+      // The writer's marks: placed on this fit's syllables, then the beats fitted again with every word's reading kept.
+      let placed = placeWriterMarks(pins, fit.syllables)
+      if !placed.isEmpty, let (refit, roff) = bestFit(fits(an, meter.family, frozen: fit.choices, pins: placed), allowed) {
+        return build(an, fit: refit, meter: Meter(meter.family, anyOf: meter.feet), extra: mismatch(refit, roff), pins: pins)
+      }
+    }
+    return build(an, fit: fit, meter: Meter(meter.family, anyOf: meter.feet), extra: mismatch(fit, off), pins: pins)
   }
 
   /// Plain beat display for free verse: lexical stress and word classes only, no template.
   public func plainBeats(_ line: String) -> LineScan { build(analyse(line), fit: nil, meter: nil) }
+
+  /// Plain beat display with the writer's marks kept (see `scan(_:meter:pinned:)`; indexes as `plainBeats(_:)` gives
+  /// them). With `pinned` empty this is `plainBeats(_:)`, exactly.
+  public func plainBeats(_ line: String, pinned: [Int: WriterStress]) -> LineScan {
+    build(analyse(line), fit: nil, meter: nil, pins: pinned)
+  }
 
   /// The beat view's one call (research/25 fix 9): scans a passage, given as its lines, with the writer's choice of
   /// meter, common metre or plain stress. Returns one `LineScan` per line given, in order:
@@ -3478,13 +3779,21 @@ public final class MeterScanner: Sendable {
     scanPassage(lines.map(analyse), choice: choice)
   }
 
+  /// `scanPassage(_:choice:)` with the writer's marks kept: `pinned[k]` holds the marks for `lines[k]`, keyed as in
+  /// `scan(_:meter:pinned:)` (and `plainBeats(_:pinned:)` for plain stress). Lines with no entry scan as without.
+  public func scanPassage(_ lines: [String], choice: BeatChoice, pinned: [Int: [Int: WriterStress]]) -> [LineScan] {
+    scanPassage(lines.map(analyse), choice: choice, pinned: pinned)
+  }
+
   /// `scanPassage` on lines already analysed; `cached[k][f]`: line k's fits in family f, when already worked out
-  /// (`detectAndScanPassage`). The same result as working them out here.
-  func scanPassage(_ ans: [Analysed], choice: BeatChoice, cached: [[MeterFamily: [Int: Fit]]]? = nil) -> [LineScan] {
+  /// (`detectAndScanPassage`). The same result as working them out here. `pinned` as in `scanPassage(_:choice:pinned:)`.
+  func scanPassage(_ ans: [Analysed], choice: BeatChoice, pinned: [Int: [Int: WriterStress]] = [:],
+                   cached: [[MeterFamily: [Int: Fit]]]? = nil) -> [LineScan] {
     var out: [LineScan] = []
     out.reserveCapacity(ans.count)
     var stanza = 0, inStanza = 0
     for (k, an) in ans.enumerated() {
+      let pins = pinned[k] ?? [:]
       if an.tokens.isEmpty {
         var empty = LineScan(line: an.line, words: [], syllables: [], meter: nil, feet: nil, cost: 0, deviationDetails: [])
         empty.stanzaBreak = true
@@ -3495,9 +3804,9 @@ public final class MeterScanner: Sendable {
       inStanza += 1
       var ls: LineScan
       switch choice {
-      case .meter(let m): ls = scan(an, meter: m, cached: cached?[k][m.family])
-      case .commonMetre: ls = scan(an, meter: Meter(.iambic, feet: inStanza % 2 == 1 ? 4 : 3), cached: cached?[k][.iambic])
-      case .plain: ls = build(an, fit: nil, meter: nil)
+      case .meter(let m): ls = scan(an, meter: m, cached: cached?[k][m.family], pins: pins)
+      case .commonMetre: ls = scan(an, meter: Meter(.iambic, feet: inStanza % 2 == 1 ? 4 : 3), cached: cached?[k][.iambic], pins: pins)
+      case .plain: ls = build(an, fit: nil, meter: nil, pins: pins)
       }
       ls.stanza = stanza
       ls.lineInStanza = inStanza

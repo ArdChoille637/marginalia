@@ -1,0 +1,56 @@
+Before: HEAD 910016f (app sources and MarginaliaKit from git show), same main.swift without -D NEW
+Scroll to the cursor's line
+  ok   pronouncing dictionary opens
+  FAIL panel opened with the cursor on line 14 of a sonnet under a heading: scrolled to it (y 0)
+  FAIL cursor moved to line 25 of the second poem, panel scrolled to the top first: scrolled to it (y 0)
+  FAIL cursor on line 3: the list stays near the top (y 1184)
+Rendered panel (header label, footer count)
+  FAIL the first Untitled poem does not share the second one's meter (common)
+Meter choices and files changed outside Marginalia
+  FAIL Untitled.md renamed to Ode.md in Finder, a new Untitled.md made there: it has no meter (iambic 5)
+  FAIL Ode.md keeps the meter chosen before the Finder rename (none)
+  FAIL Draft.md deleted and made again in Finder with other words: no meter (anapestic 3)
+  FAIL Ode.md edited and saved in Marginalia (first line changed) keeps its meter
+Window least width with a wider or hidden binder
+  ok   binder 230 pt, both panels, window at its least width 1211: beat panel inside (x 851…1211)
+  FAIL binder 290 pt, both panels, window at its least width 1211: beat panel inside (x 881…1241)
+  FAIL binder 360 pt, both panels, window at its least width 1211: beat panel inside (x 916…1276)
+  FAIL binder hidden, no panels: the window's least width drops to the writing's (760)
+  FAIL binder hidden, both panels: least width 1211, not 1211
+12 FAILED
+
+After: the review-2 fixes (sh run.sh)
+Scroll to the cursor's line
+  ok   pronouncing dictionary opens
+  ok   panel opened with the cursor on line 14 of a sonnet under a heading: scrolled to it (y 1198)
+  ok   cursor moved to line 25 of the second poem, panel scrolled to the top first: scrolled to it (y 1373)
+  ok   cursor on line 3: the list stays near the top (y 0)
+Rendered panel (header label, footer count)
+  ok   the first Untitled poem does not share the second one's meter (none)
+Meter choices and files changed outside Marginalia
+  ok   Untitled.md renamed to Ode.md in Finder, a new Untitled.md made there: it has no meter (none)
+  ok   Ode.md keeps the meter chosen before the Finder rename (iambic 5)
+  ok   Draft.md deleted and made again in Finder with other words: no meter (none)
+  ok   Ode.md edited and saved in Marginalia (first line changed) keeps its meter
+Window least width with a wider or hidden binder
+  ok   binder 230 pt, both panels, window at its least width 1211: beat panel inside (x 851…1211)
+  ok   binder 290 pt, both panels, window at its least width 1271: beat panel inside (x 911…1271)
+  ok   binder 360 pt, both panels, window at its least width 1341: beat panel inside (x 981…1341)
+  ok   binder hidden, no panels: the window's least width drops to the writing's (530)
+  ok   binder hidden, both panels: least width 981, not 1211
+ALL PASS
+
+Kit-level repro before the fixes (HEAD 910016f MarginaliaKit, probe linked against it; the self-test checks in
+app/Sources/marginalia-selftest/BeatReview2Checks.swift now cover each case):
+BP-N1 A1   ["Because I could not stop for Death", "here, or keep it?"], caret nil   (comment body scanned, real lines hidden)
+BP-N1 G    section "One", ["First line", "still the note"] for the cursor on "Third line" under "# Two"
+BP-N1 C1   ["He kindly stopped for me –"]   (the lone --> split the stanza)
+BP-N1 E1   ["Next line"]   (<!-- a --> <!-- b: second comment not tracked)
+BP-N1 F1   ["more verse"]   (verse after a closing --> dropped)
+BP-N2      "…day? ^4c7f2a", "A [[summer's day|summer’s day]]?", "day&hellip; caf&eacute; &#8230; &#x2014; &lt;",
+           "day?Thou art more lovely" (<br> joined two words), "[x](https://e.com/y) and more"
+BP-N3      cursor on "Shall": ["Shall I compare thee to a summer's day?"] only; "Rough" in section "Thou art more lovely and more temperate:"
+MODEL-N1   selection from the blank line above "# Ballad": section "Sonnet", lines [7, 8]
+MODEL-N2   both "# Untitled" poems: key "Untitled"; empty "#" heading: key "" (same as above every heading)
+UI-N2      41-line stanza, common metre, cursor on the last line: 39 lines shown, footer said "showing 40 lines"
+UI-N3      "# *Sonnet* 18" → "*Sonnet* 18"; "# [[Sonnet 18]]" → "[[Sonnet 18]]"

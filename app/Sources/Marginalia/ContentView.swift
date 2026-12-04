@@ -4,6 +4,7 @@ import SwiftUI
 struct ContentView: View {
   @ObservedObject var m: AppModel
   @ObservedObject var r: ReviewModel
+  @ObservedObject var beats: BeatModel
   @AppStorage(Pref.theme) private var themeID = "linen"
   @AppStorage(Pref.font) private var fontName = "Georgia"
   @AppStorage(Pref.size) private var fontSize = 18.0
@@ -38,6 +39,7 @@ struct ContentView: View {
       .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
         m.saveNow()
       }
+      .onChange(of: m.loadToken) { _, _ in beats.documentLoaded() }
   }
 
   private func commitRename() {
@@ -66,15 +68,21 @@ struct ContentView: View {
   private var detail: some View {
     VStack(spacing: 0) {
       HStack(spacing: 0) {
-        editor
+        editor.frame(minWidth: PanelWidths.editorMin)   // side panels never squeeze the writing to nothing; the window grows instead
         if r.reviewing && m.selected != nil {
-          Rectangle().fill(Color(hex: theme.rule)).frame(width: 0.5)
-          MarginView(r: r, theme: theme).frame(width: 340)
+          Rectangle().fill(Color(hex: theme.rule)).frame(width: PanelWidths.rule)
+          MarginView(r: r, theme: theme).frame(width: PanelWidths.review)
+        }
+        if beats.shown && m.selected != nil {
+          Rectangle().fill(Color(hex: theme.rule)).frame(width: PanelWidths.rule)
+          BeatView(b: beats, theme: theme, style: style).frame(width: PanelWidths.beats)
         }
       }
       if r.showDropped && r.reviewing { droppedPanel }
       footer
     }
+    // The window grows for open panels through this (MarginaliaApp sets no width of its own: UI-N1).
+    .frame(minWidth: PanelWidths.detailMin(reviewing: r.reviewing && m.selected != nil, beatsShown: beats.shown && m.selected != nil))
     .background(Color(hex: theme.paper))
   }
 
@@ -94,6 +102,9 @@ struct ContentView: View {
         .help("New document (⌘N)")
       Toggle(isOn: $focus) { Label("Focus", systemImage: "text.aligncenter") }
         .help("Focus mode: dim everything except the paragraph you're in (⇧⌘F)")
+      Toggle(isOn: $beats.shown) { Label("Beats", systemImage: "metronome") }
+        .disabled(m.selected == nil)
+        .help("Beats: a mark over each syllable, in the meter you choose (⌥⌘B)")
     }
   }
 
@@ -178,8 +189,10 @@ struct ContentView: View {
                  highlights: r.reviewing ? r.highlightRanges : [],
                  selectedHighlight: r.reviewing ? r.selectedRange : nil,
                  revealToken: r.revealToken,
-                 onChange: { m.textChanged($0) },
-                 onCaret: { r.caretMoved(to: $0) })
+                 onChange: { m.textChanged($0); beats.textChanged() },
+                 onCaret: { r.caretMoved(to: $0) },
+                 onSelection: { beats.selectionChanged($0) },
+                 onEdit: { beats.textEdited($0, editedRange: $1, changeInLength: $2) })
     } else {
       VStack(spacing: 10) {
         Text(m.hasFolder ? "Choose a document on the left, or make a new one." : "Open a folder to start writing.")

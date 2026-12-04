@@ -7,6 +7,20 @@ enum Pref {
   static let theme = "theme", font = "fontName", size = "fontSize", lineHeight = "lineHeight"
   static let column = "columnWidth", focus = "focusMode", typewriter = "typewriter", spelling = "spellingUnderlines"
   static let loudness = "loudness", normalCount = "normalCount"
+  static let beats = "beatsShown"
+}
+
+/// Widths of the writing column and the side panels. Only the detail column (writing plus open panels) gets a least
+/// width; the binder is the split view's own business (dragged anywhere from 180 to 360 pt, or hidden), so the window's
+/// least width always follows the binder's real width and a panel never runs off the window's edge.
+enum PanelWidths {
+  static let editorMin: CGFloat = 280, review: CGFloat = 340, beats: CGFloat = 360, rule: CGFloat = 0.5
+
+  /// The detail column's least width: the writing (at least 280 pt) and whichever panels are open; never under 530 pt
+  /// (with the binder at its usual 230 pt, the window's old 760-pt floor).
+  static func detailMin(reviewing: Bool, beatsShown: Bool) -> CGFloat {
+    max(530, editorMin + (reviewing ? review + rule : 0) + (beatsShown ? beats + rule : 0))
+  }
 }
 
 /// Everything the editor needs to draw itself.

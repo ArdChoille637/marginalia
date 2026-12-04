@@ -5,6 +5,7 @@ import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
   var model: AppModel?
+  var beats: BeatModel?
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     NSWindow.allowsAutomaticWindowTabbing = false   // one writing window, no tabs
@@ -21,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   func applicationDidBecomeActive(_ notification: Notification) { removeWritingToolsMenu() }
 
   func applicationWillTerminate(_ notification: Notification) {
-    MainActor.assumeIsolated { model?.saveNow() }
+    MainActor.assumeIsolated { model?.saveNow(); beats?.flush() }
   }
 
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
@@ -46,6 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
   @StateObject private var m: AppModel
   @StateObject private var r: ReviewModel
+  @StateObject private var beats: BeatModel
   @AppStorage(Pref.theme) private var themeID = "linen"
   @AppStorage(Pref.size) private var fontSize = 18.0
   @AppStorage(Pref.focus) private var focus = false
@@ -59,15 +61,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
     _m = StateObject(wrappedValue: model)
     _r = StateObject(wrappedValue: ReviewModel(app: model))
+    _beats = StateObject(wrappedValue: BeatModel(app: model))
   }
 
   var body: some Scene {
     Window("Marginalia", id: "main") {
-      ContentView(m: m, r: r)
-        .frame(minWidth: 760, minHeight: 480)
-        .onAppear { delegate.model = m }
+      ContentView(m: m, r: r, beats: beats)
+        // Only a least height here. The least width comes from the split view: the binder at whatever width it has
+        // (or hidden) plus the detail column's least width (PanelWidths). A width set here would override that and let
+        // a wider binder push the beat panel off the window's edge.
+        .frame(minHeight: 480)
+        .onAppear { delegate.model = m; delegate.beats = beats }
     }
     .defaultSize(width: 1180, height: 780)
+    .windowResizability(.contentMinSize)
     .commands {
       CommandGroup(replacing: .newItem) {
         Button("New Document") { m.newDocument() }.keyboardShortcut("n")
@@ -112,6 +119,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       CommandGroup(after: .toolbar) {
         Toggle("Focus Mode", isOn: $focus).keyboardShortcut("f", modifiers: [.command, .shift])
         Toggle("Typewriter Scrolling", isOn: $typewriter).keyboardShortcut("t", modifiers: [.command, .shift])
+        Toggle("Beats", isOn: $beats.shown).keyboardShortcut("b", modifiers: [.command, .option])
+          .disabled(m.selected == nil)
         Picker("Theme", selection: $themeID) {
           ForEach(ThemeSpec.all) { Text($0.label).tag($0.id) }
         }
