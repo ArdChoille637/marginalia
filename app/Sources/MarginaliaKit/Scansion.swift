@@ -44,6 +44,22 @@ import NaturalLanguage
 //   variants are flagged on the word (`ScannedWord.variant`, kind `.variant`) and accents on the syllable
 //   (`ScannedSyllable.accent`); a window's focus line is matched with its white space trimmed.
 //
+// research/25 changes (2026-12-03), each with self-tests ("fix 1" … "fix 9" in marginalia-selftest):
+// 1 auxiliary have / do by rule (`WordClasses.isAuxiliary`, `looksParticiple`: archaic and irregular participles,
+//   -'d and -ed, adverbs and adjectives skipped; the tagger sees the line with accent marks folded);
+// 2 generic one is a function word, interrogative where a content word (`isFunction`);
+// 3 adverb particles by rule before the tagger (`particleIsAdverb`: down upon, up an' spake, by and by); the rules
+//   ignore the tagger's guess for a word CMUdict can't read;
+// 4 spaced contractions joined ('T is = 'tis, there 's = there's; the bare clitic's mark is `-`; `joinClitics`);
+// 5 British -re / -our read as -er / -or, and closed compounds split at a hyphenation point into two CMUdict words
+//   (`closedCompound`), all marked built;
+// 6 a merged or elided polysyllable keeps its stress (`SylSpec.monoElided`, never demoted);
+// 7 a written tie-break between alignments of equal cost (`Tie`, `keepOld`);
+// 8 common metre by line position within each stanza, in the passage call;
+// 9 the beat view's one call, `scanPassage(_:choice:)` with `BeatChoice`, deviations in plain words
+//   (`Deviation.plain`). It never runs detection; `detect` stays for marginalia-pronounce.
+// NLTagger and macOS hyphenation output may change between macOS versions; the rules that use them say so.
+//
 // Costs and margins were tuned only on development material named in research/23: probes/scansion-dev/dev-v2.tsv
 // (research/22's dev lines and spent test lines, relabelled to v2), family-dev.tsv, verifier-spotcheck.txt and the
 // development works in pdtext/zim-verse-dev (Pope, Kingsley, Keats, Lochinvar; Whitman's "Song of Myself" and Lowell's
@@ -123,7 +139,8 @@ public struct ScannedSyllable: Sendable, Hashable {
   public let position: Int?
   /// 1-based foot (0 = an anacrusis before the first foot; nil in a plain beat display).
   public let foot: Int?
-  /// True on a beat (strong position), false on an off-beat; nil in a plain beat display.
+  /// True on a beat (strong position), false on an off-beat; nil in a plain beat display, which is also what a line no
+  /// meter can fit gets (`LineScan.meter` nil; see `MeterScanner.scanPassage`).
   public let beat: Bool?
   /// The performance mark: "/", "x" or "?".
   public let mark: Character
@@ -164,11 +181,114 @@ public struct Deviation: Sendable, Hashable, CustomStringConvertible {
     case built
   }
   public let kind: Kind
-  /// Human-readable label, e.g. "inversion at foot 1", "elision: heaven: 1 syllable (syncope of -en)".
+  /// Human-readable label, e.g. "inversion at foot 1", "elision: heaven: 1 syllable (syncope of -en)". The research
+  /// label, in prosody's terms; `batch-scan` prints these and the scorers read them.
   public let text: String
   /// Indexes into `LineScan.syllables` this applies to (empty when it is about the whole line).
   public let syllables: [Int]
+  /// The same in plain words, for the writer (research/25 fix 9): no term to look up, the word named where there is
+  /// one. "us takes a beat between two light syllables", not "promoted: us"; "two light syllables come before beat 3
+  /// instead of one", not "anapestic substitution at foot 3".
+  public let plain: String
   public var description: String { text }
+
+  /// `plain` nil: written from the kind and label alone (`PlainWords.deviation`), for a deviation not about one word.
+  init(kind: Kind, text: String, syllables: [Int], plain: String? = nil) {
+    self.kind = kind; self.text = text; self.syllables = syllables
+    self.plain = plain ?? PlainWords.deviation(kind, text)
+  }
+}
+
+/// Deviations in plain words (research/25 fix 9). "Beat" is the strong place the meter gives a syllable; a "light"
+/// syllable is one said without stress. Nothing else is assumed.
+enum PlainWords {
+  /// The last number in a label ("anapestic substitution at foot 3" → 3).
+  static func number(_ text: String) -> Int? {
+    text.split(whereSeparator: { !$0.isNumber }).last.flatMap { Int($0) }
+  }
+
+  /// A template label (foot structure, line ends, foot counts) in plain words; any other label is returned as is.
+  static func deviation(_ kind: Deviation.Kind, _ text: String) -> String {
+    let n = number(text).map(String.init) ?? "?"
+    switch kind {
+    case .headless:
+      if text.hasPrefix("first foot") { return "The line starts on a beat, without the light syllables before it." }
+      return "The line starts on a beat; the light syllable before the first beat is left out."
+    case .anacrusis:
+      return text.contains("extra") ? "An extra light syllable comes before the first beat."
+        : "A light syllable comes before the first beat."
+    case .substitution:
+      if text.hasPrefix("anapestic substitution") { return "Two light syllables come before beat \(n) instead of one." }
+      if text.hasPrefix("dactylic substitution") { return "Two light syllables follow beat \(n) instead of one." }
+      if text.hasPrefix("iamb") { return "Only one light syllable comes before beat \(n) instead of two." }
+      if text.hasPrefix("trochee") { return "Only one light syllable follows beat \(n) instead of two." }
+      if text.hasSuffix("has no off-beat") || text.hasSuffix("has one syllable") {
+        return "Beat \(n) is followed straight away by the next beat, with no light syllable between."
+      }
+      return text
+    case .feminineEnding:
+      if text.hasPrefix("double") { return "The line ends with two extra light syllables after the last beat." }
+      return "The line ends with an extra light syllable after the last beat."
+    case .catalexis:
+      if text.hasPrefix("last foot a trochee") { return "The last beat has one light syllable after it, not two." }
+      return "The line ends on its last beat, without the light syllables the pattern has after it."
+    case .feetMismatch:
+      if text.hasPrefix("no ") { return "The line doesn't fit this meter, so its natural stresses are shown instead." }
+      let parts = text.components(separatedBy: " feet, not ")
+      if parts.count == 2 {
+        return "This line has \(parts[0]) beat\(parts[0] == "1" ? "" : "s"), not the \(parts[1]) the meter asks for."
+      }
+      return text
+    default:
+      return text
+    }
+  }
+
+  /// A word's reading note (elision and the like) in plain words.
+  static func note(_ note: String, word: String, syllables: Int, builtPlain: String? = nil) -> String {
+    if note.contains("joins the next word") || note.hasPrefix("synaloepha") {
+      return "\(word) runs into the next word: the two share a syllable."
+    }
+    if note.contains("read as its own syllable") { return "\(word) is said as a syllable of its own, though printed short." }
+    if note.hasPrefix("-ed sounded") { return "The -ed of \(word) is said as a syllable of its own." }
+    if note.hasPrefix("elision") {
+      return "\(word) is said shorter, in \(syllables) syllable\(syllables == 1 ? "" : "s")."
+    }
+    // A note that only names the parts ("summer's: summer + 's"): the same words as the built mark, so a view shows it once.
+    return builtPlain ?? "\(word) is read as \(note.components(separatedBy: ": ").dropFirst().joined(separator: ": "))."
+  }
+
+  /// A built mark's reading ("whitebeam = white + beam (closed compound)": the part after " = ") with its rule named
+  /// in plain words.
+  static func built(_ reading: String) -> String {
+    var s = reading
+    for (term, plain) in [("(elision)", "(shortened)"), ("diaeresis: vowel sounded", "the two dots sound the vowel"),
+                          ("accent folded", "accent mark set aside"), ("accent as stress", "the accent marks the stress"),
+                          ("archaic -t past", "old past tense in -t"), ("closed compound", "two words written as one"),
+                          ("British -re as -er", "British spelling of -er"), ("British -our as -or", "British spelling of -or")] {
+      s = s.replacingOccurrences(of: term, with: plain)
+    }
+    return s
+  }
+
+  /// A variant reading in plain words.
+  static func variant(_ v: String, word: String, marks: String) -> String {
+    if v.contains("against the compound rule") {
+      let last = v.contains("stress on the last part")
+      return "\(word) is stressed on its \(last ? "last" : "first") part here; such words usually stress the \(last ? "first" : "last")."
+    }
+    if let r = v.range(of: " stress, against the tagger's ") {
+      let theirs = v[..<r.lowerBound].split(separator: " ").last.map(String.init) ?? "other"
+      let mine = String(v[r.upperBound...])
+      return "\(word) takes its \(theirs) stress (\(marks)), though the sentence uses it as a \(mine)."
+    }
+    if v.contains("stress, from its word class") {
+      let mine = v.contains("(verb stress") ? "verb" : "noun"
+      return "\(word) takes its \(mine) stress (\(marks)), as the sentence uses it."
+    }
+    if v.contains("diaeresis") { return "The two dots in \(word) sound the vowel as its own syllable." }
+    return "\(word) is read another way the dictionary allows (\(marks))."
+  }
 }
 
 public struct ScannedWord: Sendable, Hashable {
@@ -180,7 +300,7 @@ public struct ScannedWord: Sendable, Hashable {
   public let range: Range<Int>
   /// The dictionary form or reading used ("heaven", "beauty + 's"), or the normalised word when unknown.
   public let reading: String
-  /// The word's group of marks, e.g. "x/" (empty only if the word carries no syllable, which never happens here).
+  /// The word's group of marks, e.g. "x/"; `-` for a clitic printed apart, which has no syllable of its own (`clitic`).
   public let marks: String
   public let unknown: Bool
   /// True for a function word (article, preposition, conjunction, pronoun, auxiliary, to, of).
@@ -194,6 +314,14 @@ public struct ScannedWord: Sendable, Hashable {
   /// desolate as D EH1 S AH0 L EY2 T"), a noun / verb stress pattern from the tagger, or a compound's stress against
   /// the compound rule. Nil for the default reading. Also reported as a deviation of kind `.variant`.
   public let variant: String?
+  /// A clitic printed as its own word ('T in 'T is, 's in there 's, 'd in They 'd; research/25 fix 4): it has no
+  /// syllable of its own, so its `marks` are `-` and no syllable points at it. `joinedWith` is the word it was read with.
+  public var clitic: Bool = false
+  /// The other half of a spaced contraction: for the clitic, its host (the word with the vowel, which carries the
+  /// joined syllable's mark); for the host, the clitic. Nil for any other word. After a sibilant (church 's) the
+  /// clitic has a light syllable of its own: `clitic` is false, its marks are `x` (or `/` if promoted), and the built
+  /// mark is on the host only.
+  public var joinedWith: Int? = nil
 }
 
 public struct LineScan: Sendable {
@@ -215,7 +343,8 @@ public struct LineScan: Sendable {
   public var scan: String { words.map(\.marks).joined(separator: " ") }
   public var unknownWords: [String] { words.filter(\.unknown).map(\.text) }
   /// Each built word's mark, e.g. "wedding-guest = wedding + guest" (convention 10).
-  public var builtWords: [String] { words.compactMap(\.built) }
+  /// A spaced contraction ('T is, there 's) is listed once, from its host.
+  public var builtWords: [String] { words.filter { !$0.clitic }.compactMap(\.built) }
   /// A line with an unknown word is flagged: its scan is incomplete by design.
   public var flagged: Bool { words.contains(where: \.unknown) }
   /// The i-th word's range in `line`, for placing its marks over it in the editor.
@@ -224,6 +353,65 @@ public struct LineScan: Sendable {
     let lo = line.index(line.startIndex, offsetBy: r.lowerBound)
     return lo..<line.index(lo, offsetBy: r.count)
   }
+
+  // Passage fields (`MeterScanner.scanPassage`; research/25 fix 9). A line scanned alone keeps the defaults.
+
+  /// A line with no words (blank, or only punctuation or figures) in a passage: an empty result that ends the stanza.
+  public internal(set) var stanzaBreak: Bool = false
+  /// 0-based stanza of the passage (stanzas are separated by lines with no words); nil for a stanza break or a line
+  /// scanned alone.
+  public internal(set) var stanza: Int? = nil
+  /// 1-based line number within its stanza (common metre: odd lines 4 beats, even lines 3); nil as for `stanza`.
+  public internal(set) var lineInStanza: Int? = nil
+
+  /// The indexes in `syllables` of word `i`'s syllables, in order (empty for a clitic printed apart, `-`).
+  public func syllables(ofWord i: Int) -> [Int] { syllables.indices.filter { syllables[$0].word == i } }
+
+  /// The deviations that touch syllable `i`, in plain words, each wording once (a built word's parts note and its
+  /// built mark say the same thing).
+  public func plainDeviations(atSyllable i: Int) -> [String] {
+    var seen = Set<String>()
+    return deviationDetails.filter { $0.syllables.contains(i) }.map(\.plain).filter { seen.insert($0).inserted }
+  }
+
+  /// Every deviation of the line in plain words, in order, each wording once.
+  public var plainDeviations: [String] {
+    var seen = Set<String>()
+    return deviationDetails.map(\.plain).filter { seen.insert($0).inserted }
+  }
+
+  /// Character offsets in `line` of the part of its word that syllable `i`'s mark goes over, for the beat view: the
+  /// word's macOS hyphenation pieces when there are as many as the word has syllables (gar|den), else the word split
+  /// into equal parts. Like any hyphenation, a guide for placing marks, not a claim about where syllables divide.
+  /// A syllable merged across two words (th'executor) gets its own word's whole range.
+  public func characterRange(ofSyllable i: Int) -> Range<Int> {
+    let s = syllables[i], w = words[s.word], own = syllables(ofWord: s.word)
+    guard own.count > 1, let k = own.firstIndex(of: i) else { return w.range }
+    let letters = Array(w.text)
+    var cuts: [Int] = []
+    if w.text.allSatisfy({ $0.isLetter }) {
+      let pieces = PronouncingDictionary.hyphenationPieces(w.text)
+      if pieces.count == own.count && pieces.map(\.count).reduce(0, +) == letters.count {
+        var at = 0
+        for p in pieces { cuts.append(at); at += p.count }
+      }
+    }
+    if cuts.isEmpty { cuts = (0..<own.count).map { $0 * letters.count / own.count } }
+    let lo = cuts[k], hi = k + 1 < cuts.count ? cuts[k + 1] : letters.count
+    return (w.range.lowerBound + lo)..<(w.range.lowerBound + max(hi, lo + 1))
+  }
+}
+
+/// How the writer wants a passage's beats shown (research/25 fix 9), for `MeterScanner.scanPassage`.
+public enum BeatChoice: Sendable, Hashable {
+  /// A meter: a family and a foot count (or counts), e.g. `.meter(Meter(.iambic, feet: 5))`. Every line is fitted to it
+  /// (a line too long for any foot count up to 10 gets no fit: `meter` and `beat` nil, natural stresses shown).
+  case meter(Meter)
+  /// Common metre (fix 8): within each stanza, odd lines iambic 4 and even lines iambic 3, counting from 1; a line
+  /// with no words starts a new stanza.
+  case commonMetre
+  /// Plain stress for free verse (rule 11): each word's dictionary stress and word class, no template, no beats.
+  case plain
 }
 
 /// The best fit of one family.
@@ -455,7 +643,8 @@ public struct ScanSettings: Sendable, Hashable {
 /// A word split from a line: edge punctuation and quotation marks stripped, internal apostrophes and hyphens kept.
 public struct ScanToken: Sendable, Hashable {
   public let text: String
-  /// A phrase break (line start, punctuation, a dash) before / after this word.
+  /// A phrase break (line start, punctuation, a dash) before / after this word. Figures between two words aren't a
+  /// word but hold a place: a mark after them is a break before the next word, not after this one (in 1804, Scott).
   public let breakBefore: Bool
   public let breakAfter: Bool
   /// Character offsets of `text` in the line (straightening apostrophes maps one Character to one, so these are
@@ -542,6 +731,11 @@ public enum ScanText {
   static let frontElided: Set<String> = ["tis", "twas", "twere", "twill", "twould", "gainst", "neath", "mid", "midst",
                                          "mong", "mongst", "twixt", "tween", "em", "bout", "scape", "cause", "gan",
                                          "gin", "fore", "less", "pon", "round", "til"]
+  /// Clitics printed as their own word ('T is, there 's, They 'd: research/25 fix 4). Smart quotes turn the apostrophe
+  /// typed before them, at a line start or after a space, into U+2018 (‘T is, there ‘s), as typeset Gutenberg texts
+  /// print it too. A ‘ before one of these, with nothing else in the word, is that apostrophe, never a quotation mark:
+  /// no quotation opens on a bare s, d or t.
+  static let bareClitics: Set<String> = ["s", "d", "ll", "re", "ve", "m", "t"]
 
   /// Splits a line into words (convention 7): on whitespace and on em / en dashes (and "--", the plain-text dash).
   /// Single quotation marks are told from apostrophes by position: an opening U+2018 before a word (other than a front
@@ -586,9 +780,12 @@ public enum ScanText {
       }
       if cs[s..<a].contains(where: { $0 == "'" }) && orig[s..<a].contains("\u{2018}") { quoteOpen = true }
       if a < b, orig[a] == "\u{2018}" {
-        // ‘word: a quotation mark unless the letters after it are a front elision (‘tis).
-        let letters = String(cs[(a + 1)..<b].prefix(while: isWordChar)).lowercased()
-        if !frontElided.contains(letters) { a += 1; quoteOpen = true }
+        // ‘word: a quotation mark unless the letters after it are a front elision (‘tis) or a bare clitic printed as
+        // its own word (‘T is, there ‘s, look ‘d: the letters are the whole word).
+        let run = cs[(a + 1)..<b].prefix(while: isWordChar)
+        let letters = String(run).lowercased()
+        let bare = bareClitics.contains(letters) && !cs[(a + 1 + run.count)..<b].contains(where: isWordChar)
+        if !frontElided.contains(letters) && !bare { a += 1; quoteOpen = true }
       }
       // Trailing: back to the last word character; keep a trailing apostrophe only for th' t' i' o' and -in'.
       while b > a && !isWordChar(cs[b - 1]) { b -= 1 }
@@ -607,7 +804,12 @@ public enum ScanText {
       let lead = cs[s..<a].contains { breakMarks.contains($0) || dashes.contains($0) || $0 == "-" }
       let trail = cs[b..<e].contains { breakMarks.contains($0) || dashes.contains($0) || $0 == "-" }
       if !hasWord {
-        if (lead || trail || dash), let last = out.popLast() {
+        // A number in figures stands for words the scan leaves out: a mark after it ends ITS phrase, not the word
+        // before it ("in 1804, Scott": in isn't phrase-final). Only a mark before the figures ends the word before.
+        let before = cs[s..<e].firstIndex(where: \.isNumber).map { f in
+          cs[s..<f].contains { breakMarks.contains($0) || dashes.contains($0) || $0 == "-" }
+        } ?? (lead || trail || dash)
+        if before, let last = out.popLast() {
           out.append(ScanToken(text: last.text, breakBefore: last.breakBefore, breakAfter: true, start: last.start, end: last.end))
         }
         pendingBreak = pendingBreak || lead || trail || dash
@@ -653,6 +855,17 @@ public enum ScanText {
 
   /// The words of a line, as the hand scans count them.
   public static func words(_ line: String) -> [String] { tokenize(line).map(\.text) }
+
+  /// A passage's text as its lines, for `MeterScanner.scanPassage`: split at \n, \r\n or \r, each ending counted once
+  /// (splitting at every newline character would cut \r\n twice and put a blank line, a stanza break, after every line
+  /// of a Windows-saved file). A final line ending doesn't make a last empty line; a blank line inside stays (it ends a
+  /// stanza).
+  public static func lines(_ text: String) -> [String] {
+    var out = text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+      .components(separatedBy: "\n")
+    if out.last == "" { out.removeLast() }
+    return out
+  }
 }
 
 // MARK: - Word classes (conventions 3 and 4)
@@ -670,7 +883,7 @@ enum WordClasses {
     // v2-b: 'tis / 'twas with or without the apostrophe (CMUdict has twas, as Moore's "Twas the night" prints it).
     "tis", "twas", "twere", "twill", "'twould", "twould", "there's",
     "shall", "shalt", "should", "shouldst", "would", "wouldst", "could", "couldst", "canst", "wilt", "mayst",
-    "mightst", "must", "ere", "lest", "whilst", "while", "when", "where", "whence", "whither", "whereof", "o'er",
+    "mightst", "must", "ere", "lest", "whilst", "while", "when", "whence", "whither", "whereof", "o'er",
     "'gainst", "'mid", "'midst", "'mong", "'mongst", "'neath", "'twixt", "'tween", "till", "since", "upon", "into",
     // v2-b: vocative and exclamatory O and oh are function words.
     "o", "oh",
@@ -679,8 +892,96 @@ enum WordClasses {
   /// the adverbs now, then, here, how, why, too, and the interjections other than O / oh. (there and so: see
   /// `isFunction`.)
   static let content: Set<String> = ["now", "then", "here", "how", "why", "too", "lo", "ah", "alas", "hark", "ho", "no",
-                                     "yes", "not", "all", "each", "both", "some", "such", "none", "one", "own", "more",
+                                     "yes", "not", "all", "each", "both", "some", "such", "none", "own", "more",
                                      "most", "much", "self", "yon"]
+  // research/25 fix 2: one and where are decided by rule (`isFunction`), no longer by these lists.
+  /// Forms of be, do and have and the modals: interrogative where opens its clause on one of these (Where are the
+  /// songs; where is he; where shall I go).
+  static let whereInversion: Set<String> = [
+    "is", "are", "was", "were", "am", "art", "wast", "wert", "'s", "do", "does", "did", "doth", "dost", "didst",
+    "have", "has", "had", "hath", "hast", "hadst", "shall", "shalt", "should", "shouldst", "will", "wilt", "would",
+    "wouldst", "can", "canst", "could", "couldst", "may", "mayst", "might", "must",
+  ]
+  /// Modals and auxiliaries after which one is the generic pronoun (One could see, one may, one must).
+  static let genericOneVerbs: Set<String> = [
+    "could", "would", "should", "may", "might", "must", "can", "cannot", "can't", "will", "shall", "need", "dare",
+    "ought", "mayst", "canst", "couldst", "wouldst", "shouldst", "does", "did", "doth", "hath", "has", "had",
+  ]
+  /// Determiners and quantifiers that make one a numeral or a noun (the one, this one, each one, no one, every one).
+  static let oneDeterminers: Set<String> = ["the", "th'", "a", "this", "that", "each", "every", "no", "any", "some",
+                                            "which", "what", "such", "my", "thy", "his", "her", "our", "your", "their"]
+  /// Words that make the one after them the emphatic numeral, not the generic pronoun, even before a modal: not one
+  /// would stay, only one can win, scarce one could, all but one could (but inside its phrase; a but that opens it is
+  /// the conjunction: But one could see …).
+  static let oneNumeralBefore: Set<String> = ["not", "only", "just", "scarce", "scarcely", "hardly", "nearly", "almost",
+                                              "never", "ne'er", "save", "except"]
+  /// Words after which save means "except", a conjunction or preposition (Save that from yonder …, Save where the
+  /// Beetle wheels, save when, save only): no object of the verb save can start with them.
+  static let saveExcept: Set<String> = ["that", "where", "when", "whence", "whither", "while", "whilst", "what", "only",
+                                        "as", "for", "but", "where'er", "when'er", "wherever", "whenever"]
+  /// Adverb particles the tagger reads as prepositions (fix 3): down, up, out, off, on, in, by, round, forth.
+  static let particles: Set<String> = ["down", "up", "out", "off", "on", "in", "by", "round", "forth"]
+  /// Prepositions after which a particle is an adverb (down upon, out of, up to, round about, in at).
+  static let particleFollowers: Set<String> = [
+    "upon", "on", "onto", "into", "unto", "to", "in", "at", "from", "with", "through", "thro'", "thro", "o'er", "over",
+    "under", "among", "amid", "amidst", "across", "along", "against", "before", "behind", "beneath", "below", "beside",
+    "beyond", "between", "toward", "towards", "of", "till", "until", "about", "around", "within", "without",
+  ]
+  /// Words that may open a clause before a fronted particle (Then up an' spake, And down came the rain).
+  static let clauseOpeners: Set<String> = ["then", "and", "but", "so", "now", "or", "when", "while", "till"]
+  /// Past participles and archaic past tenses that the tagger often reads as nouns or adjectives (have trod, had
+  /// spake, hath writ, have fállen): after a form of have they make it an auxiliary (fix 1). Nouns that would read
+  /// as objects (rose, saw, ground) are left out.
+  static let irregularParticiples: Set<String> = [
+    "trod", "trodden", "fallen", "spake", "spoke", "spoken", "wrought", "writ", "written", "smote", "smitten", "slain",
+    "slew", "sown", "sewn", "strewn", "strown", "borne", "born", "torn", "worn", "sworn", "shorn", "drunk", "drunken",
+    "sunk", "sunken", "shrunk", "stung", "sung", "sprung", "flung", "swung", "wrung", "clung", "hung", "rung", "begun",
+    "run", "won", "spun", "shone", "gone", "done", "seen", "been", "given", "forgiven", "taken", "mistaken", "forsaken",
+    "shaken", "broken", "chosen", "frozen", "stolen", "woken", "risen", "arisen", "driven", "striven", "ridden",
+    "hidden", "hid", "bidden", "forbidden", "bitten", "beaten", "eaten", "eat", "swollen", "grown", "blown", "flown",
+    "known", "shown", "thrown", "drawn", "withdrawn", "laid", "paid", "said", "made", "heard", "kept", "slept", "wept",
+    "swept", "crept", "felt", "dealt", "dreamt", "meant", "sent", "spent", "lent", "bent", "rent", "built", "girt",
+    "gilt", "burnt", "learnt", "spilt", "spelt", "left", "lost", "taught", "caught", "sought", "brought", "bought",
+    "fought", "thought", "told", "sold", "held", "beheld", "upheld", "withheld", "found", "bound", "wound", "stood",
+    "understood", "withstood", "got", "gotten", "forgot", "forgotten", "begot", "begotten", "shod", "fled", "bled",
+    "fed", "led", "misled", "sped", "wed", "met", "set", "let", "put", "cut", "hit", "shut", "cast", "hurt", "burst",
+    "slid", "bid", "rid", "lit", "sat", "sate", "spat", "shot", "clad", "wist", "holpen", "molten", "graven", "laden",
+    "hewn", "mown", "sawn", "wove", "woven", "clove", "cloven", "drove", "rode", "strove", "throve", "thriven", "wrote",
+    "froze", "chose", "broke", "awoke", "tore", "wore", "swore", "began", "ran", "sang", "rang", "sank", "shrank",
+    "drank", "sprang", "swam", "came", "become", "overcome", "knew", "grew", "threw", "blew", "flew", "drew", "dwelt",
+    "knelt", "leapt", "slunk", "stuck", "struck", "stricken", "strung", "wrapt", "rapt",
+  ]
+  /// Pronouns whose -'d is had / would (they'd, I'd), not a past participle.
+  static let dContractionHosts: Set<String> = ["i", "you", "he", "she", "we", "they", "it", "who", "thou", "ye", "that",
+                                               "there"]
+  /// Objects after which do is the main verb, not an auxiliary (do battle, did homage, doth good, do nothing).
+  static let doObjects: Set<String> = [
+    "battle", "homage", "penance", "justice", "reverence", "honour", "honor", "service", "duty", "good", "harm",
+    "wrong", "right", "ill", "evil", "mischief", "violence", "obeisance", "credit", "nothing", "naught", "nought",
+    "aught", "ought", "something", "anything", "everything", "business", "work", "worship", "murder", "sin", "likewise",
+    "otherwise", "thus", "as", "well", "less", "little", "enough", "none",
+  ]
+
+  /// Does word `j` look like a past participle or past tense by rule (fix 1)? `w`: the normalised token; `base`: the
+  /// dictionary form it was read as (fállen → fallen, toil'd → toiled); `built`: its built mark, if any. -'d and -èd
+  /// count; so does an -ed word whose CMUdict reading is a regular past (-ed silent, or sounded after t / d: wanted),
+  /// not an -ed adjective (wicked, naked, sacred, hundred), and an archaic -t past (dropt).
+  static func looksParticiple(_ w: String, base: String, built: String?, _ d: PronouncingDictionary) -> Bool {
+    if irregularParticiples.contains(w) || irregularParticiples.contains(base) { return true }
+    if w.hasSuffix("'d"), w.count >= 4, !dContractionHosts.contains(String(w.dropLast(2))) { return true }
+    if w.hasSuffix("èd") { return true }
+    if built?.contains("archaic -t past") == true { return true }
+    for x in [w, base] where x.hasSuffix("ed") && x.count >= 4 && !x.hasSuffix("eed") && x.allSatisfy(\.isLetter) {
+      guard let p = d.pronunciations(of: x)?.first else { return true }   // not in CMUdict: built by rule as -ed
+      let ph = p.phones
+      guard let last = ph.last, last.base == "D" || last.base == "T" else { return false }
+      if ph.count >= 3, ph[ph.count - 2].isVowel, ph[ph.count - 2].stress == .unstressed {
+        return ph[ph.count - 3].base == "T" || ph[ph.count - 3].base == "D"
+      }
+      return true
+    }
+    return false
+  }
   /// Words after which a form of be opens an inverted clause ("and is there", "but was there"), as at a phrase start.
   static let invertingConjunctions: Set<String> = ["and", "but", "or", "nor", "yet", "for"]
   static let be: Set<String> = ["is", "are", "was", "were", "be", "been", "am", "art", "wast", "wert", "'tis", "'twas",
@@ -720,12 +1021,50 @@ enum WordClasses {
   /// Conventions 3 and 4 with v2-b. Degree adverbs (so fair, too late, more lovely) are content words, as v2-b says;
   /// off the beat beside the stressed word they modify, rule 4 demotes them.
   /// `starts[k]`: word k opens a phrase (line start or after punctuation); empty when not known.
+  /// `participle[k]`: word k looks like a past participle or past tense by rule (`looksParticiple`); empty when not
+  /// known.
+  ///
+  /// Rules come before the tagger wherever the conventions say what a word is (research/25): auxiliary have and do
+  /// (fix 1), generic one and interrogative where (fix 2), adverb particles (fix 3). NLTagger still decides the rest
+  /// (a noun or verb after an auxiliary, a preposition left over, …). Its output may change between macOS versions,
+  /// so a scan that depends on it holds for this OS build only.
   static func isFunction(_ i: Int, words: [String], raw: [String], tags: [NLTag?], phraseStart: Bool = false,
-                         starts: [Bool] = []) -> Bool {
+                         starts: [Bool] = [], participle: [Bool] = [], endsPhrase: Bool = false,
+                         ends: [Bool] = []) -> Bool {
     let w = words[i], tag = tags[i]
     let next = i + 1 < words.count ? words[i + 1] : nil
+    func edge(_ k: Int) -> Bool { k == 0 || (k < starts.count && starts[k]) }
+    func opensPhrase(_ k: Int) -> Bool { k == 0 || (k < starts.count && starts[k]) || phraseStart && k == i }
     if function.contains(w) { return true }
     if content.contains(w) { return false }
+    if w == "one" {
+      // Fix 2: the generic pronoun (One could see he was wise) is a function word; a numeral or noun (one by one,
+      // One more Unfortunate, the one) stays a content word.
+      // Not one would stay, only one can win: the numeral, emphatic, even before a modal.
+      let prev = i > 0 ? words[i - 1] : ""
+      let numeral = oneDeterminers.contains(prev)
+        || (!edge(i) && (oneNumeralBefore.contains(prev) || (prev == "but" && !edge(i - 1))))
+      if let n = next, i + 1 < words.count, !edge(i + 1), genericOneVerbs.contains(n), !numeral { return true }
+      return false
+    }
+    if w == "where" {
+      // Fix 2: interrogative where is an adverb, a content word (v2-b): it opens its phrase (or follows and / but /
+      // or there) before a form of be, do or have or a modal (Where are the songs; Ay, where are they?), or is a
+      // whole phrase that ends the line (… but where?). Relative and conjunctive where stays a function word (where
+      // the mountains, Where ignorant armies clash, every where), even set off by commas (Where, in a secret aisle
+      // beneath, …: the comma alone can't tell a question from a relative clause).
+      let opens = opensPhrase(i) || (i > 0 && invertingConjunctions.contains(words[i - 1]) && opensPhrase(i - 1))
+      if opens {
+        if let n = next, !edge(i + 1), whereInversion.contains(n) { return false }
+        if next == nil { return false }
+        // Where said twice (Where, where was Roderick then!): the first is the second's word, a question or not.
+        if next == "where" {
+          return isFunction(i + 1, words: words, raw: raw, tags: tags, phraseStart: edge(i + 1), starts: starts,
+                            participle: participle, endsPhrase: endsPhrase, ends: ends)
+        }
+      }
+      return true
+    }
     // Exclamative what (what a …) is a content word (v2-b); otherwise what is a pronoun or determiner.
     if w == "what" { return !(next == "a" || next == "an") }
     if w == "there" {
@@ -766,9 +1105,21 @@ enum WordClasses {
     }
     if ambiguous.contains(w) {
       // Particles and adverbs (up in "girded up", on in "lived on") are content; prepositions are function.
+      // Fix 3: rules first. By and by is one adverb (both by are content words); a particle right before another
+      // preposition (down upon, out of, round about) is an adverb; so is one before and + a verb (Then up an' spake)
+      // or one that opens its clause before its verb (Up rose the sun). Otherwise the tagger decides.
+      if particles.contains(w), particleIsAdverb(i, words: words, tags: tags, starts: starts, participle: participle,
+                                                 endsPhrase: endsPhrase, ends: ends) {
+        return false
+      }
       // At the start of a line or phrase, but / yet join clauses (conjunctions); elsewhere the tagger decides.
       if w == "but" || w == "yet" { return phraseStart || tag != .adverb }
-      if w == "save" { return tag == .preposition || tag == .conjunction }
+      // save meaning "except" (Save that …, Save where …, save when): a conjunction or preposition whatever the tagger
+      // says (it reads a save opening the line as the verb); before anything else the tagger decides.
+      if w == "save" {
+        if let n = next, !edge(i + 1), saveExcept.contains(n) { return true }
+        return tag == .preposition || tag == .conjunction
+      }
       return tag == .preposition || tag == .conjunction || tag == .determiner || tag == .pronoun
     }
     if modals.contains(w) {
@@ -776,13 +1127,172 @@ enum WordClasses {
       return !(tag == .noun || capitalised)
     }
     if have.contains(w) || doVerbs.contains(w) {
-      // Auxiliary when a verb follows (past participle or base form), past a subject pronoun or "not".
-      var j = i + 1
-      while j < words.count && j <= i + 3 && skipForAux.contains(words[j]) { j += 1 }
-      if j < words.count, tags[j] == .verb { return true }
-      return false
+      return isAuxiliary(i, words: words, raw: raw, tags: tags, starts: starts, participle: participle)
     }
     return functionTag(tag)
+  }
+
+  /// Forms of put and take, whose particle stays an adverb before the object (put on his clothes, took off his hat,
+  /// take up thy bed): phrasal verbs, not a verb and a preposition.
+  static let phrasalPutTake: Set<String> = ["put", "puts", "putting", "puttest", "putteth", "take", "takes", "took",
+                                            "taken", "taking", "takest", "taketh", "tookest", "ta'en"]
+  /// Particles that make a phrasal verb with put and take.
+  static let phrasalParticles: Set<String> = ["on", "off", "up", "down", "out"]
+
+  /// Fix 3: is particle `i` (down, up, out, …) an adverb by rule? By and by; right before another preposition (with
+  /// no punctuation between: down upon, out of, up to); before and / an' / & and a verb (up an' spake, sate down and
+  /// wept); or opening its clause (at a phrase start, or after then / and / but …) right before a verb (Up rose the
+  /// sun, And down came the rain). A verb here: tagged as one (not an -ing form, which a preposition can govern: in
+  /// seeking, by being), or a past form by rule; but not a participle in -ed / -en / -n before a noun or adjective,
+  /// which is an adjective (In faded robes, On bended knee, In hidden caves: prepositions). Also an adverb: a particle
+  /// that ends its phrase, with punctuation after it (rung out, / come in!), since a preposition needs its object
+  /// (`ends`: punctuation follows each word, `ScanToken.breakAfter`, which a number in figures between keeps off the
+  /// word before it: in 1804, Scott; with no `ends`, the next word's phrase start, and `endsPhrase` for the line's
+  /// last word); out before a noun phrase (poured out his soul: out
+  /// isn't a preposition but in out of); and on / off / up / down / out after put or take before its object (put on
+  /// his clothes). False means the rules don't say; the tagger then decides.
+  static func particleIsAdverb(_ i: Int, words: [String], tags: [NLTag?], starts: [Bool], participle: [Bool],
+                               endsPhrase: Bool = false, ends: [Bool] = []) -> Bool {
+    let w = words[i], n = words.count
+    func edge(_ k: Int) -> Bool { k == 0 || (k < starts.count && starts[k]) }
+    func verb(_ k: Int) -> Bool {
+      guard k < n, !edge(k) else { return false }
+      if k < participle.count && participle[k] { return true }
+      return tags[k] == .verb && !words[k].hasSuffix("ing") && !be.contains(words[k])
+    }
+    /// A participle form (-ed, -'d, -èd, -en, -wn, -rn) right before a noun or adjective: used as an adjective.
+    func attributive(_ k: Int) -> Bool {
+      let x = words[k]
+      guard ["ed", "'d", "èd", "en", "wn", "rn"].contains(where: { x.hasSuffix($0) }), k + 1 < n, !edge(k + 1) else { return false }
+      return tags[k + 1] == .noun || tags[k + 1] == .adjective
+    }
+    if w == "by" {
+      if i + 2 < n, words[i + 1] == "and", words[i + 2] == "by", !edge(i + 1), !edge(i + 2) { return true }
+      if i >= 2, words[i - 1] == "and", words[i - 2] == "by", !edge(i - 1), !edge(i) { return true }
+      return false   // by + a preposition or a verb: the tagger decides (by in "stood by" is rare in verse)
+    }
+    // Ending its phrase, punctuation after it: no object follows, so not a preposition.
+    if i < ends.count ? ends[i] : (i + 1 < n ? edge(i + 1) : endsPhrase) { return true }
+    guard i + 1 < n else { return false }
+    if particleFollowers.contains(words[i + 1]) { return true }
+    if ["and", "an'", "&"].contains(words[i + 1]) && verb(i + 2) { return true }
+    // out before a noun phrase is the particle (poured out his soul), except in the compound preposition from out (from
+    // out my heart).
+    if w == "out" && npStart.contains(words[i + 1]) && !(i > 0 && !edge(i) && words[i - 1] == "from") { return true }
+    if phrasalParticles.contains(w), i > 0, !edge(i), phrasalPutTake.contains(words[i - 1]),
+       npStart.contains(words[i + 1]) || tags[i + 1] == .determiner { return true }
+    // Opening its clause: only clause openers (then, and, but, …) between the phrase start and the particle.
+    var k = i - 1
+    while k >= 0 && !edge(k + 1) && clauseOpeners.contains(words[k]) { k -= 1 }
+    if edge(k + 1) && verb(i + 1) && !attributive(i + 1) { return true }
+    return false
+  }
+
+  /// Fix 1: is have / do (word `i`) an auxiliary? Past not / never, a subject pronoun (did he ride), adverbs (doth
+  /// safely trust), and for have an adjective too (Have fáir fállen), up to three words, with no punctuation between,
+  /// the next word decides. After have: a verb by the tagger, or a past participle by rule (`looksParticiple`: have
+  /// trod, have toil'd, hath writ). After do: a verb by the tagger, or any word that can be a bare verb (doth know,
+  /// did ride: the tagger often reads these as nouns), that is, not a function word, adjective, number, word in -s or
+  /// do's common objects (did homage, do nothing). A main-verb have or do (have a care, do it, I did,) stays a content
+  /// word. The tagger's output may change between macOS versions; these rules don't.
+  ///
+  /// Periphrastic do in verse also puts a whole noun phrase or prepositional phrase before its verb (Then did the
+  /// little Maid reply; Oft did the Harvest to their Sickle yield; The Owl does to the Moon complain), and the tagger
+  /// misreads the verb that ends the phrase (reply as an adverb, yield as a noun, unroll as an adjective). So do is
+  /// also an auxiliary (`doBeforePhrase`) when a determiner or preposition follows it and the phrase ends, after a
+  /// noun, on one more word that can be a bare verb; and when the word after the skips (did ne'er unroll;) ends its
+  /// phrase and can be a bare verb, even tagged adjective.
+  static func isAuxiliary(_ i: Int, words: [String], raw: [String] = [], tags: [NLTag?], starts: [Bool],
+                          participle: [Bool]) -> Bool {
+    let isDo = doVerbs.contains(words[i])
+    func edge(_ k: Int) -> Bool { k < starts.count && starts[k] }
+    func participleAt(_ k: Int) -> Bool { k < participle.count && participle[k] }
+    var j = i + 1, skipped = 0
+    while j < words.count && !edge(j) {
+      let x = words[j], t = tags[j]
+      if t == .verb || participleAt(j) { return true }
+      let adverb = t == .adverb || (x.count >= 5 && x.hasSuffix("ly") && t != .noun && t != .adjective)
+      let adjective = !isDo && t == .adjective
+      guard skipped < 3, skipForAux.contains(x) || adverb || adjective else { break }
+      j += 1; skipped += 1
+    }
+    guard isDo, j < words.count, !edge(j) else { return false }
+    let x = words[j], t = tags[j]
+    // do + a noun phrase or a prepositional phrase, then the verb that ends the phrase.
+    if (npStart.contains(x) && !objectPronouns.contains(x)) || t == .determiner || t == .preposition {
+      return doBeforePhrase(j, words: words, raw: raw, tags: tags, starts: starts, participle: participle)
+    }
+    // do + a bare verb the tagger missed.
+    if function.contains(x) || npStart.contains(x) || doObjects.contains(x) || content.contains(x) { return false }
+    // A word that ends its phrase (did ne'er unroll;) is the verb even when the tagger calls it an adjective.
+    let last = j + 1 < words.count ? edge(j + 1) : true
+    if t == .adjective && !(last && bareVerbForm(x)) { return false }
+    if t == .number || t == .preposition || t == .conjunction || t == .determiner || t == .pronoun
+      || t == .particle || t == .interjection { return false }
+    if x.hasSuffix("s") && !x.hasSuffix("ss") && !x.hasSuffix("us") && !x.hasSuffix("is") { return false }
+    return x.first?.isLetter == true
+  }
+
+  /// Object pronouns that open no subject (did him wrong, do them good): after do they are its object.
+  static let objectPronouns: Set<String> = ["me", "thee", "him", "us", "them", "you", "ye", "it"]
+  /// Adverbs that end a phrase after do's object (did the deed again, did the work alone): not a verb.
+  static let phraseEndAdverbs: Set<String> = [
+    "again", "anew", "alone", "away", "aright", "amiss", "apart", "aside", "afar", "ago", "back", "home", "today",
+    "tonight", "tomorrow", "yesterday", "forth", "once", "twice", "thrice", "first", "last", "best", "better", "worse",
+    "too", "so", "still", "yet", "ever", "never", "ne'er", "e'er", "here", "there", "then", "now", "well", "indeed",
+    "instead", "together", "likewise", "otherwise", "thus", "since", "before", "after", "long", "fast", "hard", "soon",
+    "late", "early", "aloud", "alike", "abroad", "below", "above", "within", "without", "unseen", "unknown",
+  ]
+  /// Can `x` be a bare verb (the base form after do)? Letters only, no -s plural or third person, no -ly, -ed or -ing,
+  /// no nominal suffix (-ness, -ment, -tion …), and no word that is a function word, a quantifier, a common adverb
+  /// or one of do's objects.
+  static func bareVerbForm(_ x: String) -> Bool {
+    guard x.count >= 2, x.allSatisfy({ $0.isLetter || $0 == "'" }), x.first?.isLetter == true else { return false }
+    if function.contains(x) || npStart.contains(x) || content.contains(x) || doObjects.contains(x)
+      || skipForAux.contains(x) || phraseEndAdverbs.contains(x) { return false }
+    if x.hasSuffix("s") && !x.hasSuffix("ss") && !x.hasSuffix("us") && !x.hasSuffix("is") { return false }
+    // -ly is an adverb's ending, except in the verbs reply, apply, supply, comply, imply, multiply, rely, ally, rally …
+    if x.hasSuffix("ly") && !x.hasSuffix("ply") && !lyVerbs.contains(x) { return false }
+    for suffix in ["ed", "'d", "ing", "ness", "ment", "ments", "tion", "sion", "ity", "ance", "ence", "ship", "hood",
+                   "dom", "ful", "less", "ous"] where x.hasSuffix(suffix) && x.count > suffix.count + 2 { return false }
+    return true
+  }
+  /// Verbs in -ly other than -ply (reply, apply …): not adverbs.
+  static let lyVerbs: Set<String> = ["rely", "fly", "ally", "dally", "sally", "tally", "rally", "bully", "sully", "belly"]
+
+  /// do + a phrase opening at `j` with a determiner or a preposition: an auxiliary when the phrase (no punctuation
+  /// inside) runs at least three words and ends on a word that can be a bare verb (`bareVerbForm`, not tagged as an
+  /// adjective, number or function word) right after a noun (tagged as one, or written with a capital inside the line,
+  /// as 18th-century printing capitalises nouns): did the little Maid reply, does to the Moon complain. A phrase that
+  /// ends on its own noun (did his duty, did the deed, did the work of ten) leaves do the main verb.
+  static func doBeforePhrase(_ j: Int, words: [String], raw: [String], tags: [NLTag?], starts: [Bool],
+                             participle: [Bool]) -> Bool {
+    func edge(_ k: Int) -> Bool { k < starts.count && starts[k] }
+    var e = j
+    while e + 1 < words.count && !edge(e + 1) { e += 1 }
+    guard e >= j + 2 else { return false }
+    let v = words[e], h = e - 1
+    guard bareVerbForm(v), !(e < participle.count && participle[e]) else { return false }
+    if let t = tags[e], [.adjective, .number, .pronoun, .determiner, .preposition, .conjunction, .particle].contains(t) {
+      return false
+    }
+    let head = words[h]
+    guard h > j, !function.contains(head), !npStart.contains(head), !head.hasSuffix("'s"), !head.hasSuffix("s'") else {
+      return false
+    }
+    let capital = h < raw.count && raw[h].first?.isUppercase == true && (e >= raw.count || raw[e].first?.isUppercase != true)
+    return tags[h] == .noun || capital
+  }
+
+  /// Accented letters folded (á → a, è → e, ï → i), one Character for one, so the folded line has the same offsets.
+  /// A letter that wouldn't fold to exactly one Character is kept.
+  static func foldAccents(_ s: String) -> String {
+    guard s.contains(where: PronouncingDictionary.hasDiacritic) else { return s }
+    return String(s.map { c -> Character in
+      guard PronouncingDictionary.hasDiacritic(c) else { return c }
+      let f = String(c).folding(options: .diacriticInsensitive, locale: Locale(identifier: "en_US"))
+      return f.count == 1 ? f.first! : c
+    })
   }
 
   /// NLTagger's lexical class for each token (the tag at the token's first letter).
@@ -792,8 +1302,10 @@ enum WordClasses {
   /// parts of dead-leaf as dead / leaf; for a word with no hyphen the two can only differ by accident).
   static func partTags(_ straightLine: String, tokens: [ScanToken]) -> (first: [NLTag?], last: [NLTag?]) {
     let tagger = NLTagger(tagSchemes: [.lexicalClass])
-    tagger.string = straightLine
-    let s = straightLine
+    // The poet's accent marks (fáir fállen, Whát) make the tagger read words as nouns: it reads the line with them
+    // folded (research/25, fix 1). Each letter folds to one letter, so offsets don't move.
+    let s = foldAccents(straightLine)
+    tagger.string = s
     // English always: left to guess, the tagger reads short lines as other languages ("Then die, die, die!" as German,
     // where die is an article).
     tagger.setLanguage(.english, range: s.startIndex..<s.endIndex)
@@ -826,6 +1338,10 @@ enum SylSpec: Hashable {
   case primary, secondary, unstressed
   case mono            // the whole word is one syllable: class from word lists and the tagger
   case monoContent, monoFunction   // one-syllable readings whose class is already known
+  /// A polysyllable read in one syllable by an elision (crying as cry'ing, fire as one syllable, heav'n, e'er): placed
+  /// like `mono` (by its word class), but a content word keeps its primary stress, so it is never demoted (rule 2;
+  /// research/25 fix 6).
+  case monoElided
   case unknown
   /// The poet's acute or grave accent on this syllable (v2-e: Márgarét, áre): a primary stress no rule moves.
   case accent
@@ -868,6 +1384,9 @@ struct WordLex {
   var compoundParts: [String]? = nil
   /// Its last part was found only with its accents folded (a foreign word or name: Grand-Pré).
   var compoundLastFolded = false
+  /// A compound written solid (whitebeam = white + beam, fix 5): the tagger can't see its parts, so the compound rule
+  /// reads it from its first part alone (`MeterScanner.compoundStressLast`).
+  var compoundClosed = false
 }
 
 /// A reading derived by rule from a word CMUdict has: its stress patterns (first = main), what it was read as.
@@ -880,6 +1399,9 @@ struct Derived {
   var prons: [Pronunciation]? = nil
   /// The built mark: the word and its parts ("stoppeth = stop + -eth").
   var built: String
+  /// A polysyllable with a syllable dropped where the text marks it (heav'n, e'er, 'gainst): a reading left with one
+  /// syllable keeps its stress (`SylSpec.monoElided`, fix 6).
+  var shortened = false
 }
 
 enum Lexicon {
@@ -888,9 +1410,13 @@ enum Lexicon {
 
   /// Stresses → syllable specs. A word with two primary stresses (foregone, CMUdict 1 1) gets two flexible stresses;
   /// a word with no primary takes its first secondary as primary. `keepPrimary`: a polysyllable read in one
-  /// syllable (heaven as heav'n) keeps its stress (convention 2) instead of becoming a free monosyllable.
-  static func specs(_ st: [Stress], keepPrimary: Bool = false) -> [SylSpec] {
-    if st.count == 1 { return keepPrimary && st[0] != .unstressed ? [.primary] : [.mono] }
+  /// syllable (heaven as heav'n) keeps its stress (convention 2) instead of becoming a free monosyllable. `elided`: the
+  /// one syllable left of a polysyllable shortened by elision (`SylSpec.monoElided`: never demoted).
+  static func specs(_ st: [Stress], keepPrimary: Bool = false, elided: Bool = false) -> [SylSpec] {
+    if st.count == 1 {
+      if keepPrimary && st[0] != .unstressed { return [.primary] }
+      return elided && st[0] != .unstressed ? [.monoElided] : [.mono]
+    }
     let ones = st.filter { $0 == .primary }.count
     let promote = ones == 0 ? st.firstIndex(of: .secondary) : nil
     return st.enumerated().map { i, s in
@@ -994,7 +1520,7 @@ enum Lexicon {
       let variant: String? = k == 0 ? nil : "variant: \(reading) as \(p)"
       out.append(WordOption(specs: specs(st), cost: base, note: nil, variant: variant, reading: reading))
       for sy in syncopes(p, word: reading) where !sy.stresses.isEmpty && !keepVowels.contains(sy.vowel) {
-        out.append(WordOption(specs: specs(sy.stresses, keepPrimary: sy.keepPrimary), cost: base + sy.cost,
+        out.append(WordOption(specs: specs(sy.stresses, keepPrimary: sy.keepPrimary, elided: true), cost: base + sy.cost,
                               note: "elision: " + sy.note, variant: variant, reading: reading))
       }
       // A silent -ed may be sounded where the meter needs it (convention 5): cost; required when spelled -èd.
@@ -1327,10 +1853,22 @@ enum Lexicon {
           let base = k == 0 ? 0 : s.variantPronunciation
           // The stem's other CMUdict stress patterns are variants, reported as such (stress digits: no phones here).
           let variant: String? = k == 0 ? nil : "variant: \(r.reading) as stress \(st.map(\.description).joined())"
-          return [WordOption(specs: specs(st), cost: base, note: r.note, variant: variant, reading: r.reading)]
+          return [WordOption(specs: specs(st, elided: r.shortened), cost: base, note: r.note, variant: variant, reading: r.reading)]
         })
       }
       if !opts.isEmpty { return WordLex(options: opts, unknown: false, reading: r.reading, base: r.base, built: r.built) }
+    }
+    // British -re for American -er (fix 5): sombre = somber, sabre = saber, spectres = specters, centred = centered.
+    // CMUdict spells most such words -er only.
+    if let f = reAsEr(w), let ps = d.pronunciations(of: f) {
+      let opts = fromDictionary(f, prons: ps, reading: f, spelledSounded: false, settings: s)
+      if !opts.isEmpty { return WordLex(options: opts, unknown: false, reading: f, base: f, built: "\(w) = \(f) (British -re as -er)") }
+    }
+    // British -our for American -or (fix 5): valour = valor. CMUdict has most -our words; the rest are read this way
+    // before any split could make a false compound (val + our).
+    if let f = ourAsOr(w), let ps = d.pronunciations(of: f) {
+      let opts = fromDictionary(f, prons: ps, reading: f, spelledSounded: false, settings: s)
+      if !opts.isEmpty { return WordLex(options: opts, unknown: false, reading: f, base: f, built: "\(w) = \(f) (British -our as -or)") }
     }
     // Unknown: '?' per estimated syllable; the count may move by one where the meter needs it.
     let n = max(1, d.syllables(token).count ?? 1)
@@ -1338,6 +1876,30 @@ enum Lexicon {
     opts.append(WordOption(specs: Array(repeating: .unknown, count: n + 1), cost: s.unknownCountOffByOne, reading: w))
     if n > 1 { opts.append(WordOption(specs: Array(repeating: .unknown, count: n - 1), cost: s.unknownCountOffByOne, reading: w)) }
     return WordLex(options: opts, unknown: true, reading: w, base: w)
+  }
+
+  /// The -er spelling of a British -re word (consonant + re, + s or d): sombre → somber, spectres → specters, centred →
+  /// centered. Nil for anything else (a word of fewer than five letters, or a vowel before -re: are, here, ore).
+  static func reAsEr(_ w: String) -> String? {
+    guard w.count >= 5, w.allSatisfy(\.isLetter) else { return nil }
+    for (end, repl) in [("re", "er"), ("res", "ers"), ("red", "ered")] where w.hasSuffix(end) {
+      let stem = w.dropLast(end.count)
+      guard let c = stem.last, !vowelLetters.contains(c), c != "y", stem.count >= 3 else { continue }
+      return stem + repl
+    }
+    return nil
+  }
+
+  /// The -or spelling of a British -our word (consonant + our, + s, ed or ing): valour → valor, labours → labors,
+  /// harboured → harbored. Nil for anything else (a word of fewer than five letters, or a vowel before -our).
+  static func ourAsOr(_ w: String) -> String? {
+    guard w.count >= 5, w.allSatisfy(\.isLetter) else { return nil }
+    for (end, repl) in [("our", "or"), ("ours", "ors"), ("oured", "ored"), ("ouring", "oring")] where w.hasSuffix(end) {
+      let stem = w.dropLast(end.count)
+      guard let c = stem.last, !vowelLetters.contains(c), stem.count >= 2 else { continue }
+      return stem + repl
+    }
+    return nil
   }
 
   /// What folding a marked word did, for its built mark.
@@ -1399,7 +1961,7 @@ enum Lexicon {
       let weak = part == 0 ? compoundUnstressedFirst.contains(b) : WordClasses.function.contains(b)
       return o.specs.map { sp in
         switch sp {
-        case .mono: return weak ? .unstressed : .primary
+        case .mono, .monoElided: return weak ? .unstressed : .primary
         case .monoContent: return .primary
         case .monoFunction: return .unstressed
         default: return sp
@@ -1519,7 +2081,7 @@ enum Lexicon {
         let st = ps.map(\.stresses).filter { $0.count >= 2 }.map { Array($0.dropFirst()) }
         if !st.isEmpty {
           return Derived(reading: form, base: w, stresses: st, note: "elision: \(w) = \(form) less its first syllable",
-                         built: "\(w) = \(form) less its first syllable")
+                         built: "\(w) = \(form) less its first syllable", shortened: true)
         }
       }
     }
@@ -1548,7 +2110,7 @@ enum Lexicon {
         }
         if !st.isEmpty {
           return Derived(reading: form, base: w, stresses: st, note: "elision: \(w) = \(form) less one syllable",
-                         built: "\(w) = \(form) less one syllable")
+                         built: "\(w) = \(form) less one syllable", shortened: true)
         }
       }
     }
@@ -1674,6 +2236,15 @@ public final class MeterScanner: Sendable {
     let paired: [Bool]
     /// For each word: its options with `.mono` resolved to a strong or weak monosyllable.
     let options: [[(specs: [SyllableKind], opt: WordOption)]]
+    /// Word k opens a phrase (the line's start or punctuation before it; a host after a front clitic, 'T is, opens the
+    /// clitic's phrase).
+    let starts: [Bool]
+    /// A spaced clitic and its host point at each other (fix 4).
+    let partner: [Int?]
+    /// The word is a clitic printed apart, with no syllable of its own (`-`).
+    let clitic: [Bool]
+    /// A clitic printed apart that has a syllable of its own after a sibilant (church 's): marked `x`, not `-`.
+    let ownSyllable: [Bool]
   }
 
   /// Two-syllable noun / verb stress pairs (INcense / inCENSE, REcord / reCORD): when CMUdict has both patterns,
@@ -1745,12 +2316,31 @@ public final class MeterScanner: Sendable {
     guard let parts = lex.compoundParts, let first = parts.first else { return false }
     if lex.compoundLastFolded { return true }
     let f = PronouncingDictionary.normalize(first)
+    let l = ScanText.straighten(parts.last ?? "").lowercased()
+    // Written solid, -most makes a superlative stressed first (TOPmost, HINDmost, MIDmost, OUTmost), as CMUdict's
+    // utmost, innermost and uppermost are.
+    if lex.compoundClosed && l == "most" { return false }
     if Lexicon.compoundAdverbialModifiers.contains(f) { return true }
+    // Written solid (fix 5): the tagger sees only the whole word, not its last part. A solid compound whose first part
+    // isn't an adverbial modifier is a compound noun or adverb, stressed on its first part (WHITEbeam, STRAIGHTway).
+    // The verb prefixes for- and with- are never stressed (forBEARS, forSWORE, withSTOOD), nor ere- (ereLONG,
+    // ereWHILE), nor fore- in a verb (foreDOOM, foreSHOWing; a FOREhead is a noun). A particle in front of a verb or participle is unstressed too
+    // (outSOARED, outSPREAD, outWORN, overARCHED, underGIRT, as hyphenated out-WORN is): the word tagged as a verb or
+    // an adjective, or its last part a participle (-ed, -'d, -en, -n, an irregular past) or -ing. A particle before a
+    // noun makes a compound noun stressed first (OUTworks, OVERhand).
+    if lex.compoundClosed {
+      if f == "for" || f == "with" || f == "ere" { return true }
+      if f == "fore" { return firstTag == .verb }
+      guard MeterScanner.closedParticlePrefixes.contains(f) else { return false }
+      if firstTag == .verb || firstTag == .adjective { return true }
+      let participleLast = l.hasSuffix("ing") || l.hasSuffix("'d") || (l.count >= 4 && l.hasSuffix("ed") && !l.hasSuffix("eed"))
+        || l.hasSuffix("en") || l.hasSuffix("wn") || l.hasSuffix("rn") || WordClasses.irregularParticiples.contains(l)
+      return participleLast
+    }
     let modifier = Lexicon.compoundLeftModifiers.contains(f) || firstTag == .adjective || firstTag == .number
     // A last part in -ed / -'d after a modifier is an adjective built on a noun (dark-EYED, four-FOOTED,
     // three-PERSON'D) even where the tagger reads the noun inside it (person / 'd); -eed words (seed, steed, creed)
     // and short -ed words (bed, red) are not.
-    let l = ScanText.straighten(parts.last ?? "").lowercased()
     let edAdjective = l.hasSuffix("'d")
       || (l.count >= 4 && l.hasSuffix("ed") && !l.hasSuffix("eed"))
     // A colour after a modifier is an adjective too, a colour compound (red-GOLD, pale-BLUE), though tagged noun.
@@ -1758,15 +2348,209 @@ public final class MeterScanner: Sendable {
     return modifier && (lastTag != .noun || edAdjective || colour)
   }
 
+  /// Clitics printed as their own word (fix 4): after their host ('s, 'd, 'll, 're, 've, 'm: there 's, They 'd) …
+  static let backClitics: Set<String> = ["'s", "'d", "'ll", "'re", "'ve", "'m"]
+  /// … and 'T before is / was / were / would / will ('T is = 'tis).
+  static let frontCliticHosts: Set<String> = ["is", "was", "were", "would", "will"]
+
+  /// Fix 4: joins each clitic printed as its own word to its neighbour before lookup ('T is = 'tis, there 's =
+  /// there's, They 'd = they'd). The host (the word with the vowel) takes the joined word's readings; the clitic keeps
+  /// its place as a printed word (rule 8: one group per printed word) with no syllable of its own, shown as `-`.
+  /// Both are marked built. Returns, for each word, its partner's index (host ↔ clitic) and whether it is the clitic.
+  /// After a sibilant (church 's, horse 's) the joined word has one syllable more than its host (church's, two): that
+  /// syllable is the clitic's own. The host then keeps its own reading, and the clitic is a light function syllable
+  /// (`ownSyllable`), marked `x` (promoted like any function word), not `-`; the built mark is the host's alone.
+  func joinClitics(_ tokens: [ScanToken], _ lexes: inout [WordLex])
+    -> (partner: [Int?], clitic: [Bool], ownSyllable: [Bool]) {
+    var partner = [Int?](repeating: nil, count: tokens.count)
+    var clitic = [Bool](repeating: false, count: tokens.count)
+    var ownSyllable = [Bool](repeating: false, count: tokens.count)
+    for i in tokens.indices where partner[i] == nil {
+      let c = ScanText.straighten(tokens[i].text).lowercased()
+      var host: Int?
+      if MeterScanner.backClitics.contains(c), i > 0, partner[i - 1] == nil, !tokens[i].breakBefore,
+         tokens[i - 1].text.contains(where: \.isLetter), !tokens[i - 1].text.hasSuffix("'") {
+        host = i - 1
+      } else if c == "'t", i + 1 < tokens.count, !tokens[i + 1].breakBefore,
+                MeterScanner.frontCliticHosts.contains(tokens[i + 1].text.lowercased()) {
+        host = i + 1
+      }
+      guard let h = host else { continue }
+      let front = h > i
+      let hostText = ScanText.straighten(tokens[h].text)
+      let joinedText = front ? "'t" + hostText.lowercased() : hostText + c
+      let printed = front ? "\(tokens[i].text) \(tokens[h].text)" : "\(tokens[h].text) \(tokens[i].text)"
+      var lex = Lexicon.analyse(joinedText, dictionary, settings)
+      let how: String
+      if lex.unknown || lex.noVowel {
+        // The joined spelling isn't a word we can read ('T will): the host's own reading, the clitic adding no syllable.
+        lex = lexes[h]
+        how = "\(printed) = \(lex.reading) (\(c) printed apart; no syllable of its own)"
+      } else {
+        how = "\(printed) = \(PronouncingDictionary.normalize(joinedText)) (\(c) printed apart, joined)"
+      }
+      if lex.unknown { continue }
+      partner[h] = i; partner[i] = h
+      // church 's: the joined word's extra syllable is the clitic's own.
+      if !front, !lexes[h].unknown, let joinedCount = lex.options.first?.specs.count,
+         let hostCount = lexes[h].options.first?.specs.count, joinedCount == hostCount + 1 {
+        lexes[h].built = "\(printed) = \(PronouncingDictionary.normalize(joinedText)) (\(c) printed apart, its own syllable)"
+        lexes[i] = WordLex(options: [WordOption(specs: [.monoFunction], cost: 0, reading: c)], unknown: false, reading: c,
+                           base: c, built: nil)
+        ownSyllable[i] = true
+        continue
+      }
+      lex.built = how
+      lexes[h] = lex
+      lexes[i] = WordLex(options: [WordOption(specs: [], cost: 0, reading: c)], unknown: false, reading: c, base: c, built: how)
+      clitic[i] = true
+    }
+    return (partner, clitic, ownSyllable)
+  }
+
+  /// Second parts that are unstressed suffixes, not words, though CMUdict lists a word or name spelled the same
+  /// (dark-ling, stream-let, lamb-kin, home-ward): a split there would give the suffix a stress.
+  static let suffixParts: Set<String> = [
+    "ling", "lings", "let", "lets", "kin", "kins", "ock", "ocks", "ess", "ette", "ettes", "ful", "ness", "less", "ly",
+    "ment", "ments", "ship", "ships", "hood", "hoods", "dom", "doms", "some", "ster", "sters", "ward", "wards", "wise",
+    "ing", "ings", "est", "eth", "ed", "er", "ers", "en", "ens", "ish", "age", "ages", "ism", "ist", "ists", "ity", "ous",
+    "les", "red", "ton", "tons", "son", "sons", "ville", "land", "lands", "ford", "fords", "ham", "by", "stead",
+  ]
+
+  /// First parts that are bound prefixes, not words of their own, though CMUdict lists a word spelled the same (com,
+  /// per, trans, inter, sub …): a word in them (interfused, transmuted, compeers, persimmon, subjoined) is a prefixed
+  /// word whose stress the prefix doesn't tell, never a compound of two words.
+  static let boundPrefixes: Set<String> = [
+    "com", "con", "contra", "per", "par", "pro", "pre", "sub", "sup", "trans", "inter", "intra", "intro", "super",
+    "semi", "multi", "mono", "poly", "meta", "anti", "auto", "retro", "bene", "ver", "dis", "mis", "non", "circum",
+    "extra", "ultra", "hyper", "pseudo", "demi", "quasi",
+  ]
+  /// Particles that make verbs and participles stressed on the stem when written solid (outSOARED, overARCHED,
+  /// underGIRT, downPRESSED, upGROWN), as CMUdict's own words of this kind are (outstretched, overarching).
+  static let closedParticlePrefixes: Set<String> = ["out", "over", "under", "up", "down", "in", "on", "off", "through",
+                                                    "thorough", "forth", "back", "by"]
+
+  /// Fix 5: a word not in CMUdict as spelled and not built by any other rule, read as two CMUdict words written solid
+  /// (whitebeam = white + beam, straightway = straight + way), with the compound stress rule. Every word built this
+  /// way is listed in research/25 and was checked by ear. CMUdict is full of names, abbreviations and fragments that
+  /// make false parts (kirt + les, doub + let, blea + red, brig + ands, gib + bet, sal + low), so a split must pass all
+  /// of these, and anything in doubt stays unknown (`?`), the honest result:
+  /// - the word is plain lower-case letters, at least six. A capitalised word may be a name, and a split must never
+  ///   invent a reading for a name (Mannahatta, Theban, Dumfries, Glencairn): it is split only as the line's first
+  ///   word (verse capitalises it there), and only when NLTagger's lemma scheme, reading the line, gives it a
+  ///   lower-case lemma, that is, knows it as a common English word (Straightway; not Theban, whose lemma keeps its
+  ///   capital, nor Dumfries, which it has no lemma for). `analyse` decides that and passes the word lower-cased;
+  /// - both parts are CMUdict words of at least three letters, as spelled; the split falls at one of macOS's
+  ///   hyphenation points for the word (white-beam, straight-way; not kir-tles, dou-blet, bleared). Like the tagger,
+  ///   the hyphenation data may change between macOS versions;
+  /// - the second part starts with a consonant letter (not brig + ands, sim + iles, dumb + arton), and the split
+  ///   doesn't fall between a doubled consonant (not gib + bet, hum + mock, set + tee, pen + non, sal + low: a doubled
+  ///   letter there spells one consonant of one word);
+  /// - the second part isn't an unstressed suffix or a place-name ending (`suffixParts`: dark-ling, stream-let,
+  ///   Chandler-ville), and neither part is a function word (val + our, the + ban, was + sail, how + beit), except the
+  ///   verb prefixes for- and with- and the adverb ere- as the first part (forswore, withstood, erelong); the first
+  ///   part isn't a bound prefix (`boundPrefixes`: inter + fused, trans + muted, com + peers, per + simmon);
+  /// - no part is a name or a stray abbreviation to NLTagger's lemma scheme: a part it lemmatises only with a capital
+  ///   (Ben, Val, Kirt: Bennevis stays unknown), or a part of four letters or fewer it has no lemma for (sil + van,
+  ///   mule + teer, mat + tock). Like the hyphenation, this may change between macOS versions; it only ever leaves a
+  ///   word unknown.
+  /// Of several splits, the most even one (then the longer first part). Nil if none. A verb built this way is also
+  /// left unknown unless its first part is a particle or for- / with- / fore- (`analyse`): vouchSAFE, gainSAID and
+  /// partook don't follow the compound rule.
+  /// Does NLTagger's lemma scheme, reading the whole line, give the token a lemma in lower case (a common word it
+  /// knows: Straightway → straightway), not one with a capital (a name: Theban) or none (Dumfries, Glencairn)? The
+  /// tagger's lexicon may change between macOS versions; a word it doesn't know stays unknown.
+  static func commonWordLemma(_ straightLine: String, at token: ScanToken) -> Bool {
+    let s = WordClasses.foldAccents(straightLine)
+    let tagger = NLTagger(tagSchemes: [.lemma])
+    tagger.string = s
+    tagger.setLanguage(.english, range: s.startIndex..<s.endIndex)
+    guard token.start < s.count else { return false }
+    let at = s.index(s.startIndex, offsetBy: token.start)
+    let (lemma, _) = tagger.tag(at: at, unit: .word, scheme: .lemma)
+    guard let l = lemma?.rawValue, let c = l.first else { return false }
+    return c.isLowercase
+  }
+
+  func closedCompound(_ text: String) -> WordLex? {
+    let t = text
+    guard t.count >= 6, t.allSatisfy({ $0.isASCII && $0.isLetter && $0.isLowercase }) else { return nil }
+    let w = t, cs = Array(w)
+    var lemmas: NLTagger?
+    func plainWord(_ s: String) -> Bool {
+      if lemmas == nil { lemmas = NLTagger(tagSchemes: [.lemma]) }
+      guard let tagger = lemmas else { return false }
+      tagger.string = s
+      tagger.setLanguage(.english, range: s.startIndex..<s.endIndex)
+      let (lemma, _) = tagger.tag(at: s.startIndex, unit: .word, scheme: .lemma)
+      guard let l = lemma?.rawValue, !l.isEmpty else { return s.count > 4 }
+      return l.first?.isUppercase != true
+    }
+    func word(_ s: String) -> Bool {
+      guard s.contains(where: { "aeiouy".contains($0) }), let ps = dictionary.pronunciations(of: s) else { return false }
+      return ps.contains { $0.hasVowel }
+    }
+    func consonant(_ c: Character) -> Bool { !"aeiou".contains(c) }
+    // Offsets of macOS's hyphenation points (the pieces' running lengths).
+    var breaks = Set<Int>(), at = 0
+    for p in PronouncingDictionary.hyphenationPieces(w).dropLast() { at += p.count; breaks.insert(at) }
+    var best: (Int, Int)?   // (shorter part, first part length)
+    for k in 3...(cs.count - 3) where breaks.contains(k) {
+      let a = String(cs[..<k]), b = String(cs[k...])
+      guard consonant(cs[k]), !(cs[k] == cs[k - 1]), !MeterScanner.suffixParts.contains(b),
+            !WordClasses.function.contains(b), !WordClasses.function.contains(a) || ["for", "with", "ere"].contains(a),
+            !MeterScanner.boundPrefixes.contains(a), word(a), word(b), plainWord(a), plainWord(b) else { continue }
+      let score = (min(a.count, b.count), a.count)
+      if best == nil || score > best! { best = score }
+    }
+    guard let (_, k) = best else { return nil }
+    let a = String(cs[..<k]), b = String(cs[k...])
+    guard var lex = Lexicon.compound(a + "-" + b, dictionary, settings) else { return nil }
+    lex.built = "\(w) = \(lex.reading.replacingOccurrences(of: "-", with: " + ")) (closed compound)"
+    lex.compoundClosed = true
+    return lex
+  }
+
   func analyse(_ line: String) -> Analysed {
     let straight = ScanText.straighten(line)
     let tokens = ScanText.tokenize(line)
     var lexes = tokens.map { Lexicon.analyse($0.text, dictionary, settings) }
+    let (partner, clitic, ownSyllable) = joinClitics(tokens, &lexes)
+    var unsplit: [Int: WordLex] = [:]
+    for i in lexes.indices where lexes[i].unknown && !lexes[i].noVowel && !clitic[i] {
+      var text = tokens[i].text
+      // A capitalised first word is split only if NLTagger knows it, in this line, as a common word (a lower-case
+      // lemma: Straightway), never a name (Theban, Dumfries). Anywhere else a capital keeps a word unsplit.
+      if i == 0, text.first?.isUppercase == true, text.dropFirst().allSatisfy({ $0.isLowercase }),
+         MeterScanner.commonWordLemma(straight, at: tokens[i]) { text = text.lowercased() }
+      if let c = closedCompound(text) { unsplit[i] = lexes[i]; lexes[i] = c }
+    }
     let (tags, lastTags) = tokens.isEmpty ? ([], []) : WordClasses.partTags(straight, tokens: tokens)
+    // A solid compound the tagger reads as a verb follows the compound rule only with a particle or for- / with- /
+    // fore- in front (outSOARED, forSWORE). Any other is left unknown (vouchSAFE, gainSAID, partook = par + took): its
+    // stress can't be told from its parts. Not for the line's first word, which the tagger reads as an imperative
+    // when it can't place it (whitebeam alone); a capitalised first word is split only as a common word (above).
+    for (i, original) in unsplit where i > 0 && tags[i] == .verb {
+      let f = lexes[i].compoundParts?.first.map(PronouncingDictionary.normalize) ?? ""
+      if !(MeterScanner.closedParticlePrefixes.contains(f) || ["for", "with", "ere", "fore"].contains(f)) { lexes[i] = original }
+    }
     let norm = lexes.map(\.base)
     let raw = tokens.map(\.text)
-    let starts = tokens.map(\.breakBefore)
-    let fn = tokens.indices.map { WordClasses.isFunction($0, words: norm, raw: raw, tags: tags, phraseStart: starts[$0], starts: starts) }
+    // A host after a front clitic ('T is) opens the phrase the clitic opens.
+    let starts = tokens.indices.map { i in tokens[i].breakBefore || (partner[i].map { clitic[$0] && $0 < i && tokens[$0].breakBefore } ?? false) }
+    let participle = tokens.indices.map {
+      WordClasses.looksParticiple(PronouncingDictionary.normalize(tokens[$0].text), base: norm[$0], built: lexes[$0].built, dictionary)
+    }
+    // The word-class rules don't take the tagger's guess for a word CMUdict can't read (it called "oaken" a verb, which
+    // made "On oaken settle" an adverb particle opening its clause): an unknown word has no tag for them.
+    let ruleTags = tokens.indices.map { lexes[$0].unknown ? nil : tags[$0] }
+    // Punctuation after the line's last word ends its phrase (a particle there has no object: rung out,).
+    let endsPhrase = tokens.last?.breakAfter ?? false
+    var fn = tokens.indices.map {
+      WordClasses.isFunction($0, words: norm, raw: raw, tags: ruleTags, phraseStart: starts[$0], starts: starts,
+                             participle: participle, endsPhrase: endsPhrase, ends: tokens.map(\.breakAfter))
+    }
+    for i in tokens.indices where clitic[i] || ownSyllable[i] { fn[i] = true }
     for i in lexes.indices {
       // Neutral prepositions: one option, speech stress, free for the beat (the DP and `marks` read `neutral`).
       if !lexes[i].unknown, lexes[i].options.first?.specs.count == 2, neutralUse(i, norm: norm, tokens: tokens, tags: tags) {
@@ -1803,7 +2587,8 @@ public final class MeterScanner: Sendable {
     }
     let verb = tokens.indices.map { !fn[$0] && tags[$0] == .verb }
     let paired = lexes.map { MeterScanner.isStressPair($0.options) }
-    return Analysed(line: line, tokens: tokens, lexes: lexes, function: fn, verb: verb, paired: paired, options: options)
+    return Analysed(line: line, tokens: tokens, lexes: lexes, function: fn, verb: verb, paired: paired, options: options,
+                    starts: starts, partner: partner, clitic: clitic, ownSyllable: ownSyllable)
   }
 
   /// A syllable spec as the scanner places it: a monosyllable by its word class; the poet's accent as a primary
@@ -1813,7 +2598,7 @@ public final class MeterScanner: Sendable {
     case .primary: .primary
     case .secondary: .secondary
     case .unstressed: .unstressed
-    case .mono: function ? .weakMonosyllable : .strongMonosyllable
+    case .mono, .monoElided: function ? .weakMonosyllable : .strongMonosyllable
     case .monoContent: .strongMonosyllable
     case .monoFunction: .weakMonosyllable
     case .unknown: .unknown
@@ -1977,6 +2762,9 @@ public final class MeterScanner: Sendable {
     /// the mark (CMUdict's stress, or a monosyllable's word class). Nil: the same as `kind`.
     var accent = false
     var lexical: SyllableKind? = nil
+    /// The one syllable of a content polysyllable shortened by elision (crying as one syllable, heav'n): placed as a
+    /// content monosyllable, but never demoted (rule 2, fix 6).
+    var elided = false
   }
 
   /// A word option's syllables (word `word`; `verb`: the word is tagged as a verb; `neutral`: a neutral preposition).
@@ -2033,6 +2821,36 @@ public final class MeterScanner: Sendable {
     var choice: Choice?
     var beats: [Bool]
     var labels: [Mark]
+    var tie = Tie()
+  }
+
+  /// The tie-break between alignments of equal cost (research/25 fix 7), in this order:
+  /// 1. fewer function words on a beat (promoted or not: a natural reading puts its beats on content words);
+  /// 2. then fewer stressed syllables off the beat (a content monosyllable or a polysyllable's primary stress);
+  /// 3. then, still equal, the first found, in the fixed order of `Key.rank`, as before (repeatable on every run).
+  /// Costs are equal when they differ by at most 1e-9 (they are sums of settings).
+  /// In *By and by they shall marry*, two dactylic alignments could cost the same; the tie-break takes *BY and BY
+  /// they shall MAR-ry* (no function word on a beat) over *BY and by THEY shall* (they promoted, by off the beat).
+  struct Tie: Comparable {
+    var weakOnBeat = 0
+    var stressOffBeat = 0
+    static func < (a: Tie, b: Tie) -> Bool { (a.weakOnBeat, a.stressOffBeat) < (b.weakOnBeat, b.stressOffBeat) }
+    /// The count after placing syllable `s` on a beat or off it.
+    func adding(_ s: Syl, beat: Bool) -> Tie {
+      var t = self
+      if s.neutral { return t }
+      if beat && s.kind == .weakMonosyllable { t.weakOnBeat += 1 }
+      if !beat && (s.kind == .strongMonosyllable || s.kind == .primary) { t.stressOffBeat += 1 }
+      return t
+    }
+  }
+
+  /// Keep the stored alignment (`old`) rather than a new one? The cheaper wins; on equal cost, the tie-break (`Tie`);
+  /// fully equal, the one found first.
+  static func keepOld(_ oldCost: Double, _ oldTie: Tie, _ newCost: Double, _ newTie: Tie) -> Bool {
+    if oldCost < newCost - 1e-9 { return true }
+    if newCost < oldCost - 1e-9 { return false }
+    return !(newTie < oldTie)
   }
 
   static let kinds: [SyllableKind] = [.primary, .secondary, .unstressed, .strongMonosyllable, .weakMonosyllable, .unknown]
@@ -2052,11 +2870,17 @@ public final class MeterScanner: Sendable {
     let i = ch.word
     /// The poet's accents: which syllables carry one, and their classes without it.
     func accented(_ syls: [Syl], word: Int, _ o: (specs: [SyllableKind], opt: WordOption)) -> [Syl] {
-      guard let lex = o.opt.lexical, lex.count == syls.count else { return syls }
       var out = syls
+      // Fix 6: the one syllable of a content polysyllable shortened by elision keeps its primary stress: never
+      // demoted, and reported as the word's primary.
+      let sp = o.opt.lexical ?? o.opt.specs
+      if sp.count == out.count && !an.function[word] {
+        for j in out.indices where sp[j] == .monoElided { out[j].elided = true; out[j].lexical = .primary }
+      }
+      guard let lex = o.opt.lexical, lex.count == syls.count else { return out }
       for j in out.indices {
         out[j].accent = o.opt.specs[j] == .accent
-        out[j].lexical = MeterScanner.kind(lex[j], function: an.function[word])
+        out[j].lexical = lex[j] == .monoElided && !an.function[word] ? .primary : MeterScanner.kind(lex[j], function: an.function[word])
       }
       return out
     }
@@ -2065,12 +2889,13 @@ public final class MeterScanner: Sendable {
       let rest = accented(syllables(m.specs, word: i + 1, phraseStart: false, verb: an.verb[i + 1], paired: an.paired[i + 1]),
                           word: i + 1, m)
       let head = rest[0]
-      return [Syl(kind: head.kind, word: i, phraseStart: an.tokens[i].breakBefore, merged: true, soft: head.soft,
-                  accent: head.accent, lexical: head.lexical)]
-        + rest.dropFirst()
+      var merged = Syl(kind: head.kind, word: i, phraseStart: an.starts[i], merged: true, soft: head.soft,
+                       accent: head.accent, lexical: head.lexical)
+      merged.elided = head.elided
+      return [merged] + rest.dropFirst()
     }
     let o = an.options[i][ch.option]
-    return accented(syllables(o.specs, word: i, phraseStart: an.tokens[i].breakBefore, verb: an.verb[i],
+    return accented(syllables(o.specs, word: i, phraseStart: an.starts[i], verb: an.verb[i],
                               paired: an.paired[i], neutral: o.opt.neutral), word: i, o)
   }
 
@@ -2101,11 +2926,11 @@ public final class MeterScanner: Sendable {
       for (key, entry) in layers[i].sorted(by: { Key.ordered($0.key, $1.key) }) {
         for (choice, syls, oc, next) in choices {
           // Expand the syllables through the automaton.
-          var paths: [(AState, Prev, Double, [Bool], [Mark])] = [(key.a, key.p, entry.cost + oc, [], [])]
+          var paths: [(AState, Prev, Double, [Bool], [Mark], Tie)] = [(key.a, key.p, entry.cost + oc, [], [], entry.tie)]
           for (j, sy) in syls.enumerated() {
-            var nextPaths: [(AState, Prev, Double, [Bool], [Mark])] = []
-            func add(_ x: (AState, Prev, Double, [Bool], [Mark])) { nextPaths.append(x) }
-            for (a, p, c, beats, labels) in paths {
+            var nextPaths: [(AState, Prev, Double, [Bool], [Mark], Tie)] = []
+            func add(_ x: (AState, Prev, Double, [Bool], [Mark], Tie)) { nextPaths.append(x) }
+            for (a, p, c, beats, labels, tie) in paths {
               for stp in steps(f, a) where stp.to.foot <= MeterScanner.maxFeet {
                 var cost = c + stp.cost
                 // A neutral syllable reads as stressed on a beat and unstressed off it.
@@ -2122,35 +2947,36 @@ public final class MeterScanner: Sendable {
                               soft: sy.soft, afterOff: p.kind != 6 && !p.beat,
                               afterInversion: p.kind == 0 && p.neutral == 0 && !p.beat && p.phraseStart && !sy.phraseStart,
                               neutral: sy.neutral ? (j == 0 ? 1 : 2) : 0)
-                add((stp.to, np, cost, beats + [stp.beat], stp.label.map { labels + [(j, $0.0, $0.1)] } ?? labels))
+                add((stp.to, np, cost, beats + [stp.beat], stp.label.map { labels + [(j, $0.0, $0.1)] } ?? labels,
+                     tie.adding(sy, beat: stp.beat)))
               }
             }
             // Inside a long word the paths multiply: those that reach the same state are merged (the cheapest kept,
-            // the first on a tie, as at word boundaries; what follows depends only on the state), so a long word
-            // costs linear, not exponential, time. Short words never reach the threshold, and merging there would
-            // change nothing but speed.
+            // with the tie-break and then the first on a tie, as at word boundaries; what follows depends only on the
+            // state), so a long word costs linear, not exponential, time. Short words never reach the threshold, and
+            // merging there would change nothing but speed.
             if nextPaths.count > 32 {
-              var merged: [(AState, Prev, Double, [Bool], [Mark])] = []
+              var merged: [(AState, Prev, Double, [Bool], [Mark], Tie)] = []
               var at: [Key: Int] = [:]
               for x in nextPaths {
                 let k = Key(a: x.0, p: x.1)
-                if let i = at[k] { if x.2 < merged[i].2 - 1e-9 { merged[i] = x } }
+                if let i = at[k] { if !MeterScanner.keepOld(merged[i].2, merged[i].5, x.2, x.5) { merged[i] = x } }
                 else { at[k] = merged.count; merged.append(x) }
               }
               nextPaths = merged
             }
             paths = nextPaths
           }
-          for (a, p, c, beats, labels) in paths {
+          for (a, p, c, beats, labels, tie) in paths {
             let k = Key(a: a, p: p)
-            if let old = layers[next][k], old.cost <= c + 1e-9 { continue }
-            layers[next][k] = Entry(cost: c, from: key, fromLayer: i, choice: choice, beats: beats, labels: labels)
+            if let old = layers[next][k], MeterScanner.keepOld(old.cost, old.tie, c, tie) { continue }
+            layers[next][k] = Entry(cost: c, from: key, fromLayer: i, choice: choice, beats: beats, labels: labels, tie: tie)
           }
         }
       }
     }
-    // Finals: charge the last syllable, add the ending's cost, keep the best per foot count.
-    var best: [Int: (Double, Key, (Deviation.Kind, String)?)] = [:]
+    // Finals: charge the last syllable, add the ending's cost, keep the best per foot count (tie-break: `Tie`).
+    var best: [Int: (Double, Key, (Deviation.Kind, String)?, Tie)] = [:]
     for (k, e) in layers[n].sorted(by: { Key.ordered($0.key, $1.key) }) {
       guard let (fc, fl) = finish(f, k.a), k.p.kind != 6 else { continue }
       let lastCost = k.p.neutral != 0 && MeterScanner.neutralHasBeat(k.p, nextBeat: nil) ? 0
@@ -2158,11 +2984,11 @@ public final class MeterScanner: Sendable {
                   phraseStart: k.p.phraseStart, soft: k.p.soft, double: false,
                   inverted: f == .iambic && k.p.afterInversion)   // not at the line end: "fought so well" ends a dactylic dimeter
       let c = e.cost + fc + lastCost
-      if let b = best[k.a.foot], b.0 <= c + 1e-9 { continue }
-      best[k.a.foot] = (c, k, fl)
+      if let b = best[k.a.foot], MeterScanner.keepOld(b.0, b.3, c, e.tie) { continue }
+      best[k.a.foot] = (c, k, fl, e.tie)
     }
     var out: [Int: Fit] = [:]
-    for (feet, (c, key, fl)) in best {
+    for (feet, (c, key, fl, _)) in best {
       // Walk back.
       var chain: [Entry] = []
       var layer = n, k: Key? = key
@@ -2215,8 +3041,9 @@ public final class MeterScanner: Sendable {
     // directly beside it in the same phrase is x. Line and phrase edges count as x, so a strong word opening a line
     // or phrase before an x keeps its stress (LOVE is too YOUNG: an initial inversion). Then promotion (rule 3): a
     // function word on a beat between two x syllables (after demotion; the line's edges count as x) is /.
+    // Fix 6: a content polysyllable read in one syllable by an elision (Crying, heav'n) keeps its primary: never demoted.
     let first = m
-    for i in syls.indices where syls[i].kind == .strongMonosyllable && !beats[i] {
+    for i in syls.indices where syls[i].kind == .strongMonosyllable && !beats[i] && !syls[i].elided {
       let leftStress = i > 0 && !syls[i].phraseStart && first[i - 1] == "/"
       let rightStress = i + 1 < syls.count && !syls[i + 1].phraseStart && first[i + 1] == "/"
       if leftStress || rightStress { m[i] = "x"; demoted.append(i) }
@@ -2264,7 +3091,13 @@ public final class MeterScanner: Sendable {
           i += 2
           continue
         }
-        let oi = cheapest(i, { o, _ in !o.proclitic }) ?? 0
+        var oi = cheapest(i, { o, _ in !o.proclitic }) ?? 0
+        // A function word CMUdict reads first in two syllables with the stress on the first (our as AW1 ER0) but
+        // also in one (AW1 R) takes the one: rule 11 shows a function word as x, as a metered scan does by eliding it.
+        if an.function[i], an.options[i][oi].specs == [.primary, .unstressed],
+           let mono = cheapest(i, { o, sp in !o.proclitic && !o.neutral && sp.count == 1 }) {
+          oi = mono
+        }
         let ch = Choice(word: i, option: oi, mergeOption: nil)
         choices.append(ch)
         s += choiceSyllables(an, ch)
@@ -2300,6 +3133,8 @@ public final class MeterScanner: Sendable {
     }
     var groups = [String](repeating: "", count: an.tokens.count)
     for (i, s) in syls.enumerated() { groups[s.word].append(mk[i]) }
+    // A clitic printed apart has no syllable of its own: `-` (fix 4; the joined syllable's mark is on its host).
+    for i in an.tokens.indices where an.clitic[i] && groups[i].isEmpty { groups[i] = "-" }
     func sylsOf(_ word: Int) -> [Int] { syls.indices.filter { syls[$0].word == word } }
     var devs: [Deviation] = (fit?.labels ?? []).map { Deviation(kind: $0.kind, text: $0.text, syllables: [$0.at]) }
     var chosen: [Int: WordOption] = [:]
@@ -2310,17 +3145,58 @@ public final class MeterScanner: Sendable {
     var words: [ScannedWord] = []
     for (i, t) in an.tokens.enumerated() {
       let o = chosen[i]
+      let built = an.lexes[i].unknown ? nil : an.lexes[i].built
+      // The built mark in plain words (used for the built deviation, and for a reading note that only names the parts).
+      var builtPlain: String?
+      // A spaced contraction's two words as printed ("'T were"): a reading note on the host is about the pair, not
+      // the host alone ('T were is said in one syllable; were itself isn't shortened).
+      var noteWord = t.text
+      if let p = an.partner[i], !an.ownSyllable[i], !an.ownSyllable[p] {
+        noteWord = "\(an.tokens[min(i, p)].text) \(an.tokens[max(i, p)].text)"
+      }
+      if let b = built {
+        let sides = b.components(separatedBy: " = ")
+        let rhs = sides.dropFirst().joined(separator: " = ")
+        if let p = an.partner[i] {
+          // A spaced contraction: "'T is = 'tis ('t printed apart, joined)"; after a sibilant the clitic keeps its own
+          // syllable ("church 's = church's ('s printed apart, its own syllable)").
+          let joined = rhs.components(separatedBy: " (").first ?? rhs
+          let c = an.clitic[i] ? t.text : an.tokens[p].text
+          builtPlain = an.ownSyllable[p]
+            ? "\(sides.first ?? t.text) is read as one word, \(joined); \(c) is said as a light syllable of its own."
+            : "\(sides.first ?? t.text) is read as one word, \(joined); \(c) has no syllable of its own."
+        } else {
+          builtPlain = "\(t.text) isn't in the dictionary as spelled, so it is read as \(PlainWords.built(rhs))."
+        }
+      }
       // A variant reading is its own deviation (kind .variant), apart from any elision read on top of it.
-      if let v = o?.variant { devs.append(Deviation(kind: .variant, text: v, syllables: sylsOf(i))) }
-      if let note = o?.note { devs.append(Deviation(kind: o!.noteKind, text: note, syllables: sylsOf(i))) }
+      if let v = o?.variant {
+        devs.append(Deviation(kind: .variant, text: v, syllables: sylsOf(i), plain: PlainWords.variant(v, word: t.text, marks: groups[i])))
+      }
+      if let note = o?.note {
+        devs.append(Deviation(kind: o!.noteKind, text: note, syllables: sylsOf(i),
+                              plain: PlainWords.note(note, word: noteWord, syllables: sylsOf(i).count, builtPlain: builtPlain)))
+      }
       words.append(ScannedWord(text: t.text, range: t.start..<t.end, reading: o?.reading ?? an.lexes[i].reading,
                                marks: groups[i], unknown: an.lexes[i].unknown, functionWord: an.function[i],
-                               built: an.lexes[i].unknown ? nil : an.lexes[i].built, variant: o?.variant))
-      // Built words are shown as built, with their parts (convention 10).
-      if let b = words[i].built { devs.append(Deviation(kind: .built, text: "built: \(b)", syllables: sylsOf(i))) }
+                               built: built, variant: o?.variant,
+                               clitic: an.clitic[i], joinedWith: an.partner[i]))
+      // Built words are shown as built, with their parts (convention 10). A spaced contraction's two words share one
+      // built mark (one deviation, on the host's syllables).
+      if let b = built, let plain = builtPlain {
+        devs.append(Deviation(kind: .built, text: "built: \(b)", syllables: sylsOf(i), plain: plain))
+      }
     }
-    for i in promoted { devs.append(Deviation(kind: .promotion, text: "promoted: \(an.tokens[syls[i].word].text)", syllables: [i])) }
-    for i in demoted { devs.append(Deviation(kind: .demotion, text: "demoted: \(an.tokens[syls[i].word].text)", syllables: [i])) }
+    for i in promoted {
+      let w = an.tokens[syls[i].word].text
+      devs.append(Deviation(kind: .promotion, text: "promoted: \(w)", syllables: [i],
+                            plain: "\(w) takes a beat between two light syllables."))
+    }
+    for i in demoted {
+      let w = an.tokens[syls[i].word].text
+      devs.append(Deviation(kind: .demotion, text: "demoted: \(w)", syllables: [i],
+                            plain: "\(w) is said lightly, beside a stronger stress."))
+    }
     if let fit, let meter {
       // Inversions and off-beat stresses, foot by foot.
       var reported = Set<Int>()
@@ -2329,18 +3205,27 @@ public final class MeterScanner: Sendable {
         let inFoot = syls.indices.filter { feetOf[$0] == ft }
         if let b = inFoot.first(where: { fit.beats[$0] }), mk[b] == "x" {
           reported.insert(ft)
+          let sw = an.tokens[syls[i].word].text, bw = an.tokens[syls[b].word].text
           if meter.family.binary {
             let text = ft == 1 ? "inversion at foot 1" : (syls[min(i, b)].phraseStart ? "inversion at foot \(ft) (after a pause)" : "inversion at foot \(ft)")
-            devs.append(Deviation(kind: .inversion, text: text, syllables: inFoot))
+            let plain = i < b
+              ? (syls[i].word == syls[b].word
+                 ? "The pattern turns round at beat \(ft): \(sw) is stressed just before the beat, and its next syllable, on the beat, is light."
+                 : "The pattern turns round at beat \(ft): \(sw) is stressed just before the beat, and \(bw), on the beat, is light.")
+              : "The pattern turns round at beat \(ft): \(bw), on the beat, is light, and \(sw) after it is stressed."
+            devs.append(Deviation(kind: .inversion, text: text, syllables: inFoot, plain: plain))
           } else {
-            devs.append(Deviation(kind: .offBeatStress, text: "stress off the beat at foot \(ft)", syllables: inFoot))
+            devs.append(Deviation(kind: .offBeatStress, text: "stress off the beat at foot \(ft)", syllables: inFoot,
+                                  plain: "\(sw) is stressed but falls between beats, beside beat \(ft), which is light."))
           }
         }
       }
     }
     for (i, w) in words.enumerated() where w.unknown {
       let why = an.lexes[i].noVowel ? "CMUdict gives it no vowel" : "not in CMUdict"
-      devs.append(Deviation(kind: .unknownWord, text: "unknown word: \(w.text) (\(why); shown as ?)", syllables: sylsOf(i)))
+      let plain = an.lexes[i].noVowel ? "The dictionary gives \(w.text) no vowel, so its stress isn't shown (?)."
+        : "\(w.text) isn't in the pronouncing dictionary, so its stress isn't shown (?)."
+      devs.append(Deviation(kind: .unknownWord, text: "unknown word: \(w.text) (\(why); shown as ?)", syllables: sylsOf(i), plain: plain))
     }
     devs += extra
     // One deviation per label: the same label twice (a repeated word promoted twice, a double feminine ending's two
@@ -2351,7 +3236,7 @@ public final class MeterScanner: Sendable {
       if let k = at[d.text] {
         let m = merged[k]
         let syl = m.syllables + d.syllables.filter { !m.syllables.contains($0) }
-        merged[k] = Deviation(kind: m.kind, text: m.text, syllables: syl.sorted())
+        merged[k] = Deviation(kind: m.kind, text: m.text, syllables: syl.sorted(), plain: m.plain)
       } else { at[d.text] = merged.count; merged.append(d) }
     }
     devs = merged
@@ -2404,6 +3289,51 @@ public final class MeterScanner: Sendable {
 
   /// Plain beat display for free verse: lexical stress and word classes only, no template.
   public func plainBeats(_ line: String) -> LineScan { build(analyse(line), fit: nil, meter: nil) }
+
+  /// The beat view's one call (research/25 fix 9): scans a passage, given as its lines, with the writer's choice of
+  /// meter, common metre or plain stress. Returns one `LineScan` per line given, in order:
+  /// - words: `text`, `range` (character offsets in the line), `reading`, the word's `marks`, `unknown`, `built` (the
+  ///   rule and parts, e.g. "whitebeam = white + beam (closed compound)"), `clitic` / `joinedWith` for 'T is;
+  /// - syllables: `mark` (`/`, `x`, `?` for a syllable of an unknown word; a bare clitic has no syllable and its word's
+  ///   marks are `-`), `beat` (on or off the beat; nil for plain stress, and nil for a line the meter can't fit at all,
+  ///   see below), `word`; `characterRange(ofSyllable:)` places a mark over its part of the word;
+  /// - `deviationDetails`, each with its syllables and its `plain` wording for the writer (`plainDeviations(atSyllable:)`).
+  ///
+  /// A line with no words (blank, or only punctuation or figures) comes back empty with `stanzaBreak` set; it ends the
+  /// stanza, which matters for common metre: odd lines of each stanza are iambic 4, even lines iambic 3. A given meter
+  /// is used as given (a foot count the line doesn't fit costs extra and is reported: "This line has 5 beats, not the
+  /// 4 the meter asks for."). A line too long for the meter at any foot count (over `maxFeet`, 10 feet) has no fit:
+  /// it comes back with `meter` nil and every syllable's `beat` nil, its natural stresses shown, and the deviation
+  /// "The line doesn't fit this meter, so its natural stresses are shown instead." So, with a meter or common metre,
+  /// `beat` is set on every syllable exactly when `meter` is set; read `beat` only then, never force it. The call
+  /// never runs meter detection, and needs nothing else from this file. Safe to
+  /// call from any thread; a 40-line passage takes well under 200 ms once the index is loaded (research/25 bar g).
+  public func scanPassage(_ lines: [String], choice: BeatChoice) -> [LineScan] {
+    var out: [LineScan] = []
+    out.reserveCapacity(lines.count)
+    var stanza = 0, inStanza = 0
+    for line in lines {
+      let an = analyse(line)
+      if an.tokens.isEmpty {
+        var empty = LineScan(line: line, words: [], syllables: [], meter: nil, feet: nil, cost: 0, deviationDetails: [])
+        empty.stanzaBreak = true
+        if inStanza > 0 { stanza += 1; inStanza = 0 }
+        out.append(empty)
+        continue
+      }
+      inStanza += 1
+      var ls: LineScan
+      switch choice {
+      case .meter(let m): ls = scan(an, meter: m)
+      case .commonMetre: ls = scan(an, meter: Meter(.iambic, feet: inStanza % 2 == 1 ? 4 : 3))
+      case .plain: ls = build(an, fit: nil, meter: nil)
+      }
+      ls.stanza = stanza
+      ls.lineInStanza = inStanza
+      out.append(ls)
+    }
+    return out
+  }
 
   /// One family's best fit to one line, for detection.
   struct LineFit {

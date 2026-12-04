@@ -1,0 +1,358 @@
+id	right	got	gold	alternate
+s018-01	1	x / x/ x / x /x /	x / x/ x / x /x /	
+s018-02	1	x / x /x / x /xx	x / x /x / x /xx	
+s018-03	1	x / x / x /x / x /	x / x / x /x / x /	
+s018-04	1	x /x / x / x / x /	x /x / x / x / x /	
+s018-05	1	// x / x / x /x /	// x / x / x /x /	
+s018-07	1	x /x / x / // x/	x /x / x / // x/	
+s018-09	1	x / x/x /x / x /	x / x/x /x / x /	
+s018-10	1	x / x/x / x / x /	x / x/x / x / x /	
+s018-13	1	x / x / x / x / x /	x / x / x / x / x /	
+s018-14	1	x / x / x / x / x /	x / x / x / x / x /	
+s029-01	1	x / x/ x /x / x /	x / x/ x /x / x /	
+s029-02	1	x / x/ x/ x /x /	x / x/ x/ x /x /	
+s029-03	0	x /x x /x / x /x /	x /x / / x x /x /	
+s029-04	1	x / x/ x/ x / x /	x / x/ x/ x / x /	
+s029-08	1	x / x / x/ x/x /	x / x / x/ x/x /	
+s029-09	1	x / x / x / // x/x	x / x / x / // x/x	
+s029-10	1	/x x / x / x / x /	/x x / x / x / x /	
+s029-11	1	x / x / x / x / x/x	x / x / x / x / x/x	
+s030-01	1	x / x /x / x /x /	x / x /x / x /x /	
+s030-02	1	x /x / x/x / x /	x /x / x/x / x /	
+s030-03	1	x / x / x /x x / x /	x / x / x /x x / x /	
+s030-04	1	x / x / x / x / x /	x / x / x / x / x /	
+s030-06	1	x /x / x / x /x /	x /x / x / x /x /	
+s030-08	1	x / x x/ x /x x /x /	x / x x/ x /x x /x /	
+s030-09	1	/ x x / x /xx x/	/ x x / x /xx x/	
+s030-10	1	x /xx x / x / x /	x /xx x / x / x /	
+s030-14	1	x /x / x/ x /x /	x /x / x/ x /x /	
+s073-01	1	x / x / x / x / x/	x / x / x / x / x/	
+s073-02	1	x /x / x / x / x /	x /x / x / x / x /	
+s073-03	1	x/ x / x / x/ x /	x/ x / x / x/ x /	
+s073-04	1	x /x / x / x / x /	x /x / x / x / x /	
+s073-05	1	x / x / x /x / x /	x / x / x /x / x /	
+s073-07	1	x / x / x / x / x/	x / x / x / x / x/	
+s073-11	1	x x // x/ x / x/	x x // x/ x / x/	
+s073-13	1	x / x/ x / x / x /	x / x/ x / x / x /	
+s073-14	1	x / x / x / x / x /	x / x / x / x / x /	
+m2-01	1	x / x / x/ x /	x / x / x/ x /	
+m2-03	1	x / x / x / x /	x / x / x / x /	
+m2-05	1	x x / x / x / x/	x x / x / x / x/	
+m2-06	1	x / x / x /x	x / x / x /x	
+m2-07	1	x /x / x / x /	x /x / x / x /	
+m2-09	1	x / x / x / x /	x / x / x / x /	
+m2-10	1	x /x /x /	x /x /x /	
+m2-11	1	x / x / x /x /	x / x / x /x /	
+m2-12	1	x/ x /x /	x/ x /x /	
+m2-13	1	x / x / x / x /	x / x / x / x /	
+m2-14	1	x / x / x /	x / x / x /	
+m2-15	1	x / x / /x x /	x / x / /x x /	
+m2-16	1	x /x / x /	x /x / x /	
+m2-17	1	x /x / x /x /	x /x / x /x /	
+m2-18	1	x /x / x /x /	x /x / x /x /	
+m2-19	1	x/ x /x /x	x/ x /x /x	
+m2-20	1	/x /x /x /	/x /x /x /	
+m2-21	1	x /x / x /	x /x / x /	
+m2-22	1	x /x / x / x /	x /x / x / x /	
+m2-23	1	x/ x/ x / x /	x/ x/ x / x /	
+m2-24	1	x /x / x /	x /x / x /	
+m2-25	1	x/ x x / x /x/	x/ x x / x /x/	
+m2-26	1	x/ x / x /	x/ x / x /	
+m4-01	1	x/ x/ / / x/	x/ x/ / / x/	
+m4-02	1	x/ x x / x /	x/ x x / x /	
+m4-03	1	x /x x / x /x /	x /x x / x /x /	
+m4-04	1	x / x /xx	x / x /xx	
+h00-01	1	/ x / x / x /x	/ x / x / x /x	
+h00-02	1	/ x /x / x/x	/ x /x / x/x	
+h00-03	1	/ x /x / x /x	/ x /x / x /x	
+h00-04	1	/ x / x / x /x	/ x / x / x /x	
+h00-05	1	/ x /x / x /x	/ x /x / x /x	
+h00-06	1	/ x /x / x /x	/ x /x / x /x	
+h00-07	1	/ x /x /x/x	/ x /x /x/x	
+h00-08	1	/ x / x/x/x	/ x / x/x/x	
+h00-09	1	/ x /x / x /x	/ x /x / x /x	
+h00-10	1	/ x /x / x / x	/ x /x / x / x	
+h00-11	1	/ x /x / x /x	/ x /x / x /x	
+h00-12	1	/ x / x / x /x	/ x / x / x /x	
+h00-15	1	/ x/ x / x /x	/ x/ x / x /x	
+h00-16	1	/ x/ x / x / x	/ x/ x / x / x	
+h00-17	1	/ x / x / x /x	/ x / x / x /x	
+h00-18	1	/ x /x / x /x	/ x /x / x /x	
+h00-19	1	/ x /x/x /x	/ x /x/x /x	
+h00-20	1	/ x / x /x /x	/ x / x /x /x	
+h00-21	1	/ x /x /x/x	/ x /x /x/x	
+h00-22	1	/ x/ x /x /x	/ x/ x /x /x	
+h00-23	1	/ x /x / x /x	/ x /x / x /x	
+h00-24	1	/ x /x / x /x	/ x /x / x /x	
+h00-25	1	/x /x /x /x	/x /x /x /x	
+h14-01	1	/ x / x / x/x	/ x / x / x/x	
+h14-02	1	/ x / x / x /x	/ x / x / x /x	
+h14-03	1	/x / x / x / x	/x / x / x / x	
+h14-04	1	/ x / x /x/x	/ x / x /x/x	
+h14-05	1	/ x / x/x /x	/ x / x/x /x	
+h14-06	1	/ x /x / x / x	/ x /x / x / x	
+h14-07	1	/x / x /x / x	/x / x /x / x	
+h14-08	1	/ x / x /x /x	/ x / x /x /x	
+h14-09	1	/x /x / x /x	/x /x / x /x	
+h14-10	1	/xx x /x /x	/xx x /x /x	
+h14-11	1	/ x /x / x /x	/ x /x / x /x	
+h22-01	1	/ x /x /x /x	/ x /x /x /x	
+h22-02	1	/ x / x / x /x	/ x / x / x /x	
+h22-03	1	/ x / x / x /x	/ x / x / x /x	
+h22-04	1	/ x/ x / x /x	/ x/ x / x /x	
+h22-05	1	/ x / x /x/x	/ x / x /x/x	
+h22-06	1	/x /x / x /x	/x /x / x /x	
+h22-07	1	/ x/ x / x /x	/ x/ x / x /x	
+h22-08	1	/x / x / x/ x	/x / x / x/ x	
+h22-09	1	/x /x / x /x	/x /x / x /x	
+h22-10	1	/xx x/ x /x	/xx x/ x /x	
+r13-01	1	/ x / x/ x /x / x /xx x/x	/ x / x/ x /x / x /xx x/x	
+r13-02	1	/ x / x /x / x / x/ x /x /	/ x / x /x / x / x/ x /x /	
+r13-03	1	/ x / x / x/x / x / x / x/x	/ x / x / x/x / x / x / x/x	
+r13-04	1	/ x /x /x /x / x /x /x /	/ x /x /x /x / x /x /x /	
+r13-05	1	/ x /x /x /x / x /x /x /	/ x /x /x /x / x /x /x /	
+r13-06	1	/ x / / /x/	/ x / / /x/	
+r14-01	0	/ x/ x / x /x x/ x / x/ /x	/ x/ x / x /x /x / x /x /x	
+r14-02	1	/ x /x/ x /x /x / x /x /	/ x /x/ x /x /x / x /x /	
+r14-03	1	/ x / x / x / x / x /x / x / x	/ x / x / x / x / x /x / x / x	
+r14-04	1	/x /x / x/x / x /x / x/	/x /x / x/x / x /x / x/	
+r14-05	1	/ x / x / x/x / x/ x / x/	/ x / x / x/x / x/ x / x/	
+r14-06	1	/ x /x /x/	/ x /x /x/	
+r15-01	1	/x / x / x /x /x / x / x /x	/x / x / x /x /x / x / x /x	
+r15-02	1	/x /x / x /x /x / x / x/	/x /x / x /x /x / x / x/	
+r15-03	0	/x/ x / x/x / x /x / x/x	/xx x / x/x / x /x / x/x	
+r15-04	1	/ x / x /x /x / x /x / x/	/ x / x /x /x / x /x / x/	
+r15-05	0	/ x / x / x x/ / x / x / x/	/ x / x / x /x / x / x / x/	
+r16-02	1	/ x / x / x/ x / x / x / x/	/ x / x / x/ x / x / x / x/	
+r16-03	0	/ x / x /x /x / x/ x /x //	/ x / x /x /x / x/ x /x /x	
+r16-04	1	/ x / x /x /x / x /x / x/	/ x / x /x /x / x /x / x/	
+r16-05	1	/ x / x /x /x / x /x / x/	/ x / x /x /x / x /x / x/	
+r17-02	1	/ x / x/ x /x / x / x/x /	/ x / x/ x /x / x / x/x /	
+r17-03	1	/ x / x / x /x / x / x / x /x	/ x / x / x /x / x / x / x /x	
+r17-04	1	/ x /xx x/x / x / x/ x /	/ x /xx x/x / x / x/ x /	
+r17-05	1	/ x / x / x / x / x / x / x /	/ x / x / x / x / x / x / x /	
+r18-01	1	/ x /x /x /x / x /x / x /x	/ x /x /x /x / x /x / x /x	
+r18-02	1	/ x /x / x /x / x/ x /x /	/ x /x / x /x / x/ x /x /	
+r18-03	1	/ x / x / x /x / x /x / x /x	/ x / x / x /x / x /x / x /x	
+r18-04	1	/ x /x / x /x / x /x / x /	/ x /x / x /x / x /x / x /	
+r18-05	1	/ x / x / x /x / x /x / x /	/ x / x / x /x / x /x / x /	
+r18-06	1	/ x /x /x/	/ x /x /x/	
+jd-01	1	x x /x x / x x /	x x /x x / x x /	
+jd-02	1	x/ x x /x x/	x/ x x /x x/	
+jd-03	1	x x /x x / x x /	x x /x x / x x /	
+jd-04	1	/ x /x x / x x /	/ x /x x / x x /	
+jd-05	1	x x / x x /x x /	x x / x x /x x /	
+jd-06	1	x x /x x/ x x /	x x /x x/ x x /	
+jd-07	1	x x / x x / x x /	x x / x x / x x /	
+jd-08	1	x /x x / x x /	x /x x / x x /	
+jd-09	1	x x / x x /x x /	x x / x x /x x /	
+jd-10	1	x x / x x / x x /	x x / x x / x x /	
+jd-11	1	x x /x x / x x /	x x /x x / x x /	
+jd-12	1	x x / x x / x x/	x x / x x / x x/	
+jd-13	1	x x /x x /x x/	x x /x x /x x/	
+jd-14	1	x x / x x /x x/	x x / x x /x x/	
+jd-15	1	x x / x x /x x /	x x / x x /x x /	
+jd-16	1	x x /x x /x x /	x x /x x /x x /	
+jd-17	1	x x / x x /x x /	x x / x x /x x /	
+jd-18	1	/ x /xx / x x /	/ x /xx / x x /	
+jd-19	1	x x/ x x / x x /	x x/ x x / x x /	
+wb-01	1	x x /x x / x x / x x /	x x /x x / x x / x x /	
+wb-02	1	x x / x /x x / /x/	x x / x /x x / /x/	x / x x /x x / /x/
+wb-03	0	x / x ??? x / x x/	x x / x/x x / x x/	x / x x/x x / x x/
+wb-04	1	x / x x / x x / x x /	x / x x / x x / x x /	
+wb-05	1	x x / /x /x x / x x /	x x / /x /x x / x x /	
+wb-06	1	x x / /x / x x /x x /	x x / /x / x x /x x /	
+wb-07	1	x x /x x / x x /x x /	x x /x x / x x /x x /	
+wb-08	1	x / x x / x x / x x /	x / x x / x x / x x /	
+wb-09	1	x x / x x / x x / x x/	x x / x x / x x / x x/	
+wb-10	1	x x / x x/ x x /x x /	x x / x x/ x x /x x /	
+wb-11	1	x x / x x / x x / x x /	x x / x x / x x / x x /	
+wb-12	1	x / x x / x x / x x/	x / x x / x x / x x/	
+ti-01	1	x x / x x / x x / /x /	x x / x x / x x / /x /	
+ti-02	0	x x/ x x ? x /x x /	x x/ x x /x x /x x /	
+ti-03	1	x x / x x / x x / x x /	x x / x x / x x / x x /	
+ti-04	1	x / x x / x x / x x /	x / x x / x x / x x /	
+ti-05	1	x / x x /x x / x x /	x / x x /x x / x x /	
+ti-06	1	x x/ x x /x x /x x /	x x/ x x /x x /x x /	
+ti-07	1	x x/ x x /x x / x x /	x x/ x x /x x / x x /	
+ti-08	1	x x /xx / x x /x x /	x x /xx / x x /x x /	
+ti-09	1	x x/x x / x x / x x /	x x/x x / x x / x x /	
+ti-10	1	x x / x x / x x/ x x/	x x / x x / x x/ x x/	
+ti-11	1	x x / x x /x x / x x /	x x / x x /x x / x x /	
+ti-12	1	x / x x /x x / x x /	x / x x /x x / x x /	
+ti-13	1	x x / x x /x x /x x/	x x / x x /x x /x x/	
+ti-14	1	x / x x /x x / x x /	x / x x /x x / x x /	
+ti-15	1	x x /xx / x x /xx /	x x /xx / x x /xx /	
+ti-16	1	x x / x x /x x /x x/	x x / x x /x x /x x/	
+ti-17	1	x / x x/x x/ x x /	x / x x/x x/ x x /	
+ti-18	1	x /x x / x x /x x /	x /x x / x x /x x /	
+ti-19	1	x /x x /x x /x x /	x /x x /x x /x x /	
+bw-01	1	x x /x x /x x / x x /	x x /x x /x x / x x /	
+bw-02	1	x x / x x /x x /x x /	x x / x x /x x /x x /	
+bw-03	1	x x / x x /x x /xx /	x x / x x /x x /xx /	
+bw-04	1	x x / x x / x x / x x/	x x / x x / x x / x x/	
+bw-05	1	x / x x/x x / x x /	x / x x/x x / x x /	
+bw-06	1	x x / x x / x x / x x /	x x / x x / x x / x x /	
+bw-07	1	x / x x / x x / x x /	x / x x / x x / x x /	
+bw-08	1	x x / x x / x x / x x /	x x / x x / x x / x x /	
+bw-09	1	x /xx / x x /x x /	x /xx / x x /x x /	
+bw-10	1	x / x x /x x / x x /	x / x x /x x / x x /	
+bw-11	1	x / x x /x x / x x /	x / x x /x x / x x /	
+bw-12	0	x x / x x /x x ? x /	x x / x x /x x /x x /	
+br-01	1	x / x x / x x /x	x / x x / x x /x	
+br-02	1	x /x x / x x /	x /x x / x x /	
+br-03	1	x x / x x / x x /x	x x / x x / x x /x	
+br-04	1	x /x x /x x /	x /x x /x x /	
+br-05	1	x / x x /xx /x	x / x x /xx /x	
+br-06	1	x /x x / x x /x	x /x x / x x /x	
+br-07	1	x x/x x / x x /x	x x/x x / x x /x	
+br-08	1	x x / x x /x x /x	x x / x x /x x /x	
+br-09	1	x x / x x / x x /	x x / x x / x x /	
+br-10	1	x x /x x / x x/x	x x /x x / x x/x	
+br-11	1	x x / x x /x x /x	x x / x x /x x /x	
+br-12	1	x / x x / x x /x	x / x x / x x /x	
+ev-01	1	/x / x x /x x / x / x x /x	/x / x x /x x / x / x x /x	
+ev-02	1	/ x x /x x /xx / x x / x x /x	/ x x /x x /xx / x x / x x /x	
+ev-03	1	/ x x /x /x x /x x /x x /x	/ x x /x /x x /x x /x x /x	
+ev-04	1	/x x /x / x /x x / x x /x	/x x /x / x /x x / x x /x	
+ev-05	0	/x x /x / x /x / x x ??	/x x /x / x /x / x x /x	
+ev-06	0	/x x / x x ? x x / x x / x x /x	/x x / x x / x x / x x / x x /x	
+ev-07	1	/xx / x / x x /x / x x /x	/xx / x / x x /x / x x /x	
+ev-08	1	/ x x / x / x / x x/x x / x	/ x x / x / x / x x/x x / x	
+ev-09	0	/x x ??? /x x /x x / x x /x	/x x /xx /x x /x x / x x /x	
+ev-10	1	/x x / x / x / x /x x/x	/x x / x / x / x /x x/x	
+ev-11	1	/ x x /x / x / x / x x/x	/ x x /x / x / x / x x/x	
+ev-12	0	/x / x / x x / x / x x /x	/x / x x / x / x / x x /x	
+ev-13	1	/ x /x x /x x / x x / x x /x	/ x /x x /x x / x x / x x /x	
+ev-14	1	/ x /x x / x x /x / x x/x	/ x /x x / x x /x / x x/x	
+ev-15	1	/x x/ x / x /x /x x /x	/x x/ x / x /x /x x /x	
+ev-16	0	/ x /x x/ x /x x ?? x /x	/ x /x x/ x /x x /x x /x	
+ev-17	1	/ x x /x / x x /x / x x /x	/ x x /x / x x /x / x x /x	
+ev-18	1	/x /x x / x / x x / x x/x	/x /x x / x / x x / x x/x	
+ev-19	1	/xx / x x / x / x / x x /x	/xx / x x / x / x / x x /x	
+ev-20	1	/x x /x x / x /xx / x x /x	/x x /x x / x /xx / x x /x	
+ev-21	1	/ x x / x x / x x /x x/x x / x	/ x x / x x / x x /x x/x x / x	
+cl-03	1	/x x/ x	/x x/ x	
+cl-06	1	x / x /x /	x / x /x /	
+cl-07	0	/ x x / x x	/ x x / x /	
+cl-08	1	/ x x / x /	/ x x / x /	
+cl-09	1	/ x x / x /	/ x x / x /	
+cl-10	1	/ x x / x x	/ x x / x x	
+cl-11	1	/ x x /x	/ x x /x	
+cl-12	1	/ x x /x /	/ x x /x /	
+cl-13	1	/ x x / x /	/ x x / x /	
+cl-14	1	/ x x /x	/ x x /x	
+cl-15	1	/x x / x /	/x x / x /	
+cl-16	1	/x x / x/	/x x / x/	
+cl-17	1	/x x /x	/x x /x	
+ss-01	1	/x x / x x / x x /	/x x / x x / x x /	
+ss-02	1	/ x x /x x / x x /	/ x x /x x / x x /	
+ss-03	1	/ x x / x x / x x /	/ x x / x x / x x /	
+ss-04	1	/x x / x x /x x /	/x x / x x /x x /	
+ss-05	1	/ x x /x x /x x /	/ x x /x x /x x /	
+ss-07	1	/ x x /x x / x x /	/ x x /x x / x x /	
+ss-08	1	/ x x / x x / x x /	/ x x / x x / x x /	
+ss-09	1	// x /x x /x x /	// x /x x /x x /	
+ss-10	1	/ x x /xx / x x /	/ x x /xx / x x /	
+ss-11	1	/ x x /xx /x x /	/ x x /xx /x x /	
+ss-12	1	x /x x / x x/ x x/	x /x x / x x/ x x/	
+c001	1	x/ x /xx x / x /	x/ x /xx x / x /	
+c002	1	/ x x / x / x/x /	/ x x / x / x/x /	
+c003	1	x / x / x / x /x /	x / x / x / x /x /	
+c004	1	x / x / x/ x / x /	x / x / x/ x / x /	
+c005	1	x /x / x / x /x /	x /x / x / x /x /	
+c006	1	/ / x / x / x / x /	/ / x / x / x / x /	
+c007	1	x / x / x / x /x /	x / x / x / x /x /	x x / / / x x /x /
+c008	0	x / x ??? / x x /	x / x /xx / x x /	
+c009	1	x/x / x / x / x /	x/x / x / x / x /	
+c010	1	x / x / x /x/ x /	x / x / x /x/ x /	
+c011	1	/ x x /x /x / x /	/ x x /x /x / x /	
+c012	1	x / x / x /x /x /	x / x / x /x /x /	
+c013	1	/ x x / x / x /x /	/ x x / x / x /x /	
+c014	1	x / x /x /xx	x / x /x /xx	
+c015	1	x x /x / x /	x x /x / x /	
+c016	1	x /x/ x / x /	x /x/ x / x /	
+c017	1	x /x / x /	x /x / x /	
+c018	1	x / x / x/ x /	x / x / x/ x /	
+c019	1	/ x x / x /	/ x x / x /	
+c020	1	x / x / x / x /	x / x / x / x /	
+c021	1	x / x /x /	x / x /x /	x x / /x /
+c022	1	x / x / x / x /	x / x / x / x /	
+c023	1	x / x / x /	x / x / x /	
+c024	1	x / x /x /xx	x / x /x /xx	/ / x /x /xx
+c025	1	x x / x / x /	x x / x / x /	
+c026	1	/ x /xx /x /x	/ x /xx /x /x	
+c027	1	/ x / x / x /x	/ x / x / x /x	x x / / x x /x
+c028	1	/ x /xx x /x	/ x /xx x /x	
+c029	1	/ x /x / x/ x	/ x /x / x/ x	
+c030	1	/ x /x / x /x	/ x /x / x /x	
+c031	1	/x / x /x /x	/x / x /x /x	
+c032	1	/ x/ x / x /x	/ x/ x / x /x	
+c033	1	/ x / x /x /x	/ x / x /x /x	
+c034	1	x //x / x/x	x //x / x/x	/ x/x / x/x
+c035	0	/x / x ????	/x / x /x/x	
+c036	1	/ x / x / x /x	/ x / x / x /x	
+c037	1	/x / x/ x /x	/x / x/ x /x	
+c038	1	/ x /x / x/x	/ x /x / x/x	
+c039	1	/ x/ x /x /x / x /x / x /x	/ x/ x /x /x / x /x / x /x	
+c040	1	/ x/x / x/x / x / x / x/x	/ x/x / x/x / x / x / x/x	
+c041	1	/ x /x / x/x /x / x /x /x	/ x /x / x/x /x / x /x /x	
+c042	1	/xx x / x /x /x/x / x /x	/xx x / x /x /x/x / x /x	
+c043	1	/ x/ x /x /x / x / x /x /x	/ x/ x /x /x / x / x /x /x	
+c044	1	/ x/ x /x /x / x / x/ x /x	/ x/ x /x /x / x / x/ x /x	
+c045	1	/x / x / x /x / x /x x / x /x	/x / x / x /x / x /x x / x /x	/x / x / x /x / x / x / x /x
+c046	1	/ x /xx / x/x / x /x /x /x	/ x /xx / x/x / x /x /x /x	/ x /x / x/x / x /x /x /x
+c047	0	/ x x/x / x/x / x / /x x /x	/ x /x / x/x / x / x/ x /x	
+c048	1	/ x /x /x /x / x /x / x /x	/ x /x /x /x / x /x / x /x	/ x /x /x /x / x /x / / /x
+c049	1	/x / x /x /x / x/ x /x /x	/x / x /x /x / x/ x /x /x	
+c050	1	/ x /x / x/x / x / x /x /x	/ x /x / x/x / x / x /x /x	
+c051	1	x x / x/ /x x / x x /	x x / x/ /x x / x x /	
+c052	1	x /x x /x x / x x /	x /x x /x x / x x /	
+c053	1	x / x x / x x/ x x /x	x / x x / x x/ x x /x	
+c054	1	x / x x / x x /xx /	x / x x / x x /xx /	x / x x / x x //x /
+c055	1	x x /x x /x x /x x /	x x /x x /x x /x x /	
+c056	1	/ /x / /x / /x x /x	/ /x / /x / /x x /x	
+c057	1	x x / x x/ x x /xx /	x x / x x/ x x /xx /	
+c058	1	x / x x /x x / x x /	x / x x /x x / x x /	
+c059	1	x x / x x / x x / x x /	x x / x x / x x / x x /	
+c060	1	x / / x /x x /x x /x	x / / x /x x /x x /x	
+c061	1	x / x x / x x / x x /	x / x x / x x / x x /	
+c062	1	x x /x x / x x /x x /	x x /x x / x x /x x /	
+c063	1	x / x x / x x / x x /	x / x x / x x / x x /	
+c064	1	x x/x x / x x / x x /	x x/x x / x x / x x /	x x/xx x / x x / x x /
+c065	1	x x / x x / x x / x x /	x x / x x / x x / x x /	
+c066	1	x x / x x /x x /x x /	x x / x x /x x /x x /	
+c067	1	x x / x x /x x /x x /	x x / x x /x x /x x /	
+c068	1	x x /x x / x x / x x /	x x /x x / x x / x x /	
+c069	1	x x / x x /x x /x x /	x x / x x /x x /x x /	
+c070	1	x x / x / x x /x x /	x x / x / x x /x x /	
+c071	1	x x / x x /x x / x x /	x x / x x /x x / x x /	
+c072	1	x x / x /x x/x x /	x x / x /x x/x x /	
+c073	1	x x / x x /x x /x x/	x x / x x /x x /x x/	
+c074	1	x x /x x /x x / x x /	x x /x x /x x / x x /	
+c075	0	x x / x x /x ?? x x /	x x / x x /x x/ x x /	
+c076	1	/ x x /x x/x x /xx / x x /x	/ x x /x x/x x /xx / x x /x	
+c077	1	/x x /x x / x x/x x /x x /x	/x x /x x / x x/x x /x x /x	
+c078	0	/ x x / x / x ??? / x x /x	/ x x / x / x /xx / x x /x	
+c079	0	/ x ???? / x x / x x /x x /x	/ x x/xx / x x / x x /x x /x	
+c080	1	/ x x /x x/ x x / x /x x /x	/ x x /x x/ x x / x /x x /x	
+c081	1	/ x x /xx / x / x x / x x /x	/ x x /xx / x / x x / x x /x	
+c082	1	/xx / x / x / x x /x x //	/xx / x / x / x x /x x //	
+c083	1	/ x x / x /x x / x / x x / x	/ x x / x /x x / x / x x / x	/ x x / x /x x / x / x x / /
+c084	1	/x x /x / x / x x /x x //	/x x /x / x / x x /x x //	
+c085	1	/ x x / x / / x x /xx /x	/ x x / x / / x x /xx /x	
+c086	1	/ x x / x x /x x/x x / x x /x	/ x x / x x /x x/x x / x x /x	
+c087	1	/ x x / x / x /x / x x /x	/ x x / x / x /x / x x /x	
+c088	1	/ x x/x / x x / x x /xx /x	/ x x/x / x x / x x /xx /x	
+c089	1	/ x / / x /	/ x / / x /	/ x x / x x
+c090	1	/ x x /x	/ x x /x	
+c091	1	/ x x /x x /	/ x x /x x /	
+c092	1	/x x / x/	/x x / x/	
+c093	1	/ x x / x/	/ x x / x/	
+c094	1	/ x x /x /	/ x x /x /	
+c095	1	/x x / x x	/x x / x x	
+c096	1	/x x / x x	/x x / x x	
+c097	1	/x x / x x	/x x / x x	
+c098	1	/ x x /x /	/ x x /x /	
+c099	1	/ x x / x /	/ x x / x /	
+c100	1	/x x /x /	/x x /x /	

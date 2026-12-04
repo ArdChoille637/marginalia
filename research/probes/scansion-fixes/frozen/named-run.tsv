@@ -1,0 +1,15 @@
+id	scan	family_line	feet_line	family_window	feet_window	unknown_words	deviations	ms	built_words	cost_line	cost_window
+h04	/x/x x / x / x /	unclear		unclear			headless line (no off-beat before the first beat); anapestic substitution at foot 3	14.9		0.110	0.110
+h03	x / /x x / / x /x / /	anapestic	4	anapestic	4		built: fáir = fair (accent folded; accent as stress); built: fállen = fallen (accent folded; accent as stress)	4.6	fáir = fair (accent folded; accent as stress); fállen = fallen (accent folded; accent as stress); fáir = fair (accent folded; accent as stress); fáir = fair (accent folded; accent as stress); fállen = fallen (accent folded; accent as stress)	0.212	0.212
+n01	/ x x / x / / / x /	unclear		unclear			promoted: they; inversion at foot 1	4.1		0.095	0.095
+n03w	x /x /x / x /	iambic	4	iambic	4		elision: ignorant: 2 syllables (syncope)	2.9		0.037	0.037
+b05x	x / x / x /x /	iambic	4	iambic	4		elision: an' = and; built: an' = and (elision); demoted: Then	2.8	an' = and (elision)	0.019	0.019
+d04x	/ x - x / x / x /	unclear		unclear			built: there 's = there's ('s printed apart, joined); promoted: us; demoted: don't; inversion at foot 1	3.3	there 's = there's ('s printed apart, joined)	0.075	0.075
+d07x	- x / x/xx	dactylic	2	dactylic	2		built: 'T is = 'tis ('t printed apart, joined); promoted: the	2.4	'T is = 'tis ('t printed apart, joined)	0.033	0.033
+h06	/x /x /x x/ / x x /	iambic	7	iambic	7		built: wind-beat = wind + beat; built: whitebeam = white + beam (closed compound)	8.2	wind-beat = wind + beat; whitebeam = white + beam (closed compound)	0.173	0.173
+d06	x/ x /x /xx	iambic	4	iambic	4		built: straightway = straight + way (closed compound)	4.8	straightway = straight + way (closed compound)	0.106	0.106
+h01x	/ / x / x / x / x /	unclear		unclear			elision: crying: 1 syllable (-ing merged); built: whát = what (accent folded; accent as stress); built: dó = do (accent folded; accent as stress); promoted: me; promoted: that	4.1	whát = what (accent folded; accent as stress); dó = do (accent folded; accent as stress)	0.105	0.105
+q010a	/ x x / x / x / x /	unclear		unclear			elision: toil'd = toiled, -ed silent; built: toil'd = toiled, -ed silent; promoted: me; inversion at foot 1	3.7	toil'd = toiled, -ed silent	0.080	0.080
+q015a	x / x / x /	iambic	3	iambic	3			2.3		0.000	0.000
+q021a	x / x / x /	unclear		unclear			promoted: he; demoted: how	2.3		0.092	0.092
+q087a	/ x / x x /x x /x / x x /x	dactylic	6	dactylic	6		trochee at foot 1; trochee at foot 4; last foot a trochee	5.2		0.080	0.080

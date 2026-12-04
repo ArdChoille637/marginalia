@@ -15,7 +15,7 @@
 - **The beat view ships on research/23's result:** 91/100 lines with the meter given, at the frozen commit `16d130d`. That is the evidence. Nothing in this note replaces it.
 - **This note adds no new evidence.** Every set below is **seen**. research/23's test lines were scored and their misses read. research/22's lines and the development lines were tuned on. The verifier wrote its lines to find exactly these bugs. So every check here is a **regression check**: it shows the fixes break nothing that was right.
 - A line that goes from wrong to right here doesn't show the scanner is better on new verse. Gains are reported, never claimed.
-- `HEAD` (`c639b38`, after the merge `388021f`) scans exactly as `16d130d` does. `git diff 16d130d HEAD -- app/` touches only the rhyme work (`Pronounce.swift`, `RhymePanel.swift`, `WordFrequency.swift`, the rhyme commands and the rhyme self-tests); `Scansion.swift` and the Scansion self-tests are unchanged. The baseline run below reproduces research/23's run on all 120 lines.
+- `HEAD` (`c639b38`, after the merge `388021f`) gives the same scans as `16d130d` in every scored column (scan, unknown words, deviations). *Corrected after verification:* not in every column. In set e, row m01's research-only `cost_window` is 0.104 at `16d130d` and 0.107 at `c639b38`, because the rhyme merge changed `Pronounce.swift`'s syllable estimate for *Dryad* (1 → 2). So the baselines are `c639b38`'s behaviour, and `Pronounce.swift` changes do reach the scanner (see Verification). `git diff 16d130d HEAD -- app/` touches only the rhyme work (`Pronounce.swift`, `RhymePanel.swift`, `WordFrequency.swift`, the rhyme commands and the rhyme self-tests); `Scansion.swift` and the Scansion self-tests are unchanged. The baseline run below reproduces research/23's run on all 120 lines.
 
 ## The fix list
 From research/23's "Corrections after verification" and "What the verifiers found outside the test set". Row ids are from the sets below.
@@ -197,8 +197,8 @@ Regression bars. **All must hold at one frozen commit.**
 - The results are re-scored from the raw files with a second awk pass before they're written up.
 
 **Pre-run record** (filled in at the run):
-- Frozen commit: —
-- Self-test count: —
+- Frozen commit: `4158bed5b2900ae510503418fe0f69630d4bc23f`
+- Self-test count: 557 checks, ALL PASS (336 outside Scansion, 221 in Scansion)
 
 ## Known limits (stated now)
 - **Every set is seen.** These are regression checks, not evidence. The beat view's evidence is research/23's 91/100, and that interval (Wilson 95%, about 84–95%) runs below the bar.
@@ -211,4 +211,198 @@ Regression bars. **All must hold at one frozen commit.**
 ---
 
 ## Results
-(Filled in after the run.)
+
+**Verdict: PASS.** All seven bars (a–g) hold at one frozen commit. No row that was right at baseline went wrong, in any set. This is a regression check on seen lines. It is **not** new evidence: the beat view still ships on research/23's 91/100 at `16d130d`.
+
+| Bar | Needed | Got | Holds |
+|---|---|---|---|
+| a | ≥ 91/100, 0 right→wrong, q010a–q087a pass | 94/100, 0 right→wrong, 4/4 pass | yes |
+| b | ≥ 18/20, 0 right→wrong | 19/20, 0 right→wrong | yes |
+| c | ≥ 84/100, 0 right→wrong | 84/100, 0 right→wrong | yes |
+| d | ≥ 336/357, 0 right→wrong | 337/357, 0 right→wrong | yes |
+| e | ≥ 34/54 (e2 ≥ 1/4), 0 right→wrong, the listed rows right | 38/54 (e2 2/4), 0 right→wrong, every listed row right | yes |
+| f | every fix self-tested, ALL PASS, 336 outside Scansion unchanged, Scansion > 141 | ALL PASS, 557 checks: 336 outside Scansion (no source line changed), 221 in Scansion; every fix 1–9 has its own tests | yes |
+| g | 40 lines < 200 ms, one line < 50 ms, every run | 40 lines: 70.6 ms at most; one line: 13.4 ms at most | yes |
+
+**Frozen commit:** `4158bed5b2900ae510503418fe0f69630d4bc23f` ("Phase D (beats): Scansion word fixes … + scanPassage API for the beat view — frozen for research/25"), committed 22:23:43.
+- `HEAD` was this commit when scored. `git diff 4158bed… -- app/` is empty, and nothing under `app/` is untracked.
+- The commit changes only `Scansion.swift`, `marginalia-pronounce/main.swift` (the new `scan-passage` command; `batch-scan` untouched) and `marginalia-selftest/main.swift` (lines added at the end of the Scansion section, none removed).
+- The binaries in `c2-build/release` were built at 22:23:01 (`marginalia-pronounce`) and 22:23:16 (`marginalia-selftest`). The newest source is `Scansion.swift` at 22:22:23. No file under `app/` is newer than either binary. SHA-256: pronounce `bde01931…`, selftest `311ca400…`.
+- The app target wasn't built, and `bundle.sh` wasn't run.
+
+**Runs:** one run, at 22:24 on 2026-12-03, with `sh score-regression.sh all frozen` and then `compare baseline frozen`. This is the run that counts.
+- Per-row files and raw `batch-scan` output: [probes/scansion-fixes/frozen/](probes/scansion-fixes/frozen/). The comparison is saved as `frozen/compare.txt`.
+- **Second awk pass:** a separate awk script re-scored every set from the raw `-run.tsv` files and the gold files, and re-checked the 14 named checks. It gave the same counts: 94, 19, 84, 337, 38, 2 and 14/14.
+- **Repeatable:** a second full run gave byte-identical per-row files on every set. The `-run.tsv` files were identical apart from `ms`.
+- The baseline files still match the hashes above.
+- Frozen per-row SHA-256: `a.tsv` `569cd67a…`, `b.tsv` `35e51ee7…`, `c.tsv` `9978d3d2…` (identical to the baseline: no scan in set c changed), `d.tsv` `61a2fb9d…`, `e.tsv` `dc6070f0…`, `e2.tsv` `2cabec39…`, `named.tsv` `d3487b1b…`.
+
+### Each set, baseline → now
+
+| Set | Baseline | Now | Right→wrong | Wrong→right |
+|---|---|---|---|---|
+| **a** research/23 metrical | 91/100 | **94/100** | 0 | q053, q081, q086 |
+| **b** research/23 free verse | 18/20 | **19/20** | 0 | q106 |
+| **c** research/22 (v1 gold) | 84/100 | **84/100** | 0 | — |
+| **d** dev-v2 | 336/357 | **337/357** | 0 | wb-08 |
+| **e** verifier-hard-r23 | 34/54 | **38/54** | 0 | d06, h03, h04, h06 |
+| e2 verifier's extra rows | 1/4 | **2/4** | 0 | n01 |
+| named checks | 1/14 | **14/14** | 0 | all 13 that failed |
+
+Gains on a and b are research/23's test lines. Fixing their named misses is tuning on the test set, so they are reported here and not counted as evidence.
+
+### Every row that changed
+
+**Right → wrong:** none, in any set.
+
+**Wrong → right (10 rows):**
+
+| Set | Row | Line (meter) | Baseline → now | Cause |
+|---|---|---|---|---|
+| a | q053 | *Such solemnity, too! One could see he was wise,* (`anapestic:4`) | `/ x/xx / / x / x x /` → `/ x/xx / x x / x x /` (gold) | fix 2: generic *One* is a pronoun, so a function word |
+| a | q081 | *Through the congenial gloom … silent and sombre,* (`dactylic:6`) | `… /x x ??`, *sombre* unknown → `… /x x /x` (alternate) | fix 5: *sombre* = *somber*, marked built |
+| a | q086 | *By and by they shall marry; and there will be plenty of children!"* (`dactylic:6`) | `/ x x / x /x …`, "promoted: By; promoted: they" → `/ x / x x /x …` (gold) | fix 3: *by and by* is one adverb, so both *by* are content words. Fix 7's tie-break is written around this line. The run can't show whether the tie-break still decides it once fix 3 has changed the word classes |
+| b | q106 | *The dark threw its patches down upon me also,* (free) | *down* `x` → `/` (gold) | fix 3: a particle right before another preposition (*down upon*) is an adverb |
+| d | wb-08 | *Live on in thy faith—but in mine I will die.* (`anapestic tetrameter`) | `/ x x x / …` → `x / x x / …` (dev label) | fix 3: *on* right before the preposition *in* is an adverb particle. The first beat moves to *on*, and *Live* goes off the beat ("demoted: Live"), as the label has it. This line isn't on the fix list. It's a side gain of fix 3 on a development line |
+| e | d06 | *Demur, — you're straightway dangerous,* (`iambic:4`) | *straightway* unknown → `x/ x /x /xx` (gold) | fix 5: *straightway* = *straight* + *way*, marked built |
+| e | h03 | *Have fáir fállen, O fáir, fáir have fállen, so dear* (free) | `/ / /x …` → `x / /x …` (gold) | fix 1: *Have* before *fáir fállen* is an auxiliary (the adjective is skipped, *fallen* is a participle) |
+| e | h04 | *Generations have trod, have trod, have trod;* (`iambic:5`) | `/x/x / x / x / x`, "demoted: trod" → `/x/x x / x / x /` (gold) | fix 1: *trod* is on the irregular-participle list, so *have* is an auxiliary |
+| e | h06 | *Wind-beat whitebeam! airy abeles set on a flare!* (free) | *whitebeam* unknown → `/x /x /x x/ / x x /` (gold) | fix 5: *whitebeam* = *white* + *beam*, marked built |
+| e2 | n01 | *Where are the songs of Spring? Ay, where are they?* (`iambic:5`) | `x / x / x / / x x /` → `/ x x / x / / / x /` (gold) | fix 2: interrogative *where* is a content word |
+
+**Scan changed, still wrong (3 rows, all in e):**
+- **d04** *Then there 's a pair of us — don't tell!*: `/ x x x / x / x /` → `/ x - x / x / x /` (fix 4: *there 's* joined, *'s* gets `-`). It's still wrong against the verifier's literal `?`. Named check d04x passes.
+- **d07** *'T is the majority*: `? x x x/xx` with *'T* unknown → `- x / x/xx` (fix 4: *'T is* = *'tis*, marked built). It's still wrong against the literal `? ? / x/xx`. Named check d07x passes.
+- **b05** *Then up an' spake an eldern knight,*: `/ x x / x ?? /` → `x / x / x ?? /` (fix 3: *up* opens its clause before its verb, so it's an adverb). It's wrong now only because *eldern* is unknown, which isn't on the fix list. Named check b05x (*elder*) passes.
+
+**Deviation text changed, scan and score the same (all right before and after, except c085):**
+- **fix 1** (the auxiliary is no longer reported as demoted): a q010 (*have*), q015 (*doth*), q021 (*did*) and q087 (*doth*); d m2-22 (*did*) and wb-10 (*doth*); c003 (*do*), c004 (*have*) and c022 (*had*), in both c and d.
+- **fix 3** (a particle is a content word, so it's no longer "promoted"): d s073-07 (*by and by*: "promoted: by" gone), ev-19 (*out of*: "promoted: out" gone), and c053 in c and d (*out on*: "promoted: out" gone).
+- **c085** (c and d; wrong before and after): *IT was the month of May. Far down the Beautiful River,*. The scan is identical, but the feet are labelled differently: "trochee at foot 3; trochee at foot 4" became "foot 3 has one syllable", with *Far* on a beat and *down* off it. This fits fix 7's tie-break (fewer stressed syllables off the beat). *Confirmed in verification:* rebuilt from `git archive`, `c639b38` and `4158bed` give both alignments the same cost (2.20), and the tie-break picks the one with *Far* on the beat. The scan, and so the score, doesn't change.
+- **named h01x** (*Crying Whát I dó is me: for that I came.* as `iambic:5`): *Crying* goes from `x` ("demoted: Crying") to `/` (fix 6). The check passes. h01 itself is still wrong in e, on demonstrative *that*, which isn't on the fix list.
+- **New "built:" notes** go with fixes 4 and 5 in d04, d06, d07, h06 and q081. The `batch-scan` columns are unchanged in every set.
+
+**Cost columns** (`cost_line`, `cost_window`; research-only, never scored) changed on about 75 rows (a 15, b 2, c 13, d 31, e 12, e2 2). *Added after verification:* the first version of this list left them out. No bar covers them.
+
+**Detection columns** (`family_*`, `feet_*`; research-only, never in the app, never scored) changed on 14 rows: a q081 and q086; b q106; c052 (in c and d); e d03, d04, d07, b05, h03, h04, h06 and h07; e2 n01. No bar covers them.
+
+**Still wrong now:** a (6): q022, q051, q052, q088, q090 with an unknown word, and q082. b (1): q109 (*Mannahatta*, which stays unknown as required). c (16): the same 16 as at baseline. d (20): the baseline's 21 less wb-08. e (16): m04, m05, m06, m10, f05, d01, d03, d04, d07, b01, b02, b05, b07, h01, h05, h08. e2 (2): n02, n03. None of the remaining e and e2 rows is blamed on a fix-list bug, apart from d04, d07 and b05 (above), which are covered by their named checks.
+
+### Bar e: the listed rows
+- h04, h03, h06 and d06 are right exactly in e. n01 is right exactly in e2.
+- Named checks b05x, d04x, d07x, h01x and n03w pass. So do all 14 named checks.
+- **b04 in common metre:** `scan-passage --common` on b03 + b04 as one stanza gives b03 `x / x / x /x /` (iambic 4) and b04 `x x /x / x /` (iambic 3), both equal to their gold, with *And* off the beat. The self-test "fix 8: b03 + b04 as one stanza in common metre" checks the same and passes.
+
+### Bar f: self-tests
+`marginalia-selftest` (frozen binary): **ALL PASS, 557 checks.** The output is saved as `frozen/selftest.txt`.
+- **Outside Scansion: 336**, the same count as at baseline. `git diff 2ce55d5 4158bed -- app/Sources/marginalia-selftest/main.swift` is one hunk at the end of the Scansion section, with 322 lines added and none removed, so no check outside Scansion changed.
+- **Scansion: 221**, against 141 before: the 141 existing checks (unchanged in source, all passing), plus 46 tagged with a fix number and 34 tagged "review fix" (added in the pre-freeze review).
+- **No existing Scansion check had to change**, so there are no rules to cite.
+
+| Fix | Self-tests ("fix N" + "review fix N") | Examples |
+|---|---|---|
+| 1 auxiliaries | 8 + 5 | *have trod*; *did the little Maid reply*; main-verb *did his duty* stays content |
+| 2 *one* / *where* | 6 + 4 | generic *One could*; *one by one*; *Where are the roses now?*; relative *Where the mountains rise* stays `x` |
+| 3 particles | 5 + 7 | *down upon*; *up* before *and* + verb; *by and by*; *sat on his horse* stays a preposition |
+| 4 spaced contractions | 2 + 3 | *'T is* = *'tis*, `-`; *there 's*, *They 'd*; *'T* typed with U+2018 |
+| 5 built words | 8 + 10 | *sombre*, *valour*, *whitebeam*; *Mannahatta*, *Bennevis*, *silvan*, *darkling* not split |
+| 6 merged syllable keeps stress | 2 + 0 | *Flying* as one syllable; *Ev'n* |
+| 7 tie-break | 1 + 1 | *the* before *basalt* off the beat; *a LONG fareWELL* |
+| 8 common metre | 4 + 0 | b03 + b04 as one stanza; a blank line restarts the count; a single line keeps 4-or-3 |
+| 9 passage call | 10 + 4 | one result per line; no detection; plain words with no terms to look up; `\r\n` |
+
+### Bar g: speed of the passage call
+`marginalia-pronounce scan-passage` with the frozen binary. Each run is a fresh process, and the time is the first `scanPassage` call after the index loads, so the tagger's warm-up is included. Five runs each. Apple M1 Pro, 16 GB, macOS 27.3 (26C5056a). Log: `frozen/timing.txt`.
+
+| Input | Choice | Five runs (ms) | Slowest | Bar |
+|---|---|---|---|---|
+| andromeda-40.txt, 40 lines | dactylic 6 | 68.1, 70.6, 67.1, 67.3, 67.1 | **70.6** | < 200 |
+| whitman-40.txt, 40 lines | plain stress | 42.2, 40.4, 41.5, 40.4, 42.0 | **42.2** | < 200 |
+| Andromeda line 17 alone | dactylic 6 | 12.8, 12.1, 12.0, 12.1, 12.2 | **12.8** | < 50 |
+| Whitman line 35 alone | plain stress | 12.8, 12.0, 13.4, 12.4, 12.4 | **13.4** | < 50 |
+
+- **Per line within a passage:** about 1.7 ms (Andromeda) and 1.0 ms (Whitman) on average. One line alone costs about 12 ms, which is mostly the tagger's first-call warm-up.
+- **Index load:** 5.5–5.9 ms, timed apart.
+- Two more runs, saved with their output as `frozen/passage-andromeda-40.txt` (69.7 ms) and `frozen/passage-whitman-40.txt` (40.2 ms), were also under the bar.
+
+### Reported without a bar
+**New built words (fix 5, and fix 4's joins), checked by ear.** These are all the built words the sets gained. None was lost.
+
+| Word | Read as | Row | By ear |
+|---|---|---|---|
+| *sombre* | *somber* (British -re as -er) | a q081 | SOM-bre `/x`: right |
+| *straightway* | *straight* + *way* (closed compound) | e d06 | STRAIGHT-way `/x`, as the gold: right |
+| *whitebeam* | *white* + *beam* (closed compound) | e h06 | WHITE-beam `/x`, as the gold: right |
+| *'T is* | *'tis* (*'T* printed apart, joined) | e d07 | one syllable on *is*, *'T* `-`: right |
+| *there 's* | *there's* (*'s* printed apart, joined) | e d04 | one syllable on *there*, *'s* `-`: right |
+| *sackcloth* | *sack* + *cloth* (closed compound) | Andromeda line 21 (timing passage, no baseline) | SACK-cloth `/x`: right |
+
+- No name was split. *Mannahatta* (q109) stays unknown, and its self-test checks this, along with *Bennevis*, *silvan* and *darkling*.
+- The timing passages show no other fix-4 or fix-5 builds. Their other built words (*hill-sides*, *form'd*, *beholders* …) come from rules that were there before.
+
+**Tie-break order (fix 7)**, as written in `Scansion.swift` (`Tie`, `keepOld`). Two alignments tie when their costs differ by at most 1e-9. The tie is then broken by:
+1. fewer function words on a beat;
+2. then fewer stressed syllables off the beat (a content monosyllable, or a polysyllable's primary stress);
+3. then, still equal, the first found, in the fixed order of `Key.rank` (repeatable).
+
+**Plain-word deviation labels (fix 9)**, as the passage call prints them. Counts are over both timing passages (saved in `frozen/passage-*.txt`):
+- *The last beat has one light syllable after it, not two.* (39)
+- *Only one light syllable follows beat 4 instead of two.* (37 across beats 1–5)
+- *salt is said lightly, beside a stronger stress.* (17 of this kind)
+- *form'd is said shorter, in 1 syllable.*
+- *slow-footed is stressed on its first part here; such words usually stress the last.*
+- *perfect takes its noun stress (/x), as the sentence uses it.*
+- *sackcloth isn't in the dictionary as spelled, so it is read as sack + cloth (two words written as one).*
+- *loafe isn't in the pronouncing dictionary, so its stress isn't shown (?).*
+
+From the b03 + b04 common-metre run:
+- *Two light syllables come before beat 1 instead of one.*
+- *she takes a beat between two light syllables.*
+
+None of them uses a metrical term. The self-test "fix 9: no deviation's plain wording uses a term to look up" checks this.
+
+### Known limits
+- **Seen sets only.** Every line here was scored, tuned on, or written to find these bugs. This shows the fixes break nothing that was right. It shows nothing about new verse. The gains on a and b (q053, q081, q086, q106) are research/23's named test misses, so they are tuning on the test set. The beat view's evidence stays research/23's 91/100 (Wilson 95%, about 84–95%), and that range runs below the bar of 90.
+- **NLTagger version dependence.** Fix 3 moves *by*, *down*, *up*, *out*, *on* and others to rules, but the tagger still decides other word classes, and it decides when fix 1 skips an adverb or adjective. Fix 5's closed-compound split cuts at a macOS hyphenation point, and it uses the tagger to tell a capitalised name from a common word. Apple can change either between macOS versions. These results hold on macOS 27.3 (26C5056a) only.
+- d04 and d07 count as fixed only by my reading of the verifier's `?` as `-`, made after seeing the baseline. Against the literal gold they stay wrong.
+- **c085's** label change: first put down to the tie-break by inference; verification later confirmed it (equal costs, 2.20).
+- **q086:** the run can't separate fix 3 from fix 7. Both act on this line.
+- **The by-ear check** of built words is one listener (Claude). It covers only the words these sets and passages reach. The guard against splitting names is tested on four words.
+- **One labeller.** Set e is a single labeller, picked to be hard. Set c is v1 gold. All the labellers, verifiers and this scorer are Claude, and can share blind spots.
+- **Common metre** is checked on one stanza pair (b03 + b04) and the self-tests, not on a full ballad.
+- **Speed** is timed on this Mac only (M1 Pro, macOS 27.3), with five runs per input.
+- **Detection** changed on 14 rows. It isn't in the app and isn't checked here.
+
+## Verification (independent, 2026-12-03)
+
+A separate verifier, who didn't trust the write-up, rebuilt `16d130d`, `c639b38` and the frozen `4158bed` from `git archive` with `swiftc` (outside the repo) and re-ran every set with its own awk scorer. That scorer finds columns by header name and doesn't use `score-regression.sh`.
+
+**The result reproduces.**
+- Every count matches: a 91 → 94, b 18 → 19, c 84 → 84, d 336 → 337, e 34 → 38, e2 1 → 2, named 1 → 14, with 0 right → wrong anywhere.
+- Raw output is byte-identical to `frozen/*-run.tsv` and `baseline/*-run.tsv` on all 7 files.
+- The per-row verdicts agree on all 735 rows, and every hash matches.
+- The bars commit (`2ce55d5`) comes before the freeze and touched nothing under `app/`.
+- The self-test gives ALL PASS, 557 checks. Bar g re-timed: 66–68 ms for 40 Andromeda lines, 40–41 ms for 40 Whitman lines, 11–12 ms for one line.
+
+**Write-up errors, corrected above** (each marked *Corrected* or *Added*):
+1. "scans exactly as `16d130d`" was true of every scored column, not of `cost_window` on m01.
+2. The changed-row list left out the research-only cost columns (about 75 rows).
+3. c085 wasn't beyond confirmation: a rebuild reads the costs, and they confirm the tie-break.
+
+**The app path on 30 new lines (no bar; a look, not evidence).** The verifier picked 30 public-domain lines no one had used, and checked them against the repo, every branch and the build kit's text. It hand-scanned them under conventions v2 before any run (`handscan.tsv`, SHA-256 `cb9f72d1…`), then ran them through `MeterScanner.scanPassage`, the way the beat view calls it. The lines:
+- Goldsmith, *The Deserted Village* 1–4 (iambic 5);
+- Hardy, "Channel Firing" 1–4 (iambic 4) and "The Voice" 1–3 (dactylic 4);
+- Wordsworth, "A slumber did my spirit seal" (common metre, 2 stanzas) and "The Reverie of Poor Susan" st. 1 (anapestic 4);
+- Blake, "Introduction" to *Songs of Innocence* st. 1 (trochaic 4);
+- Amy Lowell, "The Taxi" 4–6 (plain stress).
+
+**29 of 30 match its hand scans.** The miss is *chancel* ("And broke the chancel window-squares"): it isn't in CMUdict, so it is shown as `??`, as convention 10 says. Common-metre counting restarted correctly at the second stanza.
+
+**What the verifier found in the code** (none changes a scan; each is a follow-up):
+1. **A stress off the beat gets no plain-word note when the beat next to it is also stressed.** Examples: *Hangs* in "Hangs a Thrush…" (anapestic) and *how* in "Woman much missed, how you call to me" (dactylic). The marks are right; only the note under the line is missing.
+2. **Built words lose their elision note.** *loveliest* (= *lovely* + *-est*) and *labouring* are said in fewer syllables than written. The plain note says only "read as lovely + -est", not that the word is said in 2 syllables.
+3. **"Said shorter" misleads on ordinary forms.** *cheer'd*, *delay'd* and *our* get "…is said shorter, in 1 syllable". That is their normal length; it is shorter only than a sounded *-ed* or CMUdict's first variant of *our*.
+4. **The scanner depends on `Pronounce.swift`,** which the rhyme work owns and is still changing. After every rhyme merge into master, sets a–e2 and the named checks must be re-run (`sh probes/scansion-fixes/score-regression.sh all <dir>` then `compare frozen <dir>`). Any right → wrong must be explained before the beat view relies on it.
+5. **Two named checks are weak.** h01x (`^/`) and n03w (`^x `) test only the first mark. h01x would pass even with *Crying* merged into one syllable.
+
+Items 1–3 are in what the beat view shows the writer, so they are fixed before the beat view ships: research/25a below. Item 4 is now a standing rule. Item 5 is noted for the next probe.

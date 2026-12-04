@@ -1,0 +1,107 @@
+index /Volumes/ExtSSD/Claude/marginalia-build/data/cmudict/cmudict.idx: 126052 words, 135164 pronunciations, loaded in 4.7 ms
+passage /Users/home/Claude/marginalia/research/probes/scansion-fixes/passages/whitman-40.txt: 40 lines, plain stress (no meter)
+  1  1 I celebrate myself, and sing myself,
+       x /  xx     x /     x   /    x /
+  2  2 And what I assume you shall assume,
+       x   x    x x /    x   x     x /
+  3  3 For every atom belonging to me as good belongs to you.
+       x   /x x  / x  x /   x   x  x  x  /    x /     x  x
+  4  4 I loafe and invite my soul,
+       x ?     x   x /    x  /
+         - loafe isn't in the pronouncing dictionary, so its stress isn't shown (?).
+  5  5 I lean and loafe at my ease observing a spear of summer grass.
+       x /    x   ?     x  x  /    x /   x   x /     x  /  x   /
+         - loafe isn't in the pronouncing dictionary, so its stress isn't shown (?).
+  6  6 My tongue, every atom of my blood, form’d from this soil, this air,
+       x  /       /x x  / x  x  x  /      /      x    x    /     x    /
+         - form'd is said shorter, in 1 syllable.
+         - form'd isn't in the dictionary as spelled, so it is read as formed, -ed silent.
+  7  7 Born here of parents born here from parents the same, and their parents the same,
+       /    /    x  /  x    /    /    x    /  x    x   /     x   x     /  x    x   /
+  8  8 I, now thirty-seven years old in perfect health begin,
+       x  /   x  x  /  x   /     /   x  /  x    /      x /
+         - thirty-seven isn't in the dictionary as spelled, so it is read as thirty + seven.
+         - perfect takes its noun stress (/x), as the sentence uses it.
+  9  9 Hoping to cease not till death.
+       /  x   x  /     /   x    /
+ 10 10 Creeds and schools in abeyance,
+       /      x   /       x  x /  x
+ 11 11 Retiring back a while sufficed at what they are, but never forgotten,
+       x /  x   /    x x     x  /     x  x    x    x    x   /  x  x  /  x
+ 12 12 I harbor for good or bad, I permit to speak at every hazard,
+       x /  x   x   /    x  /    x x  /   x  /     x  /x x  /  x
+ 13 13 Nature without check with original energy.
+       / x    x   /   /     x    x / x x  / x x
+ 14 14 Houses and rooms are full of perfumes, the shelves are crowded with perfumes,
+       /   x  x   /     x   /    x  x  /      x   /       x   /    x  x    x  /
+ 15 15 I breathe the fragrance myself and know it and like it,
+       x /       x   /  x      x /    x   /    x  x   x    x
+ 16 16 The distillation would intoxicate me also, but I shall not let it.
+       x   x  x  / x    x     x /  xx    x  / x   x   x x     /   /   x
+ 17 17 The atmosphere is not a perfume, it has no taste of the distillation, it is odorless,
+       x   /  x  x    x  /   x x  /     x  /   /  /     x  x   x  x  / x     x  x  / x  x
+ 18 18 It is for my mouth forever, I am in love with it,
+       x  x  x   x  /     x  / x   x x  x  /    x    x
+ 19 19 I will go to the bank by the wood and become undisguised and naked,
+       x x    /  x  x   /    x  x   /    x   x /    x  x   /    x   / x
+ 20 20 I am mad for it to be in contact with me.
+       x x  /   x   x  x  x  x  /  x    x    x
+ 21 21 The smoke of my own breath,
+       x   /     x  x  /   /
+ 22 22 Echoes, ripples, buzz’d whispers, love-root, silk-thread, crotch and vine,
+       /  x    /  x     /      /   x     /   x      /    x       /      x   /
+         - buzz'd is said shorter, in 1 syllable.
+         - buzz'd isn't in the dictionary as spelled, so it is read as buzzed, -ed silent.
+         - love-root isn't in the dictionary as spelled, so it is read as love + root.
+         - silk-thread isn't in the dictionary as spelled, so it is read as silk + thread.
+ 23 23 My respiration and inspiration, the beating of my heart, the passing of blood and air through my lungs,
+       x  x  x / x    x   x x  / x     x   /   x   x  x  /      x   /   x   x  /     x   /   x       x  /
+ 24 24 The sniff of green leaves and dry leaves, and of the shore and dark-color’d sea-rocks, and of hay in the barn,
+       x   /     x  /     /      x   /   /       x   x  x   /     x   x   /   x    /   x      x   x  /   x  x   /
+         - dark-color'd is said shorter, in 3 syllables.
+         - dark-color'd isn't in the dictionary as spelled, so it is read as dark + colored (color'd = colored, -ed silent).
+         - sea-rocks isn't in the dictionary as spelled, so it is read as sea + rocks.
+ 25 25 The sound of the belch’d words of my voice loos’d to the eddies of the wind,
+       x   /     x  x   /       /     x  x  /     /      x  x   / x    x  x   /
+         - belch'd is said shorter, in 1 syllable.
+         - belch'd isn't in the dictionary as spelled, so it is read as belched, -ed silent.
+         - loos'd is said shorter, in 1 syllable.
+         - loos'd isn't in the dictionary as spelled, so it is read as loosed, -ed silent.
+ 26 26 A few light kisses, a few embraces, a reaching around of arms,
+       x /   /     /   x   x /   x /  x    x /    x   x  /   x  /
+ 27 27 The play of shine and shade on the trees as the supple boughs wag,
+       x   /    x  /     x   /     x  x   /     x  x   /  x   /      /
+ 28 28 The delight alone or in the rush of the streets, or along the fields and hill-sides,
+       x   x /     x /   x  x  x   /    x  x   /        x  x /   x   /      x   /    x
+         - hill-sides isn't in the dictionary as spelled, so it is read as hillsides (hyphen dropped).
+ 29 29 The feeling of health, the full-noon trill, the song of me rising from bed and meeting the sun.
+       x   /   x   x  /       x   /   x     /      x   /    x  x  /  x   x    /   x   /   x   x   /
+         - full-noon isn't in the dictionary as spelled, so it is read as full + noon.
+ 30 30 Have you reckon’d a thousand acres much? have you reckon’d the earth much?
+       x    x   /   x    x /   x    / x   /     x    x   /   x    x   /     /
+         - reckon'd is said shorter, in 2 syllables.
+         - reckon'd isn't in the dictionary as spelled, so it is read as reckoned, -ed silent.
+ 31 31 Have you practis’d so long to learn to read?
+       x    x   /   x     /  /    x  /     x  /
+         - practis'd is said shorter, in 2 syllables.
+         - practis'd isn't in the dictionary as spelled, so it is read as practised, -ed silent.
+ 32 32 Have you felt so proud to get at the meaning of poems?
+       x    x   /    /  /     x  /   x  x   /   x   x  / x
+ 33 33 Stop this day and night with me and you shall possess the origin of all poems,
+       /    x    /   x   /     x    x  x   x   x     x  /    x   / x x  x  /   / x
+ 34 34 You shall possess the good of the earth and sun, (there are millions of suns left,)
+       x   x     x  /    x   /    x  x   /     x   /     x     x   /  x     x  /    /
+ 35 35 You shall no longer take things at second or third hand, nor look through the eyes of the dead, nor feed on the spectres in books,
+       x   x     /  /  x   /    /      x  /  x   x  /     /     x   /    x       x   /    x  x   /     x   /    x  x   /   x    x  /
+         - spectres isn't in the dictionary as spelled, so it is read as spectre + -s.
+ 36 36 You shall not look through my eyes either, nor take things from me,
+       x   x     /   /    x       x  /    / x     x   /    /      x    x
+ 37 37 You shall listen to all sides and filter them from your self.
+       x   x     /  x   x  /   /     x   /  x   x    x    x    /
+ 38 38 I have heard what the talkers were talking, the talk of the beginning and the end,
+       x x    /     x    x   /   x   x    /   x    x   /    x  x   x /  x    x   x   /
+ 39 39 But I do not talk of the beginning or the end.
+       x   x x  /   /    x  x   x /  x    x  x   /
+ 40 40 There was never any more inception than there is now,
+       x     x   /  x  /x  /    x /  x    x    x     x  /
+index load 5.7 ms (apart)  scanPassage 40.2 ms for 40 lines

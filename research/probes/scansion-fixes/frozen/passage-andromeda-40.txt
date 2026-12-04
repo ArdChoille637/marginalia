@@ -1,0 +1,218 @@
+index /Volumes/ExtSSD/Claude/marginalia-build/data/cmudict/cmudict.idx: 126052 words, 135164 pronunciations, loaded in 6.2 ms
+passage /Users/home/Claude/marginalia/research/probes/scansion-fixes/passages/andromeda-40.txt: 40 lines, meter dactylic:6
+  1  1 Over the sea, past Crete, on the Syrian shore to the southward,
+       / x  x   /    x    /      x  x   /  xx  /     x  x   /    x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 2 instead of two.
+         - The last beat has one light syllable after it, not two.
+  2  2 Dwells in the well-tilled lowland a dark-haired Æthiop people,
+       /      x  x   /    x      /  x    x /    x      ? ? ?  /  x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 2 instead of two.
+         - Only one light syllable follows beat 5 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - well-tilled isn't in the dictionary as spelled, so it is read as well + till + -ed (tilled = till + -ed).
+         - dark-haired is stressed on its first part here; such words usually stress the last.
+         - dark-haired isn't in the dictionary as spelled, so it is read as dark + haired.
+         - Æthiop isn't in the pronouncing dictionary, so its stress isn't shown (?).
+  3  3 Skilful with needle and loom, and the arts of the dyer and carver,
+       ?   ?   x    /  x   x   /     x   x   /    x  x   / x  x   /   x   [dactylic 6: 6 feet]
+         - The last beat has one light syllable after it, not two.
+         - Skilful isn't in the pronouncing dictionary, so its stress isn't shown (?).
+  4  4 Skilful, but feeble of heart; for they know not the lords of Olympus,
+       ?   ?    x   /  x   x  /      x   x    /    x   x   /     x  x / x   [dactylic 6: 6 feet]
+         - The last beat has one light syllable after it, not two.
+         - not is said lightly, beside a stronger stress.
+         - Skilful isn't in the pronouncing dictionary, so its stress isn't shown (?).
+  5  5 Lovers of men; neither broad-browed Zeus, nor Pallas Athené,
+       /  x   x  /    /  x    /     x      /     x   /  x   ? ? ?   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 3 instead of two.
+         - Only one light syllable follows beat 4 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - broad-browed is stressed on its first part here; such words usually stress the last.
+         - broad-browed isn't in the dictionary as spelled, so it is read as broad + browed.
+         - Athené isn't in the pronouncing dictionary, so its stress isn't shown (?).
+  6  6 Teacher of wisdom to heroes, bestower of might in the battle;
+       /  x    x  /  x   x  / x     x /   x  x  /     x  x   /  x   [dactylic 6: 6 feet]
+         - The last beat has one light syllable after it, not two.
+         - bestower isn't in the dictionary as spelled, so it is read as be- + stower.
+  7  7 Share not the cunning of Hermes, nor list to the songs of Apollo.
+       /     x   x   /  x    x  /  x    x   /    x  x   /     x  x / x   [dactylic 6: 6 feet]
+         - The last beat has one light syllable after it, not two.
+         - not is said lightly, beside a stronger stress.
+  8  8 Fearing the stars of the sky, and the roll of the blue salt water,
+       /   x   x   /     x  x   /    x   x   /    x  x   /    x    / x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 5 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - salt is said lightly, beside a stronger stress.
+  9  9 Fearing all things that have life in the womb of the seas and the livers,
+       /   x   x   /      x    x    /    x  x   /    x  x   /    x   x   /  x   [dactylic 6: 6 feet]
+         - The last beat has one light syllable after it, not two.
+         - all is said lightly, beside a stronger stress.
+         - have is said lightly, beside a stronger stress.
+ 10 10 Eating no fish to this day, nor ploughing the main, like the Phœnics,
+       /  x   x  /    x  x    /    x   /     x   x   /     x    x   ?  ?   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 3 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - ploughing isn't in the dictionary as spelled, so it is read as plough + -ing.
+         - no is said lightly, beside a stronger stress.
+         - Phœnics isn't in the pronouncing dictionary, so its stress isn't shown (?).
+ 11 11 Manful with black-beaked ships, they abide in a sorrowful region,
+       ?  ?   x    /     x      /      x    x /   x  x /  x  x   / x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 2 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - black-beaked is stressed on its first part here; such words usually stress the last.
+         - black-beaked isn't in the dictionary as spelled, so it is read as black + beak + -ed (beaked = beak + -ed).
+         - Manful isn't in the pronouncing dictionary, so its stress isn't shown (?).
+ 12 12 Vexed with the earthquake, and flame, and the sea-floods, scourge of Poseidon.
+       /     x    x   /    x      x   /      x   x   /    x      /       x  x /  x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 4 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - sea-floods isn't in the dictionary as spelled, so it is read as sea + floods.
+ 13 13 Whelming the dwellings of men, and the toils of the slow-footed oxen,
+       ?    ?   x   /   x     x  /    x   x   /     x  x   /  x   x    / x   [dactylic 6: 6 feet]
+         - The last beat has one light syllable after it, not two.
+         - slow-footed is stressed on its first part here; such words usually stress the last.
+         - slow-footed isn't in the dictionary as spelled, so it is read as slow + footed.
+         - Whelming isn't in the pronouncing dictionary, so its stress isn't shown (?).
+ 14 14 Drowning the barley and flax, and the hard-earned gold of the harvest,
+       /    x   x   /  x   x   /     x   x   /    x      /    x  x   /  x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 4 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - hard-earned is stressed on its first part here; such words usually stress the last.
+         - hard-earned isn't in the dictionary as spelled, so it is read as hard + earned.
+ 15 15 Up to the hillside vines, and the pastures skirting the woodland,
+       /  x  x   /   x    /      x   x   /  x     /    x   x   /   x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 2 instead of two.
+         - Only one light syllable follows beat 4 instead of two.
+         - The last beat has one light syllable after it, not two.
+ 16 16 Inland the floods came yearly; and after the waters a monster,
+       / x    x   /      x    /   x   x   / x   x   / x    x /  x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 2 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - came is said lightly, beside a stronger stress.
+ 17 17 Bred of the slime, like the worms which are bred from the slime of the Nile-bank,
+       /    x  x   /      x    x   /     x     x   /    x    x   /     x  x   /   x   [dactylic 6: 6 feet]
+         - The last beat has one light syllable after it, not two.
+         - Nile-bank isn't in the dictionary as spelled, so it is read as nile + bank.
+ 18 18 Shapeless, a terror to see; and by night it swam out to the seaward,
+       /    x     x /  x   x  /    x   x  /     x  x    /   x  x   /  x   [dactylic 6: 6 feet]
+         - The last beat has one light syllable after it, not two.
+         - swam is said lightly, beside a stronger stress.
+ 19 19 Daily returning to feed with the dawn, and devoured of the fairest,
+       /  x  x /   x   x  /    x    x   /     x   x /      x  x   /  x   [dactylic 6: 6 feet]
+         - The last beat has one light syllable after it, not two.
+         - devoured is said shorter, in 2 syllables.
+ 20 20 Cattle, and children, and maids, till the terrified people fled inland.
+       /  x    x   /   x     x   /      x    x   /  x x    /  x   x    / x   [dactylic 6: 6 feet]
+         - The last beat has one light syllable after it, not two.
+         - fled is said lightly, beside a stronger stress.
+ 21 21 Fasting in sackcloth and ashes they came, both the king and his people,
+       /   x   x  /   x     x   /  x  x    /     /    x   /    x   x   /  x   [dactylic 6: 6 feet]
+         - The last beat has one light syllable after it, not two.
+         - sackcloth isn't in the dictionary as spelled, so it is read as sack + cloth (two words written as one).
+ 22 22 Came to the mountain of oaks, to the house of the terrible sea-gods,
+       /    x  x   /   x    x  /     x  x   /     x  x   /  x x   /   x   [dactylic 6: 6 feet]
+         - The last beat has one light syllable after it, not two.
+         - sea-gods isn't in the dictionary as spelled, so it is read as sea + gods.
+ 23 23 Hard by the gulf in the rocks, where of old the world-wide deluge
+       /    x  x   /    x  x   /      x     x  /   x   /    x     /  x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 4 instead of two.
+         - Only one light syllable follows beat 5 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - world-wide isn't in the dictionary as spelled, so it is read as worldwide (hyphen dropped).
+ 24 24 Sank to the inner abyss; and the lake where the fish of the goddess,
+       /    x  x   / x   x /    x   x   /    x     x   /    x  x   /  x   [dactylic 6: 6 feet]
+         - The last beat has one light syllable after it, not two.
+ 25 25 Holy, undying, abide; whom the priests feed daily with dainties.
+       / x   x / x    x /    x    x   /       x    /  x  x    /   x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 4 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - dainties isn't in the dictionary as spelled, so it is read as dainty + -s.
+         - feed is said lightly, beside a stronger stress.
+ 26 26 There to the mystical fish, high-throned in her chamber of cedar,
+       /     x  x   /  x x   /     x     /      x  x   /   x   x  / x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 3 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - high-throned isn't in the dictionary as spelled, so it is read as high + throne + -ed (throned = throne + -ed).
+ 27 27 Burnt they the fat of the flock; till the flame shone far to the seaward.
+       /     x    x   /   x  x   /      x    x   /     x     /   x  x   /  x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 4 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - shone is said lightly, beside a stronger stress.
+ 28 28 Three days fasting they prayed; but the fourth day the priests of the goddess,
+       /     x    /   x   x    /       x   x   /      x   x   /       x  x   /  x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 1 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - days is said lightly, beside a stronger stress.
+         - day is said lightly, beside a stronger stress.
+ 29 29 Cunning in spells, cast lots, to discover the crime of the people.
+       /  x    x  /       x    /     x  x  /  x  x   /     x  x   /  x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 2 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - cast is said lightly, beside a stronger stress.
+ 30 30 All day long they cast, till the house of the monarch was taken,
+       /   x   /    x    /     x    x   /     x  x   /  x    x   /  x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 1 instead of two.
+         - Only one light syllable follows beat 2 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - day is said lightly, beside a stronger stress.
+ 31 31 Cepheus, king of the land; and the faces of all gathered blackness.
+       ?  ?     /    x  x   /     x   x   / x   x  /   /   x    /    x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 1 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - Cepheus isn't in the pronouncing dictionary, so its stress isn't shown (?).
+ 32 32 Then once more they cast; and Cassiopœia was taken,
+       /    x    /    x    /     x   ? ?  ? ?   x   /  x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 1 instead of two.
+         - Only one light syllable follows beat 2 instead of two.
+         - Only one light syllable follows beat 4 instead of two.
+         - Only one light syllable follows beat 5 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - once is said lightly, beside a stronger stress.
+         - Cassiopœia isn't in the pronouncing dictionary, so its stress isn't shown (?).
+ 33 33 Deep-bosomed wife of the king, whom oft far-seeing Apollo
+       /   x   x    /    x  x   /     x    /   x  /  x    x / x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 3 instead of two.
+         - Only one light syllable follows beat 4 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - Deep-bosomed is stressed on its first part here; such words usually stress the last.
+         - Deep-bosomed isn't in the dictionary as spelled, so it is read as deep + bosom + -ed (bosomed = bosom + -ed).
+         - far-seeing is stressed on its last part here; such words usually stress the first.
+         - far-seeing isn't in the dictionary as spelled, so it is read as far + seeing.
+ 34 34 Watched well-pleased from the welkin, the fairest of Æthiop women:
+       /       x     /      x    x   ?  ?    x   /  x    x  ? ? ?  / x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 1 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - well-pleased isn't in the dictionary as spelled, so it is read as well + pleased.
+         - welkin isn't in the pronouncing dictionary, so its stress isn't shown (?).
+         - Æthiop isn't in the pronouncing dictionary, so its stress isn't shown (?).
+ 35 35 Fairest, save only her daughter; for down to the ankle her tresses
+       /  x     x    / x  x   /    x    x   /    x  x   / x   x   /    x   [dactylic 6: 6 feet]
+         - The last beat has one light syllable after it, not two.
+ 36 36 Rolled, blue-black as the night, ambrosial, joy to beholders.
+       /       x    /     x  x   /      x  /  x    /   x  x /   x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 1 instead of two.
+         - Only one light syllable follows beat 3 instead of two.
+         - Only one light syllable follows beat 4 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - blue-black isn't in the dictionary as spelled, so it is read as blue + black.
+         - beholders isn't in the dictionary as spelled, so it is read as be- + holders.
+ 37 37 Awful and fair she arose, most like in her coming to Here,
+       / x   x   /    x   x /    /    x    x  x   /  x   x  /   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 3 instead of two.
+         - The line ends on its last beat, without the light syllables the pattern has after it.
+ 38 38 Queen before whom the Immortals arise, as she comes on Olympus,
+       /     x /    x    x   /   x     x /    x  x   /     x  x / x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 1 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - the runs into the next word: the two share a syllable.
+ 39 39 Out of the chamber of gold, which her son Hephæstos has wrought her.
+       /   x  x   /   x   x  /     x     x   /   ?  ?  ?   x   /       x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 5 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - Hephæstos isn't in the pronouncing dictionary, so its stress isn't shown (?).
+ 40 40 Such in her stature and eyes, and the broad white light of her forehead.
+       /    x  x   /  x    x   /     x   x   /     x     /     x  x   /   x   [dactylic 6: 6 feet]
+         - Only one light syllable follows beat 4 instead of two.
+         - The last beat has one light syllable after it, not two.
+         - white is said lightly, beside a stronger stress.
+index load 7.2 ms (apart)  scanPassage 69.7 ms for 40 lines
