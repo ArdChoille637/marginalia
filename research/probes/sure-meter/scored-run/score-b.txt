@@ -1,0 +1,3 @@
+COUNT free 20 0
+COUNT metrical 100 named 71 right 71 wrong 0
+COUNT mixed 0 0

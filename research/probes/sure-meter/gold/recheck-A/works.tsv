@@ -1,0 +1,30 @@
+I1	Elizabeth Barrett Browning, Sonnets from the Portuguese	ebb-sonnets-portuguese	190	937	4	-
+I2	Tennyson, In Memoriam A. H. H.	tennyson-in-memoriam	18	3868	4	XR=3024-3062
+I3	Robert Frost, North of Boston	frost-north-of-boston	57	2175	4	-
+I4	Wordsworth, Michael, a Pastoral Poem	lyrical-ballads-1800-v2	3316	3840	4	-
+I5	A. E. Housman, A Shropshire Lad	housman-shropshire-lad	27	1798	4	-
+T1	Shakespeare, The Phoenix and the Turtle	shakespeare-phoenix-turtle	5	90	4	-
+T2	Kalevala, tr. J. M. Crawford	kalevala-crawford	427	24384	4	-
+T3	Elizabeth Barrett Browning, Lady Geraldine's Courtship	ebb-works-v2	3866	4594	4	-
+T4	Robert Browning, A Toccata of Galuppi's	browning-selections	1250	1311	4	-
+T5	Robert Browning, One Word More	browning-selections	5579	5838	4	-
+A1	Thomas Campbell, Lochiel's Warning	campbell-works	6196	6389	3	D
+A2	Thomas Campbell, Exile of Erin	campbell-works	9485	9566	3	D
+A3	Poe, Ulalume	poe-complete-poetical	579	683	4	-
+A4	William Morris, The Story of Sigurd the Volsung	morris-sigurd	118	11337	7	-
+A5	Samuel Woodworth, The Bucket	home-book-verse-v1	20332	20365	3	-
+D1	A. H. Clough, The Bothie of Tober-na-Vuolich	clough-poems	11351	14919	7	D,BOTHIE
+D2	A. H. Clough, Amours de Voyage	clough-amours	40	1536	6	-
+D3	Longfellow, tr. Tegner, The Children of the Lord's Supper	longfellow-complete	41160	41523	5	-
+D4	Robert Browning, The Lost Leader	browning-selections	827	861	2	-
+C1	Longfellow, The Wreck of the Hesperus	longfellow-complete	2328	2439	4	-
+C2	Wordsworth, Lucy Gray	lyrical-ballads-1800-v2	1223	1304	4	-
+C3	Macaulay, Horatius	macaulay-lays	113	911	5	-
+C4	Thomas Hardy, The Darkling Thrush	hardy-past-present	2866	2905	3	-
+C5	Goldsmith, The Hermit	goldsmith-poems	1296	1505	4	XI=3
+F1	H.D., Sea Garden	hd-sea-garden	85	1486	4	-
+F2	Lola Ridge, The Ghetto, and Other Poems	ridge-ghetto	69	2222	4	-
+F3	William Carlos Williams, Al Que Quiere!	williams-al-que-quiere	143	2230	4	-
+F4	Some Imagist Poets (1915)	imagist-1915	137	1684	4	-
+F5	Walt Whitman, Drum-Taps	whitman-drum-taps	240	1791	4	W,DRUM
+R-A1	Robert Southey, The Cataract of Lodore	home-book-verse-v3	6149	6279	3	-

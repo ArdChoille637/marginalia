@@ -314,4 +314,132 @@ The code freeze must come after this commit, and this commit must be its ancesto
 ---
 
 ## Results
-_(after the freeze and the one scored run)_
+**Verdict: PASS.** Both bars hold and the speed requirement holds. The beat view may name a meter on its own when the
+sure rule says it is sure. Bar 2 passed by **one passage** (71 named, 70 needed), so this is a narrow pass, not a wide one.
+
+**The scored run:** one run, 2026-12-04 13:01 EST, by the scorer (who did not change the code). Apple M1 Pro,
+macOS 27.3 (26C5056a), release build.
+
+### Checks before the run
+- **Frozen commit:** `b7e63c4206805af0db12dd42b15998ce026c7cfc`. `git diff b7e63c4 -- app/` is empty, and nothing under
+  `app/` was uncommitted. The gold fingerprint commit `290a0fa` is its ancestor (`git merge-base --is-ancestor`).
+- **Binaries match the frozen code:** both `c2-build` release binaries (`marginalia-pronounce` 12:58:23,
+  `marginalia-selftest` 12:58:47) are newer than every file under `app/` (newest: `Scansion.swift`, 12:57:55). A build
+  of the two products right before the run had nothing to relink. `marginalia-pronounce` SHA-256
+  `da5d8017a4bc7ef51f1d3d035618c5efa5464d30e844566465fe00aedb1092e6`.
+- **Fingerprints:** `passages.tsv` and `gold.tsv` match the Gold fingerprint section. The scorer checked them itself,
+  and so did I. All 11 planning-file fingerprints above also match, plus all 40 saved books (`overlap/books.sha256`).
+- **Nobody ran the frozen code on the test passages before this run.** The scratch runs from before the freeze used
+  research/23's development windows (ids `q001`–`q120`), not these passages (`p…`).
+
+### The bars
+| | Bar | Needed | Got | Holds? |
+|---|---|---|---|---|
+| **1** | Free verse: meters named on 20 free-verse passages | at most 1 | **0 of 20** | **yes** |
+| **2** | Metrical: passages named | at least 70 of 100 | **71 of 100** | **yes** (by 1) |
+| **2** | Metrical: named wrong | 0 | **0** (71 of 71 correct) | **yes** |
+| speed | Slowest passage, detection plus scan | under 250 ms | **87.3 ms** (`p022`, 40 lines) | **yes** |
+
+- **Free-verse passages that got a meter named: none.** All 20 got "not sure":
+  `p005 p019 p024 p028 p036 p037 p038 p041 p042 p046 p059 p083 p085 p101 p105 p107 p114 p115 p122 p125`
+  (H.D., *Some Imagist Poets*, Whitman, W. C. Williams and Lola Ridge, 4 each).
+- **Metrical passages named wrong: none.**
+- **One correct name counted only through a declared alternate:** `p017` (labelled common metre, alternate iambic 3)
+  was named **iambic 3**. The rules count that as correct. Without the alternate it would have been a wrong name and
+  bar 2 would have failed. 12 of the 100 metrical labels carry an alternate (the limit was 15).
+- **Named:** 71 of 100. Not sure: 29 of 100. Not sure is never wrong; it just means you pick, as now.
+- **Repeat and cross-check:** the run was done twice in a row, and the calls were identical (timing apart). The two
+  scorers, written apart (`score-a.awk`, `score-b.sh`), gave the same counts. The run is valid (exit 0).
+
+### Speed
+- **In the scored run** (all 120 passages in one process, index load timed apart at 6.7 ms): slowest **87.3 ms**
+  (`p022`, 40 lines), average 16.9 ms.
+- **Each passage in its own fresh process** (timing only, so the tagger's warm-up lands on every passage): slowest
+  **102.5 ms** (`p022`, 40 lines). Every call was byte-identical to the scored run.
+- **Development check, five fresh runs each:** Andromeda 40 lines 96.0–102.1 ms, Whitman 40 lines 79.6–82.0 ms.
+- All under 250 ms.
+
+### Per kind and per beats per line (no bar)
+| Label | Named | Correct | Wrong | Of |
+|---|---|---|---|---|
+| iambic | 17 | 17 | 0 | 18 |
+| trochaic | 14 | 14 | 0 | 21 |
+| anapestic | 9 | 9 | 0 | 19 |
+| dactylic | 16 | 16 | 0 | 21 |
+| common metre | 15 | 15 | 0 | 21 |
+| **metrical, total** | **71** | **71** | **0** | **100** |
+
+| Beats per line | Named | Of |
+|---|---|---|
+| 2 | 0 | 2 |
+| 3 | 4 | 5 |
+| 4 | 15 | 22 |
+| 5 | 15 | 16 |
+| 6 | 16 | 26 |
+| 8 | 6 | 8 |
+| common metre | 15 | 21 |
+
+**Weakest spot: anapestic, 9 of 19.** All 7 passages of one long anapestic-6 poem got "not sure", and so did 4 of
+5 passages of one common-metre ballad.
+
+### Per work (no bar; named of tested)
+| Work | Label(s) | Named |
+|---|---|---|
+| A. E. Housman, *A Shropshire Lad* | common, iambic 4, trochaic 4, iambic 3 | 3 of 4 |
+| A. H. Clough, *Amours de Voyage* | dactylic 6 | 4 of 6 |
+| A. H. Clough, *The Bothie of Tober-na-Vuolich* (incl. reserve) | dactylic 6 | 7 of 8 |
+| E. B. Browning, *Lady Geraldine's Courtship* | trochaic 8 | 3 of 4 |
+| E. B. Browning, *Sonnets from the Portuguese* | iambic 5 | 4 of 4 |
+| Goldsmith, *The Hermit* | common | 3 of 4 |
+| *Kalevala*, tr. J. M. Crawford | trochaic 4 | 4 of 4 |
+| Longfellow, *The Wreck of the Hesperus* | common | 3 of 4 |
+| Longfellow, tr. Tegnér, *The Children of the Lord's Supper* | dactylic 6 | 5 of 5 |
+| Macaulay, *Horatius* (incl. 2 replacements) | common | 1 of 5 |
+| Poe, *Ulalume* | anapestic 3 | 3 of 4 |
+| R. Browning, *A Toccata of Galuppi's* | trochaic 8 | 3 of 4 |
+| R. Browning, *One Word More* | trochaic 5 | 4 of 4 |
+| R. Browning, *The Lost Leader* | dactylic 4 | 0 of 1 |
+| Robert Frost, *North of Boston* (incl. 1 replacement) | iambic 5 | 3 of 4 |
+| Southey, *The Cataract of Lodore* | dactylic 2, anapestic 2 | 0 of 2 |
+| Samuel Woodworth, *The Bucket* | anapestic 4 | 3 of 3 |
+| Shakespeare, *The Phoenix and the Turtle* | trochaic 4 | 0 of 4 |
+| Tennyson, *In Memoriam A. H. H.* | iambic 4 | 4 of 4 |
+| Thomas Campbell, *Exile of Erin* | anapestic 4 | 0 of 1 |
+| Thomas Campbell, *Lochiel's Warning* | anapestic 4 | 3 of 3 |
+| Thomas Hardy, *The Darkling Thrush* | common | 3 of 3 |
+| William Morris, *The Story of Sigurd the Volsung* | anapestic 6 | 0 of 7 |
+| Wordsworth, *Lucy Gray* | common | 4 of 4 |
+| Wordsworth, *Michael* | iambic 5 | 4 of 4 |
+| H.D., *Sea Garden* | free | 0 of 4 |
+| *Some Imagist Poets* (1915) | free | 0 of 4 |
+| Whitman, *Drum-Taps* (incl. 1 replacement) | free | 0 of 4 |
+| W. C. Williams, *Al Que Quiere!* | free | 0 of 4 |
+| Lola Ridge, *The Ghetto* (incl. 1 replacement) | free | 0 of 4 |
+
+**Every not-sure metrical passage**, with its label and the reason the panel gives, is listed in
+[probes/sure-meter/scored-run/verdict.txt](probes/sure-meter/scored-run/verdict.txt) (29 passages).
+
+### Not done in this step (left for the independent verifier)
+- The old detector (`4158bed`'s window detection) on the same 120 passages. That needs a second build of old code,
+  and this step may only build the frozen products into `c2-build`.
+- The calls on the 5 replaced passages.
+- Labeller agreement is already reported above (Gold fingerprint section): 114 of 120 on family and beats.
+
+### Files
+In [probes/sure-meter/](probes/sure-meter/):
+- `scored-run/`: `run1.tsv` and `run2.tsv` (raw output), `run1.err`, `run2.err`, `score-a.txt`, `score-b.txt`,
+  `verdict.txt`, `by-passage.tsv` (work, id, label, alternate, call, lines, ms), `fresh-process-timing.tsv`,
+  `dev-speed-5x2.txt`.
+- `gold/`: the test set, copied now that the freeze has happened: `passages.tsv`, `passages.txt`, `gold.tsv`, both
+  labellers' labels and logs, the reconcile log and folder, the extraction and overlap logs, `candidates.md`, and the
+  `overlap/` files. **Left out** because they are large or are whole book text: `books/` (33 MB),
+  `overlap/corpus.txt` (30 MB) and the two copies of it in `recheck-A/` and `reconcile/`, and
+  `overlap/candidate-lines.tsv` (11 MB). They stay in `marginalia-build/data/r27-gold/`. The two overlap files'
+  fingerprints were re-checked there and match.
+
+### What this means for the app
+- The beat view may now say "iambic 5" (or another meter) by itself **when the sure rule is sure**. It did that on
+  71 of 100 new metrical stanzas, with no wrong names, and on none of 20 free-verse stanzas.
+- On the other 29 it says nothing and you pick, as now. Your own pick always wins.
+- **Limits still stand** (see Known limits): the labels are Claude's, 20 free-verse stanzas is a small set, and the
+  pass on bar 2 had a margin of one passage.

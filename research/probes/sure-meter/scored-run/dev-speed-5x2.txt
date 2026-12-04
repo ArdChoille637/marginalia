@@ -1,0 +1,10 @@
+andromeda-40 run 1: 96.0 ms, 40 lines, call dactylic:6
+andromeda-40 run 2: 96.6 ms, 40 lines, call dactylic:6
+andromeda-40 run 3: 96.9 ms, 40 lines, call dactylic:6
+andromeda-40 run 4: 101.3 ms, 40 lines, call dactylic:6
+andromeda-40 run 5: 102.1 ms, 40 lines, call dactylic:6
+whitman-40 run 1: 81.0 ms, 40 lines, call none
+whitman-40 run 2: 82.0 ms, 40 lines, call none
+whitman-40 run 3: 79.6 ms, 40 lines, call none
+whitman-40 run 4: 79.6 ms, 40 lines, call none
+whitman-40 run 5: 81.8 ms, 40 lines, call none

@@ -1,0 +1,39 @@
+I3/4	stanza longer than 40 verse lines: kept first 40, dropped 135
+I3/12	stanza longer than 40 verse lines: kept first 40, dropped 87
+I3/18	stanza longer than 40 verse lines: kept first 40, dropped 2
+I4/16	line 3515: cleaned [The CLIPPING TREE, [10] a name which yet it bears.] -> [The CLIPPING TREE, a name which yet it bears.]
+T4/2	line 1257: cleaned [What, they lived once thus at Venice where the merchants were the kings,5] -> [What, they lived once thus at Venice where the merchants were the kings,]
+T4/10	line 1290: cleaned [Death stepped tacitly and took them where they never see the sun.30] -> [Death stepped tacitly and took them where they never see the sun.]
+T4/14	line 1304: cleaned ["As for Venice and her people, merely born to bloom and drop,40] -> ["As for Venice and her people, merely born to bloom and drop,]
+T5/3	line 5608: cleaned [Lean and list the bosom-beats of Rafael,20] -> [Lean and list the bosom-beats of Rafael,]
+T5/3	line 5613: cleaned [Seen by us and all the world in circle.25] -> [Seen by us and all the world in circle.]
+T5/8	line 5663: cleaned [Once, and only once, and for one only60] -> [Once, and only once, and for one only]
+T5/8	line 5668: cleaned [Aye, of all the artists living, loving,65] -> [Aye, of all the artists living, loving,]
+T5/8	line 5673: cleaned [Once, and only once, and for one only,70] -> [Once, and only once, and for one only,]
+T5/12	line 5725: cleaned [Paint you pictures, no, nor carve you statues,110] -> [Paint you pictures, no, nor carve you statues,]
+T5/12	line 5730: cleaned [Other heights in other lives, God willing:115] -> [Other heights in other lives, God willing:]
+T5/17	line 5810: cleaned [What were seen? None knows, none ever shall know.180] -> [What were seen? None knows, none ever shall know.]
+T5/17	line 5815: cleaned [Boasts two soul-sides, one to face the world with,185] -> [Boasts two soul-sides, one to face the world with,]
+D1/1	stanza longer than 40 verse lines: kept first 40, dropped 139
+D1/2	stanza longer than 40 verse lines: kept first 40, dropped 238
+D1/4	stanza longer than 40 verse lines: kept first 40, dropped 208
+D1/5	stanza longer than 40 verse lines: kept first 40, dropped 86
+D1/6	stanza longer than 40 verse lines: kept first 40, dropped 64
+D1/8	stanza longer than 40 verse lines: kept first 40, dropped 141
+D1/9	stanza longer than 40 verse lines: kept first 40, dropped 161
+D3/6	stanza longer than 40 verse lines: kept first 40, dropped 112
+D4/1	line 833: cleaned [They, with the gold to give, doled him out silver,5] -> [They, with the gold to give, doled him out silver,]
+D4/1	line 838: cleaned [Lived in his mild and magnificent eye,10] -> [Lived in his mild and magnificent eye,]
+D4/1	line 843: cleaned [He alone breaks from the van and the freemen,15] -> [He alone breaks from the van and the freemen,]
+D4/1	line 848: cleaned [Still bidding crouch whom the rest bade aspire.20] -> [Still bidding crouch whom the rest bade aspire.]
+D4/1	line 853: cleaned [Life's night begins; let him never come back to us!25] -> [Life's night begins; let him never come back to us!]
+D4/1	line 858: cleaned [Menace our heart ere we master his own;30] -> [Menace our heart ere we master his own;]
+F5/53	line 873: joined run-over (wrap) onto previous line
+F5/53	line 877: joined run-over (wrap) onto previous line
+F5/88	line 1233: joined run-over (wrap) onto previous line
+F5/88	line 1235: joined run-over (wrap) onto previous line
+F5/88	line 1237: joined run-over (wrap) onto previous line
+F5/88	line 1239: joined run-over (wrap) onto previous line
+F5/88	line 1241: joined run-over (wrap) onto previous line
+F5/88	line 1243: joined run-over (wrap) onto previous line
+R-D1/3	stanza longer than 40 verse lines: kept first 40, dropped 221

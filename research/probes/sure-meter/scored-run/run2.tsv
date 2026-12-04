@@ -1,0 +1,121 @@
+id	call	ms	lines	syllables	reason	best	cost_per_syl	family_margin	beat_margin	agree	disagree	none_lines	beats_match	spread	runner_family	runner_beats	off_start	headings
+p001	anapestic:3	21.6	10	89	anapestic, 3 beats a line: 8 of 10 lines read as anapestic on their own, and 9 of 10 have exactly the beats this meter asks for.	anapestic:3	0.048	0.955	0.485	8	1	0	9	0.061	dactylic	0	0	
+p002	none	40.0	32	342	The lines don't agree: 18 of 32 read as dactylic on their own, 7 as another pattern.	dactylic:4	0.114	0.475	0.750	18	7	0	28	0.068	anapestic	0	5	
+p003	common	7.7	8	58	common metre (4 and 3 beats, taking turns): 6 of 8 lines read as iambic on their own, and 8 of 8 have exactly the beats this meter asks for.	common	0.049	0.856	0.562	6	0	0	8	0.069	anapestic	3	0	
+p004	none	2.0	3	21	The lines don't keep one steady pattern of light and strong syllables.	trochaic:3	0.162	0.033	0.167	0	0	0	2	0.000	iambic	0	0	
+p005	none	4.5	6	40	The lines don't keep one steady pattern of light and strong syllables.	dactylic:3	0.258	0.158	0.167	0	1	0	2	0.332	trochaic	2	1	
+p006	none	3.2	4	28	Two patterns fit about equally well: trochaic, 4 beats a line and iambic, 4 beats a line.	trochaic:4	0.066	0.250	0.550	0	0	0	4	0.000	iambic	0	0	
+p007	common	2.8	4	28	common metre (4 and 3 beats, taking turns): 3 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.	common	0.048	1.050	0.625	3	0	0	4	0.000	trochaic	3	0	
+p008	dactylic:6	75.3	40	607	dactylic, 6 beats a line: 30 of 40 lines read as dactylic on their own, and 36 of 40 have exactly the beats this meter asks for.	dactylic:6	0.101	1.130	1.099	30	4	0	36	0.081	trochaic	5	0	
+p009	none	52.6	40	450	The lines don't keep one steady pattern of light and strong syllables.	anapestic:4	0.120	0.005	0.672	21	12	0	39	0.081	dactylic	0	11	
+p010	iambic:5	13.3	12	122	iambic, 5 beats a line: 11 of 12 lines read as iambic on their own, and 11 of 12 have exactly the beats this meter asks for.	iambic:5	0.052	0.896	1.388	11	0	0	11	0.037	trochaic	4	0	
+p011	trochaic:4	5.3	6	47	trochaic, 4 beats a line: 4 of 6 lines read as trochaic on their own, and 6 of 6 have exactly the beats this meter asks for.	trochaic:4	0.033	0.667	0.675	4	0	0	6	0.048	iambic	0	0	
+p013	none	11.3	20	110	The lines don't keep one steady pattern of light and strong syllables.	dactylic:2	0.143	0.492	1.030	10	2	0	18	0.211	iambic	3	7	
+p014	none	12.4	7	111	The lines don't keep one steady pattern of light and strong syllables.	dactylic:6	0.126	0.814	0.807	5	1	0	6	0.040	iambic	7	0	
+p015	none	9.2	10	84	The lines don't keep one steady pattern of light and strong syllables.	anapestic:3	0.138	0.320	0.750	3	0	0	9	0.109	iambic	0	2	
+p016	iambic:4	3.6	4	32	iambic, 4 beats a line: 3 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.	iambic:4	0.048	0.912	0.650	3	0	0	4	0.000	trochaic	0	0	
+p017	iambic:3	5.5	8	53	iambic, 3 beats a line: 3 of 8 lines read as iambic on their own, and 7 of 8 have exactly the beats this meter asks for.	iambic:3	0.083	0.563	0.406	3	0	0	7	0.105	trochaic	0	0	
+p018	dactylic:6	74.9	40	637	dactylic, 6 beats a line: 31 of 40 lines read as dactylic on their own, and 38 of 40 have exactly the beats this meter asks for.	dactylic:6	0.078	1.352	1.261	31	3	0	38	0.060	anapestic	7	0	
+p019	none	6.2	6	37	The lines don't keep one steady pattern of light and strong syllables.	iambic:3	0.347	0.092	0.500	0	1	0	3	0.573	dactylic	2	2	
+p020	none	6.5	8	54	The number of beats isn't clear: iambic, 3 beats a line or common metre (4 and 3 beats, taking turns).	iambic:3	0.117	0.437	0.231	3	1	0	6	0.143	anapestic	0	0	
+p021	iambic:4	3.2	4	31	iambic, 4 beats a line: 3 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.	iambic:4	0.050	0.725	0.350	3	0	0	4	0.056	trochaic	0	1	
+p022	dactylic:6	88.0	40	635	dactylic, 6 beats a line: 28 of 40 lines read as dactylic on their own, and 34 of 40 have exactly the beats this meter asks for.	dactylic:6	0.090	1.099	1.115	28	3	0	34	0.065	anapestic	5	3	
+p023	common	7.1	8	56	common metre (4 and 3 beats, taking turns): 5 of 8 lines read as iambic on their own, and 8 of 8 have exactly the beats this meter asks for.	common	0.038	0.881	0.594	5	0	0	8	0.000	trochaic	3	0	
+p024	none	4.0	6	37	The lines don't keep one steady pattern of light and strong syllables.	iambic:3	0.166	0.117	0.317	0	0	0	4	0.111	trochaic	0	2	
+p025	anapestic:4	15.9	10	115	anapestic, 4 beats a line: 9 of 10 lines read as anapestic on their own, and 10 of 10 have exactly the beats this meter asks for.	anapestic:4	0.054	0.650	0.750	9	0	0	10	0.043	dactylic	0	0	
+p026	iambic:5	48.5	40	407	iambic, 5 beats a line: 34 of 40 lines read as iambic on their own, and 38 of 40 have exactly the beats this meter asks for.	iambic:5	0.074	0.711	1.183	34	1	0	38	0.043	trochaic	4	2	
+p027	none	19.3	12	178	The lines don't keep one steady pattern of light and strong syllables.	dactylic:6	0.137	0.658	0.829	2	1	0	11	0.061	anapestic	5	0	
+p028	none	2.9	2	27	Two lines are too few to be sure unless both are long, about the same length, and each one alone shows the same meter.	anapestic:4	0.248	0.000	0.050	0	0	0	1	0.259	dactylic	0	0	
+p029	iambic:5	18.7	18	182	iambic, 5 beats a line: 15 of 18 lines read as iambic on their own, and 17 of 18 have exactly the beats this meter asks for.	iambic:5	0.056	0.919	1.250	15	0	0	17	0.031	trochaic	4	0	
+p030	common	3.3	4	28	common metre (4 and 3 beats, taking turns): 4 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.	common	0.021	1.050	0.537	4	0	0	4	0.000	trochaic	3	0	
+p031	none	3.1	4	28	The lines don't agree: 3 of 4 read as iambic on their own, 1 as another pattern.	common	0.054	0.850	0.538	3	1	0	4	0.000	trochaic	3	0	
+p032	trochaic:8	5.5	3	45	trochaic, 8 beats a line: 3 of 3 lines read as trochaic on their own, and 3 of 3 have exactly the beats this meter asks for.	trochaic:8	0.086	0.467	0.817	3	0	0	3	0.000	iambic	7	0	
+p033	common	3.6	4	30	common metre (4 and 3 beats, taking turns): 3 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.	common	0.053	0.800	0.675	3	0	0	4	0.000	anapestic	3	0	
+p034	dactylic:6	76.4	40	584	dactylic, 6 beats a line: 21 of 40 lines read as dactylic on their own, and 31 of 40 have exactly the beats this meter asks for.	dactylic:6	0.112	0.596	0.790	21	6	0	31	0.088	trochaic	5	0	
+p035	common	3.3	4	28	common metre (4 and 3 beats, taking turns): 3 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.	common	0.043	0.950	0.675	3	0	0	4	0.000	anapestic	3	0	
+p036	none	1.8	2	17	Two lines are too few to be sure unless both are long, about the same length, and each one alone shows the same meter.	common	0.218	0.100	0.750	0	1	0	1	0.000	dactylic	4	0	
+p037	none	3.3	6	28	The lines don't keep one steady pattern of light and strong syllables.	iambic:2	0.282	0.075	0.617	1	0	0	3	0.385	dactylic	3	0	
+p038	none	6.9	7	63	The lines don't keep one steady pattern of light and strong syllables.	anapestic:3	0.264	0.064	0.079	2	1	0	2	0.398	dactylic	0	0	
+p039	common	3.1	4	28	common metre (4 and 3 beats, taking turns): 4 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.	common	0.014	1.000	0.650	4	0	0	4	0.000	trochaic	3	0	
+p040	dactylic:6	70.1	40	594	dactylic, 6 beats a line: 26 of 40 lines read as dactylic on their own, and 35 of 40 have exactly the beats this meter asks for.	dactylic:6	0.110	0.742	1.131	26	6	0	35	0.097	trochaic	5	1	
+p041	none	1.7	2	15	Two lines are too few to be sure unless both are long, about the same length, and each one alone shows the same meter.	trochaic:4/3	0.167	0.200	0.650	0	0	0	1	0.000	iambic	4	0	
+p042	none	9.1	7	81	The lines don't keep one steady pattern of light and strong syllables.	dactylic:5	0.239	0.000	0.200	1	3	0	2	0.284	trochaic	4	2	
+p043	iambic:5	16.9	14	141	iambic, 5 beats a line: 9 of 14 lines read as iambic on their own, and 14 of 14 have exactly the beats this meter asks for.	iambic:5	0.069	0.904	1.200	9	0	0	14	0.026	trochaic	4	0	
+p044	iambic:5	45.2	40	402	iambic, 5 beats a line: 29 of 40 lines read as iambic on their own, and 36 of 40 have exactly the beats this meter asks for.	iambic:5	0.096	0.691	1.002	29	2	0	36	0.133	trochaic	4	1	
+p045	iambic:4	3.6	4	32	iambic, 4 beats a line: 4 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.	iambic:4	0.039	1.050	0.500	4	0	0	4	0.000	trochaic	0	0	
+p046	none	13.6	7	124	The lines don't keep one steady pattern of light and strong syllables.	dactylic:7	0.148	0.986	0.764	0	6	0	5	0.156	anapestic	8	1	
+p047	iambic:5	6.8	6	61	iambic, 5 beats a line: 5 of 6 lines read as iambic on their own, and 6 of 6 have exactly the beats this meter asks for.	iambic:5	0.066	0.967	1.217	5	0	0	6	0.037	trochaic	4	0	
+p048	none	3.8	4	31	The lines don't keep one steady pattern of light and strong syllables.	common	0.124	0.237	0.350	0	0	0	0	0.077	trochaic	4	0	
+p049	none	5.3	3	44	The lines don't keep one steady pattern of light and strong syllables.	trochaic:8	0.125	0.200	0.683	2	1	0	2	0.032	iambic	7	0	
+p050	trochaic:5	16.2	15	151	trochaic, 5 beats a line: 12 of 15 lines read as trochaic on their own, and 14 of 15 have exactly the beats this meter asks for.	trochaic:5	0.051	0.730	1.400	12	0	0	14	0.025	iambic	6	0	
+p051	dactylic:6	54.9	30	482	dactylic, 6 beats a line: 24 of 30 lines read as dactylic on their own, and 29 of 30 have exactly the beats this meter asks for.	dactylic:6	0.081	1.235	1.152	24	2	0	29	0.068	anapestic	7	1	
+p052	dactylic:6	10.0	5	78	dactylic, 6 beats a line: 4 of 5 lines read as dactylic on their own, and 5 of 5 have exactly the beats this meter asks for.	dactylic:6	0.083	1.580	1.480	4	0	0	5	0.051	anapestic	7	0	
+p053	dactylic:6	74.4	40	612	dactylic, 6 beats a line: 26 of 40 lines read as dactylic on their own, and 38 of 40 have exactly the beats this meter asks for.	dactylic:6	0.093	1.244	1.173	26	2	0	38	0.076	trochaic	5	1	
+p054	iambic:5	12.0	11	111	iambic, 5 beats a line: 10 of 11 lines read as iambic on their own, and 9 of 11 have exactly the beats this meter asks for.	iambic:5	0.059	0.773	1.159	10	0	0	9	0.028	trochaic	6	0	
+p055	anapestic:3	11.3	9	79	anapestic, 3 beats a line: 5 of 9 lines read as anapestic on their own, and 9 of 9 have exactly the beats this meter asks for.	anapestic:3	0.054	0.872	0.739	5	0	0	9	0.090	dactylic	0	0	
+p056	trochaic:8	6.6	4	62	trochaic, 8 beats a line: 4 of 4 lines read as trochaic on their own, and 4 of 4 have exactly the beats this meter asks for.	trochaic:8	0.091	0.750	1.325	4	0	0	4	0.032	iambic	7	0	
+p057	iambic:5	15.4	14	140	iambic, 5 beats a line: 12 of 14 lines read as iambic on their own, and 14 of 14 have exactly the beats this meter asks for.	iambic:5	0.068	0.900	0.975	12	0	0	14	0.000	trochaic	4	0	
+p058	none	3.6	2	33	Two lines are too few to be sure unless both are long, about the same length, and each one alone shows the same meter.	trochaic:8	0.115	0.675	1.200	1	0	0	2	0.030	anapestic	7	0	
+p059	none	4.5	10	39	The lines don't keep one steady pattern of light and strong syllables.	trochaic:2	0.218	0.170	0.960	0	2	0	9	0.179	iambic	1	1	
+p060	none	10.7	5	76	The lines don't keep one steady pattern of light and strong syllables.	anapestic:6	0.169	0.230	0.130	1	4	0	2	0.128	iambic	5	0	
+p061	iambic:4	15.8	18	137	iambic, 4 beats a line: 8 of 18 lines read as iambic on their own, and 18 of 18 have exactly the beats this meter asks for.	iambic:4	0.074	0.503	0.478	8	0	0	18	0.064	trochaic	0	7	
+p062	trochaic:5	8.3	8	80	trochaic, 5 beats a line: 7 of 8 lines read as trochaic on their own, and 8 of 8 have exactly the beats this meter asks for.	trochaic:5	0.036	0.713	1.444	7	0	0	8	0.000	iambic	4	0	
+p063	trochaic:8	6.8	4	62	trochaic, 8 beats a line: 4 of 4 lines read as trochaic on their own, and 4 of 4 have exactly the beats this meter asks for.	trochaic:8	0.060	0.750	1.075	4	0	0	4	0.032	iambic	7	0	
+p064	none	3.5	2	33	Two lines are too few to be sure unless both are long, about the same length, and each one alone shows the same meter.	dactylic:6	0.132	0.350	0.800	1	1	0	2	0.030	anapestic	5	0	
+p065	trochaic:4	8.9	10	80	trochaic, 4 beats a line: 9 of 10 lines read as trochaic on their own, and 10 of 10 have exactly the beats this meter asks for.	trochaic:4	0.030	0.715	0.705	9	0	0	10	0.000	iambic	0	0	
+p066	dactylic:6	78.8	40	625	dactylic, 6 beats a line: 30 of 40 lines read as dactylic on their own, and 36 of 40 have exactly the beats this meter asks for.	dactylic:6	0.085	1.216	1.200	30	4	0	36	0.071	anapestic	5	0	
+p067	common	3.0	4	28	common metre (4 and 3 beats, taking turns): 2 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.	common	0.034	0.900	0.675	2	0	0	4	0.000	trochaic	3	0	
+p068	trochaic:4	14.4	16	128	trochaic, 4 beats a line: 13 of 16 lines read as trochaic on their own, and 16 of 16 have exactly the beats this meter asks for.	trochaic:4	0.052	0.750	0.672	13	0	0	16	0.000	iambic	0	0	
+p069	dactylic:6	51.4	27	425	dactylic, 6 beats a line: 23 of 27 lines read as dactylic on their own, and 24 of 27 have exactly the beats this meter asks for.	dactylic:6	0.076	1.467	1.294	23	1	0	24	0.068	trochaic	5	0	
+p071	trochaic:8	5.1	3	45	trochaic, 8 beats a line: 3 of 3 lines read as trochaic on their own, and 3 of 3 have exactly the beats this meter asks for.	trochaic:8	0.050	0.583	1.300	3	0	0	3	0.000	iambic	7	0	
+p072	none	6.4	8	53	The number of beats isn't clear: iambic, 3 beats a line or common metre (4 and 3 beats, taking turns).	iambic:3	0.092	0.575	0.094	4	0	0	7	0.105	anapestic	0	0	
+p073	trochaic:8	7.5	4	62	trochaic, 8 beats a line: 4 of 4 lines read as trochaic on their own, and 4 of 4 have exactly the beats this meter asks for.	trochaic:8	0.091	0.700	0.950	4	0	0	4	0.032	iambic	7	0	
+p074	dactylic:6	15.3	8	120	dactylic, 6 beats a line: 5 of 8 lines read as dactylic on their own, and 7 of 8 have exactly the beats this meter asks for.	dactylic:6	0.095	0.950	0.988	5	1	0	7	0.115	iambic	5	0	
+p075	none	12.5	6	89	The lines don't keep one steady pattern of light and strong syllables.	iambic:7	0.152	0.225	0.408	1	3	0	3	0.091	trochaic	6	2	
+p076	dactylic:6	9.3	5	80	dactylic, 6 beats a line: 4 of 5 lines read as dactylic on their own, and 5 of 5 have exactly the beats this meter asks for.	dactylic:6	0.113	1.340	1.320	4	0	0	5	0.040	trochaic	7	0	
+p078	anapestic:4	14.4	11	125	anapestic, 4 beats a line: 11 of 11 lines read as anapestic on their own, and 11 of 11 have exactly the beats this meter asks for.	anapestic:4	0.029	1.109	0.682	11	0	0	11	0.042	dactylic	0	0	
+p079	common	3.5	4	31	common metre (4 and 3 beats, taking turns): 4 of 4 lines read as iambic on their own, and 3 of 4 have exactly the beats this meter asks for.	common	0.108	0.613	0.675	4	0	0	3	0.053	anapestic	3	0	
+p080	trochaic:8	5.2	3	45	trochaic, 8 beats a line: 3 of 3 lines read as trochaic on their own, and 3 of 3 have exactly the beats this meter asks for.	trochaic:8	0.034	0.583	0.967	3	0	0	3	0.000	iambic	7	0	
+p081	anapestic:4	15.5	10	116	anapestic, 4 beats a line: 8 of 10 lines read as anapestic on their own, and 10 of 10 have exactly the beats this meter asks for.	anapestic:4	0.072	0.670	0.750	8	1	0	10	0.057	dactylic	0	0	
+p082	iambic:5	16.4	14	142	iambic, 5 beats a line: 11 of 14 lines read as iambic on their own, and 14 of 14 have exactly the beats this meter asks for.	iambic:5	0.059	0.879	1.114	11	0	0	14	0.034	trochaic	4	1	
+p083	none	7.1	5	67	The lines don't keep one steady pattern of light and strong syllables.	trochaic:5	0.335	0.040	0.140	3	1	0	2	0.385	iambic	6	1	
+p084	anapestic:3	10.9	10	91	anapestic, 3 beats a line: 9 of 10 lines read as anapestic on their own, and 10 of 10 have exactly the beats this meter asks for.	anapestic:3	0.032	0.935	0.725	9	0	0	10	0.077	dactylic	0	0	
+p085	none	4.8	6	41	The lines don't keep one steady pattern of light and strong syllables.	iambic:3	0.130	0.417	0.217	1	0	0	3	0.178	trochaic	0	1	
+p086	trochaic:5	7.8	7	70	trochaic, 5 beats a line: 6 of 7 lines read as trochaic on their own, and 7 of 7 have exactly the beats this meter asks for.	trochaic:5	0.049	0.657	1.457	6	0	0	7	0.000	iambic	4	0	
+p087	common	2.9	4	28	common metre (4 and 3 beats, taking turns): 3 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.	common	0.021	1.050	0.600	3	0	0	4	0.000	trochaic	3	0	
+p088	common	2.9	4	28	common metre (4 and 3 beats, taking turns): 3 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.	common	0.025	1.000	0.625	3	0	0	4	0.000	trochaic	3	0	
+p089	none	10.3	5	80	The lines don't keep one steady pattern of light and strong syllables.	anapestic:6	0.129	0.130	0.720	0	1	0	4	0.056	dactylic	7	0	
+p091	common	3.4	4	31	common metre (4 and 3 beats, taking turns): 2 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.	common	0.108	0.438	0.463	2	0	0	4	0.059	anapestic	4	0	
+p092	iambic:5	15.8	14	141	iambic, 5 beats a line: 12 of 14 lines read as iambic on their own, and 13 of 14 have exactly the beats this meter asks for.	iambic:5	0.061	0.936	1.143	12	0	0	13	0.026	trochaic	4	0	
+p093	none	2.9	4	28	Two patterns fit about equally well: trochaic, 4 beats a line and iambic, 4 beats a line.	trochaic:4	0.036	0.250	0.325	0	0	0	4	0.000	iambic	0	0	
+p094	common	6.0	8	55	common metre (4 and 3 beats, taking turns): 6 of 8 lines read as iambic on their own, and 8 of 8 have exactly the beats this meter asks for.	common	0.064	0.837	0.412	6	0	0	8	0.056	trochaic	3	1	
+p095	none	68.6	40	586	The lines vary too much in length for one meter.	dactylic:6	0.108	1.272	0.929	28	3	0	34	0.197	anapestic	5	0	
+p096	anapestic:4	14.2	11	123	anapestic, 4 beats a line: 10 of 11 lines read as anapestic on their own, and 10 of 11 have exactly the beats this meter asks for.	anapestic:4	0.048	0.982	0.536	10	0	0	10	0.051	dactylic	0	0	
+p097	anapestic:4	16.6	10	115	anapestic, 4 beats a line: 9 of 10 lines read as anapestic on their own, and 9 of 10 have exactly the beats this meter asks for.	anapestic:4	0.080	0.595	0.735	9	0	0	9	0.043	dactylic	0	0	
+p098	dactylic:6	59.3	32	509	dactylic, 6 beats a line: 22 of 32 lines read as dactylic on their own, and 31 of 32 have exactly the beats this meter asks for.	dactylic:6	0.075	1.061	1.289	22	1	0	31	0.057	anapestic	5	0	
+p099	none	6.9	4	62	The lines don't agree: 3 of 4 read as trochaic on their own, 1 as another pattern.	trochaic:8	0.081	0.562	1.125	3	1	0	4	0.032	iambic	7	0	
+p100	none	3.1	4	28	Two patterns fit about equally well: trochaic, 4 beats a line and iambic, 4 beats a line.	trochaic:4	0.073	0.250	0.350	0	0	0	4	0.000	iambic	0	0	
+p101	none	8.0	12	77	The lines don't keep one steady pattern of light and strong syllables.	iambic:3	0.204	0.467	0.250	3	0	0	6	0.288	trochaic	0	2	
+p102	dactylic:6	32.8	17	263	dactylic, 6 beats a line: 12 of 17 lines read as dactylic on their own, and 15 of 17 have exactly the beats this meter asks for.	dactylic:6	0.087	1.121	1.156	12	0	0	15	0.086	anapestic	5	1	
+p103	dactylic:6	71.9	36	555	dactylic, 6 beats a line: 28 of 36 lines read as dactylic on their own, and 33 of 36 have exactly the beats this meter asks for.	dactylic:6	0.087	1.203	1.222	28	2	0	33	0.145	anapestic	5	1	
+p104	none	8.3	5	67	The lines don't keep one steady pattern of light and strong syllables.	dactylic:5	0.203	0.160	0.200	0	4	0	2	0.257	anapestic	4	2	
+p105	none	3.7	5	35	The lines don't keep one steady pattern of light and strong syllables.	dactylic:3	0.220	0.050	0.260	0	3	0	3	0.256	anapestic	0	1	
+p106	iambic:4	3.2	4	32	iambic, 4 beats a line: 4 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.	iambic:4	0.013	1.000	0.650	4	0	0	4	0.000	trochaic	0	0	
+p107	none	4.3	4	40	The lines don't keep one steady pattern of light and strong syllables.	dactylic:4	0.201	0.412	0.038	1	1	0	3	0.122	trochaic	0	0	
+p108	common	3.2	4	28	common metre (4 and 3 beats, taking turns): 3 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.	common	0.018	1.000	0.650	3	0	0	4	0.000	trochaic	3	0	
+p109	none	3.1	4	27	The lines take turns between 4 and 3 beats in a trochaic pattern. That isn't common metre, so no meter is named.	trochaic:4/3	0.078	0.250	0.025	1	0	0	3	0.077	iambic	4	0	
+p111	none	13.3	23	138	Two patterns fit about equally well: anapestic, 2 beats a line and dactylic, 2 beats a line.	anapestic:2	0.089	0.313	1.404	0	0	0	23	0.000	dactylic	3	0	
+p112	trochaic:4	21.7	26	208	trochaic, 4 beats a line: 24 of 26 lines read as trochaic on their own, and 26 of 26 have exactly the beats this meter asks for.	trochaic:4	0.039	0.748	0.700	24	0	0	26	0.000	iambic	0	0	
+p113	trochaic:5	8.8	8	81	trochaic, 5 beats a line: 7 of 8 lines read as trochaic on their own, and 7 of 8 have exactly the beats this meter asks for.	trochaic:5	0.060	0.556	1.125	7	1	0	7	0.033	iambic	6	0	
+p114	none	2.0	4	18	The lines don't keep one steady pattern of light and strong syllables.	iambic:2	0.356	0.212	0.538	0	0	0	2	0.484	trochaic	1	1	
+p115	none	2.0	3	20	Too few lines to be sure of common metre (4 and 3 beats, taking turns): it takes at least 4 lines, 2 of each length.	common	0.215	0.233	0.500	0	0	0	2	0.067	trochaic	3	1	
+p116	anapestic:4	5.7	4	45	anapestic, 4 beats a line: 3 of 4 lines read as anapestic on their own, and 4 of 4 have exactly the beats this meter asks for.	anapestic:4	0.057	0.988	0.750	3	0	0	4	0.038	dactylic	0	0	
+p117	iambic:5	43.9	40	415	iambic, 5 beats a line: 29 of 40 lines read as iambic on their own, and 36 of 40 have exactly the beats this meter asks for.	iambic:5	0.096	0.676	0.997	29	3	0	36	0.067	trochaic	4	2	
+p118	dactylic:6	69.4	40	591	dactylic, 6 beats a line: 22 of 40 lines read as dactylic on their own, and 34 of 40 have exactly the beats this meter asks for.	dactylic:6	0.119	0.683	0.991	22	4	0	34	0.137	trochaic	5	0	
+p119	none	7.7	4	64	The lines don't keep one steady pattern of light and strong syllables.	iambic:7	0.142	0.525	0.900	1	1	0	4	0.044	anapestic	8	1	
+p120	iambic:3	3.7	5	31	iambic, 3 beats a line: 2 of 5 lines read as iambic on their own, and 5 of 5 have exactly the beats this meter asks for.	iambic:3	0.042	0.590	0.750	2	0	0	5	0.121	trochaic	0	1	
+p121	none	5.6	8	55	The lines don't keep one steady pattern of light and strong syllables.	common	0.129	0.469	0.006	2	0	0	5	0.069	trochaic	3	1	
+p122	none	12.1	8	105	The lines don't keep one steady pattern of light and strong syllables.	anapestic:5	0.309	0.106	0.212	1	3	0	3	0.402	dactylic	6	0	
+p123	none	7.9	8	53	Two patterns fit about equally well: iambic, 3 beats a line and trochaic, 4 and 3 beats taking turns.	iambic:3	0.120	0.194	0.012	2	0	0	6	0.105	trochaic	0	0	
+p124	none	46.7	40	394	The lines don't keep one steady pattern of light and strong syllables.	iambic:5	0.138	0.455	0.825	21	4	0	35	0.171	trochaic	4	5	
+p125	none	4.4	2	33	Two lines are too few to be sure unless both are long, about the same length, and each one alone shows the same meter.	trochaic:8	0.174	0.100	0.750	1	1	0	0	0.091	dactylic	7	0	

@@ -1,0 +1,56 @@
+research/27 scored run: 120 passages (100 metrical, 20 free verse, 0 mixed)
+bar 1 (free verse: at most 1 named):            0 of 20 named  -> PASS
+bar 2 (metrical: at least 70 named, 0 wrong):   71 of 100 named, 71 correct, 0 wrong  -> PASS
+speed (each passage under 250 ms):              slowest 87.3 ms (p022)  -> PASS
+VERDICT: PASS (both bars and speed)
+COUNT free 20 0
+COUNT metrical 100 named 71 right 71 wrong 0
+COUNT mixed 0 0
+
+per kind (named / correct / wrong of total):
+  trochaic    14 /  14 /   0 of  21
+  anapestic    9 /   9 /   0 of  19
+  dactylic    16 /  16 /   0 of  21
+  iambic      17 /  17 /   0 of  18
+  common      15 /  15 /   0 of  21
+per beats per line:
+  2            0 /   0 /   0 of   2
+  3            4 /   4 /   0 of   5
+  4           15 /  15 /   0 of  22
+  5           15 /  15 /   0 of  16
+  6           16 /  16 /   0 of  26
+  8            6 /   6 /   0 of   8
+  common      15 /  15 /   0 of  21
+
+wrong or false names: none
+
+not-sure metrical passages:
+  not sure  p002  dactylic:4 (alt anapestic:4)  The lines don't agree: 18 of 32 read as dactylic on their own, 7 as another pattern.
+  not sure  p004  trochaic:4 (alt iambic:4)  The lines don't keep one steady pattern of light and strong syllables.
+  not sure  p006  trochaic:4 (alt iambic:4)  Two patterns fit about equally well: trochaic, 4 beats a line and iambic, 4 beats a line.
+  not sure  p009  anapestic:4  The lines don't keep one steady pattern of light and strong syllables.
+  not sure  p013  dactylic:2 (alt anapestic:2)  The lines don't keep one steady pattern of light and strong syllables.
+  not sure  p014  dactylic:6  The lines don't keep one steady pattern of light and strong syllables.
+  not sure  p015  anapestic:3  The lines don't keep one steady pattern of light and strong syllables.
+  not sure  p020  common (alt iambic:3)  The number of beats isn't clear: iambic, 3 beats a line or common metre (4 and 3 beats, taking turns).
+  not sure  p027  dactylic:6  The lines don't keep one steady pattern of light and strong syllables.
+  not sure  p031  common  The lines don't agree: 3 of 4 read as iambic on their own, 1 as another pattern.
+  not sure  p048  common  The lines don't keep one steady pattern of light and strong syllables.
+  not sure  p049  trochaic:8  The lines don't keep one steady pattern of light and strong syllables.
+  not sure  p058  anapestic:6  Two lines are too few to be sure unless both are long, about the same length, and each one alone shows the same meter.
+  not sure  p060  anapestic:6  The lines don't keep one steady pattern of light and strong syllables.
+  not sure  p064  anapestic:6  Two lines are too few to be sure unless both are long, about the same length, and each one alone shows the same meter.
+  not sure  p072  common (alt iambic:3)  The number of beats isn't clear: iambic, 3 beats a line or common metre (4 and 3 beats, taking turns).
+  not sure  p075  anapestic:6  The lines don't keep one steady pattern of light and strong syllables.
+  not sure  p089  anapestic:6  The lines don't keep one steady pattern of light and strong syllables.
+  not sure  p093  trochaic:4 (alt iambic:4)  Two patterns fit about equally well: trochaic, 4 beats a line and iambic, 4 beats a line.
+  not sure  p095  dactylic:6  The lines vary too much in length for one meter.
+  not sure  p099  trochaic:8  The lines don't agree: 3 of 4 read as trochaic on their own, 1 as another pattern.
+  not sure  p100  trochaic:4 (alt iambic:4)  Two patterns fit about equally well: trochaic, 4 beats a line and iambic, 4 beats a line.
+  not sure  p104  anapestic:6  The lines don't keep one steady pattern of light and strong syllables.
+  not sure  p109  trochaic:4 (alt iambic:4)  The lines take turns between 4 and 3 beats in a trochaic pattern. That isn't common metre, so no meter is named.
+  not sure  p111  anapestic:2  Two patterns fit about equally well: anapestic, 2 beats a line and dactylic, 2 beats a line.
+  not sure  p119  anapestic:6  The lines don't keep one steady pattern of light and strong syllables.
+  not sure  p121  common (alt iambic:3)  The lines don't keep one steady pattern of light and strong syllables.
+  not sure  p123  common (alt iambic:3)  Two patterns fit about equally well: iambic, 3 beats a line and trochaic, 4 and 3 beats taking turns.
+  not sure  p124  iambic:5  The lines don't keep one steady pattern of light and strong syllables.

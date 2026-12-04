@@ -1,0 +1,37 @@
+Sonnets from the Portuguese: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+In Memoriam: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+North of Boston: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Astrophel: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Shropshire: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Phoenix and the Turtle: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Kalevala: master=1 beat-view=1 rhyme-panel=1 folder-lock=1 origin/master=1 origin/beat-view=1 origin/rhyme-panel=1 logS=1
+Cry of the Children: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Toccata: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+One Word More: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Lost Leader: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Lochiel: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Lucile: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Ulalume: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Sigurd: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Oaken Bucket: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Bothie: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Amours de Voyage: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Lord's Supper: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Hesperus: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Lucy Gray: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Horatius: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Darkling Thrush: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Edwin and Angelina: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+The Hermit: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Sea Garden: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+The Ghetto: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Al Que Quiere: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Imagist: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Drum-Taps: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Lustra: master=13 beat-view=13 rhyme-panel=13 folder-lock=13 origin/master=13 origin/beat-view=13 origin/rhyme-panel=13 logS=8
+Irradiations: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+We Have Come Through: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Lady Geraldine: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Lodore: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Spiritual Songs: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0
+Michael, a Pastoral: master=0 beat-view=0 rhyme-panel=0 folder-lock=0 origin/master=0 origin/beat-view=0 origin/rhyme-panel=0 logS=0

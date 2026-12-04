@@ -1,0 +1,5 @@
+SUMMARY	F5/125	lines_checked=8	whole_line_hits=0	lines_with_any_5gram_hit=0
+SUMMARY	C3/38	lines_checked=8	whole_line_hits=0	lines_with_any_5gram_hit=0
+SUMMARY	C3/51	lines_checked=8	whole_line_hits=0	lines_with_any_5gram_hit=0
+SUMMARY	F2/170	lines_checked=2	whole_line_hits=0	lines_with_any_5gram_hit=0
+SUMMARY	I3/20	lines_checked=40	whole_line_hits=0	lines_with_any_5gram_hit=1

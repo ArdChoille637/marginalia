@@ -1,0 +1,121 @@
+id	kind	beats	alternate	reason
+p001	anapestic	3	-	da-da-DUM lines of 3 beats with light feminine endings ("Here ONCE, through an ALley tiTANic")
+p002	dactylic	4	anapestic 4	DUM-da-da 4-beat lines, last foot cut short ("JUST for a HANDful of SILver he LEFT us"); some lines open on light syllables, so anapestic 4 is an equal reading
+p003	common metre	-	-	8 lines taking turns 4 and 3 beats, da-DUM, ABAB rhyme
+p004	trochaic	4	iambic 4	7-syllable lines, 4 beats, start strong and end strong (DUM-da with the last light syllable dropped)
+p005	free	free	-	short irregular lines, no repeating beat pattern
+p006	trochaic	4	iambic 4	7-syllable 4-beat lines starting strong ("That it CRIED, how TRUE a TWAIN"); same lines read as iambic 4 missing the first light syllable
+p007	common metre	-	-	4 lines taking turns 4 and 3 beats, da-DUM, ballad stanza
+p008	dactylic	6	-	long 6-beat DUM-da-da lines ending DUM-da (hexameter)
+p009	anapestic	4	-	da-da-DUM 4-beat lines with feminine endings ("There CAME to the BEACH a poor EXile of ERin")
+p010	iambic	5	-	unrhymed da-DUM lines of 5 beats (blank verse)
+p011	trochaic	4	-	8-syllable DUM-da lines, 4 beats, unrhymed
+p012	mixed	mixed	-	da-DUM lines: six of 3 beats, then three of 4 beats (steel/reel/peal), then 3; beat count does not hold
+p013	dactylic	2	anapestic 2	mostly 2-beat lines of DUM-da-da DUM-da ("RISing and LEAPing"); a few open light ("The CATaract STRONG"); line 5 has 3 beats and the last line 4
+p014	dactylic	6	-	6-beat DUM-da-da lines ending DUM-da (hexameter, letter form)
+p015	anapestic	3	-	da-da-DUM 3-beat lines, feminine endings on the odd rhymes
+p016	iambic	4	-	da-DUM 4-beat lines, ABBA rhyme (first line opens on a strong syllable)
+p017	iambic	3	common metre	da-DUM ballad lines, 3 beats (odd lines with feminine endings); line 7 has 4 beats, so loose ballad/common metre is an equal reading
+p018	dactylic	6	-	6-beat DUM-da-da lines (hexameter)
+p019	free	free	-	lines of 1 to 6 beats, no pattern ("Of lamps / Push us back.")
+p020	iambic	3	common metre	da-DUM ballad lines, 3 beats with feminine odd lines; lines 5 and 7 can take a 4th beat on the last syllable, so common metre is an equal reading
+p021	iambic	4	-	da-DUM 4-beat lines, ABBA rhyme
+p022	dactylic	6	-	6-beat DUM-da-da lines (hexameter)
+p023	common metre	-	-	8 lines taking turns 4 and 3 beats, da-DUM, ABAB rhyme
+p024	free	free	-	short unrhymed lines of uneven length and beat
+p025	anapestic	4	-	da-da-DUM 4-beat lines with feminine endings ("That MOSS-covered VESsel I HAILED as a TREAsure")
+p026	iambic	5	-	unrhymed da-DUM 5-beat lines (blank verse, loose, conversational)
+p027	dactylic	6	-	6-beat DUM-da-da lines (hexameter, letter form)
+p028	free	free	-	two long unmetered lines of different length
+p029	iambic	5	-	unrhymed da-DUM 5-beat lines (blank verse)
+p030	common metre	-	-	4 lines taking turns 4 and 3 beats, da-DUM, ballad stanza
+p031	common metre	-	-	4 lines taking turns 4 and 3 beats, da-DUM
+p032	trochaic	8	-	long DUM-da lines of 8 beats, last light syllable dropped, triplet rhyme
+p033	common metre	-	-	4 lines taking turns 4 and 3 beats, da-DUM with extra light syllables (ballad)
+p034	dactylic	6	-	6-beat DUM-da-da lines (hexameter)
+p035	common metre	-	-	4 lines taking turns 4 and 3 beats, da-DUM
+p036	free	free	-	two unmetered lines of different length
+p037	free	free	-	short irregular lines, no repeating beat pattern
+p038	free	free	-	lines from 2 to 8 beats, no pattern
+p039	common metre	-	-	4 lines taking turns 4 and 3 beats, da-DUM
+p040	dactylic	6	-	6-beat DUM-da-da lines (hexameter)
+p041	free	free	-	two short unmetered lines
+p042	free	free	-	long and short unmetered lines, no pattern
+p043	iambic	5	-	da-DUM 5-beat lines, sonnet
+p044	iambic	5	-	unrhymed da-DUM 5-beat lines (blank verse, dialogue; one line split between speakers)
+p045	iambic	4	-	da-DUM 4-beat lines, ABBA rhyme
+p046	free	free	-	long unmetered lines of very different length
+p047	iambic	5	-	unrhymed da-DUM 5-beat lines (blank verse)
+p048	common metre	-	-	4 lines taking turns 4 and 3 beats, da-DUM with extra light syllables (ballad)
+p049	trochaic	8	-	long DUM-da lines of 8 beats, last light syllable dropped, triplet rhyme
+p050	trochaic	5	-	unrhymed 10-syllable DUM-da lines of 5 beats ("WHAT of RAFael's SONnets, DANte's PICture?")
+p051	dactylic	6	-	6-beat DUM-da-da lines (hexameter)
+p052	dactylic	6	-	6-beat DUM-da-da lines (hexameter)
+p053	dactylic	6	-	6-beat DUM-da-da lines (hexameter)
+p054	iambic	5	-	unrhymed da-DUM 5-beat lines (blank verse)
+p055	anapestic	3	-	da-da-DUM 3-beat lines, feminine endings on the odd rhymes
+p056	trochaic	8	-	long DUM-da lines of 8 beats, feminine and masculine endings alternating
+p057	iambic	5	-	da-DUM 5-beat lines, sonnet
+p058	anapestic	6	-	long da-da-DUM lines, 6 beats split 3+3 at a mid-line pause
+p059	free	free	-	very short lines of 1-2 beats, no pattern
+p060	anapestic	6	-	long da-da-DUM lines, 6 beats split 3+3 at a mid-line pause
+p061	iambic	4	-	da-DUM 4-beat couplets; several lines drop the first light syllable (7 syllables)
+p062	trochaic	5	-	unrhymed 10-syllable DUM-da lines of 5 beats
+p063	trochaic	8	-	long DUM-da lines of 8 beats, feminine and masculine endings alternating
+p064	anapestic	6	-	long da-da-DUM lines, 6 beats split 3+3 at a mid-line pause
+p065	trochaic	4	-	8-syllable DUM-da lines, 4 beats, unrhymed
+p066	dactylic	6	-	6-beat DUM-da-da lines (hexameter)
+p067	common metre	-	-	4 lines taking turns 4 and 3 beats, da-DUM
+p068	trochaic	4	-	8-syllable DUM-da lines, 4 beats, unrhymed
+p069	dactylic	6	-	6-beat DUM-da-da lines (hexameter)
+p070	iambic	7	-	long da-DUM lines of 7 beats (fourteeners), rhyming; line 1 has an inner rhyme and one beat fewer
+p071	trochaic	8	-	long DUM-da lines of 8 beats, last light syllable dropped, triplet rhyme
+p072	iambic	3	common metre	da-DUM ballad lines, 3 beats with feminine odd lines; line 7 has 4 beats and line 1 can take 4, so common metre is an equal reading
+p073	trochaic	8	-	long DUM-da lines of 8 beats, feminine and masculine endings alternating
+p074	dactylic	6	-	DUM-da-da couplets: a 6-beat hexameter, then a shorter line that still carries 6 beats with a mid-line clash (elegiac couplet)
+p075	anapestic	6	-	long da-da-DUM lines, 6 beats split 3+3 at a mid-line pause
+p076	dactylic	6	-	6-beat DUM-da-da lines (hexameter, letter form)
+p077	mixed	mixed	-	da-DUM lines: six of 3 beats, then two of 4 beats (drew/flew), then 3; beat count does not hold
+p078	anapestic	4	-	da-da-DUM 4-beat couplets ("False WIZard, aVAUNT! I have MARshalled my CLAN")
+p079	common metre	-	-	4 lines taking turns 4 and 3 beats, da-DUM with extra light syllables (ballad)
+p080	trochaic	8	-	long DUM-da lines of 8 beats, last light syllable dropped, triplet rhyme
+p081	anapestic	4	-	da-da-DUM 4-beat lines with feminine endings
+p082	iambic	5	-	da-DUM 5-beat lines, sonnet
+p083	free	free	-	unmetered lines of very different length
+p084	anapestic	3	-	da-da-DUM 3-beat lines, feminine endings on the odd rhymes
+p085	free	free	-	irregular lines of 2-4 beats, no steady pattern
+p086	trochaic	5	-	unrhymed 10-syllable DUM-da lines of 5 beats
+p087	common metre	-	-	4 lines taking turns 4 and 3 beats, da-DUM
+p088	common metre	-	-	4 lines taking turns 4 and 3 beats, da-DUM
+p089	anapestic	6	-	long da-da-DUM lines, 6 beats split 3+3 at a mid-line pause
+p090	mixed	mixed	-	da-DUM lines of every length from 1 to 5 beats, rhymed irregularly
+p091	common metre	-	-	4 lines taking turns 4 and 3 beats, da-DUM with extra light syllables (ballad)
+p092	iambic	5	-	da-DUM 5-beat lines, sonnet
+p093	trochaic	4	iambic 4	7-syllable 4-beat lines starting strong ("So they LOV'D, as LOVE in TWAIN"); same lines read as iambic 4 missing the first light syllable
+p094	common metre	-	-	8 lines taking turns 4 and 3 beats, da-DUM, ABAB rhyme
+p095	dactylic	6	-	6-beat DUM-da-da lines (hexameter); two lines broken into pieces by dialogue
+p096	anapestic	4	-	da-da-DUM 4-beat couplets
+p097	anapestic	4	-	da-da-DUM 4-beat lines with feminine endings
+p098	dactylic	6	-	6-beat DUM-da-da lines (hexameter, letter form)
+p099	trochaic	8	-	long DUM-da lines of 8 beats, feminine and masculine endings alternating
+p100	trochaic	4	iambic 4	7-syllable 4-beat lines starting strong ("SAY, lad, HAVE you THINGS to DO?"); same lines read as iambic 4 missing the first light syllable
+p101	free	free	-	lines of 2 to 5 beats, no steady pattern
+p102	dactylic	6	-	6-beat DUM-da-da lines (hexameter)
+p103	dactylic	6	-	6-beat DUM-da-da lines (hexameter); line 2 printed as two half-lines
+p104	anapestic	6	-	long da-da-DUM lines, 6 beats split 3+3; line 3 printed as two half-lines
+p105	free	free	-	short irregular lines, no repeating beat pattern
+p106	iambic	4	-	da-DUM 4-beat lines, ABBA rhyme
+p107	free	free	-	unmetered lines of different length
+p108	common metre	-	-	4 lines taking turns 4 and 3 beats, da-DUM
+p109	trochaic	4	iambic 4	7-syllable 4-beat lines starting strong ("From this SESsion INterDICT" read DUM-da); same lines read as iambic 4 missing the first light syllable
+p110	iambic	4	-	da-DUM 4-beat lines, ABAB rhyme; the whole stanza keeps one meter
+p111	anapestic	2	-	2-beat lines of da-DUM-da-da-DUM-da ("And SHOCKing and ROCKing"), first light syllable sometimes dropped
+p112	trochaic	4	-	8-syllable DUM-da lines, 4 beats, unrhymed
+p113	trochaic	5	-	unrhymed 10-syllable DUM-da lines of 5 beats
+p114	free	free	-	four short lines of 1-2 beats, no pattern
+p115	free	free	-	three short unmetered lines
+p116	anapestic	4	-	da-da-DUM 4-beat couplets
+p117	iambic	5	-	unrhymed da-DUM 5-beat lines (blank verse, loose; one short line)
+p118	dactylic	6	-	6-beat DUM-da-da lines (hexameter); one line broken in two
+p119	anapestic	6	-	long da-da-DUM lines, 6 beats split 3+3 at a mid-line pause
+p120	iambic	3	-	da-DUM 3-beat lines with feminine odd lines; short last line

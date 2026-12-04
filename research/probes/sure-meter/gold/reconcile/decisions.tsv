@@ -1,0 +1,10 @@
+id	kind	beats	alternate	reason
+p004	trochaic	4	iambic:4	A and B agree trochaic 4. Alternate iambic 4 (B's) accepted: every line is 7 syllables, starting and ending strong, the same form both labellers gave iambic 4 as alternate on p100
+p006	trochaic	4	iambic:4	A and B agree trochaic 4. Alternate iambic 4 (B's) accepted: all lines 7 syllables, same form as p100
+p093	trochaic	4	iambic:4	A and B agree trochaic 4. Alternate iambic 4 (B's) accepted: all lines 7 syllables, same form as p100
+p109	trochaic	4	iambic:4	A and B agree trochaic 4. Alternate iambic 4 (B's) accepted: all lines 7 syllables, same form as p100
+p061	iambic	4	-	A and B agree iambic 4. A's alternate trochaic 4 not taken (B gave none): 11 of 18 lines are full 8-syllable da-DUM lines, so the 7-syllable lines are headless iambic, and trochaic 4 is not an equally standard reading
+p013	dactylic	2	anapestic:2	Reconciled. A: anapestic 2 alt dactylic 2; B: dactylic 2 alt anapestic 2. 18 of 20 lines carry 2 beats; 11 lines fall (DUM-da-da / DUM-da: "RISing and LEAPing") and 9 rise ("the CATaract STRONG"), so dactylic 2 is the main label and anapestic 2 the declared alternate. Both labellers listed both readings
+p017	common	-	iambic:3	Reconciled. A: common alt iambic 3; B: iambic 3 alt common. Ballad stanza: even lines 3 beats, odd lines 3 beats plus a light ending or a full 4 ("he ENters THROUGH the RIver-GATE"), the loose ballad metre the label rules put under common metre; iambic 3 declared as alternate. Both labellers listed both readings
+p020	common	-	iambic:3	Reconciled. A: common alt iambic 3; B: iambic 3 alt common. Ballad stanza with odd lines that take a 4th beat ("but the BANner of proud CLUsium"); common metre main, iambic 3 alternate. Both labellers listed both readings
+p072	common	-	iambic:3	Reconciled. A: common alt iambic 3; B: iambic 3 alt common. Ballad stanza, line 7 a full 4 beats ("ROUND the white FEET of LAUGHing GIRLS"); common metre main, iambic 3 alternate. Both labellers listed both readings

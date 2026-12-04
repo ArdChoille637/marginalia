@@ -1,0 +1,121 @@
+id	kind	beats	alternate	reason
+p001	anapestic	3	-	A and B agree. B (blind): da-da-DUM lines of 3 beats with light feminine endings ("Here ONCE, through an ALley tiTANic")
+p002	dactylic	4	anapestic:4	A and B agree. B (blind): DUM-da-da 4-beat lines, last foot cut short ("JUST for a HANDful of SILver he LEFT us"); some lines open on light syllables, so anapestic 4 is an equal reading
+p003	common	-	-	A and B agree. B (blind): 8 lines taking turns 4 and 3 beats, da-DUM, ABAB rhyme
+p004	trochaic	4	iambic:4	A and B agree trochaic 4. Alternate iambic 4 (B's) accepted: every line is 7 syllables, starting and ending strong, the same form both labellers gave iambic 4 as alternate on p100
+p005	free	-	-	A and B agree. B (blind): short irregular lines, no repeating beat pattern
+p006	trochaic	4	iambic:4	A and B agree trochaic 4. Alternate iambic 4 (B's) accepted: all lines 7 syllables, same form as p100
+p007	common	-	-	A and B agree. B (blind): 4 lines taking turns 4 and 3 beats, da-DUM, ballad stanza
+p008	dactylic	6	-	A and B agree. B (blind): long 6-beat DUM-da-da lines ending DUM-da (hexameter)
+p009	anapestic	4	-	A and B agree. B (blind): da-da-DUM 4-beat lines with feminine endings ("There CAME to the BEACH a poor EXile of ERin")
+p010	iambic	5	-	A and B agree. B (blind): unrhymed da-DUM lines of 5 beats (blank verse)
+p011	trochaic	4	-	A and B agree. B (blind): 8-syllable DUM-da lines, 4 beats, unrhymed
+p013	dactylic	2	anapestic:2	Reconciled. A: anapestic 2 alt dactylic 2; B: dactylic 2 alt anapestic 2. 18 of 20 lines carry 2 beats; 11 lines fall (DUM-da-da / DUM-da: "RISing and LEAPing") and 9 rise ("the CATaract STRONG"), so dactylic 2 is the main label and anapestic 2 the declared alternate. Both labellers listed both readings
+p014	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines ending DUM-da (hexameter, letter form)
+p015	anapestic	3	-	A and B agree. B (blind): da-da-DUM 3-beat lines, feminine endings on the odd rhymes
+p016	iambic	4	-	A and B agree. B (blind): da-DUM 4-beat lines, ABBA rhyme (first line opens on a strong syllable)
+p017	common	-	iambic:3	Reconciled. A: common alt iambic 3; B: iambic 3 alt common. Ballad stanza: even lines 3 beats, odd lines 3 beats plus a light ending or a full 4 ("he ENters THROUGH the RIver-GATE"), the loose ballad metre the label rules put under common metre; iambic 3 declared as alternate. Both labellers listed both readings
+p018	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter)
+p019	free	-	-	A and B agree. B (blind): lines of 1 to 6 beats, no pattern ("Of lamps / Push us back.")
+p020	common	-	iambic:3	Reconciled. A: common alt iambic 3; B: iambic 3 alt common. Ballad stanza with odd lines that take a 4th beat ("but the BANner of proud CLUsium"); common metre main, iambic 3 alternate. Both labellers listed both readings
+p021	iambic	4	-	A and B agree. B (blind): da-DUM 4-beat lines, ABBA rhyme
+p022	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter)
+p023	common	-	-	A and B agree. B (blind): 8 lines taking turns 4 and 3 beats, da-DUM, ABAB rhyme
+p024	free	-	-	A and B agree. B (blind): short unrhymed lines of uneven length and beat
+p025	anapestic	4	-	A and B agree. B (blind): da-da-DUM 4-beat lines with feminine endings ("That MOSS-covered VESsel I HAILED as a TREAsure")
+p026	iambic	5	-	A and B agree. B (blind): unrhymed da-DUM 5-beat lines (blank verse, loose, conversational)
+p027	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter, letter form)
+p028	free	-	-	A and B agree. B (blind): two long unmetered lines of different length
+p029	iambic	5	-	A and B agree. B (blind): unrhymed da-DUM 5-beat lines (blank verse)
+p030	common	-	-	A and B agree. B (blind): 4 lines taking turns 4 and 3 beats, da-DUM, ballad stanza
+p031	common	-	-	A and B agree. B (blind): 4 lines taking turns 4 and 3 beats, da-DUM
+p032	trochaic	8	-	A and B agree. B (blind): long DUM-da lines of 8 beats, last light syllable dropped, triplet rhyme
+p033	common	-	-	A and B agree. B (blind): 4 lines taking turns 4 and 3 beats, da-DUM with extra light syllables (ballad)
+p034	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter)
+p035	common	-	-	A and B agree. B (blind): 4 lines taking turns 4 and 3 beats, da-DUM
+p036	free	-	-	A and B agree. B (blind): two unmetered lines of different length
+p037	free	-	-	A and B agree. B (blind): short irregular lines, no repeating beat pattern
+p038	free	-	-	A and B agree. B (blind): lines from 2 to 8 beats, no pattern
+p039	common	-	-	A and B agree. B (blind): 4 lines taking turns 4 and 3 beats, da-DUM
+p040	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter)
+p041	free	-	-	A and B agree. B (blind): two short unmetered lines
+p042	free	-	-	A and B agree. B (blind): long and short unmetered lines, no pattern
+p043	iambic	5	-	A and B agree. B (blind): da-DUM 5-beat lines, sonnet
+p044	iambic	5	-	A and B agree. B (blind): unrhymed da-DUM 5-beat lines (blank verse, dialogue; one line split between speakers)
+p045	iambic	4	-	A and B agree. B (blind): da-DUM 4-beat lines, ABBA rhyme
+p046	free	-	-	A and B agree. B (blind): long unmetered lines of very different length
+p047	iambic	5	-	A and B agree. B (blind): unrhymed da-DUM 5-beat lines (blank verse)
+p048	common	-	-	A and B agree. B (blind): 4 lines taking turns 4 and 3 beats, da-DUM with extra light syllables (ballad)
+p049	trochaic	8	-	A and B agree. B (blind): long DUM-da lines of 8 beats, last light syllable dropped, triplet rhyme
+p050	trochaic	5	-	A and B agree. B (blind): unrhymed 10-syllable DUM-da lines of 5 beats ("WHAT of RAFael's SONnets, DANte's PICture?")
+p051	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter)
+p052	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter)
+p053	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter)
+p054	iambic	5	-	A and B agree. B (blind): unrhymed da-DUM 5-beat lines (blank verse)
+p055	anapestic	3	-	A and B agree. B (blind): da-da-DUM 3-beat lines, feminine endings on the odd rhymes
+p056	trochaic	8	-	A and B agree. B (blind): long DUM-da lines of 8 beats, feminine and masculine endings alternating
+p057	iambic	5	-	A and B agree. B (blind): da-DUM 5-beat lines, sonnet
+p058	anapestic	6	-	A and B agree. B (blind): long da-da-DUM lines, 6 beats split 3+3 at a mid-line pause
+p059	free	-	-	A and B agree. B (blind): very short lines of 1-2 beats, no pattern
+p060	anapestic	6	-	A and B agree. B (blind): long da-da-DUM lines, 6 beats split 3+3 at a mid-line pause
+p061	iambic	4	-	A and B agree iambic 4. A's alternate trochaic 4 not taken (B gave none): 11 of 18 lines are full 8-syllable da-DUM lines, so the 7-syllable lines are headless iambic, and trochaic 4 is not an equally standard reading
+p062	trochaic	5	-	A and B agree. B (blind): unrhymed 10-syllable DUM-da lines of 5 beats
+p063	trochaic	8	-	A and B agree. B (blind): long DUM-da lines of 8 beats, feminine and masculine endings alternating
+p064	anapestic	6	-	A and B agree. B (blind): long da-da-DUM lines, 6 beats split 3+3 at a mid-line pause
+p065	trochaic	4	-	A and B agree. B (blind): 8-syllable DUM-da lines, 4 beats, unrhymed
+p066	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter)
+p067	common	-	-	A and B agree. B (blind): 4 lines taking turns 4 and 3 beats, da-DUM
+p068	trochaic	4	-	A and B agree. B (blind): 8-syllable DUM-da lines, 4 beats, unrhymed
+p069	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter)
+p071	trochaic	8	-	A and B agree. B (blind): long DUM-da lines of 8 beats, last light syllable dropped, triplet rhyme
+p072	common	-	iambic:3	Reconciled. A: common alt iambic 3; B: iambic 3 alt common. Ballad stanza, line 7 a full 4 beats ("ROUND the white FEET of LAUGHing GIRLS"); common metre main, iambic 3 alternate. Both labellers listed both readings
+p073	trochaic	8	-	A and B agree. B (blind): long DUM-da lines of 8 beats, feminine and masculine endings alternating
+p074	dactylic	6	-	A and B agree. B (blind): DUM-da-da couplets: a 6-beat hexameter, then a shorter line that still carries 6 beats with a mid-line clash (elegiac couplet)
+p075	anapestic	6	-	A and B agree. B (blind): long da-da-DUM lines, 6 beats split 3+3 at a mid-line pause
+p076	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter, letter form)
+p078	anapestic	4	-	A and B agree. B (blind): da-da-DUM 4-beat couplets ("False WIZard, aVAUNT! I have MARshalled my CLAN")
+p079	common	-	-	A and B agree. B (blind): 4 lines taking turns 4 and 3 beats, da-DUM with extra light syllables (ballad)
+p080	trochaic	8	-	A and B agree. B (blind): long DUM-da lines of 8 beats, last light syllable dropped, triplet rhyme
+p081	anapestic	4	-	A and B agree. B (blind): da-da-DUM 4-beat lines with feminine endings
+p082	iambic	5	-	A and B agree. B (blind): da-DUM 5-beat lines, sonnet
+p083	free	-	-	A and B agree. B (blind): unmetered lines of very different length
+p084	anapestic	3	-	A and B agree. B (blind): da-da-DUM 3-beat lines, feminine endings on the odd rhymes
+p085	free	-	-	A and B agree. B (blind): irregular lines of 2-4 beats, no steady pattern
+p086	trochaic	5	-	A and B agree. B (blind): unrhymed 10-syllable DUM-da lines of 5 beats
+p087	common	-	-	A and B agree. B (blind): 4 lines taking turns 4 and 3 beats, da-DUM
+p088	common	-	-	A and B agree. B (blind): 4 lines taking turns 4 and 3 beats, da-DUM
+p089	anapestic	6	-	A and B agree. B (blind): long da-da-DUM lines, 6 beats split 3+3 at a mid-line pause
+p091	common	-	-	A and B agree. B (blind): 4 lines taking turns 4 and 3 beats, da-DUM with extra light syllables (ballad)
+p092	iambic	5	-	A and B agree. B (blind): da-DUM 5-beat lines, sonnet
+p093	trochaic	4	iambic:4	A and B agree trochaic 4. Alternate iambic 4 (B's) accepted: all lines 7 syllables, same form as p100
+p094	common	-	-	A and B agree. B (blind): 8 lines taking turns 4 and 3 beats, da-DUM, ABAB rhyme
+p095	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter); two lines broken into pieces by dialogue
+p096	anapestic	4	-	A and B agree. B (blind): da-da-DUM 4-beat couplets
+p097	anapestic	4	-	A and B agree. B (blind): da-da-DUM 4-beat lines with feminine endings
+p098	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter, letter form)
+p099	trochaic	8	-	A and B agree. B (blind): long DUM-da lines of 8 beats, feminine and masculine endings alternating
+p100	trochaic	4	iambic:4	A and B agree. B (blind): 7-syllable 4-beat lines starting strong ("SAY, lad, HAVE you THINGS to DO?"); same lines read as iambic 4 missing the first light syllable
+p101	free	-	-	A and B agree. B (blind): lines of 2 to 5 beats, no steady pattern
+p102	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter)
+p103	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter); line 2 printed as two half-lines
+p104	anapestic	6	-	A and B agree. B (blind): long da-da-DUM lines, 6 beats split 3+3; line 3 printed as two half-lines
+p105	free	-	-	A and B agree. B (blind): short irregular lines, no repeating beat pattern
+p106	iambic	4	-	A and B agree. B (blind): da-DUM 4-beat lines, ABBA rhyme
+p107	free	-	-	A and B agree. B (blind): unmetered lines of different length
+p108	common	-	-	A and B agree. B (blind): 4 lines taking turns 4 and 3 beats, da-DUM
+p109	trochaic	4	iambic:4	A and B agree trochaic 4. Alternate iambic 4 (B's) accepted: all lines 7 syllables, same form as p100
+p111	anapestic	2	-	A and B agree. B (blind): 2-beat lines of da-DUM-da-da-DUM-da ("And SHOCKing and ROCKing"), first light syllable sometimes dropped
+p112	trochaic	4	-	A and B agree. B (blind): 8-syllable DUM-da lines, 4 beats, unrhymed
+p113	trochaic	5	-	A and B agree. B (blind): unrhymed 10-syllable DUM-da lines of 5 beats
+p114	free	-	-	A and B agree. B (blind): four short lines of 1-2 beats, no pattern
+p115	free	-	-	A and B agree. B (blind): three short unmetered lines
+p116	anapestic	4	-	A and B agree. B (blind): da-da-DUM 4-beat couplets
+p117	iambic	5	-	A and B agree. B (blind): unrhymed da-DUM 5-beat lines (blank verse, loose; one short line)
+p118	dactylic	6	-	A and B agree. B (blind): 6-beat DUM-da-da lines (hexameter); one line broken in two
+p119	anapestic	6	-	A and B agree. B (blind): long da-da-DUM lines, 6 beats split 3+3 at a mid-line pause
+p120	iambic	3	-	A and B agree. B (blind): da-DUM 3-beat lines with feminine odd lines; short last line
+p121	common	-	iambic:3	Reconciler's own label (replacement). Ballad stanza: odd lines 3 beats with a light ending or a full 4 ("well KNOWN was HE to ALL the THREE"), even lines 3; same form as p017/p020/p072, so common metre with iambic 3 as alternate
+p122	free	-	-	Reconciler's own label (replacement). Free verse from a free-verse work: lines of 3 to 15 words with no steady beat ("AWKward in the PARlor, NEIther a DANcer nor ELegant")
+p123	common	-	iambic:3	Reconciler's own label (replacement). Ballad stanza: odd lines 3 beats with light endings, line 7 a full 4 ("and the PROUD UMbrian's GILDed ARMS"), even lines 3; common metre with iambic 3 as alternate
+p124	iambic	5	-	Reconciler's own label (replacement). Blank verse, 5 beats a line ("GATHering UP WINDrows, PILing COCKS of HAY"); the short dialogue lines are half-lines of a shared 5-beat line, which the label rules say don't change the label
+p125	free	-	-	Reconciler's own label (replacement). Free verse from a free-verse work: two long lines of unequal length with no steady beat ("it is DARK… so DARK, i reMEMber the SUN on CHIos")

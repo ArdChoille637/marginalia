@@ -1,0 +1,120 @@
+I1	Elizabeth Barrett Browning, Sonnets from the Portuguese	ebb-sonnets-portuguese	6	6	44	4	278	291	14
+I1	Elizabeth Barrett Browning, Sonnets from the Portuguese	ebb-sonnets-portuguese	17	17	44	4	465	478	14
+I1	Elizabeth Barrett Browning, Sonnets from the Portuguese	ebb-sonnets-portuguese	28	28	44	4	652	665	14
+I1	Elizabeth Barrett Browning, Sonnets from the Portuguese	ebb-sonnets-portuguese	39	39	44	4	839	852	14
+I2	Tennyson, In Memoriam A. H. H.	tennyson-in-memoriam	89	89	709	4	498	501	4
+I2	Tennyson, In Memoriam A. H. H.	tennyson-in-memoriam	266	266	709	4	1461	1464	4
+I2	Tennyson, In Memoriam A. H. H.	tennyson-in-memoriam	444	444	709	4	2415	2418	4
+I2	Tennyson, In Memoriam A. H. H.	tennyson-in-memoriam	629	621	709	4	3400	3403	4
+I3	Robert Frost, North of Boston	frost-north-of-boston	4	2	12	4	107	281	175
+I3	Robert Frost, North of Boston	frost-north-of-boston	12	5	12	4	724	850	127
+I3	Robert Frost, North of Boston	frost-north-of-boston	18	8	12	4	1142	1183	42
+I3	Robert Frost, North of Boston	frost-north-of-boston	30	11	12	4	2117	2156	40
+I4	Wordsworth, Michael, a Pastoral Poem	lyrical-ballads-1800-v2	6	6	40	4	3382	3387	6
+I4	Wordsworth, Michael, a Pastoral Poem	lyrical-ballads-1800-v2	16	16	40	4	3505	3515	11
+I4	Wordsworth, Michael, a Pastoral Poem	lyrical-ballads-1800-v2	27	26	40	4	3647	3664	18
+I4	Wordsworth, Michael, a Pastoral Poem	lyrical-ballads-1800-v2	37	36	40	4	3788	3799	12
+I5	A. E. Housman, A Shropshire Lad	housman-shropshire-lad	35	35	274	4	236	240	5
+I5	A. E. Housman, A Shropshire Lad	housman-shropshire-lad	106	103	274	4	657	660	4
+I5	A. E. Housman, A Shropshire Lad	housman-shropshire-lad	175	172	274	4	1090	1107	18
+I5	A. E. Housman, A Shropshire Lad	housman-shropshire-lad	244	240	274	4	1527	1530	4
+T1	Shakespeare, The Phoenix and the Turtle	shakespeare-phoenix-turtle	3	3	18	4	15	18	4
+T1	Shakespeare, The Phoenix and the Turtle	shakespeare-phoenix-turtle	7	7	18	4	35	38	4
+T1	Shakespeare, The Phoenix and the Turtle	shakespeare-phoenix-turtle	12	12	18	4	60	63	4
+T1	Shakespeare, The Phoenix and the Turtle	shakespeare-phoenix-turtle	16	16	18	4	80	82	3
+T2	Kalevala, tr. J. M. Crawford	kalevala-crawford	184	181	1440	4	3817	3832	16
+T2	Kalevala, tr. J. M. Crawford	kalevala-crawford	547	541	1440	4	9530	9539	10
+T2	Kalevala, tr. J. M. Crawford	kalevala-crawford	910	901	1440	4	16063	16068	6
+T2	Kalevala, tr. J. M. Crawford	kalevala-crawford	1272	1261	1440	4	21583	21608	26
+T3	Elizabeth Barrett Browning, Lady Geraldine's Courtship	ebb-works-v2	14	13	103	4	3958	3961	4
+T3	Elizabeth Barrett Browning, Lady Geraldine's Courtship	ebb-works-v2	40	39	103	4	4140	4143	4
+T3	Elizabeth Barrett Browning, Lady Geraldine's Courtship	ebb-works-v2	66	65	103	4	4322	4325	4
+T3	Elizabeth Barrett Browning, Lady Geraldine's Courtship	ebb-works-v2	92	91	103	4	4504	4507	4
+T4	Robert Browning, A Toccata of Galuppi's	browning-selections	2	2	15	4	1256	1258	3
+T4	Robert Browning, A Toccata of Galuppi's	browning-selections	6	6	15	4	1272	1274	3
+T4	Robert Browning, A Toccata of Galuppi's	browning-selections	10	10	15	4	1288	1290	3
+T4	Robert Browning, A Toccata of Galuppi's	browning-selections	14	14	15	4	1304	1306	3
+T5	Robert Browning, One Word More	browning-selections	3	3	19	4	5606	5613	8
+T5	Robert Browning, One Word More	browning-selections	8	8	19	4	5661	5675	15
+T5	Robert Browning, One Word More	browning-selections	12	12	19	4	5724	5731	8
+T5	Robert Browning, One Word More	browning-selections	17	17	19	4	5810	5816	7
+A1	Thomas Campbell, Lochiel's Warning	campbell-works	2	2	6	3	6242	6248	4
+A1	Thomas Campbell, Lochiel's Warning	campbell-works	4	4	6	3	6290	6310	11
+A1	Thomas Campbell, Lochiel's Warning	campbell-works	6	6	6	3	6368	6388	11
+A2	Thomas Campbell, Exile of Erin	campbell-works	1	1	1	3	9487	9565	40
+A3	Poe, Ulalume	poe-complete-poetical	3	2	9	4	591	600	10
+A3	Poe, Ulalume	poe-complete-poetical	5	4	9	4	613	621	9
+A3	Poe, Ulalume	poe-complete-poetical	7	6	9	4	636	645	10
+A3	Poe, Ulalume	poe-complete-poetical	9	8	9	4	659	668	10
+A4	William Morris, The Story of Sigurd the Volsung	morris-sigurd	95	88	1220	7	1053	1057	5
+A4	William Morris, The Story of Sigurd the Volsung	morris-sigurd	300	262	1220	7	2577	2578	2
+A4	William Morris, The Story of Sigurd the Volsung	morris-sigurd	496	436	1220	7	4100	4101	2
+A4	William Morris, The Story of Sigurd the Volsung	morris-sigurd	700	611	1220	7	5782	5785	4
+A4	William Morris, The Story of Sigurd the Volsung	morris-sigurd	884	785	1220	7	7719	7723	5
+A4	William Morris, The Story of Sigurd the Volsung	morris-sigurd	1070	959	1220	7	9009	9013	5
+A4	William Morris, The Story of Sigurd the Volsung	morris-sigurd	1263	1133	1220	7	10571	10576	6
+A5	Samuel Woodworth, The Bucket	home-book-verse-v1	1	1	3	3	20334	20343	10
+A5	Samuel Woodworth, The Bucket	home-book-verse-v1	2	2	3	3	20345	20354	10
+A5	Samuel Woodworth, The Bucket	home-book-verse-v1	3	3	3	3	20356	20365	10
+D1	A. H. Clough, The Bothie of Tober-na-Vuolich	clough-poems	1	1	9	7	11357	11713	179
+D1	A. H. Clough, The Bothie of Tober-na-Vuolich	clough-poems	2	2	9	7	11719	12273	278
+D1	A. H. Clough, The Bothie of Tober-na-Vuolich	clough-poems	4	4	9	7	12805	13299	248
+D1	A. H. Clough, The Bothie of Tober-na-Vuolich	clough-poems	5	5	9	7	13307	13557	126
+D1	A. H. Clough, The Bothie of Tober-na-Vuolich	clough-poems	6	6	9	7	13563	13769	104
+D1	A. H. Clough, The Bothie of Tober-na-Vuolich	clough-poems	8	8	9	7	14153	14513	181
+D1	A. H. Clough, The Bothie of Tober-na-Vuolich	clough-poems	9	9	9	7	14519	14919	201
+D2	A. H. Clough, Amours de Voyage	clough-amours	15	8	86	6	194	210	17
+D2	A. H. Clough, Amours de Voyage	clough-amours	42	22	86	6	456	487	32
+D2	A. H. Clough, Amours de Voyage	clough-amours	70	36	86	6	769	773	5
+D2	A. H. Clough, Amours de Voyage	clough-amours	99	51	86	6	1068	1074	7
+D2	A. H. Clough, Amours de Voyage	clough-amours	122	65	86	6	1251	1258	8
+D2	A. H. Clough, Amours de Voyage	clough-amours	143	79	86	6	1420	1431	12
+D3	Longfellow, tr. Tegner, The Children of the Lord's Supper	longfellow-complete	1	1	8	5	41164	41199	36
+D3	Longfellow, tr. Tegner, The Children of the Lord's Supper	longfellow-complete	3	3	8	5	41227	41253	27
+D3	Longfellow, tr. Tegner, The Children of the Lord's Supper	longfellow-complete	5	5	8	5	41263	41292	30
+D3	Longfellow, tr. Tegner, The Children of the Lord's Supper	longfellow-complete	6	6	8	5	41294	41445	152
+D3	Longfellow, tr. Tegner, The Children of the Lord's Supper	longfellow-complete	8	8	8	5	41518	41522	5
+D4	Robert Browning, The Lost Leader	browning-selections	1	1	1	2	829	860	32
+C1	Longfellow, The Wreck of the Hesperus	longfellow-complete	3	3	22	4	2340	2343	4
+C1	Longfellow, The Wreck of the Hesperus	longfellow-complete	9	9	22	4	2370	2373	4
+C1	Longfellow, The Wreck of the Hesperus	longfellow-complete	14	14	22	4	2395	2398	4
+C1	Longfellow, The Wreck of the Hesperus	longfellow-complete	20	20	22	4	2425	2428	4
+C2	Wordsworth, Lucy Gray	lyrical-ballads-1800-v2	2	2	15	4	1230	1233	4
+C2	Wordsworth, Lucy Gray	lyrical-ballads-1800-v2	6	6	15	4	1250	1253	4
+C2	Wordsworth, Lucy Gray	lyrical-ballads-1800-v2	11	10	15	4	1275	1278	4
+C2	Wordsworth, Lucy Gray	lyrical-ballads-1800-v2	15	14	15	4	1295	1298	4
+C3	Macaulay, Horatius	macaulay-lays	8	8	70	5	193	200	8
+C3	Macaulay, Horatius	macaulay-lays	22	22	70	5	351	358	8
+C3	Macaulay, Horatius	macaulay-lays	36	36	70	5	511	519	9
+C3	Macaulay, Horatius	macaulay-lays	50	50	70	5	678	687	10
+C3	Macaulay, Horatius	macaulay-lays	64	64	70	5	837	844	8
+C4	Thomas Hardy, The Darkling Thrush	hardy-past-present	1	1	4	3	2868	2875	8
+C4	Thomas Hardy, The Darkling Thrush	hardy-past-present	3	3	4	3	2886	2893	8
+C4	Thomas Hardy, The Darkling Thrush	hardy-past-present	4	4	4	3	2895	2902	8
+C5	Goldsmith, The Hermit	goldsmith-poems	9	6	40	4	1331	1334	4
+C5	Goldsmith, The Hermit	goldsmith-poems	19	16	40	4	1381	1384	4
+C5	Goldsmith, The Hermit	goldsmith-poems	29	26	40	4	1431	1434	4
+C5	Goldsmith, The Hermit	goldsmith-poems	39	36	40	4	1481	1484	4
+F1	H.D., Sea Garden	hd-sea-garden	25	23	177	4	237	242	6
+F1	H.D., Sea Garden	hd-sea-garden	79	67	177	4	628	633	6
+F1	H.D., Sea Garden	hd-sea-garden	127	111	177	4	934	938	5
+F1	H.D., Sea Garden	hd-sea-garden	180	155	177	4	1306	1311	6
+F2	Lola Ridge, The Ghetto, and Other Poems	ridge-ghetto	34	31	245	4	391	402	12
+F2	Lola Ridge, The Ghetto, and Other Poems	ridge-ghetto	95	92	245	4	956	959	4
+F2	Lola Ridge, The Ghetto, and Other Poems	ridge-ghetto	161	154	245	4	1511	1514	4
+F2	Lola Ridge, The Ghetto, and Other Poems	ridge-ghetto	228	215	245	4	1978	1984	7
+F3	William Carlos Williams, Al Que Quiere!	williams-al-que-quiere	28	23	180	4	362	368	7
+F3	William Carlos Williams, Al Que Quiere!	williams-al-que-quiere	86	68	180	4	831	832	2
+F3	William Carlos Williams, Al Que Quiere!	williams-al-que-quiere	143	113	180	4	1328	1337	10
+F3	William Carlos Williams, Al Que Quiere!	williams-al-que-quiere	194	158	180	4	1829	1830	2
+F4	Some Imagist Poets (1915)	imagist-1915	30	27	209	4	369	371	3
+F4	Some Imagist Poets (1915)	imagist-1915	94	79	209	4	718	721	4
+F4	Some Imagist Poets (1915)	imagist-1915	154	131	209	4	1030	1035	6
+F4	Some Imagist Poets (1915)	imagist-1915	221	183	209	4	1419	1424	6
+F5	Walt Whitman, Drum-Taps	whitman-drum-taps	17	17	131	4	449	450	2
+F5	Walt Whitman, Drum-Taps	whitman-drum-taps	53	50	131	4	872	878	5
+F5	Walt Whitman, Drum-Taps	whitman-drum-taps	88	82	131	4	1231	1243	7
+F5	Walt Whitman, Drum-Taps	whitman-drum-taps	123	115	131	4	1554	1556	3
+R-A1	Robert Southey, The Cataract of Lodore	home-book-verse-v3	3	repl	7	3	6203	6222	20
+R-A1	Robert Southey, The Cataract of Lodore	home-book-verse-v3	4	4	7	3	6224	6246	23
+R-D1	A. H. Clough, The Bothie of Tober-na-Vuolich (reserve R-D1: Bothie continued)	clough-poems	3	3	9	-	12279	12799	261

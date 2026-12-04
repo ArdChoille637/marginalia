@@ -1,0 +1,121 @@
+id	kind	beats	alternate	reason
+p001	anapestic	3	-	da-da-DUM x3 ("of CYpress, i ROAMED with my SOUL"); feminine endings on the long-rhyme lines
+p002	dactylic	4	anapestic:4	DUM-da-da x4, last foot cut ("JUST for a HANDful of SILver he LEFT us"); some lines open with light syllables, so a rising (anapestic 4) reading is just as standard
+p003	common	4/3	-	da-DUM lines taking turns 4 and 3 beats, rhymed abab; double (8-line) stanza
+p004	trochaic	4	-	DUM-da x4 with the last weak syllable dropped, 7 syllables a line ("LEAVing NO posTERiTY")
+p005	free	free	-	unrhymed lines of 1-4 beats, no repeating pattern
+p006	trochaic	4	-	7-syllable DUM-da lines, last weak syllable dropped ("THAT it CRIED, how TRUE a TWAIN")
+p007	common	4/3	-	ballad quatrain, da-DUM 4/3/4/3, rhymed abab
+p008	dactylic	6	-	six-beat DUM-da-da lines ending DUM-da (hexameter), unrhymed; dropped half-lines don't change it
+p009	anapestic	4	-	da-da-DUM x4 with feminine endings ("there CAME to the BEACH a poor EXile of ERin"); refrain line short
+p010	iambic	5	-	unrhymed da-DUM x5 (blank verse)
+p011	trochaic	4	-	8-syllable DUM-da x4 lines, unrhymed ("to reSTRAIN him SEEKS his MOTHer")
+p012	common	4/3	iambic:3	ballad stanza: odd lines 4 beats (some read 3 + feminine ending), even lines 3; a 4-beat rhymed triplet inside; reading every line as da-DUM x3 is just as standard
+p013	anapestic	2	dactylic:2	two-beat lines ("the CATaract STRONG / then PLUNges aLONG"); many lines start on the beat ("RISing and LEAPing"), so a falling DUM-da-da 2 reading is just as standard; two longer lines (3 and 4 beats) at 5 and 20
+p014	dactylic	6	-	six-beat DUM-da-da lines with DUM-da close (hexameter), unrhymed
+p015	anapestic	3	-	da-da-DUM x3 with feminine endings, same stanza shape as its rhymes
+p016	iambic	4	-	da-DUM x4, rhymed abba
+p017	common	4/3	iambic:3	ballad stanza 4/3 da-DUM ("he ENters THROUGH the RIVer-GATE" / "BORNE by the JOYous CROWD"); odd lines with feminine endings can be heard as 3 beats
+p018	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed
+p019	free	free	-	unrhymed lines of 1-6 beats, no repeating pattern
+p020	common	4/3	iambic:3	ballad stanza 4/3 ("but the BANner of proud CLUsium / was HIGHest OF them ALL"); odd lines with feminine endings can be heard as 3
+p021	iambic	4	-	da-DUM x4, rhymed abba
+p022	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed
+p023	common	4/3	-	da-DUM 4/3 alternating, rhymed abab, 8-line stanza
+p024	free	free	-	unrhymed lines of 2-4 beats, no repeating pattern
+p025	anapestic	4	-	da-da-DUM x4 with feminine endings ("that MOSS-covered VESsel i HAILED as a TREAsure")
+p026	iambic	5	-	unrhymed da-DUM x5 (blank verse) with conversational substitutions
+p027	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed letter
+p028	free	free	-	two long unrhymed lines of unequal length, no repeating foot
+p029	iambic	5	-	unrhymed da-DUM x5 (blank verse)
+p030	common	4/3	-	ballad quatrain da-DUM 4/3/4/3, rhymed
+p031	common	4/3	-	ballad quatrain da-DUM 4/3/4/3, rhymed
+p032	trochaic	8	-	long DUM-da lines of 8 beats, last weak syllable dropped, rhymed triplet
+p033	common	4/3	-	loose ballad quatrain 4/3/4/3 with extra light syllables ("he WRAPPED her WARM in his SEAman's COAT")
+p034	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed
+p035	common	4/3	-	da-DUM 4/3/4/3 quatrain, rhymed abab
+p036	free	free	-	two unrhymed lines of unequal length, no repeating foot
+p037	free	free	-	unrhymed lines of 1-3 beats, no repeating pattern
+p038	free	free	-	unrhymed lines of 2-6 beats, no repeating pattern
+p039	common	4/3	-	ballad quatrain da-DUM 4/3/4/3, rhymed
+p040	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed
+p041	free	free	-	two unrhymed lines of unequal length, no repeating foot
+p042	free	free	-	unrhymed lines of 2-7 beats, prose rhythm
+p043	iambic	5	-	da-DUM x5, sonnet rhyme (abba abba ...)
+p044	iambic	5	-	unrhymed da-DUM x5 (blank verse); first line has extra syllables
+p045	iambic	4	-	da-DUM x4, rhymed abba
+p046	free	free	-	long unrhymed lines of 6-12 beats, no repeating foot
+p047	iambic	5	-	unrhymed da-DUM x5 (blank verse)
+p048	common	4/3	-	loose ballad quatrain 4/3/4/3 with extra light syllables
+p049	trochaic	8	-	long DUM-da lines of 8 beats, last weak syllable dropped, rhymed triplet
+p050	trochaic	5	-	unrhymed 10-syllable DUM-da x5 lines ("WHAT of RAFael's SONnets, DANte's PICture")
+p051	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed
+p052	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed
+p053	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed
+p054	iambic	5	-	unrhymed da-DUM x5 (blank verse)
+p055	anapestic	3	-	da-da-DUM x3 with feminine endings, rhymed
+p056	trochaic	8	-	long DUM-da lines of 8 beats, alternate lines end weak/strong, rhymed abab
+p057	iambic	5	-	da-DUM x5, sonnet rhyme
+p058	anapestic	6	-	long da-da-DUM lines of 6 beats with a mid-line break, rhymed couplet
+p059	free	free	-	short unrhymed lines of 1-2 beats, no repeating pattern
+p060	anapestic	6	-	long da-da-DUM lines of 6 beats with a mid-line break, rhymed couplets
+p061	iambic	4	trochaic:4	4-beat couplets mixing 8-syllable da-DUM lines with 7-syllable headless lines ("HOMEly COMforters i HAD"), so trochaic 4 is just as standard
+p062	trochaic	5	-	unrhymed 10-syllable DUM-da x5 lines
+p063	trochaic	8	-	long DUM-da lines of 8 beats, rhymed abab
+p064	anapestic	6	-	long da-da-DUM lines of 6 beats with a mid-line break, rhymed couplet
+p065	trochaic	4	-	8-syllable DUM-da x4 lines, unrhymed
+p066	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed
+p067	common	4/3	-	ballad quatrain da-DUM 4/3/4/3, rhymed
+p068	trochaic	4	-	8-syllable DUM-da x4 lines, unrhymed
+p069	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed
+p070	iambic	7	-	regular da-DUM long lines rhymed aaa (7 beats; first line 6); this stanza keeps one meter
+p071	trochaic	8	-	long DUM-da lines of 8 beats, last weak syllable dropped, rhymed triplet
+p072	common	4/3	iambic:3	ballad stanza 4/3 ("the HARvests OF arRETium / this YEAR, old MEN shall REAP"); odd lines can be heard as 3 beats
+p073	trochaic	8	-	long DUM-da lines of 8 beats, rhymed abab
+p074	dactylic	6	-	elegiac couplets: hexameter then the "pentameter" line, which also carries 6 beats ("UNder fiESole's HEIGHTS, THITHer are WE to reTURN")
+p075	anapestic	6	-	long da-da-DUM lines of 6 beats with a mid-line break, rhymed couplets
+p076	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed letter
+p077	common	4/3	iambic:3	ballad stanza 4/3 with a rhymed 4-beat couplet; odd lines with feminine endings can be heard as 3
+p078	anapestic	4	-	da-da-DUM x4 couplets ("false WIZard, aVAUNT! i have MARshalled my CLAN")
+p079	common	4/3	-	loose ballad quatrain 4/3/4/3 with extra light syllables
+p080	trochaic	8	-	long DUM-da lines of 8 beats, last weak syllable dropped, rhymed triplet
+p081	anapestic	4	-	da-da-DUM x4 with feminine endings, rhymed
+p082	iambic	5	-	da-DUM x5, sonnet rhyme
+p083	free	free	-	long unrhymed lines of 4-11 beats, no repeating foot
+p084	anapestic	3	-	da-da-DUM x3 with feminine endings, rhymed
+p085	free	free	-	lines of 2-4 beats, scattered rhyme, no steady foot or line length
+p086	trochaic	5	-	unrhymed 10-syllable DUM-da x5 lines
+p087	common	4/3	-	ballad quatrain da-DUM 4/3/4/3, rhymed
+p088	common	4/3	-	ballad quatrain da-DUM 4/3/4/3, rhymed
+p089	anapestic	6	-	long da-da-DUM lines of 6 beats with a mid-line break, rhymed couplets
+p090	mixed	-	-	rhymed da-DUM lines of very different lengths (2, 3, 4, 5 and 6 beats) throughout; no one beat count
+p091	common	4/3	-	loose ballad quatrain 4/3/4/3 with extra light syllables
+p092	iambic	5	-	da-DUM x5, sonnet rhyme
+p093	trochaic	4	-	7-syllable DUM-da lines, last weak syllable dropped
+p094	common	4/3	-	da-DUM 4/3 alternating, rhymed abab, 8-line stanza
+p095	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed; dropped half-lines don't change it
+p096	anapestic	4	-	da-da-DUM x4 couplets
+p097	anapestic	4	-	da-da-DUM x4 with feminine endings, rhymed
+p098	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed letter
+p099	trochaic	8	-	long DUM-da lines of 8 beats, rhymed abab
+p100	trochaic	4	iambic:4	7-syllable DUM-da lines ("SAY, lad, HAVE you THINGS to DO"); headless iambic 4 is just as standard
+p101	free	free	-	da-DUM leaning but line lengths of 2-5 beats, unrhymed; no repeating line
+p102	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed
+p103	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed; one line printed in two halves
+p104	anapestic	6	-	long da-da-DUM lines of 6 beats; one long line printed in two halves
+p105	free	free	-	unrhymed lines of 2-4 beats, no repeating pattern
+p106	iambic	4	-	da-DUM x4, rhymed abba
+p107	free	free	-	unrhymed lines of 3-5 beats, no repeating foot
+p108	common	4/3	-	ballad quatrain da-DUM 4/3/4/3, rhymed
+p109	trochaic	4	-	7-syllable DUM-da lines, last weak syllable dropped
+p110	iambic	4	-	regular da-DUM x4 quatrain rhymed on lines 1 and 4 ("throw ALL this ARtist-LUMber IN"); this stanza keeps one meter
+p111	anapestic	2	-	two-beat rising lines with feminine endings ("and SHOCKing and ROCKing")
+p112	trochaic	4	-	8-syllable DUM-da x4 lines, unrhymed
+p113	trochaic	5	-	unrhymed 10-syllable DUM-da x5 lines
+p114	free	free	-	short unrhymed lines of 1-3 beats
+p115	free	free	-	three unrhymed lines of unequal length
+p116	anapestic	4	-	da-da-DUM x4 couplets
+p117	iambic	5	-	unrhymed da-DUM x5 (blank verse); one short line
+p118	dactylic	6	-	six-beat DUM-da-da lines (hexameter), unrhymed; dropped half-lines don't change it
+p119	anapestic	6	-	long da-da-DUM lines of 6 beats with a mid-line break, rhymed couplets
+p120	iambic	3	-	da-DUM x3 with feminine endings, last line shortened
