@@ -35,6 +35,10 @@ app.selected = app.files.first
 app.db = try AppDatabase(url: dir.appendingPathComponent(".marginalia/app.sqlite"))
 app.text = poem
 let doc = app.selected!.relativePath
+/// The marks stored for copy `copy` of `line` (by its text and copy number as it was stored).
+@MainActor func marksIn(_ line: String, copy: Int = 0) -> [WriterStress] {
+  app.db!.stressMarks(doc: doc).filter { $0.key.text == line && $0.key.copy == copy }.values.flatMap { $0 }
+}
 
 let b = BeatModel(app: app)
 b.documentLoaded()
@@ -64,7 +68,7 @@ b.changeMark(.cycle, line: 0, syllable: com)
 await wait("rescan after click") { b.scans.first?.writerMarks == [com] }
 let s1 = b.scans[0]
 check(s1.syllables[com].mark == "/" && s1.syllables[com].writerMark && b.shownMarkCount == 1, "click 1: com- is the writer's / (\(s1.scan))")
-check(app.db!.stressMarks(doc: doc)[BeatLineID(text: "Shall I compare thee to a summer's day?")]?.first?.stressed == true,
+check(marksIn("Shall I compare thee to a summer's day?").first?.stressed == true,
       "click 1: kept in the folder database under the line's text")
 let piecesS1 = BeatLineView.pieces(s1)
 let comPiece = piecesS1.first { $0.syllables.contains(com) }!
@@ -101,7 +105,7 @@ b.changeMark(.cycle, line: 0, syllable: com)   // stressed → light
 await wait("cycle to light") { b.scans.first.map { $0.syllables[com].mark == "x" && $0.syllables[com].writerMark } == true }
 b.changeMark(.cycle, line: 0, syllable: com)   // light → dictionary
 await wait("cycle to dictionary") { b.scans.first.map { !$0.syllables[com].writerMark } == true }
-check(app.db!.stressMarks(doc: doc)[BeatLineID(text: "Shall I compare thee to a summer's day?")].map { $0.map(\.part) } == [1],
+check(marksIn("Shall I compare thee to a summer's day?").map(\.part) == [1],
       "the third click forgets com-'s mark in the database; -pare's is kept")
 
 print("Clear my marks in this stanza; reload; a changed line")
@@ -136,7 +140,6 @@ b2.shown = false
   return NSRange(location: r.location, length: 0)
 }
 func sylls(_ s: LineScan, _ word: String) -> [Int] { s.syllables.indices.filter { s.words[s.syllables[$0].word].text == word } }
-@MainActor func marksIn(_ line: String, copy: Int = 0) -> [WriterStress] { app.db!.stressMarks(doc: doc)[BeatLineID(text: line, copy: copy)] ?? [] }
 
 print("\nReview 3, finding 1: a click never erases the writer's mark on another syllable")
 let th = "Th' eternal summer gilds them yet"
@@ -184,6 +187,8 @@ b.choose(.meter(Meter(.iambic, feet: 5)))
 await wait("iambic 5 again") { b.scans.first?.syllables.count == 10 && b.passage != nil }
 check(b.shownMarkCount == 2 && b.keptMarkCount == 3,
       "iambic 5 reads ev'ry: 2 marks shown (ry, power), 3 kept, so the footer offers to clear them and says some don't show")
+check(b.hiddenMarksNote?.hasPrefix("One of your marks on these lines is on a syllable this meter leaves out") == true,
+      "review 4, D: the note says one mark is hidden (\(b.hiddenMarksNote ?? "no note"))")
 render(BeatView(b: b, theme: theme, style: EditorStyle(theme: theme, fontName: "Georgia", fontSize: 15, lineHeight: 1.5,
                                                        columnWidth: 640, focus: false, typewriter: false, spelling: false))
          .frame(height: 420), "7-review3-footer-hidden-marks")
@@ -260,6 +265,166 @@ check(BeatLineView.pieceLabel(pw, scan: wl, metred: false, target: 1).hasSuffix(
 let shaded = BeatLineView.markText(pw, target: 1, shade: .yellow)
 check(shaded.runs.filter { $0.backgroundColor != nil }.count == 1, "the mark a click changes is shaded")
 render(VStack { BeatLineView(scan: wl, caret: true, metred: false, caption: nil, theme: theme, font: font) }.padding(8), "8-review3-w-piece")
+
+// Fourth review (2026-12-04).
+/// Puts the cursor on the `n`th line with text `s` and waits until the panel shows its stanza for the text now. (The
+/// cursor first goes to the empty last line, which has no stanza, so an older panel can't pass for the new one.)
+@MainActor func show(_ s: String, occurrence n: Int = 0) async {
+  b.selectionChanged(NSRange(location: (app.text as NSString).length, length: 0))
+  await wait("cursor on the empty last line") { b.passage == nil && b.scans.isEmpty }
+  b.selectionChanged(at(s, occurrence: n))
+  await wait("the stanza of \(s.prefix(12))… (\(n))") {
+    b.passage.map { p in p.caretLine.map { p.lines[$0] == s } == true } == true
+      && (b.choice == nil ? b.scans.isEmpty : b.scans.count == b.passage?.lines.count)   // no meter yet: nothing scanned
+  }
+}
+/// The writer's marks shown on the `n`th line with text `s`.
+@MainActor func shownMarks(_ s: String, occurrence n: Int = 0) async -> [Int] {
+  await show(s, occurrence: n)
+  guard let p = b.passage, let k = p.caretLine else { return [-1] }
+  return b.scans[k].writerMarks
+}
+/// A click on a syllable of the line at the cursor, made again if the panel was a moment behind (as the writer would).
+@MainActor func click(_ c: BeatModel.MarkChange, syllable: Int, _ what: String, until done: () -> Bool) async {
+  for _ in 0..<5 {
+    if let k = b.passage?.caretLine { b.changeMark(c, line: k, syllable: syllable) }
+    for _ in 0..<40 { if done() { return }; try? await Task.sleep(for: .milliseconds(25)) }
+  }
+  check(false, "the click never took: \(what)")
+}
+@MainActor func caretMarks() -> [Int]? { b.passage?.caretLine.flatMap { b.scans.indices.contains($0) ? b.scans[$0].writerMarks : nil } }
+@MainActor func typed(_ text: String) { app.text = text; b.textChanged() }
+@MainActor func anchorsOf(_ line: String) -> [BeatLineAnchor] { app.db!.stressMarks(doc: doc).keys.filter { $0.text == line }.sorted { $0.copy < $1.copy } }
+
+print("\nReview 4, A: each copy of a refrain keeps its own marks when a copy above is added, deleted or changed")
+let R = "Do not go gentle into that good night,"
+let oldAge = "Old age should burn and rave at close of day;", wiseMen = "Though wise men at their end know dark is right,"
+let vil = "\(R)\n\(oldAge)\n\n\(wiseMen)\n\(R)\n"
+/// The villanelle opened with no marks, then mark A ('Do' stressed) on the top copy and mark B ('night' light) on the
+/// bottom copy (B only, with `onlyB`).
+@MainActor func villanelle(onlyB: Bool = false) async {
+  app.db!.clearStressMarks(doc: doc)
+  await open(vil)
+  await show(R)
+  b.choose(.meter(Meter(.iambic, feet: 5)))
+  await show(R)
+  if !onlyB { await click(.stressed, syllable: 0, "A") { caretMarks() == [0] } }
+  await show(R, occurrence: 1)
+  await click(.light, syllable: 9, "B") { caretMarks() == [9] }
+}
+await villanelle()
+let setTop = await shownMarks(R, occurrence: 0), setBottom = await shownMarks(R, occurrence: 1)
+check(setTop == [0] && setBottom == [9] && anchorsOf(R).count == 2, "set up: A on the top copy, B on the bottom copy")
+typed(vil.replacingOccurrences(of: "\(R)\n\(oldAge)", with: "Do not go gently into that good night,\n\(oldAge)"))
+let cBottom = await shownMarks(R), cTop = await shownMarks("Do not go gently into that good night,")
+check(cBottom == [9] && cTop == [], "(c) the top copy edited, while typing: the untouched bottom copy shows its own B (\(cBottom)); the edited line shows none (\(cTop))")
+await open(app.text)
+check(app.db!.stressMarks(doc: doc).values.flatMap { $0 }.map(\.stressed) == [false] && anchorsOf(R).count == 1,
+      "(c) opened again: only B is kept; A, on the changed line, is forgotten (not moved)")
+let cAfter = await shownMarks(R)
+check(cAfter == [9], "(c) and the bottom copy still shows B (\(cAfter))")
+await villanelle()
+typed("\(R)\nA new line of verse is here;\n\n" + vil)
+let aNew = await shownMarks(R, occurrence: 0), aTop = await shownMarks(R, occurrence: 1), aBottom = await shownMarks(R, occurrence: 2)
+check(aNew == [] && aTop == [0] && aBottom == [9], "(a) a stanza starting with the refrain added above: new copy none, top A, bottom B (\(aNew), \(aTop), \(aBottom))")
+await open(app.text)
+let aNew2 = await shownMarks(R, occurrence: 0), aTop2 = await shownMarks(R, occurrence: 1), aBottom2 = await shownMarks(R, occurrence: 2)
+check(aNew2 == [] && aTop2 == [0] && aBottom2 == [9], "(a) and the same after opening the file again (\(aNew2), \(aTop2), \(aBottom2))")
+await villanelle()
+typed("\(wiseMen)\n\(R)\n")
+let bLeft = await shownMarks(R)
+check(bLeft == [9], "(b) the first stanza deleted: the copy left shows its own B (\(bLeft))")
+await open(app.text)
+check(app.db!.stressMarks(doc: doc).values.flatMap { $0 }.map(\.stressed) == [false], "(b) opened again: B kept, A forgotten")
+
+print("Review 4, A: a refrain whose neighbour is edited too")
+await villanelle()
+let rage = oldAge.replacingOccurrences(of: "rave", with: "rage")
+typed(vil.replacingOccurrences(of: oldAge, with: rage))
+let nTop = await shownMarks(R, occurrence: 0), nBottom = await shownMarks(R, occurrence: 1)
+check(nTop == [0] && nBottom == [9], "the line under the top copy edited: each copy keeps its own (\(nTop), \(nBottom))")
+await wait("stored a second later") { anchorsOf(R).first?.below == rage }
+check(anchorsOf(R).map(\.below) == [rage, ""], "a second later the top copy's marks are stored with its new neighbour (\(anchorsOf(R).map(\.below)))")
+typed("\(R)\nA new line of verse is here;\n\n" + app.text)
+let n2 = [await shownMarks(R, occurrence: 0), await shownMarks(R, occurrence: 1), await shownMarks(R, occurrence: 2)]
+check(n2 == [[], [0], [9]], "then a stanza starting with the refrain added above: still each its own (\(n2))")
+await open(app.text)
+let n3 = [await shownMarks(R, occurrence: 0), await shownMarks(R, occurrence: 1), await shownMarks(R, occurrence: 2)]
+check(n3 == [[], [0], [9]], "and after opening the file again (\(n3))")
+
+print("Review 4, A: marking a line again stores its neighbours now")
+await villanelle(onlyB: true)
+let wiser = wiseMen.replacingOccurrences(of: "right,", with: "right;")
+check(anchorsOf(R).map(\.above) == [wiseMen], "B is stored with the line above it")
+typed(vil.replacingOccurrences(of: wiseMen, with: wiser))
+let still = await shownMarks(R, occurrence: 1)
+check(still == [9] && anchorsOf(R).map(\.above) == [wiseMen],
+      "the line above it edited: B still shows (the only marked copy, found by its copy number); not certain, so not stored again")
+await click(.stressed, syllable: 0, "re-mark") { caretMarks() == [0, 9] }
+check(anchorsOf(R).map(\.above) == [wiser] && marksIn(R, copy: 1).count == 2,
+      "the bottom copy marked again: its marks are stored with the edited line above it, once (\(anchorsOf(R).map(\.above)))")
+
+print("Review 4, A: two identical lines side by side")
+let x = "The woods are lovely, dark and deep,", y = "And miles to go before I sleep,", z = "Whose woods these are I think I know."
+app.db!.clearStressMarks(doc: doc)
+await open("\(x)\n\(R)\n\(R)\n\(y)\n")
+await show(R)
+b.choose(.meter(Meter(.iambic, feet: 5)))
+await show(R)
+await click(.stressed, syllable: 0, "top of the pair") { b.scans.count == 4 && b.scans[1].writerMarks == [0] }
+await click(.light, syllable: 9, "bottom of the pair") { b.scans.count == 4 && b.scans[1].writerMarks == [0, 9] }   // still line 1 at the cursor
+await show(R, occurrence: 1)
+await click(.stressed, syllable: 9, "bottom of the pair, its own") { b.scans.count == 4 && b.scans[2].writerMarks == [9] }
+await click(.light, syllable: 1, "top again, its own syllable") { b.scans.count == 4 && b.scans[2].writerMarks == [1, 9] }
+let p0 = [await shownMarks(R, occurrence: 0), await shownMarks(R, occurrence: 1)]
+check(p0 == [[0, 9], [1, 9]], "set up: two different sets of marks on two identical lines side by side (\(p0))")
+typed(app.text.replacingOccurrences(of: x, with: z))
+let p1 = [await shownMarks(R, occurrence: 0), await shownMarks(R, occurrence: 1)]
+check(p1 == p0, "the line above them edited: each keeps its own (\(p1))")
+typed("\(R)\n\(y)\n\n" + app.text)
+let p2 = [await shownMarks(R, occurrence: 0), await shownMarks(R, occurrence: 1), await shownMarks(R, occurrence: 2)]
+check(p2 == [[]] + p0, "then a stanza starting with the same line added above: the new copy has none (\(p2))")
+
+print("Review 4, B: a meter choice stays with a poem whose first line was revised, when a poem of the same name is added above")
+await open("# Untitled\n\nAlpha line here\n\n# Untitled\n\nBeta line here\n")
+await show("Beta line here")
+b.choose(.meter(Meter(.anapestic, feet: 4)))
+typed("# Untitled\n\nAlpha line here\n\n# Untitled\n\nBeta line here, revised\n")
+await show("Beta line here, revised")
+check(app.db!.beatChoiceRows(doc: doc)["Untitled\u{1F}2"]?.opening == "beta line here", "not stored on the keystroke")
+await wait("stored a second later") { app.db!.beatChoiceRows(doc: doc)["Untitled\u{1F}2"]?.opening == "beta line here revised" }
+check(app.db!.beatChoiceRows(doc: doc)["Untitled\u{1F}2"]?.opening == "beta line here revised",
+      "a second later the choice is stored with the revised first line")
+typed("# Untitled\n\nAlpha line here\n\n# Untitled\n\nGamma line here\n\n# Untitled\n\nBeta line here, revised\n")
+await show("Beta line here, revised")
+check(b.section?.key == "Untitled\u{1F}3" && b.choice == .meter(Meter(.anapestic, feet: 4)),
+      "a third Untitled added between: the revised poem keeps anapestic 4")
+await show("Gamma line here")
+check(b.section?.key == "Untitled\u{1F}2" && b.choice == nil, "the new poem has no meter")
+await open(app.text)
+check(app.db!.beatChoices(doc: doc) == ["Untitled\u{1F}3": "anapestic 4"], "opened again: stored under the revised poem (\(app.db!.beatChoices(doc: doc)))")
+
+print("Review 4, D: when the note on hidden marks shows")
+app.db!.clearStressMarks(doc: doc)
+await open(fl + "\n")
+await show(fl)
+b.choose(.meter(Meter(.anapestic, feet: 4)))
+await wait("anapestic flower") { b.scans.first?.syllables.count == 11 }
+let mid = sylls(b.scans[0], "every")[1]
+await click(.light, syllable: mid, "middle of every") { b.scans.first?.writerMarks == [mid] }
+b.choose(.meter(Meter(.iambic, feet: 5)))
+check(b.hiddenMarksNote == nil, "just after choosing a meter, before its scan arrives: no note")
+await wait("iambic 5 flower") { b.scans.first?.syllables.count == 10 && b.hiddenMarksNote != nil }
+check(b.shownMarkCount == 0 && b.keptMarkCount == 1
+      && b.hiddenMarksNote?.hasPrefix("Your mark on these lines is on a syllable this meter leaves out") == true,
+      "the only mark hidden: the note says so, not \"some\" (\(b.hiddenMarksNote ?? "no note"))")
+render(BeatView(b: b, theme: theme, style: EditorStyle(theme: theme, fontName: "Georgia", fontSize: 15, lineHeight: 1.5,
+                                                       columnWidth: 640, focus: false, typewriter: false, spelling: false))
+         .frame(height: 420), "9-review4-footer-all-hidden")
+b.choose(nil)
+await wait("no meter") { b.scans.isEmpty && b.choice == nil }
+check(b.keptMarkCount == 1 && b.hiddenMarksNote == nil, "no meter chosen: the mark is kept, and no note about a meter")
+b.clearShownMarks()
 b.shown = false
 print(failures == 0 ? "\nHARNESS PASS" : "\n\(failures) FAILED")
 exit(failures == 0 ? 0 : 1)

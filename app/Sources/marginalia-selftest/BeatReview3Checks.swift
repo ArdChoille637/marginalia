@@ -104,7 +104,7 @@ func beatReview3Checks() throws {
           .mapValues(\.choice) == ["": "plain"],
         "R3-4: the lines above the first heading keep theirs; a heading the document no longer has is dropped")
 
-  // The folder database: choices keep their poem's first line; old marks are carried into the new table.
+  // The folder database: choices keep their poem's first line; an old marks table is replaced (review 4: no migration).
   let dir = FileManager.default.temporaryDirectory.appendingPathComponent("marginalia-r3-\(UUID().uuidString)")
   try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
   defer { try? FileManager.default.removeItem(at: dir) }
@@ -121,8 +121,8 @@ func beatReview3Checks() throws {
   check(sqlite3_exec(raw, old, nil, nil, nil) == SQLITE_OK, "R3: an old folder database made for the migration check")
   sqlite3_close(raw)
   let db = try AppDatabase(url: url)
-  check(db.stressMarks(doc: "Poems.md") == [BeatLineID(text: shall): [WriterStress(stressed: true, word: 2, part: 0)]],
-        "R3: marks in the old table move to the new one as the line's first copy, by word and part (one kept only by place is dropped)")
+  check(db.stressMarks(doc: "Poems.md").isEmpty,
+        "R3 (changed in review 4): an old stress_mark table (only ever on this branch) is dropped and made again, with no marks")
   check(db.beatChoiceRows(doc: "Poems.md") == ["Untitled": AppDatabase.BeatChoiceRow(choice: "iambic 4", opening: "")],
         "R3: an old meter choice is kept, with no first line yet")
   db.setBeatChoices(a.mapValues { $0 }, doc: "Poems.md")

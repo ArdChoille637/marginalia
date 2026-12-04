@@ -176,9 +176,8 @@ struct BeatView: View {
         }
         .buttonStyle(.plain).font(.system(size: 11)).padding(.top, 2)
         .help("Forget the stresses you set on the lines shown here; the dictionary's readings come back. The same line elsewhere keeps its own.")
-        if b.keptMarkCount > b.shownMarkCount {
-          Text("Some of your marks on these lines are on syllables this meter leaves out (every said as ev'ry); they come back with a meter that keeps them.")
-            .fixedSize(horizontal: false, vertical: true)
+        if let note = b.hiddenMarksNote {
+          Text(note).fixedSize(horizontal: false, vertical: true)
         }
       }
     }

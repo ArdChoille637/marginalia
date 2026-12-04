@@ -33,6 +33,7 @@ Review 3, finding 2: th' joined to e- doesn't move a mark
 Review 3, finding 5: marks under another meter's reading; marks this meter leaves out
   ok   anapestic 4: marking -ry (power's old place) keeps power's mark (x / x x /x x /x/ x)
   ok   iambic 5 reads ev'ry: 2 marks shown (ry, power), 3 kept, so the footer offers to clear them and says some don't show
+  ok   review 4, D: the note says one mark is hidden (One of your marks on these lines is on a syllable this meter leaves out (every said as ev'ry). It is kept. It shows again under a meter that keeps that syllable.)
   rendered 7-review3-footer-hidden-marks.png
   ok   Clear my marks: the one this meter leaves out goes too
 Review 3, finding 3: a refrain's copies keep their own marks
@@ -54,4 +55,39 @@ Review 3, finding 8: a piece over several syllables
   ok   the mark a click changes is shaded
   rendered 8-review3-w-piece.png
 
+Review 4, A: each copy of a refrain keeps its own marks when a copy above is added, deleted or changed
+  ok   set up: A on the top copy, B on the bottom copy
+  ok   (c) the top copy edited, while typing: the untouched bottom copy shows its own B ([9]); the edited line shows none ([])
+  ok   (c) opened again: only B is kept; A, on the changed line, is forgotten (not moved)
+  ok   (c) and the bottom copy still shows B ([9])
+  ok   (a) a stanza starting with the refrain added above: new copy none, top A, bottom B ([], [0], [9])
+  ok   (a) and the same after opening the file again ([], [0], [9])
+  ok   (b) the first stanza deleted: the copy left shows its own B ([9])
+  ok   (b) opened again: B kept, A forgotten
+Review 4, A: a refrain whose neighbour is edited too
+  ok   the line under the top copy edited: each copy keeps its own ([0], [9])
+  ok   a second later the top copy's marks are stored with its new neighbour (["Old age should burn and rage at close of day;", ""])
+  ok   then a stanza starting with the refrain added above: still each its own ([[], [0], [9]])
+  ok   and after opening the file again ([[], [0], [9]])
+Review 4, A: marking a line again stores its neighbours now
+  ok   B is stored with the line above it
+  ok   the line above it edited: B still shows (the only marked copy, found by its copy number); not certain, so not stored again
+  ok   the bottom copy marked again: its marks are stored with the edited line above it, once (["Though wise men at their end know dark is right;"])
+Review 4, A: two identical lines side by side
+  ok   set up: two different sets of marks on two identical lines side by side ([[0, 9], [1, 9]])
+  ok   the line above them edited: each keeps its own ([[0, 9], [1, 9]])
+  ok   then a stanza starting with the same line added above: the new copy has none ([[], [0, 9], [1, 9]])
+Review 4, B: a meter choice stays with a poem whose first line was revised, when a poem of the same name is added above
+  ok   not stored on the keystroke
+  ok   a second later the choice is stored with the revised first line
+  ok   a third Untitled added between: the revised poem keeps anapestic 4
+  ok   the new poem has no meter
+  ok   opened again: stored under the revised poem (["Untitled\u{1F}3": "anapestic 4"])
+Review 4, D: when the note on hidden marks shows
+  ok   just after choosing a meter, before its scan arrives: no note
+  ok   the only mark hidden: the note says so, not "some" (Your mark on these lines is on a syllable this meter leaves out (every said as ev'ry). It is kept. It shows again under a meter that keeps that syllable.)
+  rendered 9-review4-footer-all-hidden.png
+  ok   no meter chosen: the mark is kept, and no note about a meter
+
 HARNESS PASS
+renders: /private/tmp/claude-501/s/175570654364/scratchpad/r4harness/renders

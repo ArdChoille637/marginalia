@@ -115,7 +115,7 @@ func writerMarkChecks() throws {
   try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
   defer { try? FileManager.default.removeItem(at: dir) }
   let db = try AppDatabase(url: dir.appendingPathComponent("app.sqlite"))
-  let shallID = BeatLineID(text: shall), woodsID = BeatLineID(text: woods)
+  let shallID = BeatLineAnchor(text: shall), woodsID = BeatLineAnchor(text: woods)
   let comMark = plain.writerStress(true, atSyllable: gi), pareMark = plain.writerStress(false, atSyllable: gi + 1)
   check(comMark == WriterStress(stressed: true, word: plain.syllables[gi].word, part: 0, of: 2)
         && pareMark == WriterStress(stressed: false, word: plain.syllables[gi].word, part: 1, of: 2),
@@ -126,27 +126,27 @@ func writerMarkChecks() throws {
   let kept = db.stressMarks(doc: "Poems.md")
   check(kept[shallID] == [comMark, pareMark] && kept[woodsID] == [WriterStress(stressed: true, word: 0, part: 0, of: 1)]
         && db.stressMarks(doc: "Other.md").count == 1,
-        "marks are kept per document and line (text and copy), by word and part, in the order set")
+        "marks are kept per document and stored line (text, neighbours, copy), by word and part, in the order set")
   check(same(sc.scanPassage([shall], choice: .meter(iam5), pinned: [0: [0: comMark, 1: pareMark]])[0], com),
         "stored marks scan as the marks given by index")
   db.setStressMarks([pareMark], doc: "Poems.md", line: shallID)
   check(db.stressMarks(doc: "Poems.md")[shallID] == [pareMark], "setting a line's marks keeps exactly those")
   db.setStressMarks([], doc: "Poems.md", line: shallID)
   check(db.stressMarks(doc: "Poems.md")[shallID] == nil, "no marks: the line has no entry")
-  db.setStressMarks([comMark], doc: "Poems.md", line: BeatLineID(text: shall, copy: 1))
-  check(db.stressMarks(doc: "Poems.md")[shallID] == nil && db.stressMarks(doc: "Poems.md")[BeatLineID(text: shall, copy: 1)] == [comMark],
+  db.setStressMarks([comMark], doc: "Poems.md", line: BeatLineAnchor(text: shall, copy: 1))
+  check(db.stressMarks(doc: "Poems.md")[shallID] == nil && db.stressMarks(doc: "Poems.md")[BeatLineAnchor(text: shall, copy: 1)] == [comMark],
         "the second copy of a line keeps its own marks; the first has none")
-  check(db.stressMarks(doc: "Poems.md")[BeatLineID(text: "Shall I compare thee to a summer's day")] == nil,
+  check(db.stressMarks(doc: "Poems.md")[BeatLineAnchor(text: "Shall I compare thee to a summer's day")] == nil,
         "a line whose text changed (even by one character) has no marks")
   db.pruneStressMarks(doc: "Poems.md", keep: [woodsID, shallID])
   check(db.stressMarks(doc: "Poems.md").keys.sorted { $0.text < $1.text } == [woodsID],
         "pruning forgets marks on lines the document no longer has (here, a second copy that's gone)")
   db.setStressMarks([comMark], doc: "Poems.md", line: shallID)
-  db.setStressMarks([comMark], doc: "Poems.md", line: BeatLineID(text: shall, copy: 1))
+  db.setStressMarks([comMark], doc: "Poems.md", line: BeatLineAnchor(text: shall, copy: 1))
   db.clearStressMarks(doc: "Poems.md", lines: [shallID])
-  check(Set(db.stressMarks(doc: "Poems.md").keys) == [woodsID, BeatLineID(text: shall, copy: 1)],
+  check(Set(db.stressMarks(doc: "Poems.md").keys) == [woodsID, BeatLineAnchor(text: shall, copy: 1)],
         "clearing the shown lines forgets only their marks, not another copy's")
-  db.clearStressMarks(doc: "Poems.md", lines: [BeatLineID(text: shall, copy: 1)])
+  db.clearStressMarks(doc: "Poems.md", lines: [BeatLineAnchor(text: shall, copy: 1)])
   db.renameDoc(from: "Poems.md", to: "Collected.md")
   check(db.stressMarks(doc: "Poems.md").isEmpty && db.stressMarks(doc: "Collected.md")[woodsID] != nil,
         "a renamed document keeps its marks; nothing is left at the old path")
