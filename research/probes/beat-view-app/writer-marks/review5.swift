@@ -88,11 +88,13 @@ func pause(_ ms: Int) async { try? await Task.sleep(for: .milliseconds(ms)) }
   await open(app.text)
   let a1r = [await marksOf(C2, occurrence: 0), await marksOf(C2, occurrence: 1), await marksOf(C2, occurrence: 2)]
   check(a1r == [[], [0], [2]], "A1 (a) after reopening: still (\(a1r))")
-  // The same three edits made in another program, then the file opened.
-  for (name, text, want) in [
-    ("(c)", song.replacingOccurrences(of: "\(C1)\n\(C2)\n\nSecond", with: "\(C1)\nFor the rain it raineth all the day.\n\nSecond"), [[2]]),
-    ("(b)", "Second verse line of the song,\n\(C1)\n\(C2)\n", [[2]]),
-    ("(a)", "A new verse line on top,\n\(C1)\n\(C2)\n\n" + song, [[], [0], [2]]),
+  // The same three edits made in another program, then the file opened. Review 5: the number of copies of the C2
+  // line changed each time, so which stored copy is which can't be told: every mark on that line is dropped (lost,
+  // never moved onto another copy).
+  for (name, text, want): (String, String, [[Int]]) in [
+    ("(c)", song.replacingOccurrences(of: "\(C1)\n\(C2)\n\nSecond", with: "\(C1)\nFor the rain it raineth all the day.\n\nSecond"), [[]]),
+    ("(b)", "Second verse line of the song,\n\(C1)\n\(C2)\n", [[]]),
+    ("(a)", "A new verse line on top,\n\(C1)\n\(C2)\n\n" + song, [[], [], []]),
   ] {
     await chorus()
     await open(text)

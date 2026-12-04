@@ -427,6 +427,7 @@ b.clearShownMarks()
 b.shown = false
 b.shown = true
 await review5()
+await review6()
 b.shown = false
 print(failures == 0 ? "\nHARNESS PASS" : "\n\(failures) FAILED")
 exit(failures == 0 ? 0 : 1)

@@ -12,7 +12,7 @@ import SQLite3
 ///   its text and both neighbours ("none" is a neighbour too), and anything less certain is dropped
 ///   (`BeatDocument.placeStored`);
 /// - each meter choice is kept on its own, and dropped when its poem is gone or can't be told for certain
-///   (`BeatDocument.keepChoices`).
+///   (`BeatChosenPoems`; review 5 replaced the review-4 matching, and these checks were brought up to date with it).
 /// Every repro the skeptics used is here (A1, A2 cases 1 to 5, A3, B1, B2, B5); the panel-level side, with the real
 /// model and edits sent the way the editor sends them, is in research/probes/beat-view-app/writer-marks/.
 func beatReview4Checks() throws {
@@ -28,7 +28,8 @@ func beatReview4Checks() throws {
     /// The writer marks the `n`th line with text `s` ("tag" `tag`: a mark on word `tag`).
     mutating func mark(_ s: String, _ n: Int = 0, tag: Int) {
       let l = lines().filter { $0.text == s }[n]
-      marks.set([WriterStress(stressed: true, word: tag, part: 0, of: 1)], at: l.ref, text: s, anchor: l.anchor, layout: doc.layoutKey)
+      marks.set([WriterStress(stressed: true, word: tag, part: 0, of: 1)], at: l.ref, text: doc.key(at: l.ref) ?? s, anchor: l.anchor,
+                layout: doc.layoutKey, copies: doc.copies(ofText: s))
     }
     /// The tag shown on each line with text `s`, in order (nil: none).
     func tags(_ s: String) -> [Int?] { lines().filter { $0.text == s }.map { marks.marks(at: $0.ref, text: $0.text)?.first?.word } }
@@ -121,14 +122,16 @@ func beatReview4Checks() throws {
   check(a1.tags(C2) == [nil, 1, 2], "A1 (a) a stanza 'new verse / C1 / C2' added above: the new copy has none (\(a1.tags(C2)))")
   a1.reopen()
   check(a1.tags(C2) == [nil, 1, 2], "A1 (a) and after reopening (\(a1.tags(C2)))")
+  // Review 5: made in another program, each of these changes how many lines read C2, so every C2 mark is dropped
+  // (never moved to another copy).
   let outside: [(String, String, [Int?])] = [
-    ("(c)", song.replacingOccurrences(of: "\(C2)\n\nSecond", with: "\(C2x)\n\nSecond"), [2]),
-    ("(b)", "Second verse line of the song,\n\(C1)\n\(C2)\n", [2]),
-    ("(a)", "A new verse line on top,\n\(C1)\n\(C2)\n\n" + song, [nil, 1, 2]),
+    ("(c)", song.replacingOccurrences(of: "\(C2)\n\nSecond", with: "\(C2x)\n\nSecond"), [nil]),
+    ("(b)", "Second verse line of the song,\n\(C1)\n\(C2)\n", [nil]),
+    ("(a)", "A new verse line on top,\n\(C1)\n\(C2)\n\n" + song, [nil, nil, nil]),
   ]
   for (name, t, want) in outside {
     var p = chorus(); p.openChanged(t)
-    check(p.tags(C2) == want, "A1 \(name) made in another program, then opened: \(p.tags(C2)) (want \(want))")
+    check(p.tags(C2) == want, "A1 \(name) made in another program, then opened: the number of C2 lines changed, so their marks are dropped: \(p.tags(C2)) (want \(want))")
   }
 
   // A2: an edited or deleted copy's marks never come back on another line.
@@ -202,7 +205,8 @@ func beatReview4Checks() throws {
   check(ex.tags(R) == [nil, nil], "open: the same after a change elsewhere in another program: the copies can't be told apart, so both are dropped (never swapped)")
   var nb = Pad(two); nb.mark(R, 0, tag: 1); nb.mark(R, 1, tag: 2)
   nb.openChanged(two.replacingOccurrences(of: "First closing line is here.", with: "First closing line, changed."))
-  check(nb.tags(R) == [nil, 2], "open: a refrain's neighbour changed in another program: its marks are dropped; the other copy keeps its own")
+  check(nb.tags(R) == [nil, nil],
+        "open (review 5): a refrain's neighbour changed in another program: every copy of it loses its marks (a repeated line is placed all or none)")
   var edge = Pad("\(R)\nmiddle\n\(R)\n"); edge.mark(R, 1, tag: 2)
   edge.openChanged("\(R)\nmiddle\n\(R)\nmore\n")
   check(edge.tags(R) == [nil, nil], "open: the bottom copy had no line below and now has one: dropped, not moved ('none' is a neighbour too)")
@@ -223,56 +227,51 @@ func beatReview4Checks() throws {
   let hidden = both.saved()
   check(hidden.values.first?.layout == "" && hidden.keys.first?.text == R, "stored form: a line hidden for now keeps its old stored form, with no layout")
 
-  // B. Meter choices, each judged on its own.
-  struct C: Equatable { let choice: String; let opening: String }
-  func keep(_ text: String, _ s: [String: C], since prev: String?) -> [String: C] {
-    BeatDocument(text).keepChoices(s, opening: \.opening, since: prev.map { BeatDocument($0).sectionLayout },
-                                   reopened: { C(choice: $0.choice, opening: $1) })
-  }
-  func choices(_ text: String, _ c: [String: String]) -> [String: C] {
-    let d = BeatDocument(text)
-    var out: [String: C] = [:]
-    for (k, v) in c { out[k] = C(choice: v, opening: d.opening(ofSection: k)) }
-    return out
-  }
+  // B. Meter choices (ported in review 5: each choice now follows the editor's edits by its poem's heading line,
+  // `BeatChosenPoems`; the same scenarios as review 4's checks).
   let u0 = "# Untitled\n\nAlpha line here\n\n# Untitled\n\nBeta line here\n"
-  let u1 = u0.replacingOccurrences(of: "Beta line here", with: "Beta line here, revised")
-  let u2 = u1.replacingOccurrences(of: "# Untitled\n\nBeta", with: "# Untitled\n\nGamma line here\n\n# Untitled\n\nBeta")
-  let k1 = keep(u1, choices(u0, ["Untitled\u{1F}2": "anapestic 4"]), since: u0)
-  check(k1 == ["Untitled\u{1F}2": C(choice: "anapestic 4", opening: "beta line here revised")], "B the first line revised: the choice stays, with the revised line")
-  check(keep(u2, k1, since: u1).mapValues(\.choice) == ["Untitled\u{1F}3": "anapestic 4"], "B then a third Untitled added between: the choice stays on the revised poem")
-  check(keep(u2, choices(u0, ["Untitled\u{1F}2": "anapestic 4"]), since: u0).isEmpty,
-        "B5 both in one edit (first line revised and a same-named poem added above): can't be told, so the choice is dropped, never moved")
+  let ana = BeatChoice.meter(Meter(.anapestic, feet: 4)), iam4 = BeatChoice.meter(Meter(.iambic, feet: 4))
+  var cp = ChoicePad(u0); cp.choose(ana, "Untitled\u{1F}2")
+  cp.replace("Beta line here", with: "Beta line here, revised")
+  check(cp.keys() == ["Untitled\u{1F}2": "anapestic 4"] && cp.rows()["Untitled\u{1F}2"]?.opening == "beta line here revised",
+        "B the first line revised: the choice stays, with the revised line")
+  cp.insert("# Untitled\n\nGamma line here\n\n", before: "# Untitled\n\nBeta")
+  check(cp.keys() == ["Untitled\u{1F}3": "anapestic 4"], "B then a third Untitled added between: the choice stays on the revised poem (\(cp.keys()))")
+  cp = ChoicePad(u0); cp.choose(ana, "Untitled\u{1F}2")
+  cp.replace("Beta line here", with: "Gamma line here\n\n# Untitled\n\nBeta line here, revised")
+  check(cp.keys().isEmpty,
+        "B5 both in one edit (first line covered by a paste that adds a same-named poem): can't be told, so the choice is dropped, never moved (\(cp.keys()))")
   let chorusLine = "Sing it loud and sing it clear"
   let g0 = "# Verse\n\nWalking down the road alone\n\n# Chorus\n\n\(chorusLine)\n\n# Verse\n\nBeta line here\n\n# Chorus\n\n\(chorusLine)\n"
-  let g1 = g0.replacingOccurrences(of: "Beta line here", with: "Beta line here, revised")
-  let g2 = g1.replacingOccurrences(of: "# Verse\n\nBeta", with: "# Verse\n\nGamma line here\n\n# Verse\n\nBeta")
-  let gk = keep(g1, choices(g0, ["Chorus": "iambic 4", "Verse\u{1F}2": "anapestic 4"]), since: g0)
-  check(gk.mapValues(\.choice) == ["Chorus": "iambic 4", "Verse\u{1F}2": "anapestic 4"] && gk["Verse\u{1F}2"]?.opening == "beta line here revised",
+  cp = ChoicePad(g0); cp.choose(iam4, "Chorus"); cp.choose(ana, "Verse\u{1F}2")
+  cp.replace("Beta line here", with: "Beta line here, revised")
+  check(cp.keys() == ["Chorus": "iambic 4", "Verse\u{1F}2": "anapestic 4"] && cp.rows()["Verse\u{1F}2"]?.opening == "beta line here revised",
         "B1 two identical choruses (one with a choice) don't stop the verse's choice keeping up with its first line")
-  check(keep(g2, gk, since: g1).mapValues(\.choice) == ["Chorus": "iambic 4", "Verse\u{1F}3": "anapestic 4"],
-        "B1 then a verse added above it: the revised verse keeps anapestic, the new one has none")
-  let s0 = "# Spring\n\nSpring is here again\n\n# Untitled\n\nAlpha line here\n\n# Untitled\n\nBeta line here\n"
-  let s1 = s0.replacingOccurrences(of: "# Spring", with: "# Summer")
-  let sk = keep(s1, choices(s0, ["Spring": "iambic 4", "Untitled\u{1F}2": "anapestic 4"]), since: s0)
-  check(sk.mapValues(\.choice) == ["Untitled\u{1F}2": "anapestic 4"], "B2 a heading with a choice renamed: that choice goes at once (DECISIONS 2026-12-03)")
-  let s2 = s1.replacingOccurrences(of: "Beta line here", with: "Beta line here, revised")
-  let sk2 = keep(s2, sk, since: s1)
-  let s3t = s2.replacingOccurrences(of: "# Untitled\n\nBeta", with: "# Untitled\n\nGamma line here\n\n# Untitled\n\nBeta")
-  check(keep(s3t, sk2, since: s2).mapValues(\.choice) == ["Untitled\u{1F}3": "anapestic 4"],
-        "B2 and it doesn't stop the others keeping up: the revised poem keeps anapestic when a poem is added above")
-  check(keep(u0, choices(u0, ["Untitled\u{1F}2": "plain"]), since: u0).count == 1
-        && keep("# Untitled\n\nBeta line here\n", choices(u0, ["Untitled\u{1F}2": "plain"]), since: u0).mapValues(\.choice) == ["Untitled": "plain"],
-        "B nothing changed: kept; the poem above removed: the choice moves up with its poem")
-  check(keep("# Untitled\n\nAlpha line here\n", choices(u0, ["Untitled\u{1F}2": "plain"]), since: u0).isEmpty,
-        "B the poem with the choice deleted: the choice goes")
+  cp.insert("# Verse\n\nGamma line here\n\n", before: "# Verse\n\nBeta")
+  check(cp.keys() == ["Chorus": "iambic 4", "Verse\u{1F}3": "anapestic 4"], "B1 then a verse added above it: the revised verse keeps anapestic, the new one has none")
+  cp = ChoicePad("# Spring\n\nSpring is here again\n\n" + u0); cp.choose(iam4, "Spring"); cp.choose(ana, "Untitled\u{1F}2")
+  cp.replace("# Spring", with: "# Summer")
+  check(cp.keys() == ["Untitled\u{1F}2": "anapestic 4"], "B2 a heading with a choice renamed: that choice goes at once (DECISIONS 2026-12-03)")
+  cp.replace("Beta line here", with: "Beta line here, revised")
+  cp.insert("# Untitled\n\nGamma line here\n\n", before: "# Untitled\n\nBeta")
+  check(cp.keys() == ["Untitled\u{1F}3": "anapestic 4"], "B2 and it doesn't stop the others keeping up: the revised poem keeps anapestic when a poem is added above")
+  cp = ChoicePad(u0); cp.choose(.plain, "Untitled\u{1F}2")
+  check(cp.keys() == ["Untitled\u{1F}2": "plain"], "B nothing changed: kept")
+  cp.edit(NSRange(location: 0, length: cp.range("# Untitled\n\nBeta").location), "")
+  check(cp.keys() == ["Untitled": "plain"], "B the poem above removed: the choice moves up with its poem")
+  cp = ChoicePad(u0); cp.choose(.plain, "Untitled\u{1F}2")
+  cp.edit(NSRange(location: cp.range("\n\n# Untitled\n\nBeta").location, length: cp.text.length - cp.range("\n\n# Untitled\n\nBeta").location), "\n")
+  check(cp.keys().isEmpty, "B the poem with the choice deleted: the choice goes")
   let dup = "# C\n\nsame\n\n# C\n\nsame\n"
-  check(keep(dup + "\n# C\n\nsame\n", choices(dup, ["C": "plain"]), since: dup).isEmpty
-        && keep("# C\n\nnew one\n\n" + dup, choices(dup, ["C": "plain"]), since: dup).mapValues(\.choice) == ["C\u{1F}2": "plain"]
-        && keep("# C\n\n" + dup, choices(dup, ["C": "plain"]), since: dup).mapValues(\.choice) == ["C\u{1F}2": "plain"],
-        "B two poems with the same first line: a third copy added can't be told (dropped); another poem added above, or a heading just typed, can")
-  check(keep("", ["": C(choice: "plain", opening: "x")], since: "x\n") == ["": C(choice: "plain", opening: "")],
-        "B a document with no headings keeps its choice while the writer clears the text to start again")
+  cp = ChoicePad(dup); cp.choose(.plain, "C")
+  cp.insert("\n# C\n\nsame\n", at: cp.text.length)
+  check(cp.keys() == ["C": "plain"], "B two poems with the same first line, a third copy added below: the choice stays on its own heading (the edits tell)")
+  cp = ChoicePad(dup); cp.choose(.plain, "C")
+  cp.insert("# C\n\nnew one\n\n", at: 0)
+  check(cp.keys() == ["C\u{1F}2": "plain"], "B another poem of that name added on top: the choice moves down with its heading")
+  cp = ChoicePad("x\n"); cp.choose(.plain, "")
+  cp.edit(NSRange(location: 0, length: 2), "")
+  check(cp.keys() == ["": "plain"], "B a document with no headings keeps its choice while the writer clears the text to start again")
 
   // D. The footer's note on marks this reading leaves out.
   let iamb = BeatChoice.meter(Meter(.iambic, feet: 5))
@@ -308,6 +307,7 @@ func beatReview4Checks() throws {
   }
   let shapeA = dir.appendingPathComponent("a.sqlite"), shapeB = dir.appendingPathComponent("b.sqlite")
   let shapeC = dir.appendingPathComponent("c.sqlite"), bad2 = dir.appendingPathComponent("bad.sqlite")
+  let shapeD = dir.appendingPathComponent("d0.sqlite")
   check(raw(shapeA, """
     CREATE TABLE stress_mark(doc TEXT NOT NULL, line TEXT NOT NULL, syllable INTEGER NOT NULL, mark TEXT NOT NULL, word INTEGER, part INTEGER, ts REAL NOT NULL, PRIMARY KEY(doc, line, syllable));
     INSERT INTO stress_mark VALUES('p.md', 'Th'' eternal summer gilds them yet', 1, '/', 1, 0, 1);
@@ -320,14 +320,17 @@ func beatReview4Checks() throws {
     """) && raw(shapeC, """
     CREATE TABLE stress_mark(doc TEXT NOT NULL, line TEXT NOT NULL, above TEXT NOT NULL, below TEXT NOT NULL, copy INTEGER NOT NULL, word INTEGER NOT NULL, part INTEGER NOT NULL, syllables INTEGER NOT NULL, mark TEXT NOT NULL, ts REAL NOT NULL, PRIMARY KEY(doc, line, above, below, copy, word, part, syllables));
     INSERT INTO stress_mark VALUES('p.md', 'a line', '', '', 0, 0, 0, 1, '/', 1);
-    """), "R4-C: test databases with the three older stress_mark shapes (by syllable; by copy; with neighbours but no layout)")
-  let want = ["doc", "line", "above", "below", "copy", "word", "part", "syllables", "mark", "ts", "layout"]
-  let dbA = try AppDatabase(url: shapeA), dbB = try AppDatabase(url: shapeB), dbC = try AppDatabase(url: shapeC)
-  check(dbA.stressMarks(doc: "p.md").isEmpty && dbB.stressMarks(doc: "p.md").isEmpty && dbC.stressMarks(doc: "p.md").isEmpty
-        && [shapeA, shapeB, shapeC].allSatisfy { columns($0, "stress_mark") == want } && columns(shapeB, "stress_mark_v1").isEmpty,
+    """) && raw(shapeD, """
+    CREATE TABLE stress_mark(doc TEXT NOT NULL, line TEXT NOT NULL, above TEXT NOT NULL, below TEXT NOT NULL, copy INTEGER NOT NULL, word INTEGER NOT NULL, part INTEGER NOT NULL, syllables INTEGER NOT NULL, mark TEXT NOT NULL, ts REAL NOT NULL, layout TEXT NOT NULL DEFAULT '', PRIMARY KEY(doc, line, above, below, copy, word, part, syllables));
+    INSERT INTO stress_mark VALUES('p.md', 'a line', '', '', 0, 0, 0, 1, '/', 1, '1:abc');
+    """), "R4-C: test databases with the four older stress_mark shapes (by syllable; by copy; with neighbours but no layout; with a layout but no count of copies, as review 4 left it)")
+  let want = ["doc", "line", "above", "below", "copy", "word", "part", "syllables", "mark", "ts", "layout", "copies"]
+  let dbA = try AppDatabase(url: shapeA), dbB = try AppDatabase(url: shapeB), dbC = try AppDatabase(url: shapeC), dbD = try AppDatabase(url: shapeD)
+  check(dbA.stressMarks(doc: "p.md").isEmpty && dbB.stressMarks(doc: "p.md").isEmpty && dbC.stressMarks(doc: "p.md").isEmpty && dbD.stressMarks(doc: "p.md").isEmpty
+        && [shapeA, shapeB, shapeC, shapeD].allSatisfy { columns($0, "stress_mark") == want } && columns(shapeB, "stress_mark_v1").isEmpty,
         "R4-C: any older table is dropped and made again in the current shape (no migration, no old mark carried over); the leftover stress_mark_v1 goes too")
   check(dbB.beatChoiceRows(doc: "p.md") == ["": AppDatabase.BeatChoiceRow(choice: "iambic 4", opening: "")],
-        "R4-C: meter choices are kept (their table only gains the first-line column)")
+        "R4-C: meter choices are kept (their table only gains the first-line and poems columns)")
   let line = BeatLineAnchor(text: "Th' eternal summer gilds them yet", above: "", below: "", copy: 0)
   dbB.setStressMarks([WriterStress(stressed: true, word: 1, part: 1, of: 3)], doc: "p.md", line: line, layout: "1:abc")
   let again = try AppDatabase(url: shapeB)
@@ -378,7 +381,8 @@ func beatReview4Checks() throws {
   let refrainLines = all.filter { $0.text == R || $0.text == A2 }, others = all.filter { !($0.text == R || $0.text == A2) }
   let key = bp.doc.layoutKey
   for (k, l) in (Array(refrainLines.prefix(100)) + Array(others.prefix(100))).enumerated() {
-    bp.marks.set([WriterStress(stressed: true, word: k, part: 0, of: 1)], at: l.ref, text: l.text, anchor: l.anchor, layout: key)
+    bp.marks.set([WriterStress(stressed: true, word: k, part: 0, of: 1)], at: l.ref, text: l.text, anchor: l.anchor, layout: key,
+                 copies: bp.doc.copies(ofText: l.text))
   }
   db.replaceStressLines(bp.marks.stored, doc: "big.md", ifStill: nil)
   func timed(_ text: String) -> (ms: [Double], placed: Int) {

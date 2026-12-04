@@ -21,7 +21,7 @@ public final class AppDatabase: @unchecked Sendable {
     try transaction {
       // The stress_mark table has never been in a build that ran on a writer's Mac: it only existed on the beat-view
       // branch while it was being built. So there is nothing to carry over (no migration). A table of any older shape
-      // (test databases only; the last one had no `layout` column) is dropped and made again, empty, as is the copy an
+      // (test databases only; the last one had no `copies` column) is dropped and made again, empty, as is the copy an
       // earlier test build left behind (stress_mark_v1).
       let marks = try columns("stress_mark")
       if !marks.isEmpty && Set(marks) != AppDatabase.stressMarkColumns { try exec("DROP TABLE stress_mark") }
@@ -35,20 +35,24 @@ public final class AppDatabase: @unchecked Sendable {
         CREATE TABLE IF NOT EXISTS muted(type TEXT PRIMARY KEY, ts REAL NOT NULL);
         CREATE TABLE IF NOT EXISTS metrics(id INTEGER PRIMARY KEY, ts REAL NOT NULL, doc TEXT, name TEXT NOT NULL, value REAL, detail TEXT);
         CREATE TABLE IF NOT EXISTS embeddings(key TEXT PRIMARY KEY, vec BLOB NOT NULL);
-        CREATE TABLE IF NOT EXISTS beat_choice(doc TEXT NOT NULL, section TEXT NOT NULL, choice TEXT NOT NULL, ts REAL NOT NULL, opening TEXT NOT NULL DEFAULT '', PRIMARY KEY(doc, section));
+        CREATE TABLE IF NOT EXISTS beat_choice(doc TEXT NOT NULL, section TEXT NOT NULL, choice TEXT NOT NULL, ts REAL NOT NULL, opening TEXT NOT NULL DEFAULT '', poems TEXT NOT NULL DEFAULT '', PRIMARY KEY(doc, section));
         CREATE TABLE IF NOT EXISTS beat_file(doc TEXT PRIMARY KEY, created REAL NOT NULL, opening TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS stress_mark(doc TEXT NOT NULL, line TEXT NOT NULL, above TEXT NOT NULL, below TEXT NOT NULL, copy INTEGER NOT NULL, word INTEGER NOT NULL, part INTEGER NOT NULL, syllables INTEGER NOT NULL, mark TEXT NOT NULL, ts REAL NOT NULL, layout TEXT NOT NULL DEFAULT '', PRIMARY KEY(doc, line, above, below, copy, word, part, syllables));
+        CREATE TABLE IF NOT EXISTS stress_mark(doc TEXT NOT NULL, line TEXT NOT NULL, above TEXT NOT NULL, below TEXT NOT NULL, copy INTEGER NOT NULL, word INTEGER NOT NULL, part INTEGER NOT NULL, syllables INTEGER NOT NULL, mark TEXT NOT NULL, ts REAL NOT NULL, layout TEXT NOT NULL DEFAULT '', copies INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(doc, line, above, below, copy, word, part, syllables));
         INSERT OR IGNORE INTO meta VALUES('schema', '1');
         """)
-      // A meter choice keeps the first verse line of its poem (`BeatDocument.matchSections`). Choices made before
+      // A meter choice keeps the first verse line of its poem (`BeatChosenPoems(placing:in:)`). Choices made before
       // that have none yet ("").
       if try !columns("beat_choice").contains("opening") {
         try exec("ALTER TABLE beat_choice ADD COLUMN opening TEXT NOT NULL DEFAULT ''")
       }
+      // And (review 5) how the poems of its name were laid out (`BeatDocument.poemsKey`); "" for choices made before.
+      if try !columns("beat_choice").contains("poems") {
+        try exec("ALTER TABLE beat_choice ADD COLUMN poems TEXT NOT NULL DEFAULT ''")
+      }
     }
   }
 
-  static let stressMarkColumns: Set<String> = ["doc", "line", "above", "below", "copy", "word", "part", "syllables", "mark", "ts", "layout"]
+  static let stressMarkColumns: Set<String> = ["doc", "line", "above", "below", "copy", "word", "part", "syllables", "mark", "ts", "layout", "copies"]
 
   /// Runs `body` in one transaction: all of its changes are kept, or (on an error) none.
   private func transaction(_ body: () throws -> Void) throws {
@@ -99,19 +103,24 @@ public final class AppDatabase: @unchecked Sendable {
   /// as `BeatChoice.storageKey` strings.
   public func beatChoices(doc: String) -> [String: String] { beatChoiceRows(doc: doc).mapValues(\.choice) }
 
-  /// One stored meter choice and the first verse line of its poem when it was stored (`BeatDocument.opening(ofSection:)`;
-  /// "" if not known), which `BeatDocument.matchSections` uses to keep it with its poem.
+  /// One stored meter choice; the first verse line of its poem when it was stored (`BeatDocument.opening(ofSection:)`;
+  /// "" if not known, or another poem of its name had the same first line); and how the poems of its name were laid out
+  /// then (`BeatDocument.poemsKey`; "" if not known). `BeatChosenPoems(placing:in:)` uses them to put it back on its
+  /// poem when the document is opened.
   public struct BeatChoiceRow: Sendable, Hashable {
     public let choice: String
     public let opening: String
-    public init(choice: String, opening: String = "") { self.choice = choice; self.opening = opening }
+    public let poems: String
+    public init(choice: String, opening: String = "", poems: String = "") { self.choice = choice; self.opening = opening; self.poems = poems }
   }
 
   /// The writer's meter choices for a document, by section, each with its poem's first line.
   public func beatChoiceRows(doc: String) -> [String: BeatChoiceRow] {
     var out: [String: BeatChoiceRow] = [:]
-    for row in (try? query("SELECT section, choice, opening FROM beat_choice WHERE doc=?", [doc])) ?? [] {
-      if let s = row[0] as? String, let c = row[1] as? String { out[s] = BeatChoiceRow(choice: c, opening: row[2] as? String ?? "") }
+    for row in (try? query("SELECT section, choice, opening, poems FROM beat_choice WHERE doc=?", [doc])) ?? [] {
+      if let s = row[0] as? String, let c = row[1] as? String {
+        out[s] = BeatChoiceRow(choice: c, opening: row[2] as? String ?? "", poems: row[3] as? String ?? "")
+      }
     }
     return out
   }
@@ -119,15 +128,14 @@ public final class AppDatabase: @unchecked Sendable {
   /// Stores (or, with nil, forgets) the choice for one section of a document, with its poem's first verse line.
   public func setBeatChoice(_ choice: String?, doc: String, section: String, opening: String = "") {
     if let choice {
-      try? run("INSERT OR REPLACE INTO beat_choice(doc, section, choice, ts, opening) VALUES(?,?,?,?,?)",
+      try? run("INSERT OR REPLACE INTO beat_choice(doc, section, choice, ts, opening, poems) VALUES(?,?,?,?,?,'')",
                [doc, section, choice, Date().timeIntervalSince1970, opening])
     } else {
       try? run("DELETE FROM beat_choice WHERE doc=? AND section=?", [doc, section])
     }
   }
 
-  /// Keeps exactly `rows` as a document's meter choices (by section key now), so choices matched to their poems after
-  /// a shift in the numbering (`BeatDocument.matchSections`) are stored under the poems' new keys.
+  /// Keeps exactly `rows` as a document's meter choices (by section key now).
   public func setBeatChoices(_ rows: [String: BeatChoiceRow], doc: String) {
     let now = beatChoiceRows(doc: doc)
     guard rows != now else { return }
@@ -146,7 +154,8 @@ public final class AppDatabase: @unchecked Sendable {
       try run("DELETE FROM beat_choice WHERE doc=?", [doc])
       let ts = Date().timeIntervalSince1970
       for (s, r) in rows {
-        try run("INSERT OR REPLACE INTO beat_choice(doc, section, choice, ts, opening) VALUES(?,?,?,?,?)", [doc, s, r.choice, ts, r.opening])
+        try run("INSERT OR REPLACE INTO beat_choice(doc, section, choice, ts, opening, poems) VALUES(?,?,?,?,?,?)",
+                [doc, s, r.choice, ts, r.opening, r.poems])
       }
       done = true
     }
@@ -168,12 +177,14 @@ public final class AppDatabase: @unchecked Sendable {
 
   // MARK: The writer's stress marks (DECISIONS 2026-12-04: "This line only")
 
-  /// One stored line's marks, in the order set, and the document layout its stored form was worked out in
-  /// (`BeatDocument.layoutKey`; "" when not known).
+  /// One stored line's marks, in the order set; the document layout its stored form was worked out in
+  /// (`BeatDocument.layoutKey`; "" when not known); and how many verse lines had its text in that layout (review 5:
+  /// when the document is opened after a change, a text whose number of lines changed loses its marks).
   public struct StressLine: Sendable, Equatable {
     public var marks: [WriterStress]
     public var layout: String
-    public init(marks: [WriterStress], layout: String = "") { self.marks = marks; self.layout = layout }
+    public var copies: Int
+    public init(marks: [WriterStress], layout: String = "", copies: Int = 0) { self.marks = marks; self.layout = layout; self.copies = copies }
   }
 
   /// Every mark the writer set in a document: by line (`BeatLineAnchor`: its exact text as the beat view scans it, its
@@ -183,7 +194,7 @@ public final class AppDatabase: @unchecked Sendable {
   /// when the document is opened, is worked out by `BeatDocument.placeStored`.
   public func stressLines(doc: String) -> [BeatLineAnchor: StressLine] {
     var out: [BeatLineAnchor: StressLine] = [:]
-    let rows = (try? query("SELECT line, above, below, copy, word, part, syllables, mark, layout FROM stress_mark WHERE doc=? ORDER BY ts, rowid",
+    let rows = (try? query("SELECT line, above, below, copy, word, part, syllables, mark, layout, copies FROM stress_mark WHERE doc=? ORDER BY ts, rowid",
                            [doc])) ?? []
     for row in rows {
       guard let line = row[0] as? String, let above = row[1] as? String, let below = row[2] as? String,
@@ -192,7 +203,7 @@ public final class AppDatabase: @unchecked Sendable {
       let of = (row[6] as? Int).flatMap { $0 > 0 ? $0 : nil }
       guard let mark = WriterStress(mark: m, word: w, part: p, of: of) else { continue }
       let a = BeatLineAnchor(text: line, above: above, below: below, copy: copy)
-      out[a, default: StressLine(marks: [], layout: row[8] as? String ?? "")].marks.append(mark)
+      out[a, default: StressLine(marks: [], layout: row[8] as? String ?? "", copies: row[9] as? Int ?? 0)].marks.append(mark)
     }
     return out
   }
@@ -202,8 +213,8 @@ public final class AppDatabase: @unchecked Sendable {
 
   /// Keeps exactly `marks` as the writer's marks on one stored line of `doc` (none: the line has no marks). Each needs
   /// a word and part (`LineScan.writerStress(_:atSyllable:)`); one without is skipped.
-  public func setStressMarks(_ marks: [WriterStress], doc: String, line: BeatLineAnchor, layout: String = "") {
-    try? transaction { try writeStressMarks(marks, doc: doc, line: line, layout: layout) }
+  public func setStressMarks(_ marks: [WriterStress], doc: String, line: BeatLineAnchor, layout: String = "", copies: Int = 0) {
+    try? transaction { try writeStressMarks(marks, doc: doc, line: line, layout: layout, copies: copies) }
   }
 
   private func deleteStressMarks(doc: String, line: BeatLineAnchor) throws {
@@ -211,13 +222,13 @@ public final class AppDatabase: @unchecked Sendable {
             [doc, line.text, line.above, line.below, line.copy])
   }
 
-  private func writeStressMarks(_ marks: [WriterStress], doc: String, line: BeatLineAnchor, layout: String) throws {
+  private func writeStressMarks(_ marks: [WriterStress], doc: String, line: BeatLineAnchor, layout: String, copies: Int) throws {
     try deleteStressMarks(doc: doc, line: line)
     let ts = Date().timeIntervalSince1970
     for (k, m) in marks.enumerated() {
       guard let w = m.word, let p = m.part else { continue }
-      try run("INSERT OR REPLACE INTO stress_mark(doc, line, above, below, copy, word, part, syllables, mark, ts, layout) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-              [doc, line.text, line.above, line.below, line.copy, w, p, m.of ?? 0, String(m.mark), ts + Double(k) * 1e-6, layout])
+      try run("INSERT OR REPLACE INTO stress_mark(doc, line, above, below, copy, word, part, syllables, mark, ts, layout, copies) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+              [doc, line.text, line.above, line.below, line.copy, w, p, m.of ?? 0, String(m.mark), ts + Double(k) * 1e-6, layout, copies])
     }
   }
 
@@ -243,7 +254,7 @@ public final class AppDatabase: @unchecked Sendable {
     try? transaction {
       if let expected, stressLines(doc: doc) != expected { return }
       try run("DELETE FROM stress_mark WHERE doc=?", [doc])
-      for (line, s) in lines { try writeStressMarks(s.marks, doc: doc, line: line, layout: s.layout) }
+      for (line, s) in lines { try writeStressMarks(s.marks, doc: doc, line: line, layout: s.layout, copies: s.copies) }
       done = true
     }
     return done

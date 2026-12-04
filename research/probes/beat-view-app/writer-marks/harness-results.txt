@@ -47,7 +47,7 @@ Review 3, finding 4: two poems named Untitled keep their own meter when one is a
   ok   while typing: the woods poem, now the second Untitled, still has iambic 4
   ok   the sonnet, now the third, still has iambic 5
   ok   the new poem has no meter until the writer picks one
-  ok   picking for the new poem stores each choice under its poem's key now (["Untitled\u{1F}2": "iambic 4", "Untitled\u{1F}3": "iambic 5", "Untitled": "plain"])
+  ok   picking for the new poem stores each choice under its poem's key now (["Untitled\u{1F}3": "iambic 5", "Untitled": "plain", "Untitled\u{1F}2": "iambic 4"])
   ok   opening the file again keeps all three
 Review 3, finding 8: a piece over several syllables
   ok   the piece over w holds 3 syllables ([1, 2, 3])
@@ -97,9 +97,9 @@ Review-4 follow-up, A1: a refrain at the end of the poem (a chorus couplet)
   ok   A1 (b) after reopening: still tag 2 ([2])
   ok   A1 (a) a stanza 'new verse / C1 / C2' added above: new none, old top tag 1, old bottom tag 2 ([[], [0], [2]])
   ok   A1 (a) after reopening: still ([[], [0], [2]])
-  ok   A1 (c) made in another program, then opened: [[2]] (want [[2]])
-  ok   A1 (b) made in another program, then opened: [[2]] (want [[2]])
-  ok   A1 (a) made in another program, then opened: [[], [0], [2]] (want [[], [0], [2]])
+  ok   A1 (c) made in another program, then opened: [[]] (want [[]])
+  ok   A1 (b) made in another program, then opened: [[]] (want [[]])
+  ok   A1 (a) made in another program, then opened: [[], [], []] (want [[], [], []])
 Review-4 follow-up, A2: marks of an edited or deleted copy never come back on another line
   ok   A2 (1) top R edited, then a third stanza pasted at the end: the new R has none ([[2], [], []])
   ok   A2 (1) after reopening: still ([[2], [], []])
@@ -132,4 +132,29 @@ Review-4 follow-up: when an edit can't be followed; when the last marked line go
   ok   an edit report that doesn't fit: the mark is read back from the database, not wiped ([1])
   ok   the only marked line deleted: a second later the database holds no mark for it
 
+Review 5, item 4: meter choices follow the editor's edits with the panel closed too
+  ok   B-P1 panel closed, a poem of the same name pasted in: the choice is stored under its own poem, now the third (["Untitled\u{1F}3": "anapestic 4"])
+  ok   B-P1 panel opened again: its own poem has it, the new one none (["Untitled#3:anapestic 4", "Untitled#2:none"])
+  ok   B-P1b panel closed, the poem's first line revised: the choice stays, stored with the new first line
+  ok   B-P1b opened again: still on its poem (Untitled#2:anapestic 4)
+  ok   B-P1c reopened at once after a poem of the same name was added above: stored under its own poem (["Untitled\u{1F}3": "anapestic 4"])
+  ok   B-P1c and shown there only (["Untitled#3:anapestic 4", "Untitled#2:none", "Untitled:none"])
+  ok   B-P7 a heading renamed and renamed back, then reopened at once: the choice was lost, not brought back ([:])
+  ok   B-P6 the chosen first line now on two poems of the name: dropped (["Untitled#2:none", "Untitled#3:none"], [:])
+  ok   B-P6 the same with the copy added on top: dropped (["Untitled:none", "Untitled#3:none"])
+  ok   control: a poem with another first line added on top: kept by its first line (["Untitled#3:anapestic 4", "Untitled:none"])
+Review 5, item 1: marks after a change made in another program
+  ok   set up: three copies of a refrain, each with its own mark ([[0], [1], [2]])
+  ok   O1 the middle stanza deleted in another program: copies 3 → 2, so every mark on the refrain is dropped ([[], []])
+  ok   O2 the line under the first copy changed in another program: that copy can't be told apart by its neighbours, so every mark on the refrain is dropped, none shows on another copy ([[], [], []])
+  ok   O3 a copy with the same neighbours as the first added in another program: copies 3 → 4, all dropped ([[], [], [], []])
+  ok   control: a line next to no copy changed in another program: each copy keeps its own ([[0], [1], [2]])
+Review 5, item 3: a line broken with <br>, and a comment opened above it
+  ok   set up: the mark on the first T of 'T<br>T %% T'
+  ok   '%%' typed on a new line at the top: the line's other part now shows (the third T), with no mark ([])
+  ok   the comment taken out again: the mark is back on the first T ([0])
+  ok   '%%' typed again and the file opened again: still no mark on the third T ([])
+  ok   and nothing stored under another line ([])
+
 HARNESS PASS
+renders: /private/tmp/claude-501/s/175570654364/scratchpad/r6/harness/renders

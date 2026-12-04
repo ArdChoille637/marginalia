@@ -1,0 +1,14 @@
+Review 5, item 5 timing (2026-12-04, this Mac, release build, panel closed; see main.swift).
+Bar: under 50 ms on the main thread for each.
+
+47d6383 (before): documentLoaded median 73.8 ms (71.2 in the review run); leaving within 1 s of an edit 37.5 ms.
+
+After review 5 (two runs):
+BeatModel.documentLoaded (panel closed) on 2000-line poem, 200 marks + 1 choice: median 13.3 ms, slowest 13.8
+marks in db after: 200
+leaving the big doc within 1 s of an edit (settle + save): median 14.8 ms
+choice in db after: ["Untitled": "iambic 5"]
+BeatModel.documentLoaded (panel closed) on 2000-line poem, 200 marks + 1 choice: median 13.2 ms, slowest 13.7
+marks in db after: 200
+leaving the big doc within 1 s of an edit (settle + save): median 14.5 ms
+choice in db after: ["Untitled": "iambic 5"]

@@ -27,6 +27,7 @@ beatPassageChecks()
 try writerMarkChecks()
 try beatReview3Checks()
 try beatReview4Checks()
+try beatReview5Checks()
 
 print("Workspace")
 let ws = Workspace(root: tmp)

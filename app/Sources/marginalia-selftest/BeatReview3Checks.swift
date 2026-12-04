@@ -79,29 +79,25 @@ func beatReview3Checks() throws {
   check(sel.map { p in p.lines.indices.filter { p.lines[$0] == refrain }.map { p.id(ofLine: $0).copy } } == [0, 1, 2],
         "R3-3: a selection over all three copies tells them apart")
 
-  // Same-named poems keep their own meter when one is added or removed above (finding 4).
+  // Same-named poems keep their own meter when one is added or removed above (finding 4), by review 5's rules for
+  // opening a document: a choice goes to the one poem of its name with its stored first line, else to its old place
+  // only if no other poem of that name changed, else it is dropped.
   let woods = "Whose woods these are I think I know.", shall = "Shall I compare thee to a summer's day?"
-  let before = BeatDocument("# Untitled\n\n\(woods)\n\n# Untitled\n\n\(shall)\n")
-  let stored = ["Untitled": AppDatabase.BeatChoiceRow(choice: "iambic 4", opening: before.opening(ofSection: "Untitled")),
-                "Untitled\u{1F}2": AppDatabase.BeatChoiceRow(choice: "iambic 5", opening: before.opening(ofSection: "Untitled\u{1F}2"))]
-  check(before.matchSections(stored, opening: \.opening) == stored && stored["Untitled"]?.opening == "whose woods these are i think i know",
+  let two = "# Untitled\n\n\(woods)\n\n# Untitled\n\n\(shall)\n"
+  let stored = storedChoices(two, ["Untitled": "iambic 4", "Untitled\u{1F}2": "iambic 5"])
+  check(openedChoices(two, stored) == ["Untitled": "iambic 4", "Untitled\u{1F}2": "iambic 5"] && stored["Untitled"]?.opening == "whose woods these are i think i know",
         "R3-4: nothing moved: each poem keeps its choice")
-  let added = BeatDocument("# Untitled\n\nA new poem\n\n# Untitled\n\n\(woods)\n\n# Untitled\n\n\(shall)\n")
-  let a = added.matchSections(stored, opening: \.opening)
-  check(a["Untitled"] == nil && a["Untitled\u{1F}2"]?.choice == "iambic 4" && a["Untitled\u{1F}3"]?.choice == "iambic 5",
-        "R3-4: a new poem of the same name added on top: it has no meter; the other two keep theirs (\(a.mapValues(\.choice)))")
-  let removed = BeatDocument("# Untitled\n\n\(shall)\n")
-  check(removed.matchSections(stored, opening: \.opening).mapValues(\.choice) == ["Untitled": "iambic 5"],
+  let a = openedChoices("# Untitled\n\nA new poem\n\n" + two, stored)
+  check(a == ["Untitled\u{1F}2": "iambic 4", "Untitled\u{1F}3": "iambic 5"],
+        "R3-4: a new poem of the same name added on top: it has no meter; the other two keep theirs (\(a))")
+  check(openedChoices("# Untitled\n\n\(shall)\n", stored) == ["Untitled": "iambic 5"],
         "R3-4: the first of the two removed: the one left keeps its own meter")
-  let edited = BeatDocument("# Untitled\n\nWhose woods these are I think I knew.\n\n# Untitled\n\n\(shall)\n")
-  check(edited.matchSections(stored, opening: \.opening).mapValues(\.choice) == ["Untitled": "iambic 4", "Untitled\u{1F}2": "iambic 5"],
-        "R3-4: a poem whose first line was edited keeps its meter (by its place)")
-  let renamed = BeatDocument("# Woods\n\n\(woods)\n\n# Untitled\n\n\(shall)\n")
-  check(renamed.matchSections(stored, opening: \.opening).mapValues(\.choice) == ["Untitled": "iambic 5"],
+  check(openedChoices("# Untitled\n\nWhose woods these are I think I knew.\n\n# Untitled\n\n\(shall)\n", stored) == ["Untitled": "iambic 4", "Untitled\u{1F}2": "iambic 5"],
+        "R3-4: a poem whose first line was edited keeps its meter (by its place: no other poem of its name changed)")
+  check(openedChoices("# Woods\n\n\(woods)\n\n# Untitled\n\n\(shall)\n", stored) == ["Untitled": "iambic 5"],
         "R3-4: a renamed heading doesn't carry its meter over (DECISIONS 2026-12-03); the other poem keeps its own")
-  let top = BeatDocument("\(woods)\n\n# Untitled\n\n\(shall)\n")
-  check(top.matchSections(["": AppDatabase.BeatChoiceRow(choice: "plain"), "Gone": AppDatabase.BeatChoiceRow(choice: "common")], opening: \.opening)
-          .mapValues(\.choice) == ["": "plain"],
+  check(openedChoices("\(woods)\n\n# Untitled\n\n\(shall)\n", ["": AppDatabase.BeatChoiceRow(choice: "plain"), "Gone": AppDatabase.BeatChoiceRow(choice: "common")])
+          == ["": "plain"],
         "R3-4: the lines above the first heading keep theirs; a heading the document no longer has is dropped")
 
   // The folder database: choices keep their poem's first line; an old marks table is replaced (review 4: no migration).
@@ -125,9 +121,10 @@ func beatReview3Checks() throws {
         "R3 (changed in review 4): an old stress_mark table (only ever on this branch) is dropped and made again, with no marks")
   check(db.beatChoiceRows(doc: "Poems.md") == ["Untitled": AppDatabase.BeatChoiceRow(choice: "iambic 4", opening: "")],
         "R3: an old meter choice is kept, with no first line yet")
-  db.setBeatChoices(a.mapValues { $0 }, doc: "Poems.md")
-  check(db.beatChoiceRows(doc: "Poems.md") == a && db.beatChoices(doc: "Poems.md") == ["Untitled\u{1F}2": "iambic 4", "Untitled\u{1F}3": "iambic 5"],
+  let aRows = storedChoices("# Untitled\n\nA new poem\n\n" + two, a)
+  db.setBeatChoices(aRows, doc: "Poems.md")
+  check(db.beatChoiceRows(doc: "Poems.md") == aRows && db.beatChoices(doc: "Poems.md") == ["Untitled\u{1F}2": "iambic 4", "Untitled\u{1F}3": "iambic 5"],
         "R3-4: choices stored again under their poems' keys now, each with its first line")
   let again = try AppDatabase(url: url)
-  check(again.beatChoiceRows(doc: "Poems.md") == a, "R3: opening the database again changes nothing")
+  check(again.beatChoiceRows(doc: "Poems.md") == aRows, "R3: opening the database again changes nothing")
 }
