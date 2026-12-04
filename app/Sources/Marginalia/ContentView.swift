@@ -68,19 +68,21 @@ struct ContentView: View {
   private var detail: some View {
     VStack(spacing: 0) {
       HStack(spacing: 0) {
-        editor.frame(minWidth: 280)   // side panels never squeeze the writing to nothing; the window grows instead
+        editor.frame(minWidth: PanelWidths.editorMin)   // side panels never squeeze the writing to nothing; the window grows instead
         if r.reviewing && m.selected != nil {
-          Rectangle().fill(Color(hex: theme.rule)).frame(width: 0.5)
-          MarginView(r: r, theme: theme).frame(width: 340)
+          Rectangle().fill(Color(hex: theme.rule)).frame(width: PanelWidths.rule)
+          MarginView(r: r, theme: theme).frame(width: PanelWidths.review)
         }
         if beats.shown && m.selected != nil {
-          Rectangle().fill(Color(hex: theme.rule)).frame(width: 0.5)
-          BeatView(b: beats, theme: theme, style: style).frame(width: 360)
+          Rectangle().fill(Color(hex: theme.rule)).frame(width: PanelWidths.rule)
+          BeatView(b: beats, theme: theme, style: style).frame(width: PanelWidths.beats)
         }
       }
       if r.showDropped && r.reviewing { droppedPanel }
       footer
     }
+    // The window grows for open panels through this (MarginaliaApp sets no width of its own: UI-N1).
+    .frame(minWidth: PanelWidths.detailMin(reviewing: r.reviewing && m.selected != nil, beatsShown: beats.shown && m.selected != nil))
     .background(Color(hex: theme.paper))
   }
 

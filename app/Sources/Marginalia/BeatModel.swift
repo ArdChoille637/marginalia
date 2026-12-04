@@ -17,8 +17,8 @@ import SwiftUI
       if shown { loadDictionary(); refresh(now: true) } else { pending?.cancel(); clear() }
     }
   }
-  /// The section the cursor is in ("" = the document has no heading above it). Nil until first worked out.
-  @Published private(set) var section: String?
+  /// The section the cursor or selection is in. Nil until first worked out.
+  @Published private(set) var section: BeatSection?
   /// The writer's choice for that section; nil until they make one (then nothing is scanned).
   @Published private(set) var choice: BeatChoice?
   /// What's on show: the passage and one scan per line ("" lines come back as stanza breaks).
@@ -61,20 +61,50 @@ import SwiftUI
     if shown { refresh() }
   }
 
-  /// The writer's choice for the section the cursor is in. The section is worked out here and now, not taken from the
-  /// last refresh, which can lag a cursor move by a moment (a choice must never land on the poem just left).
+  /// The writer's choice for the section the cursor or selection is in (a selection's section is that of its first
+  /// verse line, as the passage shows it). Worked out here and now, not taken from the last refresh, which can lag a
+  /// cursor move by a moment (a choice must never land on the poem just left).
   func choose(_ c: BeatChoice?) {
-    let s = app.map { BeatDocument($0.text).section(at: selection.location) } ?? section ?? ""
+    let doc = app.map { BeatDocument($0.text) }
+    let s = doc?.section(for: selection) ?? section ?? .top(documentHasHeadings: false)
     if section != s { section = s }
-    choices[s] = c
-    if let doc = app?.selected?.relativePath { app?.db?.setBeatChoice(c?.storageKey, doc: doc, section: s) }
+    choices[s.key] = c
+    if let app, let f = app.selected, let db = app.db {
+      db.setBeatChoice(c?.storageKey, doc: f.relativePath, section: s.key)
+      if let doc {
+        // Note which file this is (so a file made later at this path doesn't inherit it), and forget choices for
+        // headings the document no longer has (so a later heading with an old name starts with none).
+        if let created = app.workspace?.created(f) {
+          db.recordBeatFile(doc: f.relativePath, created: created.timeIntervalSince1970, opening: doc.opening)
+        }
+        var keys = doc.sectionKeys
+        keys.insert(s.key)   // the poem just chosen for, even with no verse yet
+        db.pruneBeatChoices(doc: f.relativePath, keep: keys)
+        choices = choices.filter { keys.contains($0.key) }
+      }
+    }
     if choice != c { choice = c }
     refresh(now: true)
   }
 
+  /// This document's choices, after making sure they are this file's: a file renamed, deleted or made again in Finder
+  /// or Obsidian keeps or loses its choices as it should (`AppDatabase.reconcileBeatChoices`). Choices for headings
+  /// the document no longer has are forgotten.
   private func loadChoices() -> [String: BeatChoice] {
-    guard let doc = app?.selected?.relativePath, let stored = app?.db?.beatChoices(doc: doc) else { return [:] }
-    return stored.compactMapValues { BeatChoice(storageKey: $0) }
+    guard let app, let f = app.selected, let db = app.db else { return [:] }
+    // Read the document only when it's needed (a file with no meter choices, such as an essay, costs two lookups).
+    var parsed: BeatDocument?
+    func doc() -> BeatDocument {
+      if let parsed { return parsed }
+      let d = BeatDocument(app.text); parsed = d; return d
+    }
+    if let ws = app.workspace, let created = ws.created(f) {
+      db.reconcileBeatChoices(doc: f.relativePath, created: created.timeIntervalSince1970, opening: doc().opening,
+                              createdOf: { ws.created(relativePath: $0)?.timeIntervalSince1970 },
+                              folder: { app.files.map(\.relativePath) })
+    }
+    if !db.beatChoices(doc: f.relativePath).isEmpty { db.pruneBeatChoices(doc: f.relativePath, keep: doc().sectionKeys) }
+    return db.beatChoices(doc: f.relativePath).compactMapValues { BeatChoice(storageKey: $0) }
   }
 
   private func clear() {
@@ -115,10 +145,10 @@ import SwiftUI
     pending = Task { [weak self] in
       if !now { try? await Task.sleep(for: .milliseconds(150)) }
       if Task.isCancelled { return }
-      let work = Task.detached(priority: .userInitiated) { () -> (String, BeatChoice?, BeatPassage?, [LineScan]?, Bool) in
+      let work = Task.detached(priority: .userInitiated) { () -> (BeatSection, BeatChoice?, BeatPassage?, [LineScan]?, Bool) in
         let doc = BeatDocument(text)
-        let section = doc.section(at: sel.location)
-        let choice = choices[section]
+        let section = doc.section(for: sel)
+        let choice = choices[section.key]
         let p = doc.passage(selection: sel, commonMetre: choice == .commonMetre)
         guard let p, let choice, let scanner else { return (section, choice, p, nil, false) }
         if let reuse, reuse.lines == p.lines, reuse.choice == choice { return (section, choice, p, reused, false) }

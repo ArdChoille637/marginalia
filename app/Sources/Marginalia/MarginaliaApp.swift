@@ -66,9 +66,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   var body: some Scene {
     Window("Marginalia", id: "main") {
       ContentView(m: m, r: r, beats: beats)
-        // Room for the binder, the writing (at least 280 pt) and whichever side panels are open.
-        .frame(minWidth: max(760, 230 + 280 + (r.reviewing && m.selected != nil ? 340.5 : 0) + (beats.shown && m.selected != nil ? 360.5 : 0)),
-               minHeight: 480)
+        // Only a least height here. The least width comes from the split view: the binder at whatever width it has
+        // (or hidden) plus the detail column's least width (PanelWidths). A width set here would override that and let
+        // a wider binder push the beat panel off the window's edge.
+        .frame(minHeight: 480)
         .onAppear { delegate.model = m }
     }
     .defaultSize(width: 1180, height: 780)

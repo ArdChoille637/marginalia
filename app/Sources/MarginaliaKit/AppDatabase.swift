@@ -26,6 +26,7 @@ public final class AppDatabase: @unchecked Sendable {
       CREATE TABLE IF NOT EXISTS metrics(id INTEGER PRIMARY KEY, ts REAL NOT NULL, doc TEXT, name TEXT NOT NULL, value REAL, detail TEXT);
       CREATE TABLE IF NOT EXISTS embeddings(key TEXT PRIMARY KEY, vec BLOB NOT NULL);
       CREATE TABLE IF NOT EXISTS beat_choice(doc TEXT NOT NULL, section TEXT NOT NULL, choice TEXT NOT NULL, ts REAL NOT NULL, PRIMARY KEY(doc, section));
+      CREATE TABLE IF NOT EXISTS beat_file(doc TEXT PRIMARY KEY, created REAL NOT NULL, opening TEXT NOT NULL);
       INSERT OR IGNORE INTO meta VALUES('schema', '1');
       """)
   }
@@ -57,7 +58,7 @@ public final class AppDatabase: @unchecked Sendable {
 
   /// Keeps thesis, dismissals, cached reviews and beat-view meter choices with a file when it is renamed.
   public func renameDoc(from old: String, to new: String) {
-    for t in ["thesis", "review_cache", "dismissals", "rejections", "metrics", "beat_choice"] {
+    for t in ["thesis", "review_cache", "dismissals", "rejections", "metrics", "beat_choice", "beat_file"] {
       try? run("UPDATE OR REPLACE \(t) SET doc=? WHERE doc=?", [new, old])
     }
   }
@@ -84,7 +85,96 @@ public final class AppDatabase: @unchecked Sendable {
   }
 
   /// Forgets every choice for a document path (a new file there must start with none).
-  public func clearBeatChoices(doc: String) { try? run("DELETE FROM beat_choice WHERE doc=?", [doc]) }
+  public func clearBeatChoices(doc: String) {
+    try? run("DELETE FROM beat_choice WHERE doc=?", [doc])
+    try? run("DELETE FROM beat_file WHERE doc=?", [doc])
+  }
+
+  /// Forgets the choices for sections a document no longer has (a heading renamed or removed), so a later heading that
+  /// happens to reuse the old name starts with none.
+  public func pruneBeatChoices(doc: String, keep: Set<String>) {
+    for s in beatChoices(doc: doc).keys where !keep.contains(s) { setBeatChoice(nil, doc: doc, section: s) }
+  }
+
+  // MARK: Which file the choices belong to
+
+  /// What `reconcileBeatChoices` found.
+  public enum BeatFileCheck: Equatable, Sendable {
+    /// No choices stored for this path, and none waiting for this file elsewhere.
+    case none
+    /// The choices stored here are this file's.
+    case same
+    /// A program saved the file as a new one (new creation date), but its first line is unchanged: still this poem's.
+    case sameText
+    /// The file the choices were made for was renamed outside Marginalia; they went with it to this path.
+    case movedTo(String)
+    /// The file the choices were made for was renamed outside Marginalia; they were waiting at this old path, and now
+    /// belong to this file.
+    case adopted(from: String)
+    /// A different file now sits at this path; the old file's choices are forgotten.
+    case dropped
+  }
+
+  /// The file (creation date, opening line) the stored choices for `doc` were made for.
+  public func beatFile(doc: String) -> (created: Double, opening: String)? {
+    guard let r = (try? query("SELECT created, opening FROM beat_file WHERE doc=?", [doc]))?.first,
+          let c = r[0] as? Double ?? (r[0] as? Int).map(Double.init), let o = r[1] as? String else { return nil }
+    return (c, o)
+  }
+
+  /// Notes which file the choices for `doc` belong to: its creation date (seconds since 1970) and its opening line
+  /// (`BeatDocument.opening`).
+  public func recordBeatFile(doc: String, created: Double, opening: String) {
+    try? run("INSERT OR REPLACE INTO beat_file VALUES(?,?,?)", [doc, created, opening])
+  }
+
+  private func moveBeatChoices(from old: String, to new: String) {
+    for t in ["beat_choice", "beat_file"] { try? run("UPDATE OR REPLACE \(t) SET doc=? WHERE doc=?", [new, old]) }
+  }
+
+  /// Choices are stored by path, so a file renamed, deleted or recreated in Finder or Obsidian could lose its choices
+  /// or hand them to a stranger. Called when a document opens: `created` is its creation date, `opening` its first
+  /// verse line, `createdOf` gives another path's creation date (nil if no file is there), `folder` lists every
+  /// document's path.
+  /// - Choices stored here for a file with another creation date are kept only if its first line is the same (another
+  ///   program saved it as a new file). Otherwise they move to the file with the old creation date, if it's still in
+  ///   the folder under another name, or are forgotten.
+  /// - A file with no choices takes those stored at a path where its creation date was recorded and where it no longer
+  ///   is (it was renamed outside Marginalia).
+  @discardableResult
+  public func reconcileBeatChoices(doc: String, created: Double, opening: @autoclosure () -> String, createdOf: (String) -> Double?,
+                                   folder: () -> [String]) -> BeatFileCheck {
+    func same(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 0.001 }
+    var result = BeatFileCheck.none
+    if !beatChoices(doc: doc).isEmpty {
+      guard let stored = beatFile(doc: doc) else {
+        // Stored before files were told apart: taken to be this file's from now on.
+        recordBeatFile(doc: doc, created: created, opening: opening()); return .same
+      }
+      if same(stored.created, created) { recordBeatFile(doc: doc, created: created, opening: opening()); return .same }
+      if !stored.opening.isEmpty && stored.opening == opening() {
+        recordBeatFile(doc: doc, created: created, opening: opening()); return .sameText
+      }
+      if let other = folder().first(where: { $0 != doc && createdOf($0).map { same($0, stored.created) } == true
+                                             && beatChoices(doc: $0).isEmpty }) {
+        moveBeatChoices(from: doc, to: other); result = .movedTo(other)
+      } else {
+        clearBeatChoices(doc: doc); result = .dropped
+      }
+    } else {
+      try? run("DELETE FROM beat_file WHERE doc=?", [doc])
+    }
+    let waiting = (try? query("SELECT doc, created FROM beat_file WHERE doc<>?", [doc])) ?? []
+    for row in waiting {
+      guard let old = row[0] as? String, let c = row[1] as? Double, same(c, created) else { continue }
+      if let there = createdOf(old), same(there, created) { continue }   // that file is still there: a copy, not a rename
+      guard !beatChoices(doc: old).isEmpty else { continue }
+      moveBeatChoices(from: old, to: doc)
+      recordBeatFile(doc: doc, created: created, opening: opening())
+      return .adopted(from: old)
+    }
+    return result
+  }
 
   // MARK: Review cache (only changed paragraphs are read again)
 

@@ -10,8 +10,9 @@ public struct BeatPassage: Sendable, Equatable {
 
   public let scope: Scope
   /// The lines as handed to the scanner, in order. Markdown and HTML markup is taken off (line-break marks, block-quote
-  /// marks, tags, comments, character references). A line that ends a stanza (blank, a heading, `---`, a code fence)
-  /// is "". Comment lines are left out altogether: they neither count as lines nor end the stanza.
+  /// marks, tags, comments, character references, links, Obsidian block IDs). A line that ends a stanza (blank, a
+  /// heading, `---`, a code fence) is "". Comments are left out altogether: they neither count as lines nor end the
+  /// stanza. A line broken with `<br>` gives one entry per part, all with the same line number.
   public let lines: [String]
   /// The document line (0-based) each entry of `lines` comes from.
   public let lineNumbers: [Int]
@@ -19,24 +20,81 @@ public struct BeatPassage: Sendable, Equatable {
   public let caretLine: Int?
   /// The passage was cut to `maxLines` lines around the cursor (or from the selection's start).
   public let truncated: Bool
-  /// The poem the passage belongs to: the text of the nearest heading above the cursor, or "" when there is none
-  /// (the whole document is one section). The writer's meter choice is kept per section.
-  public let section: String
+  /// The poem the passage belongs to (the writer's meter choice is kept per section).
+  public let section: BeatSection
+  /// Verse lines in the whole stanza (or the whole selection) before any cut.
+  public let totalLines: Int
 
   /// research/25 bar (g) times `scanPassage` on 40 lines; the view never asks for more.
   public static let maxLines = 40
 
-  public init(scope: Scope, lines: [String], lineNumbers: [Int], caretLine: Int?, truncated: Bool, section: String) {
+  public init(scope: Scope, lines: [String], lineNumbers: [Int], caretLine: Int?, truncated: Bool, section: BeatSection,
+              totalLines: Int) {
     self.scope = scope; self.lines = lines; self.lineNumbers = lineNumbers; self.caretLine = caretLine
-    self.truncated = truncated; self.section = section
+    self.truncated = truncated; self.section = section; self.totalLines = totalLines
   }
 
   /// 0-based document line of `lines[0]`.
   public var firstLine: Int { lineNumbers.first ?? 0 }
 
+  /// Verse lines on show (stanza breaks not counted).
+  public var shownLines: Int { lines.filter { !$0.isEmpty }.count }
+
+  /// The footer's count, in plain words: "12 lines", or "showing 39 of 41 lines" after a cut.
+  public var countText: String {
+    let n = shownLines
+    return truncated ? "showing \(n) of \(totalLines) lines" : "\(n) line\(n == 1 ? "" : "s")"
+  }
+
   /// Shorthand for `BeatDocument(text).passage(selection:commonMetre:)`.
   public static func at(_ text: String, selection: NSRange, commonMetre: Bool = false) -> BeatPassage? {
     BeatDocument(text).passage(selection: selection, commonMetre: commonMetre)
+  }
+}
+
+/// One poem in a document: the lines under a heading, or the lines before the first heading.
+public struct BeatSection: Sendable, Hashable {
+  /// How the writer's choice for it is stored. "" = before the first heading (or a document with none); otherwise the
+  /// heading's name, with "\u{1F}2", "\u{1F}3"… added for a second, third… heading of the same name (an empty heading is
+  /// always numbered, so it never shares "" with the lines above every heading).
+  public let key: String
+  /// The heading's text with its markup taken off ("" before the first heading).
+  public let name: String
+  /// 0 before the first heading; otherwise which heading of this name it is (1, 2, …).
+  public let ordinal: Int
+  /// How many headings in the document have this name.
+  public let sameName: Int
+  /// The document has at least one heading.
+  public let documentHasHeadings: Bool
+
+  public init(key: String, name: String, ordinal: Int, sameName: Int, documentHasHeadings: Bool) {
+    self.key = key; self.name = name; self.ordinal = ordinal; self.sameName = sameName
+    self.documentHasHeadings = documentHasHeadings
+  }
+
+  /// The lines before any heading, in a document with or without headings.
+  public static func top(documentHasHeadings: Bool) -> BeatSection {
+    BeatSection(key: "", name: "", ordinal: 0, sameName: 0, documentHasHeadings: documentHasHeadings)
+  }
+
+  static func key(name: String, ordinal: Int) -> String {
+    if ordinal == 0 { return "" }
+    return ordinal == 1 && !name.isEmpty ? name : "\(name)\u{1F}\(ordinal)"
+  }
+
+  /// Whose meter the picker sets, in plain words.
+  public var label: String {
+    if ordinal == 0 {
+      return documentHasHeadings ? "Meter for the lines above the first heading" : "Meter for this document"
+    }
+    let which = sameName > 1 ? " (the \(BeatSection.ordinalWord(ordinal)) heading with this name)" : ""
+    if name.isEmpty { return "Meter for the poem under the empty heading" + (sameName > 1 ? " (the \(BeatSection.ordinalWord(ordinal)) one)" : "") }
+    return "Meter for “\(name)”" + which
+  }
+
+  static func ordinalWord(_ n: Int) -> String {
+    let words = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"]
+    return words.indices.contains(n - 1) ? words[n - 1] : "number \(n)"
   }
 }
 
@@ -46,8 +104,36 @@ public struct BeatDocument: Sendable {
 
   public init(_ text: String) { doc = DocumentLines(text) }
 
-  /// The section (nearest heading's text, or "") of the line holding UTF-16 offset `offset`.
-  public func section(at offset: Int) -> String { doc.section[doc.index(ofOffset: offset)] }
+  /// The section of the line holding UTF-16 offset `offset`.
+  public func section(at offset: Int) -> BeatSection { section(for: NSRange(location: offset, length: 0)) }
+
+  /// The section a cursor or selection belongs to. A selection belongs to the poem of the first verse line it holds
+  /// (a selection started on a blank line, a heading's underline or front matter takes the poem below); a bare cursor,
+  /// or a selection with no verse, to the poem of the line it starts on.
+  public func section(for selection: NSRange) -> BeatSection {
+    let caret = doc.firstRow[doc.lineIndex(ofOffset: selection.location)]
+    if selection.length > 0 {
+      let last = doc.lastRow(ofLine: doc.lineIndex(ofOffset: max(selection.location, NSMaxRange(selection) - 1)))
+      if let v = (caret...max(caret, last)).first(where: { doc.kinds[$0] == .verse }) { return doc.sections[doc.rowSection[v]] }
+    }
+    return doc.sections[doc.rowSection[caret]]
+  }
+
+  /// Every section key in use: each heading's, and "" when there is verse above the first heading. A stored choice
+  /// for any other key belongs to a heading that has been renamed or removed.
+  public var sectionKeys: Set<String> {
+    var keys = Set(doc.sections.dropFirst().map(\.key))
+    if doc.rowSection.indices.contains(where: { doc.rowSection[$0] == 0 && doc.kinds[$0] == .verse }) { keys.insert("") }
+    return keys
+  }
+
+  /// The document's first verse line, lower-cased, letters, digits and single spaces only (at most 80 characters).
+  /// Kept with the writer's choices, to recognise the same poem after another program saves it as a new file.
+  public var opening: String {
+    guard let v = doc.kinds.firstIndex(of: .verse) else { return "" }
+    let s = doc.rowText[v].lowercased().map { $0.isLetter || $0.isNumber ? $0 : " " }
+    return String(String(s).split(separator: " ").joined(separator: " ").prefix(80))
+  }
 
   /// The passage for a cursor or selection (UTF-16 offsets, as `NSTextView` gives them).
   /// - With a selection: every verse line it touches; a run of stanza-ending lines inside it becomes one "". A
@@ -59,11 +145,12 @@ public struct BeatDocument: Sendable {
   ///   whole thing fits in `maxLines`, else by one line when needed; a cut keeps the same parity and the cursor's line.
   public func passage(selection: NSRange, commonMetre: Bool) -> BeatPassage? {
     let kinds = doc.kinds, n = kinds.count
-    let caret = doc.index(ofOffset: selection.location)
-    let section = doc.section[caret]
+    let caretLine = doc.lineIndex(ofOffset: selection.location)
+    let caret = doc.firstRow[caretLine]
+    let sec = section(for: selection)
     if selection.length > 0 {
       var first = caret
-      let last = doc.index(ofOffset: max(selection.location, NSMaxRange(selection) - 1))
+      let last = doc.lastRow(ofLine: doc.lineIndex(ofOffset: max(selection.location, NSMaxRange(selection) - 1)))
       if commonMetre && kinds[first] != .break {
         let start = doc.stanzaStart(first)
         let before = (start..<first).filter { kinds[$0] == .verse }
@@ -77,17 +164,18 @@ public struct BeatDocument: Sendable {
         switch kinds[i] {
         case .hidden: continue
         case .break:
-          if let l = lines.last, !l.isEmpty { lines.append(""); numbers.append(i) }
+          if let l = lines.last, !l.isEmpty { lines.append(""); numbers.append(doc.rowLine[i]) }
         case .verse:
-          lines.append(doc.cleaned(i)); numbers.append(i)
+          lines.append(doc.rowText[i]); numbers.append(doc.rowLine[i])
         }
       }
       while lines.last == "" { lines.removeLast(); numbers.removeLast() }
       guard !lines.isEmpty else { return nil }
+      let total = lines.filter { !$0.isEmpty }.count
       let truncated = lines.count > BeatPassage.maxLines
       if truncated { lines = Array(lines.prefix(BeatPassage.maxLines)); numbers = Array(numbers.prefix(BeatPassage.maxLines)) }
-      return BeatPassage(scope: .selection, lines: lines, lineNumbers: numbers, caretLine: numbers.firstIndex(of: caret),
-                         truncated: truncated, section: section)
+      return BeatPassage(scope: .selection, lines: lines, lineNumbers: numbers, caretLine: numbers.firstIndex(of: caretLine),
+                         truncated: truncated, section: sec, totalLines: total)
     }
     guard kinds[caret] != .break else { return nil }
     var s = caret, e = caret
@@ -107,13 +195,16 @@ public struct BeatDocument: Sendable {
       }
       lo = start; hi = min(verse.count - 1, start + BeatPassage.maxLines - 1)
     }
-    let numbers = Array(verse[lo...hi])
-    return BeatPassage(scope: .stanza, lines: numbers.map(doc.cleaned), lineNumbers: numbers,
-                       caretLine: numbers.firstIndex(of: caret), truncated: truncated, section: section)
+    let rows = Array(verse[lo...hi])
+    let numbers = rows.map { doc.rowLine[$0] }
+    return BeatPassage(scope: .stanza, lines: rows.map { doc.rowText[$0] }, lineNumbers: numbers,
+                       caretLine: numbers.firstIndex(of: caretLine), truncated: truncated, section: sec,
+                       totalLines: verse.count)
   }
 }
 
-/// A document split into lines, each marked as verse, as ending a stanza, or as hidden (a comment).
+/// A document split into lines, each marked as verse, as ending a stanza, or as hidden (a comment). The passage code
+/// works on rows: one per line, except that a verse line broken with `<br>` gives one row per part.
 struct DocumentLines: Sendable {
   enum Kind: Sendable, Equatable {
     /// A line to scan.
@@ -121,7 +212,8 @@ struct DocumentLines: Sendable {
     /// Ends a stanza: blank (after markup is taken off), a Markdown heading (`#` or underlined), a thematic break,
     /// YAML front matter, a code fence or anything inside one.
     case `break`
-    /// An HTML (`<!-- -->`) or Obsidian (`%% %%`) comment: left out, and doesn't end the stanza.
+    /// Only an HTML (`<!-- -->`) or Obsidian (`%% %%`) comment, or only an Obsidian block ID: left out, and doesn't end
+    /// the stanza.
     case hidden
   }
 
@@ -129,9 +221,16 @@ struct DocumentLines: Sendable {
   let lines: [String]
   /// UTF-16 offset where each line starts.
   let starts: [Int]
+  /// Per row: its kind, the line it comes from, its text as the scanner should see it ("" unless verse), its section
+  /// (an index into `sections`).
   let kinds: [Kind]
-  /// The section each line belongs to: the text of the nearest heading at or above it, or "".
-  let section: [String]
+  let rowLine: [Int]
+  let rowText: [String]
+  let rowSection: [Int]
+  /// Per line: its first row.
+  let firstRow: [Int]
+  /// `sections[0]` is the part above the first heading; then one per heading, in order.
+  let sections: [BeatSection]
 
   init(_ text: String) {
     let ns = text as NSString
@@ -152,6 +251,8 @@ struct DocumentLines: Sendable {
     let n = lines.count
     var kinds = [Kind](repeating: .verse, count: n)
     var headings = [String?](repeating: nil, count: n)
+    var kept = lines   // each line with comments and block IDs taken out
+    var parts = [[String]](repeating: [], count: n)
 
     // YAML front matter: `---` on the first line up to the next `---` or `...`.
     var from = 0
@@ -161,60 +262,88 @@ struct DocumentLines: Sendable {
       from = close + 1
     }
     var fence: (char: Character, count: Int)? = nil
-    var inHTMLComment = false, inObsidianComment = false
-    var i = from
-    while i < n {
+    var comment: Comment? = nil
+    for i in from..<n {
       let raw = lines[i]
-      let t = raw.trimmingCharacters(in: .whitespaces)
-      if let f = fence {   // inside a code fence: only a matching closing fence ends it
-        kinds[i] = .break
-        if Self.closesFence(raw, f) { fence = nil }
-        i += 1; continue
+      if comment == nil {
+        if let f = fence {   // inside a code fence: only a matching closing fence ends it
+          kinds[i] = .break
+          if Self.closesFence(raw, f) { fence = nil }
+          continue
+        }
+        if let f = Self.opensFence(raw) { fence = f; kinds[i] = .break; continue }
       }
-      if inHTMLComment {
-        kinds[i] = .hidden
-        if t.contains("-->") { inHTMLComment = false }
-        i += 1; continue
+      // Comments can open and close anywhere on a line and run over several lines.
+      let startedInComment = comment != nil
+      let (outside, touched, state) = Self.stripComments(raw, from: comment)
+      comment = state
+      var line = outside, blockID = false
+      if line.contains("^"), let r = line.range(of: #"(^|[ \t])\^[A-Za-z0-9-]+[ \t]*$"#, options: .regularExpression) {
+        line = String(line[..<r.lowerBound]); blockID = true
       }
-      if inObsidianComment {
-        kinds[i] = .hidden
-        if t.contains("%%") { inObsidianComment = false }
-        i += 1; continue
+      kept[i] = line
+      let cleanedParts = Self.cleanParts(line)
+      let hasText = cleanedParts.contains { Self.hasText($0) }
+      if (touched || blockID) && !hasText { kinds[i] = .hidden; continue }
+      if startedInComment {   // verse after a comment closes: never a heading
+        kinds[i] = .verse; parts[i] = cleanedParts.filter { !$0.isEmpty }; continue
       }
-      if let f = Self.opensFence(raw) { fence = f; kinds[i] = .break; i += 1; continue }
-      if t.hasPrefix("<!--") && !Self.hasText(Self.stripComments(t)) {
-        kinds[i] = .hidden
-        if !t.dropFirst(4).contains("-->") { inHTMLComment = true }
-        i += 1; continue
+      if let h = Self.atxHeading(line) { kinds[i] = .break; headings[i] = h; continue }
+      if Self.isSetextUnderline(line), i > from, kinds[i - 1] == .verse {
+        // A one-line title above === or --- is a heading (a longer paragraph above stays verse; comments between
+        // its lines don't count).
+        var j = i - 2
+        while j >= from && kinds[j] == .hidden { j -= 1 }
+        if j < from || kinds[j] != .verse {
+          kinds[i - 1] = .break; kinds[i] = .break; parts[i - 1] = []
+          headings[i - 1] = Self.headingName(kept[i - 1])
+          continue
+        }
       }
-      if t.hasPrefix("%%") && !Self.hasText(Self.stripComments(t)) {
-        kinds[i] = .hidden
-        if !t.dropFirst(2).contains("%%") { inObsidianComment = true }
-        i += 1; continue
+      let t = line.trimmingCharacters(in: .whitespaces)
+      if Self.isThematicBreak(t) || (!t.isEmpty && t.allSatisfy({ $0 == "=" })) || !hasText {
+        kinds[i] = .break; continue
       }
-      if let h = Self.atxHeading(raw) { kinds[i] = .break; headings[i] = h; i += 1; continue }
-      if Self.isSetextUnderline(raw), i > 0, kinds[i - 1] == .verse, i - 1 == from || kinds[i - 2] != .verse {
-        // A one-line title above === or --- is a heading (a longer paragraph above stays verse).
-        kinds[i - 1] = .break; kinds[i] = .break
-        headings[i - 1] = Self.clean(lines[i - 1]).trimmingCharacters(in: .whitespaces)
-        i += 1; continue
-      }
-      if Self.isThematicBreak(t) || t.allSatisfy({ $0 == "=" }) || !Self.hasText(Self.clean(raw)) {
-        kinds[i] = .break; i += 1; continue
-      }
-      i += 1
+      parts[i] = cleanedParts.filter { !$0.isEmpty }
     }
-    var section = [String](repeating: "", count: n)
-    var current = ""
+
+    // Sections: a key per heading, numbered when a name repeats.
+    let names = headings.compactMap { $0 }
+    var totals: [String: Int] = [:]
+    for h in names { totals[h, default: 0] += 1 }
+    var sections = [BeatSection.top(documentHasHeadings: !names.isEmpty)]
+    var seen: [String: Int] = [:]
+    var lineSection = [Int](repeating: 0, count: n)
+    var current = 0
     for k in 0..<n {
-      if let h = headings[k] { current = h }
-      section[k] = current
+      if let h = headings[k] {
+        seen[h, default: 0] += 1
+        let o = seen[h]!
+        sections.append(BeatSection(key: BeatSection.key(name: h, ordinal: o), name: h, ordinal: o, sameName: totals[h]!,
+                                    documentHasHeadings: true))
+        current = sections.count - 1
+      }
+      lineSection[k] = current
     }
-    self.lines = lines; self.starts = starts; self.kinds = kinds; self.section = section
+
+    // Rows.
+    var rk: [Kind] = [], rl: [Int] = [], rt: [String] = [], rs: [Int] = [], first: [Int] = []
+    for k in 0..<n {
+      first.append(rk.count)
+      let ps = kinds[k] == .verse ? parts[k] : []
+      if kinds[k] == .verse && !ps.isEmpty {
+        for p in ps { rk.append(.verse); rl.append(k); rt.append(p); rs.append(lineSection[k]) }
+      } else {
+        rk.append(kinds[k] == .verse ? .break : kinds[k]); rl.append(k); rt.append(""); rs.append(lineSection[k])
+      }
+    }
+    self.lines = lines; self.starts = starts
+    self.kinds = rk; self.rowLine = rl; self.rowText = rt; self.rowSection = rs; self.firstRow = first
+    self.sections = sections
   }
 
   /// The line holding UTF-16 offset `offset` (past the end: the last line).
-  func index(ofOffset offset: Int) -> Int {
+  func lineIndex(ofOffset offset: Int) -> Int {
     var lo = 0, hi = starts.count - 1
     while lo < hi {
       let mid = (lo + hi + 1) / 2
@@ -223,7 +352,10 @@ struct DocumentLines: Sendable {
     return lo
   }
 
-  /// The first line of the stanza line `i` is in (line `i` itself if it ends a stanza).
+  /// The last row of line `line`.
+  func lastRow(ofLine line: Int) -> Int { (line + 1 < firstRow.count ? firstRow[line + 1] : kinds.count) - 1 }
+
+  /// The first row of the stanza row `i` is in (row `i` itself if it ends a stanza).
   func stanzaStart(_ i: Int) -> Int {
     guard kinds[i] != .break else { return i }
     var s = i
@@ -231,47 +363,154 @@ struct DocumentLines: Sendable {
     return s
   }
 
-  /// Line `i` as the scanner should see it.
-  func cleaned(_ i: Int) -> String { Self.clean(lines[i]) }
+  // MARK: Comments
+
+  enum Comment: Sendable { case html, obsidian }
+
+  /// Takes `<!-- … -->` and `%% … %%` out of a line, wherever they open and close. `state` is the comment still open
+  /// from the line before (nil: none). Returns the text outside comments, whether the line had any comment in it, and
+  /// the comment still open at the line's end.
+  static func stripComments(_ s: String, from state: Comment?) -> (outside: String, touched: Bool, state: Comment?) {
+    var out = "", rest = Substring(s), state = state, touched = state != nil
+    while !rest.isEmpty {
+      if let open = state {
+        let closer = open == .html ? "-->" : "%%"
+        if let r = rest.range(of: closer) { rest = rest[r.upperBound...]; state = nil } else { rest = "" }
+        continue
+      }
+      let h = rest.range(of: "<!--"), o = rest.range(of: "%%")
+      let next: (Range<Substring.Index>, Comment)?
+      switch (h, o) {
+      case let (h?, o?): next = h.lowerBound <= o.lowerBound ? (h, .html) : (o, .obsidian)
+      case let (h?, nil): next = (h, .html)
+      case let (nil, o?): next = (o, .obsidian)
+      case (nil, nil): next = nil
+      }
+      guard let (r, kind) = next else { out += rest; rest = ""; continue }
+      out += rest[..<r.lowerBound]
+      rest = rest[r.upperBound...]
+      state = kind; touched = true
+    }
+    return (out, touched, state)
+  }
+
+  /// A single line's comments taken out (one left open runs to the end of the line).
+  static func stripComments(_ s: String) -> String { stripComments(s, from: nil).outside }
 
   // MARK: Markup
 
-  /// Takes off what Markdown and HTML add around a verse line: block-quote marks, comments, tags (`<br>`, `<i>`…),
-  /// character references (`&nbsp;` as a space, `&mdash;` as a dash, `&amp;` as &), then a trailing backslash or
-  /// spaces (Markdown's line breaks). A `<` not starting a tag ("a < b") stays.
-  static func clean(_ line: String) -> String {
+  /// Takes off what Markdown and HTML add around a verse line (comments already out): block-quote marks, then the line
+  /// is split at each `<br>`, and each part loses its tags (`<i>`…), links (`[text](url)` and `[[note|text]]` keep
+  /// their text; images, embeds and footnote marks go), character references (`&eacute;` as é, `&#8230;` as …), and a
+  /// trailing backslash or spaces (Markdown's line breaks). A `<` not starting a tag ("a < b") stays.
+  static func cleanParts(_ line: String) -> [String] {
     var s = Substring(line)
     while s.first == " " || s.first == "\t" { s = s.dropFirst() }
     while s.first == ">" { s = s.dropFirst(); while s.first == " " { s = s.dropFirst() } }
-    var t = stripComments(String(s))
-    t = t.replacingOccurrences(of: #"</?[A-Za-z][A-Za-z0-9-]*(\s[^<>]*)?/?>"#, with: "", options: .regularExpression)
-    for (ref, char) in entities { t = t.replacingOccurrences(of: ref, with: char, options: .caseInsensitive) }
-    t = t.replacingOccurrences(of: #"[ \t]{2,}"#, with: " ", options: .regularExpression)   // what was taken out leaves one space
+    guard s.contains("<") else { return [cleanInline(String(s))] }
+    let pieces = String(s).replacingOccurrences(of: #"<br\s*/?>"#, with: "\u{0}", options: [.regularExpression, .caseInsensitive])
+    return pieces.split(separator: "\u{0}", omittingEmptySubsequences: false).map { cleanInline(String($0)) }
+  }
+
+  static func cleanInline(_ part: String) -> String {
+    var t = part
+    for rule in inlineRules where t.contains(rule.needs) {
+      let ns = t as NSString
+      t = rule.regex.stringByReplacingMatches(in: t, range: NSRange(location: 0, length: ns.length), withTemplate: rule.template)
+    }
+    t = decodeEntities(t)
+    if t.unicodeScalars.contains(where: { invisible.contains($0.value) || otherSpaces.contains($0.value) }) {
+      var u = String.UnicodeScalarView()
+      for s in t.unicodeScalars where !invisible.contains(s.value) { u.append(otherSpaces.contains(s.value) ? " " : s) }
+      t = String(u)
+    }
+    if t.contains("  ") || t.contains("\t") {   // what was taken out leaves one space
+      t = t.replacingOccurrences(of: #"[ \t]{2,}"#, with: " ", options: .regularExpression)
+    }
     var out = Substring(t)
     while let c = out.last, c == " " || c == "\t" { out = out.dropLast() }
     if out.last == "\\" { out = out.dropLast() }
     while let c = out.last, c == " " || c == "\t" { out = out.dropLast() }
-    while out.first == " " { out = out.dropFirst() }
+    while out.first == " " || out.first == "\t" { out = out.dropFirst() }
     return String(out)
   }
 
-  /// `<!-- … -->` and `%% … %%` spans on one line taken out (an unclosed one runs to the end of the line).
-  static func stripComments(_ s: String) -> String {
-    var t = s.replacingOccurrences(of: #"<!--.*?(-->|$)"#, with: "", options: .regularExpression)
-    t = t.replacingOccurrences(of: #"%%.*?(%%|$)"#, with: "", options: .regularExpression)
-    return t
+  /// Inline markup, in the order it is taken off; `needs` is text the line must hold for the rule to be tried.
+  static let inlineRules: [(regex: NSRegularExpression, template: String, needs: String)] = [
+    (#"!\[\[[^\]]*\]\]"#, "", "![["),                       // Obsidian embed
+    (#"\[\[[^\]|]*\|([^\]]*)\]\]"#, "$1", "[["),            // [[note|shown text]]
+    (#"\[\[([^\]]*)\]\]"#, "$1", "[["),                     // [[note]]
+    (#"\[\^[^\]]+\]"#, "", "[^"),                           // footnote mark
+    (#"!\[[^\]]*\]\([^)]*\)"#, "", "]("),                   // image
+    (#"\[([^\]]*)\]\([^)]*\)"#, "$1", "]("),                // [text](url)
+    (#"\[([^\]]+)\]\[[^\]]*\]"#, "$1", "]["),               // [text][ref]
+    (#"</?[A-Za-z][A-Za-z0-9-]*(\s[^<>]*)?/?>"#, "", "<"),  // tags
+  ].map { (try! NSRegularExpression(pattern: $0.0), $0.1, $0.2) }
+
+  /// No-break and other fixed-width spaces, read as a plain space; soft hyphens, zero-width spaces and direction marks,
+  /// read as nothing. (Zero-width joiners stay: they hold emoji together.)
+  static let otherSpaces: Set<UInt32> = [0xA0, 0x2000, 0x2001, 0x2002, 0x2003, 0x2004, 0x2005, 0x2006, 0x2007, 0x2008,
+                                         0x2009, 0x200A, 0x202F, 0x205F, 0x3000]
+  static let invisible: Set<UInt32> = [0xAD, 0x200B, 0x200E, 0x200F, 0x2060, 0xFEFF]
+
+  /// `&name;`, `&#N;` and `&#xH;` turned into their characters. An unknown name stays as written.
+  static func decodeEntities(_ s: String) -> String {
+    guard s.contains("&") else { return s }
+    let ns = s as NSString
+    var out = "", last = 0
+    for m in entityPattern.matches(in: s, range: NSRange(location: 0, length: ns.length)) {
+      let body = ns.substring(with: m.range(at: 1))
+      var char: String?
+      if body.hasPrefix("#x") || body.hasPrefix("#X") {
+        char = UInt32(body.dropFirst(2), radix: 16).flatMap(Unicode.Scalar.init).map { String(Character($0)) }
+      } else if body.hasPrefix("#") {
+        char = UInt32(body.dropFirst()).flatMap(Unicode.Scalar.init).map { String(Character($0)) }
+      } else {
+        char = namedEntities[body] ?? namedEntities[body.lowercased()]
+      }
+      guard let char, char != "\u{0}" else { continue }
+      out += ns.substring(with: NSRange(location: last, length: m.range.location - last)) + char
+      last = NSMaxRange(m.range)
+    }
+    return out + ns.substring(from: last)
   }
 
-  static let entities: [(String, String)] = [
-    ("&nbsp;", " "), ("&#160;", " "), ("&#xa0;", " "), ("&ensp;", " "), ("&emsp;", " "), ("&thinsp;", " "),
-    ("&mdash;", "—"), ("&#8212;", "—"), ("&ndash;", "–"), ("&#8211;", "–"),
-    ("&lsquo;", "‘"), ("&rsquo;", "’"), ("&#8217;", "’"), ("&ldquo;", "“"), ("&rdquo;", "”"),
-    ("&quot;", "\""), ("&apos;", "'"), ("&#39;", "'"), ("&amp;", "&"),
-  ]
+  static let entityPattern = try! NSRegularExpression(pattern: "&(#[0-9]{1,7}|#[xX][0-9A-Fa-f]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});")
+
+  /// HTML's named references for Latin-1 and common punctuation (the ones a poem is likely to hold).
+  static let namedEntities: [String: String] = {
+    var d: [String: String] = [:]
+    let latin1 = "nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml"
+    for (k, name) in latin1.split(separator: " ").enumerated() {
+      d[String(name)] = String(Character(Unicode.Scalar(UInt32(0xA0 + k))!))
+    }
+    let more: [String: UInt32] = [
+      "quot": 0x22, "amp": 0x26, "apos": 0x27, "lt": 0x3C, "gt": 0x3E,
+      "OElig": 0x152, "oelig": 0x153, "Scaron": 0x160, "scaron": 0x161, "Yuml": 0x178, "fnof": 0x192, "circ": 0x2C6,
+      "tilde": 0x2DC, "ensp": 0x2002, "emsp": 0x2003, "thinsp": 0x2009, "hairsp": 0x200A, "zwnj": 0x200C, "zwj": 0x200D,
+      "lrm": 0x200E, "rlm": 0x200F, "ndash": 0x2013, "mdash": 0x2014, "horbar": 0x2015, "lsquo": 0x2018,
+      "rsquo": 0x2019, "sbquo": 0x201A, "ldquo": 0x201C, "rdquo": 0x201D, "bdquo": 0x201E, "dagger": 0x2020,
+      "Dagger": 0x2021, "bull": 0x2022, "hellip": 0x2026, "permil": 0x2030, "prime": 0x2032, "Prime": 0x2033,
+      "lsaquo": 0x2039, "rsaquo": 0x203A, "oline": 0x203E, "euro": 0x20AC, "trade": 0x2122, "minus": 0x2212,
+      "dash": 0x2010, "nbhy": 0x2011, "numsp": 0x2007, "puncsp": 0x2008,
+    ]
+    for (k, v) in more { d[k] = String(Character(Unicode.Scalar(v)!)) }
+    return d
+  }()
 
   static func hasText(_ s: String) -> Bool { s.contains { $0.isLetter || $0.isNumber } }
 
-  /// ATX heading (`#` to `######`, then a space or the end, up to 3 spaces in): its text, closing #s taken off.
+  /// A heading's name as the panel shows it and the choice is stored under: markup off (tags, links, emphasis, code
+  /// marks, character references), spaces squeezed.
+  static func headingName(_ text: String) -> String {
+    var t = cleanParts(text).filter { !$0.isEmpty }.joined(separator: " ")
+    for mark in ["**", "~~", "==", "`", "*"] { t = t.replacingOccurrences(of: mark, with: "") }
+    t = t.replacingOccurrences(of: #"(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])"#, with: "", options: .regularExpression)
+    t = t.replacingOccurrences(of: #"\s{2,}"#, with: " ", options: .regularExpression)
+    return t.trimmingCharacters(in: .whitespaces)
+  }
+
+  /// ATX heading (`#` to `######`, then a space or the end, up to 3 spaces in): its name, closing #s taken off.
   static func atxHeading(_ line: String) -> String? {
     let lead = line.prefix { $0 == " " }.count
     guard lead <= 3 else { return nil }
@@ -281,7 +520,7 @@ struct DocumentLines: Sendable {
     else { return nil }
     var text = t.dropFirst(hashes).trimmingCharacters(in: .whitespaces)
     if let r = text.range(of: #"(^|\s)#+$"#, options: .regularExpression) { text = String(text[..<r.lowerBound]) }
-    return clean(text).trimmingCharacters(in: .whitespaces)
+    return headingName(text)
   }
 
   /// A line of only `=` or only `-` (no inner spaces), up to 3 spaces in.

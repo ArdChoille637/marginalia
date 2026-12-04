@@ -221,7 +221,7 @@ Your decision (2026-12-03): **"You pick the meter."** The app shows beats only a
 
 Code:
 - `MarginaliaKit/BeatPassage.swift`: which lines the panel shows (the stanza at the cursor, or the selected lines, up to 40), which poem (section) the cursor is in, and how Markdown is read (headings, front matter, code blocks, comments, block quotes, HTML tags and entities);
-- `MarginaliaKit/AppDatabase.swift`: the `beat_choice` table (file + heading → choice), which follows renamed files;
+- `MarginaliaKit/AppDatabase.swift`: the `beat_choice` table (file + heading → choice), which follows renamed files, and `beat_file` (which file the choices were made for: its creation date and first line), so a file renamed, deleted or made again in Finder or Obsidian keeps or loses its choices as it should;
 - `Marginalia/BeatModel.swift`: works out the passage and scans it off the main thread, 150 ms after you stop typing or moving; does nothing while the panel is closed;
 - `Marginalia/BeatView.swift`: the panel;
 - `bundle.sh` copies the pronouncing dictionary (CMUdict, BSD-style licence) into the app; Settings → Data credits it and shows the licence.
@@ -235,9 +235,19 @@ Code:
 - **VoiceOver** reads each line, then where the beats fall, stresses off the beat, light syllables on a beat, and words not in the dictionary.
 
 **Tests:**
-- **Self-test:** 517/517 pass (stanza and selection windows, Markdown, code fences, front matter, CRLF and U+2028 line ends, non-ASCII offsets, the 40-line cut, the choice table, and the 7 passage defects from the first review).
+- **Self-test:** 639/639 pass (stanza and selection windows, Markdown, code fences, front matter, CRLF and U+2028 line ends, non-ASCII offsets, the 40-line cut, the choice table, the 7 passage defects from the first review, and the second review's fixes).
 - **First review** (workflow, 2 finders + skeptics): 19 confirmed findings, all fixed in `e0c5f39`.
-- **Second review:** _pending_.
+- **Second review** (2026-12-04): 13 open findings, all fixed in "Beat view: review-2 fixes". In plain words:
+  - The panel now scrolls to the cursor's line in every poem, not only one at the very top of the file.
+  - A file renamed in Finder or Obsidian keeps its meter. A new file made at the old name, or a file deleted and made again with other words, starts with none. (Marginalia's own save now keeps a file's creation date, which is how it tells the files apart; a file another program saves as a new file keeps its meter if its first line is the same.)
+  - Two poems with the same heading (two "Untitled", or "I" in two poems) each get their own meter, and the label says which one. An empty `#` heading is its own poem. A choice for a heading that's been renamed or removed is forgotten the next time the file opens or you choose a meter, so a later poem with the old name starts with none.
+  - A selection belongs to the poem of its first verse line (a drag that starts on the blank line above a heading belongs to the poem below).
+  - Comments that open partway through a line and run over several lines are hidden properly; verse after a comment closes is kept.
+  - `<br>` inside a line splits it into two lines. Every HTML character reference is read (`&eacute;` as é, `&hellip;` and `&#8230;` as …). Links and wikilinks keep their text; images, embeds, footnote marks and Obsidian block IDs (`^abc123`) go.
+  - A comment inside a stanza no longer turns its last line into a heading when `---` follows.
+  - The footer gives real counts ("showing 39 of 41 lines"). The label says "the lines above the first heading" when that is what the choice covers, and heading markup (`*Sonnet* 18`, `[[Sonnet 18]]`) is taken off the name.
+  - The window's least width follows the binder's real width (wider, narrower or hidden), so the beat panel never runs off the window's edge.
+  - App-level checks (scrolling, files changed outside the app, window width) are in `research/probes/beat-view-app/` (`run.sh`; results before and after in `results.txt`).
 - **Driven test in the app:** _pending (after research/25 freezes the scanner and the branch is merged)_.
 
 ## Defaults I'll use unless you say otherwise

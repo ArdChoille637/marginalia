@@ -58,11 +58,8 @@ struct BeatView: View {
     })
   }
 
-  /// Whose meter this is: the poem under the nearest heading, or the whole document.
-  private var forWhat: String {
-    guard let s = b.section, !s.isEmpty else { return "Meter for this document" }
-    return "Meter for “\(s)”"
-  }
+  /// Whose meter this is: the poem under the nearest heading, the lines above the first heading, or the whole document.
+  private var forWhat: String { b.section?.label ?? "Meter for this document" }
 
   private var header: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -127,29 +124,30 @@ struct BeatView: View {
     let metred = b.choice != .plain
     let common = b.choice == .commonMetre
     let font = NSFont(descriptor: style.font.fontDescriptor, size: 15) ?? NSFont.systemFont(ofSize: 15)
-    // The document line the cursor is on, so moving to another stanza scrolls even at the same place in it.
-    let target = p.caretLine.map { p.lineNumbers[$0] }
+    // The row to scroll to, and the document line it shows: moving to another stanza scrolls even when the cursor is
+    // at the same place in it. Rows are known to the scroll view by their place in the list (the ForEach's id),
+    // never by document line number (a line broken with <br> gives several rows).
+    let target = p.caretLine.map { ScrollTarget(row: $0, line: p.lineNumbers[$0]) }
     return ScrollViewReader { proxy in
       ScrollView {
         VStack(alignment: .leading, spacing: 6) {
           ForEach(p.lines.indices, id: \.self) { i in
             let s = b.scans[i]
             if s.stanzaBreak || s.words.isEmpty {
-              Spacer().frame(height: 10).id(p.lineNumbers[i])
+              Spacer().frame(height: 10)
             } else {
               BeatLineView(scan: s, caret: i == p.caretLine, metred: metred,
                            caption: common ? s.lineInStanza.map { $0 % 2 == 1 ? "4 beats" : "3 beats" } : nil,
                            theme: theme, font: font)
-                .id(p.lineNumbers[i])
             }
           }
         }
         .padding(.horizontal, 8).padding(.vertical, 10)
       }
-      .onChange(of: target, initial: true) { _, line in
+      .onChange(of: target, initial: true) { _, t in
         // Also when the list first appears (panel opened, meter first chosen, document switched).
-        guard let line else { return }
-        DispatchQueue.main.async { withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(line, anchor: .center) } }
+        guard let t else { return }
+        DispatchQueue.main.async { withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(t.row, anchor: .center) } }
       }
     }
   }
@@ -159,9 +157,7 @@ struct BeatView: View {
   private var footer: some View {
     VStack(alignment: .leading, spacing: 3) {
       if let p = b.passage, b.choice != nil {
-        let n = p.lines.filter { !$0.isEmpty }.count
-        Text((p.scope == .stanza ? "The stanza at the cursor" : "The lines you selected") + " · \(n) line\(n == 1 ? "" : "s")"
-             + (p.truncated ? " · showing \(BeatPassage.maxLines) lines" : ""))
+        Text((p.scope == .stanza ? "The stanza at the cursor" : "The lines you selected") + " · \(p.countText)")
       }
       if b.choice != nil {
         Text(b.choice == .plain
@@ -367,3 +363,6 @@ struct FlowLayout: Layout {
     return rows
   }
 }
+
+/// Where the beat list scrolls: a row of the list, and the document line it shows.
+struct ScrollTarget: Equatable { let row: Int; let line: Int }

@@ -67,6 +67,7 @@ func beatPassageChecks() {
         "a selection over 40 lines: its first 40")
 
   beatReviewFixChecks()
+  beatReview2Checks()
 
   print("Beat view choice")
   let choices: [BeatChoice] = [.plain, .commonMetre, .meter(Meter(.iambic, feet: 5)), .meter(Meter(.dactylic, feet: 1)),
@@ -148,7 +149,7 @@ func beatReviewFixChecks() {
   // BP-7: setext headings (one-line title over === or ---) end the stanza and name the section.
   let setext = "My Poem\n=======\nThe first line of verse\nThe second line\n\nPart Two\n--------\nMore verse here\n\nA stanza line\nits last line\n---\nAfter the rule\n"
   check(at(setext, "second line")?.lines == ["The first line of verse", "The second line"] && at(setext, "My Poem") == nil
-        && at(setext, "second line")?.section == "My Poem" && at(setext, "More verse")?.section == "Part Two",
+        && at(setext, "second line")?.section.key == "My Poem" && at(setext, "More verse")?.section.key == "Part Two",
         "BP-7: a title over === or --- is a heading: not scanned, and it names the poem")
   check(at(setext, "its last")?.lines == ["A stanza line", "its last line"],
         "BP-7: --- under a two-line stanza is a rule, not a title (the verse stays)")
@@ -156,8 +157,8 @@ func beatReviewFixChecks() {
   // Sections: the nearest heading above, or "" for none.
   let multi = "Untitled opening line\n\n# Sonnet 18 ##\n\nShall I compare thee\n\n## Ballad\n\nIt was a summer evening\n"
   let d = BeatDocument(multi)
-  check(d.section(at: 3) == "" && d.section(at: (multi as NSString).range(of: "Shall").location) == "Sonnet 18"
-        && d.section(at: (multi as NSString).range(of: "summer evening").location) == "Ballad",
+  check(d.section(at: 3).key == "" && d.section(at: (multi as NSString).range(of: "Shall").location).key == "Sonnet 18"
+        && d.section(at: (multi as NSString).range(of: "summer evening").location).key == "Ballad",
         "sections: text before any heading is \"\"; closing #s are taken off the heading's name")
 
   // Choice storage: per document and section, follows a rename, forgets on request.
