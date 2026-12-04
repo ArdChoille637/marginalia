@@ -216,6 +216,30 @@ If nothing is close enough, it says so. It never says whether two sentences agre
 - **Untested on your own prose:** the gold set isn't in yet.
 - **Paragraph numbers need blank lines:** a plain text file with no blank lines counts as one paragraph.
 
+## Phase D: the beat view (built 2026-12-03, branch `beat-view`)
+Your decision (2026-12-03): **"You pick the meter."** The app shows beats only after you choose the meter, and never names one itself. How a choice is kept is in DECISIONS (2026-12-03, "kept per poem").
+
+Code:
+- `MarginaliaKit/BeatPassage.swift`: which lines the panel shows (the stanza at the cursor, or the selected lines, up to 40), which poem (section) the cursor is in, and how Markdown is read (headings, front matter, code blocks, comments, block quotes, HTML tags and entities);
+- `MarginaliaKit/AppDatabase.swift`: the `beat_choice` table (file + heading → choice), which follows renamed files;
+- `Marginalia/BeatModel.swift`: works out the passage and scans it off the main thread, 150 ms after you stop typing or moving; does nothing while the panel is closed;
+- `Marginalia/BeatView.swift`: the panel;
+- `bundle.sh` copies the pronouncing dictionary (CMUdict, BSD-style licence) into the app; Settings → Data credits it and shows the licence.
+
+**What you get:** View → Beats (⌥⌘B) or the metronome button opens a panel to the right of the editor.
+- **Header:** "Meter for “<poem>”" and a menu: Choose the meter… / iambic, trochaic, anapestic, dactylic (with beats a line, 1–8) / common metre / plain stress.
+- **Until you choose:** the panel asks you to. Nothing is guessed.
+- **Once you choose:** each line of the stanza at the cursor, with a mark over every syllable: `/` stressed, `x` light, `?` not in the dictionary. Marks on a beat are bold in the accent colour; marks off the beat are muted. So a muted `/` is a stress off the beat, and a coloured `x` is a light syllable on one. Under the line, what the scan noticed, in plain words (including built words: "built: wedding-guest = wedding + guest"). Common metre shows "4 beats" / "3 beats" beside each line.
+- **The line with the cursor** has a bar beside it, and the list scrolls to follow the cursor.
+- **Plain stress** (for free verse) shows stressed and light syllables with no beat grid.
+- **VoiceOver** reads each line, then where the beats fall, stresses off the beat, light syllables on a beat, and words not in the dictionary.
+
+**Tests:**
+- **Self-test:** 517/517 pass (stanza and selection windows, Markdown, code fences, front matter, CRLF and U+2028 line ends, non-ASCII offsets, the 40-line cut, the choice table, and the 7 passage defects from the first review).
+- **First review** (workflow, 2 finders + skeptics): 19 confirmed findings, all fixed in `e0c5f39`.
+- **Second review:** _pending_.
+- **Driven test in the app:** _pending (after research/25 freezes the scanner and the branch is merged)_.
+
 ## Defaults I'll use unless you say otherwise
 - **Review runs only when you ask** (⌘; or the toggle). It does not trigger on its own at the end of a paragraph yet. SPEC question 4 stays open for line editing.
 - SPEC questions 2, 3 and 5 don't come up until fiction, examples and Phase 2.
