@@ -140,7 +140,9 @@ struct BeatView: View {
               BeatLineView(scan: s, caret: i == p.caretLine, metred: metred,
                            caption: common ? s.lineInStanza.map { $0 % 2 == 1 ? "4 beats" : "3 beats" } : nil,
                            theme: theme, font: font,
-                           onMark: { syllable, change in b.changeMark(change, line: i, syllable: syllable) })
+                           onMark: { syllable, change in b.changeMark(change, line: i, syllable: syllable) },
+                           target: b.pieceTargets[i] ?? [:],
+                           onTarget: { piece, k in b.pieceTargets[i, default: [:]][piece] = k })
             }
           }
         }
@@ -167,13 +169,17 @@ struct BeatView: View {
              : "/ stressed   x light   ? not in the dictionary   coloured: on a beat")
         Text("underlined: a mark you set (click a syllable: stressed, then light, then the dictionary's again)")
       }
-      if b.shownMarkCount > 0, let p = b.passage {
+      if b.keptMarkCount > 0, let p = b.passage {
         Button { b.clearShownMarks() } label: {
           Text(p.scope == .stanza ? "Clear my marks in this stanza" : "Clear my marks in these lines")
             .underline().foregroundStyle(Color(hex: theme.mark))
         }
         .buttonStyle(.plain).font(.system(size: 11)).padding(.top, 2)
-        .help("Forget the stresses you set on the lines shown here; the dictionary's readings come back.")
+        .help("Forget the stresses you set on the lines shown here; the dictionary's readings come back. The same line elsewhere keeps its own.")
+        if b.keptMarkCount > b.shownMarkCount {
+          Text("Some of your marks on these lines are on syllables this meter leaves out (every said as ev'ry); they come back with a meter that keeps them.")
+            .fixedSize(horizontal: false, vertical: true)
+        }
       }
     }
     .font(.system(size: 11)).foregroundStyle(muted)
@@ -185,7 +191,9 @@ struct BeatView: View {
 /// One line: its words, a mark over each syllable, then what the scan noticed, in plain words. Each marked piece is a
 /// button: a click (or Space when it has keyboard focus) steps the writer's own mark on its syllable through stressed,
 /// light and the dictionary's reading; its context menu sets one directly (also the keys S, L and D when focused). A
-/// mark the writer set is underlined, and VoiceOver calls it "your mark".
+/// mark the writer set is underlined, and VoiceOver calls it "your mark". A piece over more than one syllable (a letter
+/// said as several, like w) acts on one of them at a time, the one whose mark is shaded: the left and right arrow keys
+/// move between them, and VoiceOver has actions named for each ("Mark syllable 2 stressed").
 struct BeatLineView: View {
   let scan: LineScan
   let caret: Bool
@@ -195,6 +203,11 @@ struct BeatLineView: View {
   let font: NSFont
   /// The writer changed the mark on a syllable (an index into `scan.syllables`).
   var onMark: (Int, BeatModel.MarkChange) -> Void = { _, _ in }
+  /// For a piece over more than one syllable (by its first syllable): which of them a click or a key acts on (0 when
+  /// not given). Kept by the panel's model (`BeatModel.pieceTargets`), not here: the line view holds no state of its own.
+  var target: [Int: Int] = [:]
+  /// The writer chose another of a piece's syllables (the piece's first syllable, the place of the one chosen in it).
+  var onTarget: (Int, Int) -> Void = { _, _ in }
 
   var body: some View {
     let muted = Color(hex: theme.muted)
@@ -225,54 +238,92 @@ struct BeatLineView: View {
     .accessibilityLabel(BeatLineView.spoken(scan, pieces: pieces, metred: metred, caption: caption, caret: caret))
   }
 
-  private func label(_ p: Piece) -> some View {
+  private func label(_ p: Piece, target: Int?) -> some View {
     Text(p.text).font(Font(font as CTFont)).foregroundStyle(Color(hex: theme.ink))
       .padding(.top, 15)
       .overlay(alignment: .top) {
         if !p.marks.isEmpty {
           // One mark per syllable; the writer's own are underlined.
-          Text(BeatLineView.markText(p))
+          Text(BeatLineView.markText(p, target: target, shade: Color(hex: theme.mark).opacity(0.22)))
             .font(.system(size: 11, weight: p.onBeat ? .bold : .regular, design: .monospaced))
             .foregroundStyle(color(p)).fixedSize()
         }
       }
   }
 
-  /// The marks over a piece, one per syllable, the writer's own underlined.
-  static func markText(_ p: Piece) -> AttributedString {
+  /// The marks over a piece, one per syllable, the writer's own underlined; with `target`, that syllable's mark shaded
+  /// (the one a click or a key acts on, in a piece over more than one syllable).
+  static func markText(_ p: Piece, target: Int? = nil, shade: Color = .clear) -> AttributedString {
     var out = AttributedString()
     for (k, c) in p.marks.enumerated() {
       var m = AttributedString(String(c))
       if p.writer.indices.contains(k) && p.writer[k] { m.underlineStyle = .single }
+      if k == target { m.backgroundColor = shade }
       out += m
     }
     return out
   }
 
+  /// Which of a piece's syllables a click or a key acts on (0 for a piece over one syllable).
+  private func targetIndex(_ p: Piece) -> Int {
+    guard let f = p.syllables.first else { return 0 }
+    return min(max(target[f] ?? 0, 0), max(p.syllables.count - 1, 0))
+  }
+
   @ViewBuilder private func piece(_ p: Piece) -> some View {
-    if let first = p.syllables.first {
-      Button { onMark(first, .cycle) } label: { label(p).contentShape(Rectangle()) }
+    if !p.syllables.isEmpty {
+      let many = p.syllables.count > 1
+      let k = targetIndex(p), si = p.syllables[k], f = p.syllables[0]
+      Button { onMark(si, .cycle) } label: { label(p, target: many ? k : nil).contentShape(Rectangle()) }
         .buttonStyle(.plain)
         .contextMenu { menu(p) }
         .onKeyPress(characters: CharacterSet(charactersIn: "sldSLD")) { press in
           switch press.characters.lowercased() {
-          case "s": onMark(first, .stressed)
-          case "l": onMark(first, .light)
-          default: onMark(first, .dictionary)
+          case "s": onMark(si, .stressed)
+          case "l": onMark(si, .light)
+          default: onMark(si, .dictionary)
           }
           return .handled
         }
-        .help(p.writer.contains(true)
-              ? "Your mark. Click to change it (stressed, light, the dictionary's reading); Control-click for a menu."
-              : "Click to set your own mark here (stressed, then light, then the dictionary's reading again); Control-click for a menu.")
-        .accessibilityLabel(BeatLineView.pieceLabel(p, scan: scan, metred: metred))
-        .accessibilityHint("Changes your mark: stressed, light, or the dictionary's reading.")
-        .accessibilityAction(named: "Mark stressed") { onMark(first, .stressed) }
-        .accessibilityAction(named: "Mark light") { onMark(first, .light) }
-        .accessibilityAction(named: "Use the dictionary's reading") { onMark(first, .dictionary) }
+        .onKeyPress(.leftArrow) {
+          guard many else { return .ignored }
+          onTarget(f, max(0, k - 1)); return .handled
+        }
+        .onKeyPress(.rightArrow) {
+          guard many else { return .ignored }
+          onTarget(f, min(p.syllables.count - 1, k + 1)); return .handled
+        }
+        .help(BeatLineView.helpText(p, target: k))
+        .accessibilityLabel(BeatLineView.pieceLabel(p, scan: scan, metred: metred, target: many ? k : nil))
+        .accessibilityHint(many
+                           ? "Changes your mark on syllable \(k + 1). Each syllable also has its own actions; the left and right arrow keys choose the syllable."
+                           : "Changes your mark: stressed, light, or the dictionary's reading.")
+        .accessibilityAction(named: "Mark stressed") { onMark(si, .stressed) }
+        .accessibilityAction(named: "Mark light") { onMark(si, .light) }
+        .accessibilityAction(named: "Use the dictionary's reading") { onMark(si, .dictionary) }
+        .accessibilityActions {
+          if many {
+            ForEach(Array(p.syllables.enumerated()), id: \.offset) { n, s in
+              Button("Mark syllable \(n + 1) stressed") { onMark(s, .stressed) }
+              Button("Mark syllable \(n + 1) light") { onMark(s, .light) }
+              Button("Syllable \(n + 1): use the dictionary's reading") { onMark(s, .dictionary) }
+            }
+          }
+        }
     } else {
-      label(p).accessibilityHidden(true)   // punctuation, a clitic printed apart: no syllable to mark
+      label(p, target: nil).accessibilityHidden(true)   // punctuation, a clitic printed apart: no syllable to mark
     }
+  }
+
+  /// The tooltip over a piece.
+  static func helpText(_ p: Piece, target k: Int) -> String {
+    if p.syllables.count > 1 {
+      return "This holds \(p.syllables.count) syllables. A click changes your mark on syllable \(k + 1) (its mark is shaded); "
+        + "with keyboard focus, the left and right arrow keys choose another. Control-click for a menu with all of them."
+    }
+    return p.writer.contains(true)
+      ? "Your mark. Click to change it (stressed, light, the dictionary's reading); Control-click for a menu."
+      : "Click to set your own mark here (stressed, then light, then the dictionary's reading again); Control-click for a menu."
   }
 
   /// The context menu: set the mark directly. A piece holding two syllables gets a set of items for each.
@@ -347,7 +398,8 @@ struct BeatLineView: View {
 
   /// What VoiceOver reads for one piece: its text, its mark in words, whether that's on a beat, and "your mark" for a
   /// mark the writer set (e.g. "gar: stressed, your mark, on a beat").
-  static func pieceLabel(_ p: Piece, scan: LineScan, metred: Bool) -> String {
+  /// A piece over more than one syllable says which one its keys and plain actions change (`target`).
+  static func pieceLabel(_ p: Piece, scan: LineScan, metred: Bool, target: Int? = nil) -> String {
     let words = p.syllables.map { si -> String in
       let s = scan.syllables[si]
       var w = s.mark == "/" ? "stressed" : s.mark == "x" ? "light" : "not in the dictionary"
@@ -355,7 +407,9 @@ struct BeatLineView: View {
       if metred && s.beat == true { w += ", on a beat" }
       return w
     }
-    return "\(p.text): " + words.joined(separator: "; then ")
+    let said = "\(p.text): " + words.joined(separator: "; then ")
+    guard let target, p.syllables.count > 1 else { return said }
+    return said + ". \(p.syllables.count) syllables; syllable \(target + 1) is the one a click changes"
   }
 
   /// What VoiceOver reads for a line: the line, how many beats it should have, where the beats fall, stresses off the

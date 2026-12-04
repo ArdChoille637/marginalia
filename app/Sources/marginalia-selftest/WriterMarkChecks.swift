@@ -3,7 +3,7 @@ import MarginaliaKit
 
 /// The writer's own stress marks (DECISIONS 2026-12-04, "This line only"): the scanner keeps them and fits the beats
 /// around them, never reports them as the dictionary's, and scans exactly as before without them; the folder's database
-/// keeps them per document, line text and syllable.
+/// keeps them per document and line (its text and which copy of it), each by its word and the syllable in it.
 func writerMarkChecks() throws {
   print("Writer's stress marks: scanner")
   let fixture = """
@@ -115,30 +115,40 @@ func writerMarkChecks() throws {
   try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
   defer { try? FileManager.default.removeItem(at: dir) }
   let db = try AppDatabase(url: dir.appendingPathComponent("app.sqlite"))
-  db.setStressMark(true, doc: "Poems.md", line: shall, syllable: 2, word: 2, part: 0)
-  db.setStressMark(false, doc: "Poems.md", line: shall, syllable: 3, word: 2, part: 1)
-  db.setStressMark(true, doc: "Poems.md", line: woods, syllable: 0)
-  db.setStressMark(true, doc: "Other.md", line: shall, syllable: 0)
+  let shallID = BeatLineID(text: shall), woodsID = BeatLineID(text: woods)
+  let comMark = plain.writerStress(true, atSyllable: gi), pareMark = plain.writerStress(false, atSyllable: gi + 1)
+  check(comMark == WriterStress(stressed: true, word: plain.syllables[gi].word, part: 0, of: 2)
+        && pareMark == WriterStress(stressed: false, word: plain.syllables[gi].word, part: 1, of: 2),
+        "writerStress(_:atSyllable:) names the word, the syllable in it and the word's syllable count")
+  db.setStressMarks([comMark, pareMark], doc: "Poems.md", line: shallID)
+  db.setStressMarks([WriterStress(stressed: true, word: 0, part: 0, of: 1)], doc: "Poems.md", line: woodsID)
+  db.setStressMarks([WriterStress(stressed: true, word: 0, part: 0, of: 1)], doc: "Other.md", line: shallID)
   let kept = db.stressMarks(doc: "Poems.md")
-  check(kept[shall] == [2: WriterStress(stressed: true, word: 2, part: 0), 3: WriterStress(stressed: false, word: 2, part: 1)]
-        && kept[woods] == [0: WriterStress(stressed: true)] && db.stressMarks(doc: "Other.md").count == 1,
-        "marks are kept per document, exact line text and syllable, with the word and part")
-  check(same(sc.scanPassage([shall], choice: .meter(iam5), pinned: [0: kept[shall]!])[0], com),
-        "stored marks scan as the marks given directly")
-  db.setStressMark(false, doc: "Poems.md", line: shall, syllable: 7, word: 2, part: 0)
-  check(db.stressMarks(doc: "Poems.md")[shall] == [7: WriterStress(stressed: false, word: 2, part: 0), 3: WriterStress(stressed: false, word: 2, part: 1)],
-        "a new mark on the same syllable of the same word, under another index, replaces the old one")
-  db.setStressMark(nil, doc: "Poems.md", line: shall, syllable: 3, word: 2, part: 1)
-  check(db.stressMarks(doc: "Poems.md")[shall]?.count == 1, "setting nil removes a mark (back to the dictionary's reading)")
-  check(db.stressMarks(doc: "Poems.md")["Shall I compare thee to a summer's day"] == nil,
+  check(kept[shallID] == [comMark, pareMark] && kept[woodsID] == [WriterStress(stressed: true, word: 0, part: 0, of: 1)]
+        && db.stressMarks(doc: "Other.md").count == 1,
+        "marks are kept per document and line (text and copy), by word and part, in the order set")
+  check(same(sc.scanPassage([shall], choice: .meter(iam5), pinned: [0: [0: comMark, 1: pareMark]])[0], com),
+        "stored marks scan as the marks given by index")
+  db.setStressMarks([pareMark], doc: "Poems.md", line: shallID)
+  check(db.stressMarks(doc: "Poems.md")[shallID] == [pareMark], "setting a line's marks keeps exactly those")
+  db.setStressMarks([], doc: "Poems.md", line: shallID)
+  check(db.stressMarks(doc: "Poems.md")[shallID] == nil, "no marks: the line has no entry")
+  db.setStressMarks([comMark], doc: "Poems.md", line: BeatLineID(text: shall, copy: 1))
+  check(db.stressMarks(doc: "Poems.md")[shallID] == nil && db.stressMarks(doc: "Poems.md")[BeatLineID(text: shall, copy: 1)] == [comMark],
+        "the second copy of a line keeps its own marks; the first has none")
+  check(db.stressMarks(doc: "Poems.md")[BeatLineID(text: "Shall I compare thee to a summer's day")] == nil,
         "a line whose text changed (even by one character) has no marks")
-  db.pruneStressMarks(doc: "Poems.md", keep: [woods])
-  check(db.stressMarks(doc: "Poems.md").keys.sorted() == [woods], "pruning forgets marks on lines the document no longer has")
-  db.setStressMark(true, doc: "Poems.md", line: shall, syllable: 0)
-  db.clearStressMarks(doc: "Poems.md", lines: [shall])
-  check(db.stressMarks(doc: "Poems.md").keys.sorted() == [woods], "clearing the shown lines forgets only their marks")
+  db.pruneStressMarks(doc: "Poems.md", keep: [woodsID, shallID])
+  check(db.stressMarks(doc: "Poems.md").keys.sorted { $0.text < $1.text } == [woodsID],
+        "pruning forgets marks on lines the document no longer has (here, a second copy that's gone)")
+  db.setStressMarks([comMark], doc: "Poems.md", line: shallID)
+  db.setStressMarks([comMark], doc: "Poems.md", line: BeatLineID(text: shall, copy: 1))
+  db.clearStressMarks(doc: "Poems.md", lines: [shallID])
+  check(Set(db.stressMarks(doc: "Poems.md").keys) == [woodsID, BeatLineID(text: shall, copy: 1)],
+        "clearing the shown lines forgets only their marks, not another copy's")
+  db.clearStressMarks(doc: "Poems.md", lines: [BeatLineID(text: shall, copy: 1)])
   db.renameDoc(from: "Poems.md", to: "Collected.md")
-  check(db.stressMarks(doc: "Poems.md").isEmpty && db.stressMarks(doc: "Collected.md")[woods] != nil,
+  check(db.stressMarks(doc: "Poems.md").isEmpty && db.stressMarks(doc: "Collected.md")[woodsID] != nil,
         "a renamed document keeps its marks; nothing is left at the old path")
   db.clearBeatChoices(doc: "Other.md")
   check(db.stressMarks(doc: "Other.md").isEmpty, "a new file at a path (clearBeatChoices) starts with no marks either")
@@ -147,11 +157,11 @@ func writerMarkChecks() throws {
 
   // A file with marks but no meter choice is still followed when renamed outside Marginalia, and its marks are
   // forgotten when another file takes its path.
-  db.setStressMark(true, doc: "Draft.md", line: woods, syllable: 1)
+  db.setStressMarks([WriterStress(stressed: true, word: 1, part: 0, of: 1)], doc: "Draft.md", line: woodsID)
   db.recordBeatFile(doc: "Draft.md", created: 100, opening: "the woods are lovely dark and deep")
   let moved = db.reconcileBeatChoices(doc: "Renamed.md", created: 100, opening: "the woods are lovely dark and deep",
                                       createdOf: { $0 == "Renamed.md" ? 100 : nil }, folder: { ["Renamed.md"] })
-  check(moved == .adopted(from: "Draft.md") && db.stressMarks(doc: "Renamed.md")[woods] != nil && db.stressMarks(doc: "Draft.md").isEmpty,
+  check(moved == .adopted(from: "Draft.md") && db.stressMarks(doc: "Renamed.md")[woodsID] != nil && db.stressMarks(doc: "Draft.md").isEmpty,
         "marks alone go with a file renamed outside Marginalia (\(moved))")
   let dropped = db.reconcileBeatChoices(doc: "Renamed.md", created: 200, opening: "something else entirely",
                                         createdOf: { $0 == "Renamed.md" ? 200 : nil }, folder: { ["Renamed.md"] })

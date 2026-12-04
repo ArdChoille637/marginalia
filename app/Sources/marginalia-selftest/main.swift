@@ -25,6 +25,7 @@ try Data([0xFF, 0xFE, 0x00, 0xD8]).write(to: tmp.appendingPathComponent("broken.
 
 beatPassageChecks()
 try writerMarkChecks()
+try beatReview3Checks()
 
 print("Workspace")
 let ws = Workspace(root: tmp)

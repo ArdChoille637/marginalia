@@ -18,10 +18,40 @@ Other lines keep the dictionary's reading; plain stress keeps the marks
   ok   plain stress: the writer's marks shown (x x /x x x x /x /)
   rendered 5-plain-stress.png
 Cycle back to the dictionary
-  ok   the third click forgets the mark in the database
+  ok   the third click forgets com-'s mark in the database; -pare's is kept
 Clear my marks in this stanza; reload; a changed line
   ok   Clear my marks in this stanza: none left in the database
   ok   a fresh model (the document opened again) reads the marks back
   ok   opening the document with that line changed forgets its marks
+
+Review 3, finding 1: a click never erases the writer's mark on another syllable
+  ok   under iambic 5, nal has sum-'s old place and the mark is still on sum- (/ x/x xx / x /)
+  ok   one click on nal: nal is the writer's /, sum- keeps the writer's x, both in the database (/ x// xx / x /)
+  rendered 6-review3-nal-and-sum.png
+Review 3, finding 2: th' joined to e- doesn't move a mark
+  ok   under iambic 4 (th'e- one syllable) both marks are where the writer put them: nal and sum- (x // xx / x /; You marked nal (in eternal) as stressed; the dictionary reads it light.)
+Review 3, finding 5: marks under another meter's reading; marks this meter leaves out
+  ok   anapestic 4: marking -ry (power's old place) keeps power's mark (x / x x /x x /x/ x)
+  ok   iambic 5 reads ev'ry: 2 marks shown (ry, power), 3 kept, so the footer offers to clear them and says some don't show
+  rendered 7-review3-footer-hidden-marks.png
+  ok   Clear my marks: the one this meter leaves out goes too
+Review 3, finding 3: a refrain's copies keep their own marks
+  ok   stanza 1's copy, never touched, shows no mark
+  ok   Clear my marks in stanza 1 leaves stanza 2's copy its mark
+  ok   poem Two's copy, in another poem, shows no mark either
+Review 3, finding 7: a click on a line that just changed isn't lost
+  ok   the click on the out-of-date line isn't taken (nothing stored under the old text)
+  ok   the same click once the panel shows the new line: taken and kept
+Review 3, finding 4: two poems named Untitled keep their own meter when one is added above
+  ok   while typing: the woods poem, now the second Untitled, still has iambic 4
+  ok   the sonnet, now the third, still has iambic 5
+  ok   the new poem has no meter until the writer picks one
+  ok   picking for the new poem stores each choice under its poem's key now (["Untitled\u{1F}2": "iambic 4", "Untitled\u{1F}3": "iambic 5", "Untitled": "plain"])
+  ok   opening the file again keeps all three
+Review 3, finding 8: a piece over several syllables
+  ok   the piece over w holds 3 syllables ([1, 2, 3])
+  ok   VoiceOver and the tooltip say which syllable a click changes, and how to choose another
+  ok   the mark a click changes is shaded
+  rendered 8-review3-w-piece.png
 
 HARNESS PASS

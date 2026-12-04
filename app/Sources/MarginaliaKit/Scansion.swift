@@ -369,8 +369,25 @@ public struct LineScan: Sendable {
   public var flagged: Bool { words.contains(where: \.unknown) }
   /// The syllables whose mark the writer set (`ScannedSyllable.writerMark`), in order.
   public var writerMarks: [Int] { syllables.indices.filter { syllables[$0].writerMark } }
-  /// Where syllable `i` sits in its word (0-based), for `WriterStress.word` / `part`.
-  public func part(ofSyllable i: Int) -> Int { syllables(ofWord: syllables[i].word).firstIndex(of: i) ?? 0 }
+  /// Where syllable `i` sits in its word (0-based), as the writer's marks count it (`WriterStress.part`): a syllable
+  /// merged across two words (th'e-) is the first of the word after (eternal), and that word's own syllables follow it.
+  public func part(ofSyllable i: Int) -> Int { writerStress(true, atSyllable: i).part ?? 0 }
+
+  /// A mark the writer sets on syllable `i`, with the word, part and syllable count that place it (`WriterStress`), so
+  /// it stays on the same syllable of the same word under another meter.
+  public func writerStress(_ stressed: Bool, atSyllable i: Int) -> WriterStress {
+    let s = syllables[i], w = s.merged ? s.word + 1 : s.word
+    let own = WriterStress.slots(syllables.map { ($0.word, $0.merged) })[w] ?? [i]
+    return WriterStress(stressed: stressed, word: w, part: own.firstIndex(of: i) ?? 0, of: own.count)
+  }
+
+  /// The syllable a writer's mark falls on in this scan, by its word and part (`WriterStress`). Nil when it doesn't
+  /// fall on any (this reading of the word lacks that syllable), or when the mark has no word and part (such a mark is
+  /// placed by its key in `pinned`, not by itself).
+  public func syllable(of mark: WriterStress) -> Int? {
+    guard let w = mark.word, let part = mark.part else { return nil }
+    return WriterStress.place(word: w, part: part, of: mark.of, WriterStress.slots(syllables.map { ($0.word, $0.merged) }))
+  }
   /// The i-th word's range in `line`, for placing its marks over it in the editor.
   public func range(ofWord i: Int) -> Range<String.Index> {
     let r = words[i].range
@@ -441,28 +458,74 @@ public enum BeatChoice: Sendable, Hashable {
 /// A stress the writer set on one syllable (DECISIONS 2026-12-04, "This line only"). The scanner keeps it as given
 /// (`/` or `x`), never reports it as the dictionary's reading (`ScannedSyllable.writerMark`), and fits the beats
 /// around it as a fixed stress. Passed to `MeterScanner.scan(_:meter:pinned:)`, `plainBeats(_:pinned:)` and
-/// `scanPassage(_:choice:pinned:)`, keyed by the syllable's index in the line's scan (`LineScan.syllables`).
+/// `scanPassage(_:choice:pinned:)`. A mark with a word and part is placed by them (`LineScan.syllable(of:)`), and its
+/// key in the `pinned` dictionary only orders it (a later key wins when two marks land on one syllable). A mark
+/// without them is placed by its key: the syllable's index in the line's scan (`LineScan.syllables`).
 public struct WriterStress: Sendable, Hashable {
   /// True: the writer marked the syllable stressed (`/`); false: light (`x`).
   public let stressed: Bool
-  /// The word (index into `LineScan.words`) and which of its syllables (0-based, `LineScan.part(ofSyllable:)`) the
-  /// mark was set on. When both are given they place the mark, whatever the syllable's index is now: a meter that
-  /// reads an earlier word in fewer syllables moves the index, not the mark. A word that no longer has that syllable
-  /// leaves the mark unused (it comes back with a reading that has it). Nil: the index alone places the mark.
+  /// The word (index into `LineScan.words`) and which of its syllables (0-based) the mark was set on. A syllable a
+  /// word shares with the one before it (the e- of th'eternal, read as one syllable with th') counts as the first
+  /// syllable of its own word (eternal), not of th': so the mark stays on e- whether or not a meter joins the two
+  /// (`LineScan.writerStress(_:atSyllable:)`). When both are given they place the mark, whatever the syllable's index is
+  /// now: a meter that reads an earlier word in fewer syllables moves the index, not the mark. Nil: the index alone
+  /// places the mark.
   public let word: Int?
   public let part: Int?
+  /// How many syllables the word had in the reading the mark was set in (counting a shared first syllable). In a
+  /// reading with another count (ev'ry for every), the first and last syllables still find their own; a middle one
+  /// would be ambiguous, so its mark is left unused there and comes back with a reading that has it. Nil: placed by
+  /// `part` alone.
+  public let of: Int?
 
-  public init(stressed: Bool, word: Int? = nil, part: Int? = nil) {
-    self.stressed = stressed; self.word = word; self.part = part
+  public init(stressed: Bool, word: Int? = nil, part: Int? = nil, of: Int? = nil) {
+    self.stressed = stressed; self.word = word; self.part = part; self.of = of
   }
 
   /// `/` stressed, `x` light; any other character is not a mark (nil).
-  public init?(mark: Character, word: Int? = nil, part: Int? = nil) {
+  public init?(mark: Character, word: Int? = nil, part: Int? = nil, of: Int? = nil) {
     guard mark == "/" || mark == "x" else { return nil }
-    self.init(stressed: mark == "/", word: word, part: part)
+    self.init(stressed: mark == "/", word: word, part: part, of: of)
   }
 
   public var mark: Character { stressed ? "/" : "x" }
+
+  /// The same mark, stressed or light as given (where it goes unchanged).
+  public func with(stressed s: Bool) -> WriterStress { WriterStress(stressed: s, word: word, part: part, of: of) }
+
+  /// Each word's syllables as the writer's marks count them, from a line's syllables in scan order (their word and
+  /// whether they were merged across two words): a merged syllable belongs to the word after its own.
+  static func slots(_ syls: [(word: Int, merged: Bool)]) -> [Int: [Int]] {
+    var own: [Int: [Int]] = [:]
+    for (k, s) in syls.enumerated() { own[s.merged ? s.word + 1 : s.word, default: []].append(k) }
+    return own
+  }
+
+  /// Where marks fall among a line's syllables (see `slots`): syllable index → stressed. A mark with a word and part
+  /// goes on that syllable of that word; when the word now has another number of syllables than `of`, only its first
+  /// and last syllables are matched (the last only if the word still has two or more), and a middle one is unused.
+  /// One without goes on its key (none past the line's end). Marks are placed in key order; a later one on the same
+  /// syllable wins.
+  static func place(_ pins: [Int: WriterStress], _ syls: [(word: Int, merged: Bool)]) -> [Int: Bool] {
+    var out: [Int: Bool] = [:]
+    let own = slots(syls)
+    for (k, p) in pins.sorted(by: { $0.key < $1.key }) {
+      if let w = p.word, let part = p.part {
+        if let at = place(word: w, part: part, of: p.of, own) { out[at] = p.stressed }
+      } else if syls.indices.contains(k) {
+        out[k] = p.stressed
+      }
+    }
+    return out
+  }
+
+  static func place(word w: Int, part: Int, of: Int?, _ own: [Int: [Int]]) -> Int? {
+    guard let ks = own[w], !ks.isEmpty, part >= 0 else { return nil }
+    if of == nil || of == ks.count { return ks.indices.contains(part) ? ks[part] : nil }
+    if part == 0 { return ks[0] }
+    if let of, part == of - 1, ks.count > 1 { return ks[ks.count - 1] }
+    return nil
+  }
 }
 
 /// The best fit of one family.
@@ -2953,22 +3016,11 @@ public final class MeterScanner: Sendable {
   // MARK: The writer's marks (DECISIONS 2026-12-04)
 
   /// Where the writer's marks fall among `syls` (a line's syllables in scan order): syllable index → stressed. A mark
-  /// with a word and part goes on that syllable of that word (none if the word has fewer syllables now); one without
-  /// goes on its index (none past the line's end). Marks are placed in index order; a later one on the same syllable
-  /// wins.
+  /// with a word and part goes on that syllable of that word (a merged syllable counts as the first of the word after
+  /// it; see `WriterStress.place`); one without goes on its index (none past the line's end). Marks are placed in key
+  /// order; a later one on the same syllable wins.
   func placeWriterMarks(_ pins: [Int: WriterStress], _ syls: [Syl]) -> [Int: Bool] {
-    var out: [Int: Bool] = [:]
-    var own: [Int: [Int]] = [:]
-    for (k, s) in syls.enumerated() { own[s.word, default: []].append(k) }
-    for (k, p) in pins.sorted(by: { $0.key < $1.key }) {
-      if let w = p.word, let part = p.part {
-        guard let ks = own[w], ks.indices.contains(part) else { continue }
-        out[ks[part]] = p.stressed
-      } else if syls.indices.contains(k) {
-        out[k] = p.stressed
-      }
-    }
-    return out
+    WriterStress.place(pins, syls.map { ($0.word, $0.merged) })
   }
 
   /// `syls` as the fitting and the marks see them once the writer has marked some: a neutral preposition with a marked
