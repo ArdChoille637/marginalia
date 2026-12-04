@@ -150,7 +150,39 @@ The counts go in "Gold fingerprint" once the list is reconciled. With N items, t
 - 40 queries is a small set. A pass still leaves real room for error on words outside it.
 
 ## Gold fingerprint
-(Filled in after reconciliation.)
+Reconciled 2026-12-03, before the panel code freeze. The reconciler is a Claude agent: not labeller A or B, and not the one who changes the panel. Full log: [reconcile-log.md](probes/rhyme-panel2/reconcile-log.md).
+
+| File | SHA-256 (`shasum -a 256`) |
+|---|---|
+| `research/probes/rhyme-panel2/expected.tsv` | `6fec0bad5e026f902f1c8d71121c4b3f65cfccb7f8730d9d7c94a76a0e253489` |
+| `research/probes/rhyme-panel2/queries.tsv` | `159e1dbc663c26253166126d5d1c66b2432be50e866cd42407f716363c600b53` |
+| `label-A.tsv` (input) | `b4cf5ba5ab80d88fa5f0443a4f5863d420f8bcc81215ffb21c6af2334d868a2f` |
+| `label-B.tsv` (input) | `26d0825b0339861735148d276dd5b54473a7379458d7cfed5ae13e64c7ebe67d` |
+
+**Counts and bars:**
+| Column | Items | Bar |
+|---|---|---|
+| common_perfect | **83**, over 33 queries (7 are `-`: *pilgrim, angel, warmth, beautiful, entrance, spirit, minute*) | ≥90% → **at least 75 of 83** in the top 15 perfect |
+| common_near_or_slant | **90** (56 near, 34 slant), over all 40 queries | ≥80% → **at least 72 of 90** in the top 15 of their hand-class group |
+| must_not_show | **128** | **0** in the top 20 of any group |
+
+- 3 near items are **variant-dependent**: *wound / moon*, *desert / heard*, *desert / earth*.
+- 11 near or slant items were added from one labeller (4 from A, 7 from B), where agreement left a query with fewer than 2. *lady* and *mystery* have 1 perfect item each; neither labeller listed a second.
+
+**Agreement between A and B** (same word for the same query; Jaccard = both ÷ union):
+| Column | Both | A only | B only | Jaccard | Dice |
+|---|---|---|---|---|---|
+| common_perfect | 83 | 11 | 10 | 79.8% | 88.8% |
+| common_near_or_slant | 79 | 40 | 41 | 49.4% | 66.1% |
+| must_not_show | 31 | 49 | 49 | 24.0% | 38.8% |
+
+- Class disagreements on shared near or slant items: **0 of 79**. CMUdict confirms every listed class (393 of 393 items in CMUdict, 0 mismatches).
+- Both labellers marked the same 7 queries `-` for perfect.
+
+**Where this differs from "How the expected list is made":**
+- **Caps.** The workflow's reconcile rules keep every agreed item and the whole junk union, not "up to 3 perfect, 2 near or slant, 2 junk" per query. So 10 queries have 3 near or slant items, and 33 have 3 or 4 junk items.
+- **Junk dropped:** only *thai* (for *butterfly*). It passes the lower-case check, but the judge rules call nationalities and languages OK, so keeping it would repeat the *holden* error.
+- **Where the files are.** This section planned to keep the files outside the repo until the freeze. Instead the expected list, both label files, their logs and the reconcile log are committed in `research/probes/rhyme-panel2/` with this section. Keeping them out of development rests on the rule above: whoever changes the panel doesn't open the expected list or the labellers' files. At the freeze, `shasum -a 256` of `expected.tsv` must still give the hash above.
 
 ---
 
