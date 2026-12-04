@@ -1,0 +1,159 @@
+== dev-tercets
+free verse: 0 of 82 named (false)
+metrical: 238 of 394 named, 238 correct, 0 wrong
+mixed (not scored): 0 of 40 named common, 1 named something else
+  trochaic   25 of 44 named
+  anapestic  11 of 15 named
+  x          0 of 50 named
+  dactylic   27 of 50 named
+  iambic     175 of 235 named
+  MIXED mariner-012@1+3	iambic:4	(mixed)
+
+== heldout
+free verse: 1 of 289 named (false)
+metrical: 848 of 886 named, 848 correct, 0 wrong
+mixed (not scored): 0 of 111 named common, 0 named something else
+  trochaic   637 of 670 named
+  dactylic   27 of 27 named
+  iambic     153 of 156 named
+  common     31 of 33 named
+  FALSE myself-310	anapestic:5	(free)
+
+== multi
+free verse: 0 of 362 named (false)
+metrical: 1021 of 1079 named, 1021 correct, 0 wrong
+mixed (not scored): 31 of 176 named common, 0 named something else
+  trochaic   597 of 615 named
+  anapestic  11 of 11 named
+  dactylic   27 of 38 named
+  iambic     287 of 302 named
+  common     99 of 113 named
+
+== devdbl
+free verse: 0 of 158 named (false)
+metrical: 169 of 335 named, 169 correct, 0 wrong
+mixed (not scored): 0 of 69 named common, 0 named something else
+  trochaic   56 of 74 named
+  anapestic  15 of 15 named
+  dactylic   38 of 50 named
+  iambic     60 of 61 named
+  common     0 of 135 named
+
+== win2
+free verse: 3 of 1871 named (false)
+metrical: 895 of 11208 named, 895 correct, 0 wrong
+mixed (not scored): 0 of 589 named common, 0 named something else
+  trochaic   63 of 5033 named
+  anapestic  8 of 89 named
+  x          0 of 504 named
+  dactylic   824 of 1543 named
+  iambic     0 of 4039 named
+  FALSE myself-136@6+2	iambic:7	(free)
+  FALSE myself-172@8+2	iambic:7	(free)
+  FALSE myself-174@2+2	anapestic:5	(free)
+
+== win3
+free verse: 5 of 1424 named (false)
+metrical: 7435 of 9758 named, 7426 correct, 9 wrong
+mixed (not scored): 0 of 409 named common, 2 named something else
+  trochaic   3539 of 4289 named
+  anapestic  51 of 74 named
+  x          0 of 336 named
+  dactylic   1105 of 1466 named
+  iambic     2740 of 3593 named
+  MIXED mariner-012@1+3	iambic:4	(mixed)
+  MIXED mariner-049@1+3	iambic:4	(mixed)
+  WRONG sonnets-145@1+3	iambic:4	(iambic:5)
+  WRONG sonnets-145@2+3	iambic:4	(iambic:5)
+  WRONG sonnets-145@3+3	iambic:4	(iambic:5)
+  WRONG sonnets-145@6+3	iambic:4	(iambic:5)
+  WRONG sonnets-145@7+3	iambic:4	(iambic:5)
+  WRONG sonnets-145@8+3	iambic:4	(iambic:5)
+  WRONG sonnets-145@9+3	iambic:4	(iambic:5)
+  WRONG sonnets-145@10+3	iambic:4	(iambic:5)
+  WRONG sonnets-145@11+3	iambic:4	(iambic:5)
+  FALSE riders-022@7+3	anapestic:3	(free)
+  FALSE riders-067@5+3	iambic:3	(free)
+  FALSE myself-131@6+3	iambic:6	(free)
+  FALSE myself-254@3+3	trochaic:8	(free)
+  FALSE myself-310@2+3	anapestic:5	(free)
+
+== win4
+free verse: 2 of 1123 named (false)
+metrical: 7473 of 8427 named, 7461 correct, 12 wrong
+mixed (not scored): 28 of 231 named common, 4 named something else
+  trochaic   3344 of 3646 named
+  anapestic  43 of 59 named
+  dactylic   1190 of 1389 named
+  iambic     2751 of 3165 named
+  common     145 of 168 named
+  MIXED mariner-012@2+4	iambic:4	(mixed)
+  MIXED mariner-049@1+4	iambic:4	(mixed)
+  MIXED mariner-085@2+4	iambic:4	(mixed)
+  MIXED mariner-136@2+4	iambic:3	(mixed)
+  WRONG sighs-011@2+4	anapestic:2	(dactylic:2)
+  WRONG sighs-011@3+4	anapestic:2	(dactylic:2)
+  WRONG sonnets-145@1+4	iambic:4	(iambic:5)
+  WRONG sonnets-145@2+4	iambic:4	(iambic:5)
+  WRONG sonnets-145@3+4	iambic:4	(iambic:5)
+  WRONG sonnets-145@4+4	iambic:4	(iambic:5)
+  WRONG sonnets-145@5+4	iambic:4	(iambic:5)
+  WRONG sonnets-145@6+4	iambic:4	(iambic:5)
+  WRONG sonnets-145@7+4	iambic:4	(iambic:5)
+  WRONG sonnets-145@8+4	iambic:4	(iambic:5)
+  WRONG sonnets-145@9+4	iambic:4	(iambic:5)
+  WRONG sonnets-145@10+4	iambic:4	(iambic:5)
+  FALSE riders-067@4+4	iambic:3	(free)
+  FALSE myself-310@1+4	anapestic:5	(free)
+
+== mix (m lines of one work, a blank line, a stanza of another work with another label: any name is wrong)
+10 of 1116 named
+  mix-marmion1-8-patterns-001-5	iambic:4
+  mix-marmion1-12-patterns-001-3	iambic:4
+  mix-marmion1-12-patterns-001-5	iambic:4
+  mix-marmion1-16-patterns-001-3	iambic:4
+  mix-marmion1-16-patterns-001-5	iambic:4
+  mix-marmion1-20-patterns-001-3	iambic:4
+  mix-marmion1-20-patterns-001-5	iambic:4
+  mix-marmion1-12-gilpin-003-3	iambic:4
+  mix-marmion1-16-gilpin-003-3	iambic:4
+  mix-marmion1-20-gilpin-003-3	iambic:4
+
+== probe (the review's cases): id, label, call, reason
+  lock-2	trochaic:8	trochaic:8	trochaic, 8 beats a line: 2 of 2 lines read as trochaic on their own, and 2 of 2 have exactly the beats this meter asks for.
+  lock-3	trochaic:8	trochaic:8	trochaic, 8 beats a line: 3 of 3 lines read as trochaic on their own, and 3 of 3 have exactly the beats this meter asks for.
+  lock-4	trochaic:8	trochaic:8	trochaic, 8 beats a line: 4 of 4 lines read as trochaic on their own, and 4 of 4 have exactly the beats this meter asks for.
+  lock-6	trochaic:8	trochaic:8	trochaic, 8 beats a line: 6 of 6 lines read as trochaic on their own, and 6 of 6 have exactly the beats this meter asks for.
+  lock-8	trochaic:8	trochaic:8	trochaic, 8 beats a line: 7 of 8 lines read as trochaic on their own, and 8 of 8 have exactly the beats this meter asks for.
+  lock-12	trochaic:8	trochaic:8	trochaic, 8 beats a line: 11 of 12 lines read as trochaic on their own, and 12 of 12 have exactly the beats this meter asks for.
+  lock-20	trochaic:8	trochaic:8	trochaic, 8 beats a line: 19 of 20 lines read as trochaic on their own, and 20 of 20 have exactly the beats this meter asks for.
+  lock-40	trochaic:8	trochaic:8	trochaic, 8 beats a line: 38 of 40 lines read as trochaic on their own, and 39 of 40 have exactly the beats this meter asks for.
+  lockc-8	trochaic:8	trochaic:8	trochaic, 8 beats a line: 7 of 8 lines read as trochaic on their own, and 8 of 8 have exactly the beats this meter asks for.
+  lockc-40	trochaic:8	trochaic:8	trochaic, 8 beats a line: 38 of 40 lines read as trochaic on their own, and 39 of 40 have exactly the beats this meter asks for.
+  hia9	trochaic:4	trochaic:4	trochaic, 4 beats a line: 9 of 9 lines read as trochaic on their own, and 9 of 9 have exactly the beats this meter asks for.
+  hia9-dbl	trochaic:4	trochaic:4	trochaic, 4 beats a line: 9 of 9 lines read as trochaic on their own, and 9 of 9 have exactly the beats this meter asks for.
+  marm6	iambic:4	iambic:4	iambic, 4 beats a line: 4 of 6 lines read as iambic on their own, and 6 of 6 have exactly the beats this meter asks for.
+  marm6-dbl	iambic:4	iambic:4	iambic, 4 beats a line: 4 of 6 lines read as iambic on their own, and 6 of 6 have exactly the beats this meter asks for.
+  loch6	anapestic:4	anapestic:4	anapestic, 4 beats a line: 5 of 6 lines read as anapestic on their own, and 6 of 6 have exactly the beats this meter asks for.
+  loch6-dbl	anapestic:4	anapestic:4	anapestic, 4 beats a line: 5 of 6 lines read as anapestic on their own, and 6 of 6 have exactly the beats this meter asks for.
+  uly8-dbl	iambic:5	iambic:5	iambic, 5 beats a line: 5 of 8 lines read as iambic on their own, and 8 of 8 have exactly the beats this meter asks for.
+  pope4-title	iambic:5	iambic:5	iambic, 5 beats a line: 4 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.
+  pope4	iambic:5	iambic:5	iambic, 5 beats a line: 4 of 4 lines read as iambic on their own, and 4 of 4 have exactly the beats this meter asks for.
+  pope8-title	iambic:5	iambic:5	iambic, 5 beats a line: 7 of 8 lines read as iambic on their own, and 8 of 8 have exactly the beats this meter asks for.
+  pope8	iambic:5	iambic:5	iambic, 5 beats a line: 7 of 8 lines read as iambic on their own, and 8 of 8 have exactly the beats this meter asks for.
+  andr4-title	dactylic:6	dactylic:6	dactylic, 6 beats a line: 3 of 4 lines read as dactylic on their own, and 3 of 4 have exactly the beats this meter asks for.
+  andr4	dactylic:6	dactylic:6	dactylic, 6 beats a line: 3 of 4 lines read as dactylic on their own, and 3 of 4 have exactly the beats this meter asks for.
+  andr8-title	dactylic:6	dactylic:6	dactylic, 6 beats a line: 6 of 8 lines read as dactylic on their own, and 7 of 8 have exactly the beats this meter asks for.
+  andr8	dactylic:6	dactylic:6	dactylic, 6 beats a line: 6 of 8 lines read as dactylic on their own, and 7 of 8 have exactly the beats this meter asks for.
+  uly6-title	iambic:5	iambic:5	iambic, 5 beats a line: 5 of 6 lines read as iambic on their own, and 6 of 6 have exactly the beats this meter asks for.
+  uly6	iambic:5	iambic:5	iambic, 5 beats a line: 5 of 6 lines read as iambic on their own, and 6 of 6 have exactly the beats this meter asks for.
+  uly12-title	iambic:5	iambic:5	iambic, 5 beats a line: 9 of 12 lines read as iambic on their own, and 12 of 12 have exactly the beats this meter asks for.
+  uly12	iambic:5	iambic:5	iambic, 5 beats a line: 9 of 12 lines read as iambic on their own, and 12 of 12 have exactly the beats this meter asks for.
+  uly24-title	iambic:5	iambic:5	iambic, 5 beats a line: 20 of 24 lines read as iambic on their own, and 24 of 24 have exactly the beats this meter asks for.
+  uly24	iambic:5	iambic:5	iambic, 5 beats a line: 20 of 24 lines read as iambic on their own, and 24 of 24 have exactly the beats this meter asks for.
+  gilp8-title	common	common	common metre (4 and 3 beats, taking turns): 6 of 8 lines read as iambic on their own, and 8 of 8 have exactly the beats this meter asks for.
+  gilp8	common	common	common metre (4 and 3 beats, taking turns): 6 of 8 lines read as iambic on their own, and 8 of 8 have exactly the beats this meter asks for.
+  mix-uly-riders	x	none	Part of the passage, from line 22, doesn't follow iambic, 5 beats a line.
+  mix-hia-uly	x	none	The lines don't agree: 9 of 13 read as trochaic on their own, 3 as another pattern.
+  mix-uly-gilpin	x	none	The lines don't keep one steady pattern of light and strong syllables.
+  mix-pope-patterns	x	none	The lines don't keep one steady pattern of light and strong syllables.

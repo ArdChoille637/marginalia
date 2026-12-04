@@ -1,0 +1,5 @@
+id	scan	family_line	feet_line	family_window	feet_window	unknown_words	deviations	ms	built_words	cost_line	cost_window
+n01	/ x x / x / / / x /	unclear		iambic	5		promoted: they; inversion at foot 1	19.1		0.095	0.067
+n02	x /x / x / x/x /	iambic	4	iambic	4		-ed sounded: barred; built: soft-dying = soft + dying; promoted: the; demoted: bloom	9.6	soft-dying = soft + dying	0.144	0.067
+n03	x /x /x / x /	iambic	4	iambic	4		elision: ignorant: 2 syllables (syncope)	6.2		0.037	0.072
+n04	/ x x/ x/ x /x x /	unclear		iambic	5		anapestic substitution at foot 5; inversion at foot 1	7.0		0.118	0.072

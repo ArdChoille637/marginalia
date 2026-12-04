@@ -1,0 +1,19 @@
+== dev stanzas (cut from pdtext/zim-verse*, development labels by the builder; IN-SAMPLE: the thresholds were tuned on these)
+free verse: 0 of 158 named (false)
+metrical: 283 of 335 named, 283 correct, 0 wrong
+mixed (not scored): 13 of 69 named common, 0 named something else
+  trochaic   56 of 74 named
+  anapestic  15 of 15 named
+  dactylic   38 of 50 named
+  iambic     60 of 61 named
+  common     114 of 135 named
+
+== research/23's 120 windows (in-sample)
+free verse: 0 of 20 named (false)
+metrical: 65 of 87 named, 65 correct, 0 wrong
+mixed (not scored): 0 of 13 named common, 0 named something else
+  trochaic   17 of 25 named
+  anapestic  8 of 12 named
+  dactylic   16 of 25 named
+  iambic     13 of 13 named
+  common     11 of 12 named

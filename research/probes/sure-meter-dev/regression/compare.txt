@@ -1,0 +1,16 @@
+set a   baseline 94/100  now 94/100  right->wrong 0  wrong->right 0  ok
+set b   baseline 19/20  now 19/20  right->wrong 0  wrong->right 0  ok
+set c   baseline 84/100  now 84/100  right->wrong 0  wrong->right 0  ok
+set d   baseline 337/357  now 337/357  right->wrong 0  wrong->right 0  ok
+set e   baseline 38/54  now 38/54  right->wrong 0  wrong->right 0  ok
+set e2  baseline 2/4  now 2/4  right->wrong 0  wrong->right 0  ok
+named checks 14/14 ok
+
+every batch-scan column but ms (col 9), frozen 4158bed run vs now:
+  a identical (142bcf897f595a074cc4caefd7e75c8a5899d3a26f3ea98a23bb04837ea519a0)
+  b identical (43d84f82ba0e86788c1c73edf0b1abb4a64298d7a634f78d1b935461d82c60d5)
+  c identical (64dc5bfd68bc68fcdf674b7e692523a3c61b88d49f1eba2c31e961b3f724d171)
+  d identical (4908c8d5f96c9230303d44f951df19573f78af95ab7538f9546063b209c52bc7)
+  e identical (9810dc2469a960df28c78adf79f030918ea952fc54242f4dc6b1ab4d923e8653)
+  e2 identical (621b383b859791978165fa688c218e00e88a181dc85fb510d7dad1dfe89c346a)
+  named identical (6e4b469419780e59880c093f7cbd218008cef70a29bb41e1add04ad480e1ffdd)

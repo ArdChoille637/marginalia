@@ -266,6 +266,51 @@ The test set is labelled and reconciled. The passages and labels stay in `r27-go
 
 The code freeze must come after this commit, and this commit must be its ancestor in git.
 
+## Pre-run record (written before the scored run, 2026-12-04)
+**Frozen commit: `b7e63c4206805af0db12dd42b15998ce026c7cfc`** (`b7e63c4`, pushed to `origin master`).
+- The gold fingerprint commit `290a0fa` is its parent, so it is an ancestor (checked with `git merge-base --is-ancestor`).
+- It holds the sure rule (`MeterScanner.detectPassage` and `detectAndScanPassage` in `Scansion.swift`, settings
+  `sure…`), the command `marginalia-pronounce detect-passage`, the self-tests, and the scorer
+  ([probes/sure-meter/](probes/sure-meter/): `score-r27.sh`, `score-a.awk`, `score-b.sh`). Nothing else.
+- **The scored run:** build the two products from that commit, then
+  `sh research/probes/sure-meter/score-r27.sh <r27-gold/passages.tsv> <r27-gold/gold.tsv> <outdir>`. It checks both
+  fingerprints above, runs the passages twice, and scores them with two scorers written apart. It says
+  **NOT VALID** and exits 1 if the two scorers' counts differ or the two runs differ. Either scorer stops with an error
+  if it can't read a label exactly.
+
+**What the frozen code was checked against (development data only; nobody who changed the code opened `r27-gold/`):**
+- **Self-tests:** `marginalia-selftest` **ALL PASS, 584 checks**, 27 of them for the sure rule.
+- **Scans unchanged:** research/25's regression gives 0 right→wrong in every set and 14/14 named checks. Every
+  `batch-scan` column except the time is byte-identical to the frozen `4158bed` run.
+- **Speed:** detection plus scan of a 40-line passage, each run a fresh process: 96–101 ms (Andromeda) and 80–84 ms
+  (Whitman). The slowest development passage took 105 ms. All under 250 ms.
+- **Development numbers.** "In-sample" means the thresholds were tuned on those passages. "Held out" means stanzas of
+  the same works that weren't used for tuning. The labels are the builder's, one per work: development labels, not
+  evidence.
+
+| Development set | Free verse named (false) | Metrical named | Named wrong |
+|---|---|---|---|
+| 562 stanzas (in-sample) | 0 of 158 | 283 of 335 | 0 |
+| research/23's 120 windows (in-sample) | 0 of 20 | 65 of 87 | 0 |
+| 1,286 held-out stanzas | 1 of 289 | 848 of 886 | 0 |
+| 516 three-line passages (added after the review) | 0 of 82 | 238 of 344 | 0 |
+
+- **Review before the freeze:** an independent review found 8 problems. All 8 were real and all 8 were fixed before
+  this freeze:
+  - 3-line passages could be named common metre;
+  - scorer A could count iambic 4 as right on a "4 and 3" label;
+  - the development numbers were in-sample only;
+  - a blank line after every line lost the meter name and gave a false reason;
+  - a title above the poem stopped the name;
+  - a stanza in another meter could ride along with the rest;
+  - more lines of the same poem could take the name away;
+  - two doc comments sat on the wrong setting.
+
+  What changed, and what each fix cost, is in [probes/sure-meter-dev/README.md](probes/sure-meter-dev/README.md)
+  ("Review fixes"). None of the fixes changed a single call on the in-sample or held-out stanzas. Those are all one
+  stanza with no title, which is what the test passages are.
+- **The builder's log and blindness statement** are in the same README.
+
 ---
 
 ## Results

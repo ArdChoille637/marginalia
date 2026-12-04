@@ -1,0 +1,21 @@
+id	scan	family_line	feet_line	family_window	feet_window	unknown_words	deviations	ms	built_words	cost_line	cost_window
+q101	/x x/ x x / x / x /	unclear		none			built: flood-tide = flood + tide	17.6	flood-tide = flood + tide	0.095	0.159
+q102	/x x / x / x x /x	dactylic	4	none			built: flood-tide = flood + tide	10.1	flood-tide = flood + tide	0.075	0.303
+q103	x / /x x /x x / / x /x x /	anapestic	5	none			elision: cross'd = crossed, -ed silent; built: cross'd = crossed, -ed silent	13.0	cross'd = crossed, -ed silent	0.120	0.373
+q104	x / / x /x /x x x / x /x /xx /x	trochaic	8	none				14.8		0.179	0.201
+q105	x / x / x x / / x/ x x/	unclear		none			built: to-day = today (hyphen dropped); built: to-night = tonight (hyphen dropped)	10.7	to-day = today (hyphen dropped); to-night = tonight (hyphen dropped)	0.131	0.193
+q106	x / / x /x / x/ x /x	unclear		none				9.6		0.133	0.168
+q107	x / x x /x / x / / /x x / / x x / x x/x x /x	none		none			elision: call'd = called, -ed silent; built: call'd = called, -ed silent; nighest: nigh + -est; built: nighest = nigh + -est	15.3	call'd = called, -ed silent; nighest = nigh + -est	0.456	0.309
+q108	/ x x /x x / /x x /xxx x x x /x x/x	dactylic	8	none			elision: hemm'd = hemmed, -ed silent; built: mast-hemm'd = mast + hemmed (hemm'd = hemmed, -ed silent)	16.3	mast-hemm'd = mast + hemmed (hemm'd = hemmed, -ed silent)	0.157	0.000
+q109	/ / / / x ???? / / /xx / x /x	trochaic	8	none		Mannahatta	unknown word: Mannahatta (not in CMUdict; shown as ?)	13.5		0.136	0.182
+q110	/ x/ / x / /x x /x /x x /x	trochaic	8	none			elision: lower'd = lowered, -ed silent; built: lower'd = lowered, -ed silent	11.9	lower'd = lowered, -ed silent	0.166	0.000
+q111	/ /x / x x /	unclear		none				4.7		0.114	0.194
+q112	x / x/ x / /	unclear		none				4.2		0.100	0.196
+q113	/xx x x x /	unclear		anapestic	3			4.1		0.114	0.131
+q114	/x x/ x /	unclear		trochaic	3			4.0		0.058	0.112
+q115	x/x x x x / x /x	iambic	4	iambic	4			5.5		0.125	0.150
+q116	x x x/x x / x/x	dactylic	4	anapestic	4			6.3		0.070	0.119
+q117	x x x x /x	unclear		anapestic	2			4.4		0.067	0.129
+q118	x / / x/ x / /	unclear		trochaic	4			5.1		0.131	0.139
+q119	x / /x /xx	unclear		trochaic	3			4.1		0.186	0.131
+q120	/ x / x / /	unclear		trochaic	3			4.8		0.058	0.052

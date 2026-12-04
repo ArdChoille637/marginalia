@@ -1,0 +1,11 @@
+research/27 speed (development): detect-passage = detectAndScanPassage (sure detection + scan), each run a fresh process, release build, index load apart; Apple M1 Pro, macOS 27.3; frozen code (review fixes in)
+andromeda-40 run 1: 96.9 ms, 40 lines, call dactylic:6
+andromeda-40 run 2: 95.6 ms, 40 lines, call dactylic:6
+andromeda-40 run 3: 97.5 ms, 40 lines, call dactylic:6
+andromeda-40 run 4: 96.0 ms, 40 lines, call dactylic:6
+andromeda-40 run 5: 101.2 ms, 40 lines, call dactylic:6
+whitman-40 run 1: 81.2 ms, 40 lines, call none
+whitman-40 run 2: 80.6 ms, 40 lines, call none
+whitman-40 run 3: 79.5 ms, 40 lines, call none
+whitman-40 run 4: 83.5 ms, 40 lines, call none
+whitman-40 run 5: 80.4 ms, 40 lines, call none

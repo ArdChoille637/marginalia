@@ -1,0 +1,55 @@
+id	right	got	gold	alternate
+m01	1	/x x /x / x/x /	/x x /x / x/x /	
+m02	1	/x x / x /x /xx	/x x / x /x /xx	
+m03	1	x /x/ x / x/x /	x /x/ x / x/x /	
+m04	0	?? x /x / x /x x /	/x x /x / x /x x /	
+m05	0	/ x / x / x /x /	/ x x / x / x/x /	
+m06	0	/ x ??? / x /x /	/ x xx/ / x /x /	
+m07	1	x/x / x/x / x/x	x/x / x/x / x/x	
+m08	1	/ x x /x / x / x /	/ x x /x / x / x /	
+m09	1	x / x / x / x /x /	x / x / x / x /x /	
+m10	0	x / x /x / x ???	x / x /x / x /xx	
+m11	1	/x x / x/x /	/x x / x/x /	
+m12	1	x / x / x / x /x /x	x / x / x / x /x /x	
+m13	1	x /x / x /x /	x /x / x /x /	
+m14	1	x / x / x / x / x /x	x / x / x / x / x /x	
+f01	1	x x / x / x/xx	x x / x / x/xx	
+f02	1	x /x /x /x	x /x /x /x	
+f03	1	x / / /x x / x /	x / / /x x / x /	
+f04	1	x / / x x /xx	x / / x x /xx	
+f05	0	x / x x /x x ???	x / x x /x x /xx	
+f06	1	/x /x x / x / x /	/x /x x / x / x /	
+f07	1	/ / x /x x x /	/ / x /x x x /	
+f08	1	/ /x / x x /xx	/ /x / x x /xx	
+d01	0	x / x / x / x	x / x / x / /	
+d02	1	/ x /x / x /	/ x /x / x /	
+d03	0	x /x/ x / x	x /xx / x /	
+d04	0	/ x - x / x / x /	/ x ? x / x / x /	
+d05	1	x /x / x/x /	x /x / x/x /	
+d06	1	x/ x /x /xx	x/ x /x /xx	
+d07	0	- x / x/xx	? ? / x/xx	
+d08	1	x / x /	x / x /	
+d09	1	x / x / x /	x / x / x /	
+d10	1	x / x /x/ x /	x / x /x/ x /	
+d11	1	x /x /x / x /	x /x /x / x /	
+d12	1	x / x / x / x /	x / x / x / x /	
+b01	0	x / x x ??? ?	x / x / x/x /	
+b02	0	/x x ?? /	/x x /x /	
+b03	1	x / x / x /x /	x / x / x /x /	
+b04	1	x x /x / x /	x x /x / x /	
+b05	0	x / x / x ?? /	x / x / x /x /	
+b06	1	x / x / x /x /	x / x / x /x /	
+b07	0	x / x /x /	x / / / x	
+b08	1	x / x / x x / x x /	x / x / x x / x x /	
+h01	0	/x / x / x x x x x /	/x / x / x x x / x /	
+h02	1	/ / / x / /	/ / / x / /	
+h03	1	x / /x x / / x /x / /	x / /x x / / x /x / /	
+h04	1	/x/x x / x / x /	/x/x x / x / x /	
+h05	0	x / x / x / ? / x /	x / x / x / / / x /	
+h06	1	/x /x /x x/ / x x /	/x /x /x x/ / x x /	
+h07	1	/x / /x / x x /x /	/x / /x / x x /x /	
+h08	0	x x / x / x / x/ x xx/x	x x / x / x / x/ x /x/x	
+x01	1	/ / /	/ / /	
+x02	1	x / x / x/	x / x / x/	
+x03	1	x x /x x / x x /x /	x x /x x / x x /x /	
+x04	1	x /x / x /x /	x /x / x /x /	
