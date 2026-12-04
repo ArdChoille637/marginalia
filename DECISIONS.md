@@ -2,6 +2,21 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-12-04 (later): Folder encryption deferred; code stays ready for it (Michael)
+
+Michael: "Skip the encryption steps now but make sure that code moving forward is compatible with the eventual encryption sweep."
+
+- The folder lock is **parked** on branch `folder-lock`. Its design (`docs/FOLDER-LOCK.md`) and the unfinished, unbuilt code are kept there for the sweep. Nothing from it is in master.
+- From now on, every change follows **`docs/ENCRYPTION-READY.md`**. In short:
+  - your writing and anything taken from it is stored only inside the folder;
+  - preferences hold look-and-behaviour switches only;
+  - paths in the database are relative;
+  - files go through one door (`Workspace`);
+  - the folder may vanish at any moment;
+  - there is one database connection, which can be closed;
+  - nothing new remembers titles.
+- `tools/check-encryption-ready.sh` checks these rules, and it is run before every merge into master. On 2026-12-04, master and `beat-view` both passed, and the script caught all 6 test violations it was given.
+
 ## 2026-12-04: The meter is detected when the app is sure; you can re-mark stresses; folders can be locked and encrypted (Michael)
 
 Michael: "meter should be detected, the syllable stress should be visualized and adjustable by the writer. i want passkey access control." This replaces "You pick the meter" (2026-12-03). Asked in one batch, he chose:
