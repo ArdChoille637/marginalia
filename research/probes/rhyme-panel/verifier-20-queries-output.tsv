@@ -1,0 +1,1171 @@
+word	group	rank	entry	syllables	tail
+moon	perfect	1	soon	1	UW1 N
+moon	perfect	2	June	1	UW1 N
+moon	perfect	3	afternoon	3	UW1 N
+moon	perfect	4	noon	1	UW1 N
+moon	perfect	5	tune	1	UW1 N
+moon	perfect	6	strewn	1	UW1 N
+moon	perfect	7	spoon	1	UW1 N
+moon	perfect	8	boon	1	UW1 N
+moon	perfect	9	saloon	2	UW1 N
+moon	perfect	10	hewn	1	UW1 N
+moon	perfect	11	swoon	1	UW1 N
+moon	perfect	12	balloon	2	UW1 N
+moon	perfect	13	commune	2	UW1 N
+moon	perfect	14	opportune	3	UW1 N
+moon	perfect	15	prune	1	UW1 N
+moon	perfect	16	loon	1	UW1 N
+moon	perfect	17	dune	1	UW1 N
+moon	perfect	18	croon	1	UW1 N
+moon	perfect	19	immune	2	UW1 N
+moon	perfect	20	lagoon	2	UW1 N
+moon	perfect	21	platoon	2	UW1 N
+moon	perfect	22	maroon	2	UW1 N
+moon	perfect	23	buffoon	2	UW1 N
+moon	perfect	24	cartoon	2	UW1 N
+moon	perfect	25	pontoon	2	UW1 N
+moon	perfect	26	harpoon	2	UW1 N
+moon	perfect	27	monsoon	2	UW1 N
+moon	perfect	28	raccoon	2	UW1 N
+moon	perfect	29	baboon	2	UW1 N
+moon	perfect	30	typhoon	2	UW1 N
+moon	near	1	wound	1	UW1 N D
+moon	near	2	spoons	1	UW1 N Z
+moon	near	3	tunes	1	UW1 N Z
+moon	near	4	moons	1	UW1 N Z
+moon	near	5	tuned	1	UW1 N D
+moon	near	6	saloons	2	UW1 N Z
+moon	near	7	afternoons	3	UW1 N Z
+moon	near	8	swooned	1	UW1 N D
+moon	near	9	dunes	1	UW1 N Z
+moon	near	10	prunes	1	UW1 N Z
+moon	near	11	pruned	1	UW1 N D
+moon	near	12	boons	1	UW1 N Z
+moon	near	13	festooned	2	UW1 N D
+moon	near	14	attuned	2	UW1 N D
+moon	near	15	balloons	2	UW1 N Z
+moon	near	16	communes	2	UW1 N Z
+moon	near	17	lagoons	2	UW1 N Z
+moon	near	18	cartoons	2	UW1 N Z
+moon	near	19	marooned	2	UW1 N D
+moon	near	20	platoons	2	UW1 N Z
+moon	slant	1	in	1	IH1 N
+moon	slant	2	on	1	AA1 N
+moon	slant	3	one	1	AH1 N
+moon	slant	4	an	1	AE1 N
+moon	slant	5	when	1	EH1 N
+moon	slant	6	been	1	IH1 N
+moon	slant	7	then	1	EH1 N
+moon	slant	8	than	1	AE1 N
+moon	slant	9	man	1	AE1 N
+moon	slant	10	can	1	AE1 N
+moon	slant	11	down	1	AW1 N
+moon	slant	12	upon	2	AA1 N
+moon	slant	13	men	1	EH1 N
+moon	slant	14	own	1	OW1 N
+moon	slant	15	seen	1	IY1 N
+moon	slant	16	done	1	AH1 N
+moon	slant	17	again	2	EH1 N
+moon	slant	18	between	2	IY1 N
+moon	slant	19	known	1	OW1 N
+moon	slant	20	gone	1	AO1 N
+star	perfect	1	are	1	AA1 R
+star	perfect	2	our	1	AA1 R
+star	perfect	3	far	1	AA1 R
+star	perfect	4	bar	1	AA1 R
+star	perfect	5	car	1	AA1 R
+star	perfect	6	par	1	AA1 R
+star	perfect	7	mar	1	AA1 R
+star	perfect	8	jar	1	AA1 R
+star	perfect	9	cigar	2	AA1 R
+star	perfect	10	afar	2	AA1 R
+star	perfect	11	tar	1	AA1 R
+star	perfect	12	scar	1	AA1 R
+star	perfect	13	spar	1	AA1 R
+star	perfect	14	ajar	2	AA1 R
+star	perfect	15	guitar	2	AA1 R
+star	perfect	16	bazaar	2	AA1 R
+star	perfect	17	thar	1	AA1 R
+star	perfect	18	gar	1	AA1 R
+star	perfect	19	char	1	AA1 R
+star	perfect	20	bizarre	2	AA1 R
+star	perfect	21	sar	1	AA1 R
+star	perfect	22	memoir	2	AA2 R
+star	perfect	23	reservoir	3	AA2 R
+star	perfect	24	crowbar	2	AA2 R
+star	perfect	25	registrar	3	AA2 R
+star	perfect	26	repertoire	3	AA2 R
+star	perfect	27	jaguar	2	AA2 R
+star	perfect	28	lumbar	2	AA2 R
+star	perfect	29	radar	2	AA2 R
+star	perfect	30	cinnabar	3	AA2 R
+star	near	1	part	1	AA1 R T
+star	near	2	heart	1	AA1 R T
+star	near	3	large	1	AA1 R JH
+star	near	4	hard	1	AA1 R D
+star	near	5	dark	1	AA1 R K
+star	near	6	art	1	AA1 R T
+star	near	7	arm	1	AA1 R M
+star	near	8	march	1	AA1 R CH
+star	near	9	charge	1	AA1 R JH
+star	near	10	mark	1	AA1 R K
+star	near	11	start	1	AA1 R T
+star	near	12	guard	1	AA1 R D
+star	near	13	sharp	1	AA1 R P
+star	near	14	stars	1	AA1 R Z
+star	near	15	regard	2	AA1 R D
+star	near	16	apart	2	AA1 R T
+star	near	17	yard	1	AA1 R D
+star	near	18	farm	1	AA1 R M
+star	near	19	harm	1	AA1 R M
+star	near	20	ours	1	AA1 R Z
+star	slant	1	for	1	AO1 R
+star	slant	2	or	1	AO1 R
+star	slant	3	their	1	EH1 R
+star	slant	4	there	1	EH1 R
+star	slant	5	more	1	AO1 R
+star	slant	6	your	1	AO1 R
+star	slant	7	where	1	EH1 R
+star	slant	8	before	2	AO1 R
+star	slant	9	here	1	IY1 R
+star	slant	10	nor	1	AO1 R
+star	slant	11	poor	1	UW1 R
+star	slant	12	four	1	AO1 R
+star	slant	13	year	1	IH1 R
+star	slant	14	near	1	IH1 R
+star	slant	15	door	1	AO1 R
+star	slant	16	fire	1	AY1 R
+star	slant	17	air	1	EH1 R
+star	slant	18	war	1	AO1 R
+star	slant	19	sure	1	UH1 R
+star	slant	20	dear	1	IH1 R
+dream	perfect	1	seem	1	IY1 M
+dream	perfect	2	stream	1	IY1 M
+dream	perfect	3	scheme	1	IY1 M
+dream	perfect	4	steam	1	IY1 M
+dream	perfect	5	extreme	2	IY1 M
+dream	perfect	6	supreme	2	IY1 M
+dream	perfect	7	gleam	1	IY1 M
+dream	perfect	8	cream	1	IY1 M
+dream	perfect	9	theme	1	IY1 M
+dream	perfect	10	beam	1	IY1 M
+dream	perfect	11	team	1	IY1 M
+dream	perfect	12	scream	1	IY1 M
+dream	perfect	13	deem	1	IY1 M
+dream	perfect	14	esteem	2	IY1 M
+dream	perfect	15	redeem	2	IY1 M
+dream	perfect	16	seam	1	IY1 M
+dream	perfect	17	diem	1	IY1 M
+dream	perfect	18	teem	1	IY1 M
+dream	perfect	19	regime	2	IY1 M
+dream	perfect	20	upstream	2	IY1 M
+dream	perfect	21	downstream	2	IY1 M
+dream	perfect	22	seraphim	3	IY1 M
+dream	perfect	23	bream	1	IY1 M
+dream	perfect	24	ream	1	IY1 M
+dream	perfect	25	sunbeam	2	IY2 M
+dream	perfect	26	moonbeam	2	IY2 M
+dream	perfect	27	midstream	2	IY2 M
+dream	near	1	seemed	1	IY1 M D
+dream	near	2	seems	1	IY1 M Z
+dream	near	3	dreams	1	IY1 M Z
+dream	near	4	streams	1	IY1 M Z
+dream	near	5	dreamed	1	IY1 M D
+dream	near	6	deemed	1	IY1 M D
+dream	near	7	beams	1	IY1 M Z
+dream	near	8	schemes	1	IY1 M Z
+dream	near	9	screamed	1	IY1 M D
+dream	near	10	gleamed	1	IY1 M D
+dream	near	11	streamed	1	IY1 M D
+dream	near	12	beamed	1	IY1 M D
+dream	near	13	esteemed	2	IY1 M D
+dream	near	14	extremes	2	IY1 M Z
+dream	near	15	gleams	1	IY1 M Z
+dream	near	16	screams	1	IY1 M Z
+dream	near	17	themes	1	IY1 M Z
+dream	near	18	teams	1	IY1 M Z
+dream	near	19	steamed	1	IY1 M D
+dream	near	20	seams	1	IY1 M Z
+dream	slant	1	from	1	AH1 M
+dream	slant	2	him	1	IH1 M
+dream	slant	3	them	1	EH1 M
+dream	slant	4	some	1	AH1 M
+dream	slant	5	time	1	AY1 M
+dream	slant	6	come	1	AH1 M
+dream	slant	7	came	1	EY1 M
+dream	slant	8	same	1	EY1 M
+dream	slant	9	am	1	AE1 M
+dream	slant	10	home	1	OW1 M
+dream	slant	11	room	1	UW1 M
+dream	slant	12	name	1	EY1 M
+dream	slant	13	whom	1	UW1 M
+dream	slant	14	I'm	1	AY1 M
+dream	slant	15	became	2	EY1 M
+dream	slant	16	become	2	AH1 M
+dream	slant	17	game	1	EY1 M
+dream	slant	18	claim	1	EY1 M
+dream	slant	19	firm	1	ER1 M
+dream	slant	20	sum	1	AH1 M
+kiss	perfect	1	this	1	IH1 S
+kiss	perfect	2	miss	1	IH1 S
+kiss	perfect	3	bliss	1	IH1 S
+kiss	perfect	4	Swiss	1	IH1 S
+kiss	perfect	5	dismiss	2	IH1 S
+kiss	perfect	6	abyss	2	IH1 S
+kiss	perfect	7	amiss	2	IH1 S
+kiss	perfect	8	hiss	1	IH1 S
+kiss	perfect	9	sis	1	IH1 S
+kiss	perfect	10	remiss	2	IH1 S
+kiss	near	1	his	1	IH1 Z
+kiss	near	2	is	1	IH1 Z
+kiss	near	3	says	1	IH1 Z
+kiss	near	4	list	1	IH1 S T
+kiss	near	5	risk	1	IH1 S K
+kiss	near	6	kissed	1	IH1 S T
+kiss	near	7	missed	1	IH1 S T
+kiss	near	8	mist	1	IH1 S T
+kiss	near	9	exist	2	IH1 S T
+kiss	near	10	assist	2	IH1 S T
+kiss	near	11	resist	2	IH1 S T
+kiss	near	12	dismissed	2	IH1 S T
+kiss	near	13	fist	1	IH1 S T
+kiss	near	14	wrist	1	IH1 S T
+kiss	near	15	twist	1	IH1 S T
+kiss	near	16	brisk	1	IH1 S K
+kiss	near	17	crisp	1	IH1 S P
+kiss	near	18	insist	2	IH1 S T
+kiss	near	19	consist	2	IH1 S T
+kiss	near	20	persist	2	IH1 S T
+kiss	slant	1	us	1	AH1 S
+kiss	slant	2	place	1	EY1 S
+kiss	slant	3	house	1	AW1 S
+kiss	slant	4	face	1	EY1 S
+kiss	slant	5	thus	1	AH1 S
+kiss	slant	6	less	1	EH1 S
+kiss	slant	7	use	1	UW1 S
+kiss	slant	8	case	1	EY1 S
+kiss	slant	9	yes	1	EH1 S
+kiss	slant	10	voice	1	OY1 S
+kiss	slant	11	close	1	OW1 S
+kiss	slant	12	pass	1	AE1 S
+kiss	slant	13	peace	1	IY1 S
+kiss	slant	14	across	2	AO1 S
+kiss	slant	15	cross	1	AO1 S
+kiss	slant	16	piece	1	IY1 S
+kiss	slant	17	class	1	AE1 S
+kiss	slant	18	race	1	EY1 S
+kiss	slant	19	glass	1	AE1 S
+kiss	slant	20	space	1	EY1 S
+heaven	perfect	1	seven	2	EH1 V AH0 N
+heaven	perfect	2	eleven	3	EH1 V AH0 N
+heaven	perfect	3	leaven	2	EH1 V AH0 N
+heaven	near	1	heavens	2	EH1 V AH0 N Z
+heaven	near	2	seventh	2	EH1 V AH0 N TH
+heaven	near	3	lemon	2	EH1 M AH0 N
+heaven	near	4	eleventh	3	EH1 V AH0 N TH
+heaven	near	5	resin	2	EH1 Z AH0 N
+heaven	near	6	leavened	2	EH1 V AH0 N D
+heaven	near	7	sevens	2	EH1 V AH0 N Z
+heaven	near	8	question	2	EH1 SH AH0 N
+heaven	near	9	level	2	EH1 V AH0 L
+heaven	near	10	expression	3	EH1 SH AH0 N
+heaven	near	11	possession	3	EH1 SH AH0 N
+heaven	near	12	impression	3	EH1 SH AH0 N
+heaven	near	13	lesson	2	EH1 S AH0 N
+heaven	near	14	devil	2	EH1 V AH0 L
+heaven	near	15	weapon	2	EH1 P AH0 N
+heaven	near	16	succession	3	EH1 SH AH0 N
+heaven	near	17	profession	3	EH1 SH AH0 N
+heaven	near	18	procession	3	EH1 SH AH0 N
+heaven	near	19	confession	3	EH1 SH AH0 N
+heaven	near	20	session	2	EH1 SH AH0 N
+heaven	slant	1	given	2	IH1 V AH0 N
+heaven	slant	2	driven	2	IH1 V AH0 N
+heaven	slant	3	woven	2	OW1 V AH0 N
+heaven	slant	4	haven	2	EY1 V AH0 N
+heaven	slant	5	oven	2	AH1 V AH0 N
+heaven	slant	6	forgiven	3	IH1 V AH0 N
+heaven	slant	7	raven	2	EY1 V AH0 N
+heaven	slant	8	shaven	2	EY1 V AH0 N
+heaven	slant	9	proven	2	UW1 V AH0 N
+heaven	slant	10	striven	2	IH1 V AH0 N
+heaven	slant	11	craven	2	EY1 V AH0 N
+heaven	slant	12	graven	2	EY1 V AH0 N
+heaven	slant	13	uneven	3	IY1 V AH0 N
+heaven	slant	14	enliven	3	AY1 V AH0 N
+heaven	slant	15	interwoven	4	OW1 V AH0 N
+heaven	slant	16	riven	2	IH1 V AH0 N
+heaven	slant	17	unshaven	3	EY1 V AH0 N
+heaven	slant	18	unforgiven	4	IH1 V AH0 N
+money	perfect	1	honey	2	AH1 N IY0
+money	perfect	2	funny	2	AH1 N IY0
+money	perfect	3	sunny	2	AH1 N IY0
+money	perfect	4	sonny	2	AH1 N IY0
+money	perfect	5	tunny	2	AH1 N IY0
+money	near	1	study	2	AH1 D IY0
+money	near	2	bloody	2	AH1 D IY0
+money	near	3	muddy	2	AH1 D IY0
+money	near	4	ruddy	2	AH1 D IY0
+money	near	5	mummy	2	AH1 M IY0
+money	near	6	gully	2	AH1 L IY0
+money	near	7	moneys	2	AH1 N IY0 Z
+money	near	8	dummy	2	AH1 M IY0
+money	near	9	gummy	2	AH1 M IY0
+money	near	10	sully	2	AH1 L IY0
+money	near	11	fuzzy	2	AH1 Z IY0
+money	near	12	moneyed	2	AH1 N IY0 D
+money	near	13	chummy	2	AH1 M IY0
+money	near	14	rummy	2	AH1 M IY0
+money	near	15	buddy	2	AH1 D IY0
+money	near	16	fussy	2	AH1 S IY0
+money	near	17	runner	2	AH1 N ER0
+money	near	18	buggy	2	AH1 G IY0
+money	near	19	chubby	2	AH1 B IY0
+money	near	20	putty	2	AH1 T IY0
+money	slant	1	any	2	EH1 N IY0
+money	slant	2	many	2	EH1 N IY0
+money	slant	3	twenty	2	EH1 N IY0
+money	slant	4	journey	2	ER1 N IY0
+money	slant	5	plenty	2	EH1 N IY0
+money	slant	6	county	2	AW1 N IY0
+money	slant	7	tiny	2	AY1 N IY0
+money	slant	8	penny	2	EH1 N IY0
+money	slant	9	rainy	2	EY1 N IY0
+money	slant	10	stony	2	OW1 N IY0
+money	slant	11	pony	2	OW1 N IY2
+money	slant	12	guinea	2	IH1 N IY0
+money	slant	13	attorney	3	ER1 N IY0
+money	slant	14	bony	2	OW1 N IY0
+money	slant	15	shiny	2	AY1 N IY0
+money	slant	16	tawny	2	AA1 N IY0
+money	slant	17	puny	2	UW1 N IY0
+money	slant	18	bonny	2	AA1 N IY0
+money	slant	19	brawny	2	AO1 N IY0
+money	slant	20	downy	2	AW1 N IY0
+baby	perfect	1	maybe	2	EY1 B IY0
+baby	near	1	lady	2	EY1 D IY0
+baby	near	2	shady	2	EY1 D IY0
+baby	near	3	navy	2	EY1 V IY0
+baby	near	4	babies	2	EY1 B IY0 Z
+baby	near	5	wavy	2	EY1 V IY0
+baby	near	6	gravy	2	EY1 V IY0
+baby	near	7	daily	2	EY1 L IY0
+baby	near	8	eighty	2	EY1 T IY0
+baby	near	9	labor	2	EY1 B ER0
+baby	near	10	labour	2	EY1 B ER0
+baby	near	11	weighty	2	EY1 T IY0
+baby	near	12	crazy	2	EY1 Z IY0
+baby	near	13	lazy	2	EY1 Z IY0
+baby	near	14	neighbour	2	EY1 B ER0
+baby	near	15	neighbor	2	EY1 B ER0
+baby	near	16	gaily	2	EY1 L IY0
+baby	near	17	rainy	2	EY1 N IY0
+baby	near	18	daisy	2	EY1 Z IY0
+baby	near	19	shaky	2	EY1 K IY0
+baby	near	20	hazy	2	EY1 Z IY0
+baby	slant	1	abbey	2	AE1 B IY0
+baby	slant	2	shabby	2	AE1 B IY0
+baby	slant	3	ruby	2	UW1 B IY0
+baby	slant	4	derby	2	ER1 B IY0
+baby	slant	5	hobby	2	AA1 B IY0
+baby	slant	6	lobby	2	AA1 B IY0
+baby	slant	7	chubby	2	AH1 B IY0
+baby	slant	8	flabby	2	AE1 B IY0
+baby	slant	9	booby	2	UW1 B IY0
+baby	slant	10	scrubby	2	AH1 B IY0
+baby	slant	11	stubby	2	AH1 B IY0
+baby	slant	12	tabby	2	AE1 B IY0
+baby	slant	13	adobe	3	OW1 B IY0
+baby	slant	14	grubby	2	AH1 B IY0
+baby	slant	15	cabby	2	AE1 B IY0
+baby	slant	16	shrubby	2	AH1 B IY0
+world	perfect	1	hurled	1	ER1 L D
+world	perfect	2	curled	1	ER1 L D
+world	perfect	3	twirled	1	ER1 L D
+world	perfect	4	swirled	1	ER1 L D
+world	perfect	5	unfurled	2	ER1 L D
+world	perfect	6	underworld	3	ER2 L D
+world	near	1	turned	1	ER1 N D
+world	near	2	girl	1	ER1 L
+world	near	3	returned	2	ER1 N D
+world	near	4	learned	1	ER1 N D
+world	near	5	concerned	2	ER1 N D
+world	near	6	burned	1	ER1 N D
+world	near	7	earl	1	ER1 L
+world	near	8	earned	1	ER1 N D
+world	near	9	pearl	1	ER1 L
+world	near	10	worlds	1	ER1 L D Z
+world	near	11	whirl	1	ER1 L
+world	near	12	curl	1	ER1 L
+world	near	13	discerned	2	ER1 N D
+world	near	14	yearned	1	ER1 N D
+world	near	15	spurned	1	ER1 N D
+world	near	16	hurl	1	ER1 L
+world	near	17	adjourned	2	ER1 N D
+world	near	18	unconcerned	3	ER1 N D
+world	near	19	churned	1	ER1 N D
+world	near	20	swirl	1	ER1 L
+world	slant	1	old	1	OW1 L D
+world	slant	2	called	1	AO1 L D
+world	slant	3	told	1	OW1 L D
+world	slant	4	held	1	EH1 L D
+world	slant	5	child	1	AY1 L D
+world	slant	6	hold	1	OW1 L D
+world	slant	7	cold	1	OW1 L D
+world	slant	8	gold	1	OW1 L D
+world	slant	9	wild	1	AY1 L D
+world	slant	10	field	1	IY1 L D
+world	slant	11	filled	1	IH1 L D
+world	slant	12	killed	1	IH1 L D
+world	slant	13	failed	1	EY1 L D
+world	slant	14	smiled	1	AY1 L D
+world	slant	15	sold	1	OW1 L D
+world	slant	16	pulled	1	UH1 L D
+world	slant	17	bold	1	OW1 L D
+world	slant	18	rolled	1	OW1 L D
+world	slant	19	build	1	IH1 L D
+world	slant	20	yield	1	IY1 L D
+world	identical	1	whirled	1	ER1 L D
+hope	perfect	1	rope	1	OW1 P
+hope	perfect	2	pope	1	OW1 P
+hope	perfect	3	slope	1	OW1 P
+hope	perfect	4	scope	1	OW1 P
+hope	perfect	5	soap	1	OW1 P
+hope	perfect	6	cope	1	OW1 P
+hope	perfect	7	grope	1	OW1 P
+hope	perfect	8	dope	1	OW1 P
+hope	perfect	9	mope	1	OW1 P
+hope	perfect	10	lope	1	OW1 P
+hope	perfect	11	nope	1	OW1 P
+hope	perfect	12	elope	2	OW1 P
+hope	perfect	13	envelope	3	OW2 P
+hope	perfect	14	telescope	3	OW2 P
+hope	perfect	15	microscope	3	OW2 P
+hope	perfect	16	antelope	3	OW2 P
+hope	perfect	17	misanthrope	3	OW2 P
+hope	perfect	18	horoscope	3	OW2 P
+hope	perfect	19	heliotrope	4	OW2 P
+hope	perfect	20	kaleidoscope	4	OW2 P
+hope	perfect	21	periscope	3	OW2 P
+hope	near	1	hoped	1	OW1 P T
+hope	near	2	hopes	1	OW1 P S
+hope	near	3	job	1	OW1 B
+hope	near	4	globe	1	OW1 B
+hope	near	5	robe	1	OW1 B
+hope	near	6	ropes	1	OW1 P S
+hope	near	7	slopes	1	OW1 P S
+hope	near	8	groped	1	OW1 P T
+hope	near	9	probe	1	OW1 B
+hope	near	10	popes	1	OW1 P Z
+hope	near	11	roped	1	OW1 P T
+hope	near	12	lobe	1	OW1 B
+hope	near	13	eloped	2	OW1 P D
+hope	near	14	soaps	1	OW1 P S
+hope	near	15	note	1	OW1 T
+hope	near	16	spoke	1	OW1 K
+hope	near	17	wrote	1	OW1 T
+hope	near	18	broke	1	OW1 K
+hope	near	19	boat	1	OW1 T
+hope	near	20	smoke	1	OW1 K
+hope	slant	1	up	1	AH1 P
+hope	slant	2	keep	1	IY1 P
+hope	slant	3	deep	1	IY1 P
+hope	slant	4	top	1	AA1 P
+hope	slant	5	sleep	1	IY1 P
+hope	slant	6	step	1	EH1 P
+hope	slant	7	ship	1	IH1 P
+hope	slant	8	stop	1	AA1 P
+hope	slant	9	group	1	UW1 P
+hope	slant	10	shape	1	EY1 P
+hope	slant	11	drop	1	AA1 P
+hope	slant	12	cup	1	AH1 P
+hope	slant	13	type	1	AY1 P
+hope	slant	14	escape	2	EY1 P
+hope	slant	15	shop	1	AA1 P
+hope	slant	16	cap	1	AE1 P
+hope	slant	17	sheep	1	IY1 P
+hope	slant	18	pipe	1	AY1 P
+hope	slant	19	slip	1	IH1 P
+hope	slant	20	trip	1	IH1 P
+dog	perfect	1	log	1	AO1 G
+dog	perfect	2	fog	1	AA1 G
+dog	perfect	3	frog	1	AA1 G
+dog	perfect	4	hog	1	AA1 G
+dog	perfect	5	bog	1	AA1 G
+dog	perfect	6	jog	1	AA1 G
+dog	perfect	7	grog	1	AA1 G
+dog	perfect	8	clog	1	AA1 G
+dog	perfect	9	flog	1	AA1 G
+dog	perfect	10	cog	1	AO1 G
+dog	perfect	11	agog	2	AA1 G
+dog	perfect	12	catalogue	3	AO2 G
+dog	perfect	13	dialogue	3	AO2 G
+dog	perfect	14	bulldog	2	AO2 G
+dog	perfect	15	hedgehog	2	AA2 G
+dog	perfect	16	epilogue	3	AO2 G
+dog	perfect	17	synagogue	3	AO2 G
+dog	perfect	18	monologue	3	AO2 G
+dog	perfect	19	demagogue	3	AA2 G
+dog	perfect	20	analogue	3	AO2 G
+dog	near	1	talk	1	AO1 K
+dog	near	2	walk	1	AO1 K
+dog	near	3	dogs	1	AA1 G Z
+dog	near	4	logs	1	AO1 G Z
+dog	near	5	chalk	1	AO1 K
+dog	near	6	hawk	1	AO1 K
+dog	near	7	stalk	1	AO1 K
+dog	near	8	frogs	1	AA1 G Z
+dog	near	9	dogged	1	AO1 G D
+dog	near	10	hogs	1	AA1 G Z
+dog	near	11	fogs	1	AO1 G Z
+dog	near	12	bogs	1	AA1 G Z
+dog	near	13	clogged	1	AO1 G D
+dog	near	14	jogged	1	AA1 G D
+dog	near	15	balk	1	AO1 K
+dog	near	16	clogs	1	AA1 G Z
+dog	near	17	togs	1	AA1 G Z
+dog	near	18	squawk	1	AO1 K
+dog	near	19	bogged	1	AA1 G D
+dog	near	20	long	1	AO1 NG
+dog	slant	1	big	1	IH1 G
+dog	slant	2	fig	1	IH1 G
+dog	slant	3	beg	1	EH1 G
+dog	slant	4	bag	1	AE1 G
+dog	slant	5	leg	1	EH1 G
+dog	slant	6	flag	1	AE1 G
+dog	slant	7	vague	1	EY1 G
+dog	slant	8	egg	1	EH1 G
+dog	slant	9	dug	1	AH1 G
+dog	slant	10	drag	1	AE1 G
+dog	slant	11	league	1	IY1 G
+dog	slant	12	plague	1	EY1 G
+dog	slant	13	pig	1	IH1 G
+dog	slant	14	dig	1	IH1 G
+dog	slant	15	rag	1	AE1 G
+dog	slant	16	snug	1	AH1 G
+dog	slant	17	rug	1	AH1 G
+dog	slant	18	drug	1	AH1 G
+dog	slant	19	fatigue	2	IY1 G
+dog	slant	20	vogue	1	OW1 G
+god	perfect	1	odd	1	AA1 D
+god	perfect	2	rod	1	AA1 D
+god	perfect	3	nod	1	AA1 D
+god	perfect	4	trod	1	AA1 D
+god	perfect	5	shod	1	AA1 D
+god	perfect	6	sod	1	AA1 D
+god	perfect	7	cod	1	AA1 D
+god	perfect	8	squad	1	AA1 D
+god	perfect	9	wad	1	AA1 D
+god	perfect	10	pod	1	AA1 D
+god	perfect	11	plod	1	AA1 D
+god	perfect	12	prod	1	AA1 D
+god	perfect	13	esplanade	3	AA1 D
+god	perfect	14	facade	2	AA1 D
+god	perfect	15	petard	2	AA1 D
+god	perfect	16	escalade	3	AA1 D
+god	perfect	17	tripod	2	AA2 D
+god	perfect	18	ramrod	2	AA2 D
+god	perfect	19	slipshod	2	AA2 D
+god	perfect	20	goldenrod	3	AA2 D
+god	near	1	not	1	AA1 T
+god	near	2	got	1	AA1 T
+god	near	3	cannot	2	AA1 T
+god	near	4	caught	1	AA1 T
+god	near	5	hot	1	AA1 T
+god	near	6	spot	1	AA1 T
+god	near	7	shot	1	AA1 T
+god	near	8	lot	1	AA1 T
+god	near	9	bought	1	AA1 T
+god	near	10	gods	1	AA1 D Z
+god	near	11	pot	1	AA1 T
+god	near	12	plot	1	AA1 T
+god	near	13	forgot	2	AA1 T
+god	near	14	knot	1	AA1 T
+god	near	15	odds	1	AA1 D Z
+god	near	16	trot	1	AA1 T
+god	near	17	rods	1	AA1 D Z
+god	near	18	rot	1	AA1 T
+god	near	19	blot	1	AA1 T
+god	near	20	yacht	1	AA1 T
+god	slant	1	had	1	AE1 D
+god	slant	2	would	1	UH1 D
+god	slant	3	said	1	EH1 D
+god	slant	4	could	1	UH1 D
+god	slant	5	made	1	EY1 D
+god	slant	6	did	1	IH1 D
+god	slant	7	should	1	UH1 D
+god	slant	8	good	1	UH1 D
+god	slant	9	head	1	EH1 D
+god	slant	10	side	1	AY1 D
+god	slant	11	heard	1	ER1 D
+god	slant	12	word	1	ER1 D
+god	slant	13	stood	1	UH1 D
+god	slant	14	dead	1	EH1 D
+god	slant	15	read	1	EH1 D
+god	slant	16	red	1	EH1 D
+god	slant	17	road	1	OW1 D
+god	slant	18	need	1	IY1 D
+god	slant	19	cried	1	AY1 D
+god	slant	20	bed	1	EH1 D
+wind	perfect	1	find	1	AY1 N D
+wind	perfect	2	mind	1	AY1 N D
+wind	perfect	3	kind	1	AY1 N D
+wind	perfect	4	behind	2	AY1 N D
+wind	perfect	5	blind	1	AY1 N D
+wind	perfect	6	signed	1	AY1 N D
+wind	perfect	7	lined	1	AY1 N D
+wind	perfect	8	inclined	2	AY1 N D
+wind	perfect	9	confined	2	AY1 N D
+wind	perfect	10	mankind	2	AY1 N D
+wind	perfect	11	combined	2	AY1 N D
+wind	perfect	12	designed	2	AY1 N D
+wind	perfect	13	assigned	2	AY1 N D
+wind	perfect	14	declined	2	AY1 N D
+wind	perfect	15	bind	1	AY1 N D
+wind	perfect	16	dined	1	AY1 N D
+wind	perfect	17	hind	1	AY1 N D
+wind	perfect	18	grinned	1	IH1 N D
+wind	perfect	19	pinned	1	IH1 N D
+wind	perfect	20	skinned	1	IH1 N D
+wind	perfect	21	grind	1	AY1 N D
+wind	perfect	22	remind	2	AY1 N D
+wind	perfect	23	defined	2	AY1 N D
+wind	perfect	24	refined	2	AY1 N D
+wind	perfect	25	resigned	2	AY1 N D
+wind	perfect	26	unkind	2	AY1 N D
+wind	perfect	27	sinned	1	IH1 N D
+wind	perfect	28	thinned	1	IH1 N D
+wind	perfect	29	fined	1	AY1 N D
+wind	perfect	30	twined	1	AY1 N D
+wind	near	1	in	1	IH1 N
+wind	near	2	when	1	IH1 N
+wind	near	3	been	1	IH1 N
+wind	near	4	child	1	AY1 L D
+wind	near	5	wild	1	AY1 L D
+wind	near	6	filled	1	IH1 L D
+wind	near	7	line	1	AY1 N
+wind	near	8	fine	1	AY1 N
+wind	near	9	mine	1	AY1 N
+wind	near	10	within	2	IH1 N
+wind	near	11	killed	1	IH1 L D
+wind	near	12	smiled	1	AY1 L D
+wind	near	13	nine	1	AY1 N
+wind	near	14	sign	1	AY1 N
+wind	near	15	thin	1	IH1 N
+wind	near	16	wine	1	AY1 N
+wind	near	17	skin	1	IH1 N
+wind	near	18	minds	1	AY1 N D Z
+wind	near	19	surprised	2	AY1 Z D
+wind	near	20	begin	2	IH1 N
+wind	slant	1	and	1	AE1 N D
+wind	slant	2	found	1	AW1 N D
+wind	slant	3	hand	1	AE1 N D
+wind	slant	4	end	1	EH1 N D
+wind	slant	5	turned	1	ER1 N D
+wind	slant	6	round	1	AW1 N D
+wind	slant	7	land	1	AE1 N D
+wind	slant	8	ground	1	AW1 N D
+wind	slant	9	friend	1	EH1 N D
+wind	slant	10	stand	1	AE1 N D
+wind	slant	11	sound	1	AW1 N D
+wind	slant	12	send	1	EH1 N D
+wind	slant	13	around	2	AW1 N D
+wind	slant	14	returned	2	ER1 N D
+wind	slant	15	beyond	2	AA1 N D
+wind	slant	16	remained	2	EY1 N D
+wind	slant	17	understand	3	AE1 N D
+wind	slant	18	learned	1	ER1 N D
+wind	slant	19	bound	1	AW1 N D
+wind	slant	20	grand	1	AE1 N D
+tear	perfect	1	their	1	EH1 R
+tear	perfect	2	there	1	EH1 R
+tear	perfect	3	where	1	EH1 R
+tear	perfect	4	year	1	IH1 R
+tear	perfect	5	near	1	IH1 R
+tear	perfect	6	air	1	EH1 R
+tear	perfect	7	dear	1	IH1 R
+tear	perfect	8	care	1	EH1 R
+tear	perfect	9	clear	1	IH1 R
+tear	perfect	10	fear	1	IH1 R
+tear	perfect	11	fair	1	EH1 R
+tear	perfect	12	hair	1	EH1 R
+tear	perfect	13	bear	1	EH1 R
+tear	perfect	14	mere	1	IH1 R
+tear	perfect	15	chair	1	EH1 R
+tear	perfect	16	square	1	EH1 R
+tear	perfect	17	ear	1	IH1 R
+tear	perfect	18	share	1	EH1 R
+tear	perfect	19	pair	1	EH1 R
+tear	perfect	20	dare	1	EH1 R
+tear	perfect	21	wear	1	EH1 R
+tear	perfect	22	bare	1	EH1 R
+tear	perfect	23	prayer	1	EH1 R
+tear	perfect	24	rare	1	EH1 R
+tear	perfect	25	appear	2	IH1 R
+tear	perfect	26	aware	2	EH1 R
+tear	perfect	27	rear	1	IH1 R
+tear	perfect	28	spare	1	EH1 R
+tear	perfect	29	ere	1	EH1 R
+tear	perfect	30	we're	1	IH1 R
+tear	near	1	years	1	IH1 R Z
+tear	near	2	appeared	2	IH1 R D
+tear	near	3	tears	1	EH1 R Z
+tear	near	4	there's	1	EH1 R Z
+tear	near	5	ears	1	IH1 R Z
+tear	near	6	prepared	2	EH1 R D
+tear	near	7	appears	2	IH1 R Z
+tear	near	8	declared	2	EH1 R D
+tear	near	9	affairs	2	EH1 R Z
+tear	near	10	disappeared	3	IH1 R D
+tear	near	11	stairs	1	EH1 R Z
+tear	near	12	feared	1	IH1 R D
+tear	near	13	fierce	1	IH1 R S
+tear	near	14	dared	1	EH1 R D
+tear	near	15	bears	1	EH1 R Z
+tear	near	16	cared	1	EH1 R D
+tear	near	17	cleared	1	IH1 R D
+tear	near	18	fears	1	IH1 R Z
+tear	near	19	stared	1	EH1 R D
+tear	near	20	prayers	1	EH1 R Z
+tear	slant	1	for	1	AO1 R
+tear	slant	2	or	1	AO1 R
+tear	slant	3	are	1	AA1 R
+tear	slant	4	more	1	AO1 R
+tear	slant	5	our	1	AW1 R
+tear	slant	6	your	1	AO1 R
+tear	slant	7	before	2	AO1 R
+tear	slant	8	here	1	IY1 R
+tear	slant	9	far	1	AA1 R
+tear	slant	10	nor	1	AO1 R
+tear	slant	11	poor	1	UW1 R
+tear	slant	12	four	1	AO1 R
+tear	slant	13	door	1	AO1 R
+tear	slant	14	fire	1	AY1 R
+tear	slant	15	war	1	AO1 R
+tear	slant	16	sure	1	UH1 R
+tear	slant	17	hear	1	IY1 R
+tear	slant	18	hour	1	AW1 R
+tear	slant	19	floor	1	AO1 R
+tear	slant	20	you're	1	UH1 R
+live	perfect	1	give	1	IH1 V
+live	perfect	2	five	1	AY1 V
+live	perfect	3	I've	1	AY1 V
+live	perfect	4	drive	1	AY1 V
+live	perfect	5	alive	2	AY1 V
+live	perfect	6	forgive	2	IH1 V
+live	perfect	7	arrive	2	AY1 V
+live	perfect	8	strive	1	AY1 V
+live	perfect	9	survive	2	AY1 V
+live	perfect	10	deprive	2	AY1 V
+live	perfect	11	revive	2	AY1 V
+live	perfect	12	derive	2	AY1 V
+live	perfect	13	contrive	2	AY1 V
+live	perfect	14	dive	1	AY1 V
+live	perfect	15	thrive	1	AY1 V
+live	perfect	16	hive	1	AY1 V
+live	perfect	17	sieve	1	IH1 V
+live	perfect	18	outlive	2	IH1 V
+live	perfect	19	connive	2	AY1 V
+live	perfect	20	beehive	2	AY2 V
+live	perfect	21	combative	3	IH2 V
+live	perfect	22	corroborative	5	IH2 V
+live	near	1	if	1	IH1 F
+live	near	2	life	1	AY1 F
+live	near	3	wife	1	AY1 F
+live	near	4	lived	1	IH1 V D
+live	near	5	lives	1	IH1 V Z
+live	near	6	gives	1	IH1 V Z
+live	near	7	arrived	2	AY1 V D
+live	near	8	knife	1	AY1 F
+live	near	9	wives	1	AY1 V Z
+live	near	10	stiff	1	IH1 F
+live	near	11	derived	2	AY1 V D
+live	near	12	strife	1	AY1 F
+live	near	13	cliff	1	IH1 F
+live	near	14	knives	1	AY1 V Z
+live	near	15	drives	1	AY1 V Z
+live	near	16	deprived	2	AY1 V D
+live	near	17	contrived	2	AY1 V D
+live	near	18	revived	2	AY1 V D
+live	near	19	survived	2	AY1 V D
+live	near	20	arrives	2	AY1 V Z
+live	slant	1	of	1	AH1 V
+live	slant	2	have	1	AE1 V
+live	slant	3	love	1	AH1 V
+live	slant	4	gave	1	EY1 V
+live	slant	5	leave	1	IY1 V
+live	slant	6	save	1	EY1 V
+live	slant	7	above	2	AH1 V
+live	slant	8	believe	2	IY1 V
+live	slant	9	move	1	UW1 V
+live	slant	10	prove	1	UW1 V
+live	slant	11	grave	1	EY1 V
+live	slant	12	serve	1	ER1 V
+live	slant	13	brave	1	EY1 V
+live	slant	14	drove	1	OW1 V
+live	slant	15	receive	2	IY1 V
+live	slant	16	slave	1	EY1 V
+live	slant	17	you've	1	UW1 V
+live	slant	18	wave	1	EY1 V
+live	slant	19	we've	1	IY1 V
+live	slant	20	eve	1	IY1 V
+again	perfect	1	when	1	EH1 N
+again	perfect	2	then	1	EH1 N
+again	perfect	3	men	1	EH1 N
+again	perfect	4	ten	1	EH1 N
+again	perfect	5	remain	2	EY1 N
+again	perfect	6	explain	2	EY1 N
+again	perfect	7	plain	1	EY1 N
+again	perfect	8	main	1	EY1 N
+again	perfect	9	train	1	EY1 N
+again	perfect	10	pain	1	EY1 N
+again	perfect	11	rain	1	EY1 N
+again	perfect	12	vain	1	EY1 N
+again	perfect	13	brain	1	EY1 N
+again	perfect	14	gain	1	EY1 N
+again	perfect	15	obtain	2	EY1 N
+again	perfect	16	contain	2	EY1 N
+again	perfect	17	maintain	2	EY1 N
+again	perfect	18	campaign	2	EY1 N
+again	perfect	19	retain	2	EY1 N
+again	perfect	20	complain	2	EY1 N
+again	perfect	21	pen	1	EH1 N
+again	perfect	22	chain	1	EY1 N
+again	perfect	23	strain	1	EY1 N
+again	perfect	24	reign	1	EY1 N
+again	perfect	25	grain	1	EY1 N
+again	perfect	26	lane	1	EY1 N
+again	perfect	27	slain	1	EY1 N
+again	perfect	28	attain	2	EY1 N
+again	perfect	29	refrain	2	EY1 N
+again	perfect	30	restrain	2	EY1 N
+again	near	1	present	2	EH1 N T
+again	near	2	went	1	EH1 N T
+again	near	3	end	1	EH1 N D
+again	near	4	remained	2	EY1 N D
+again	near	5	sent	1	EH1 N T
+again	near	6	friend	1	EH1 N D
+again	near	7	French	1	EH1 N CH
+again	near	8	sense	1	EH1 N S
+again	near	9	strange	1	EY1 N JH
+again	near	10	change	1	EY1 N JH
+again	near	11	send	1	EH1 N D
+again	near	12	remains	2	EY1 N Z
+again	near	13	obtained	2	EY1 N D
+again	near	14	prevent	2	EH1 N T
+again	near	15	explained	2	EY1 N D
+again	near	16	extent	2	EH1 N T
+again	near	17	content	2	EH1 N T
+again	near	18	contained	2	EY1 N D
+again	near	19	meant	1	EH1 N T
+again	near	20	spent	1	EH1 N T
+again	slant	1	upon	2	AA1 N
+again	slant	2	in	1	IH1 N
+again	slant	3	on	1	AA1 N
+again	slant	4	one	1	AH1 N
+again	slant	5	an	1	AE1 N
+again	slant	6	been	1	IH1 N
+again	slant	7	than	1	AE1 N
+again	slant	8	man	1	AE1 N
+again	slant	9	can	1	AE1 N
+again	slant	10	down	1	AW1 N
+again	slant	11	between	2	IY1 N
+again	slant	12	own	1	OW1 N
+again	slant	13	seen	1	IY1 N
+again	slant	14	done	1	AH1 N
+again	slant	15	soon	1	UW1 N
+again	slant	16	began	2	AE1 N
+again	slant	17	within	2	IH1 N
+again	slant	18	alone	2	OW1 N
+again	slant	19	return	2	ER1 N
+again	slant	20	known	1	OW1 N
+said	perfect	1	head	1	EH1 D
+said	perfect	2	dead	1	EH1 D
+said	perfect	3	read	1	EH1 D
+said	perfect	4	red	1	EH1 D
+said	perfect	5	bed	1	EH1 D
+said	perfect	6	led	1	EH1 D
+said	perfect	7	instead	2	EH1 D
+said	perfect	8	lead	1	EH1 D
+said	perfect	9	spread	1	EH1 D
+said	perfect	10	bread	1	EH1 D
+said	perfect	11	fled	1	EH1 D
+said	perfect	12	fed	1	EH1 D
+said	perfect	13	shed	1	EH1 D
+said	perfect	14	dread	1	EH1 D
+said	perfect	15	thread	1	EH1 D
+said	perfect	16	bred	1	EH1 D
+said	perfect	17	ahead	2	EH1 D
+said	perfect	18	tread	1	EH1 D
+said	perfect	19	sped	1	EH1 D
+said	perfect	20	stead	1	EH1 D
+said	perfect	21	overhead	3	EH1 D
+said	perfect	22	bled	1	EH1 D
+said	perfect	23	wed	1	EH1 D
+said	perfect	24	shred	1	EH1 D
+said	perfect	25	misled	2	EH1 D
+said	perfect	26	widespread	2	EH1 D
+said	perfect	27	sled	1	EH1 D
+said	perfect	28	unsaid	2	EH1 D
+said	perfect	29	abed	2	EH1 D
+said	perfect	30	unread	2	EH1 D
+said	near	1	yet	1	EH1 T
+said	near	2	get	1	EH1 T
+said	near	3	let	1	EH1 T
+said	near	4	set	1	EH1 T
+said	near	5	met	1	EH1 T
+said	near	6	heads	1	EH1 D Z
+said	near	7	forget	2	EH1 T
+said	near	8	wet	1	EH1 T
+said	near	9	net	1	EH1 T
+said	near	10	beds	1	EH1 D Z
+said	near	11	debt	1	EH1 T
+said	near	12	regret	2	EH1 T
+said	near	13	breadth	1	EH1 D TH
+said	near	14	pet	1	EH1 T
+said	near	15	bet	1	EH1 T
+said	near	16	threat	1	EH1 T
+said	near	17	sweat	1	EH1 T
+said	near	18	threads	1	EH1 D Z
+said	near	19	spreads	1	EH1 D Z
+said	near	20	jet	1	EH1 T
+said	slant	1	had	1	AE1 D
+said	slant	2	would	1	UH1 D
+said	slant	3	could	1	UH1 D
+said	slant	4	made	1	EY1 D
+said	slant	5	did	1	IH1 D
+said	slant	6	should	1	UH1 D
+said	slant	7	good	1	UH1 D
+said	slant	8	side	1	AY1 D
+said	slant	9	god	1	AA1 D
+said	slant	10	heard	1	ER1 D
+said	slant	11	word	1	ER1 D
+said	slant	12	stood	1	UH1 D
+said	slant	13	road	1	OW1 D
+said	slant	14	need	1	IY1 D
+said	slant	15	cried	1	AY1 D
+said	slant	16	blood	1	AH1 D
+said	slant	17	third	1	ER1 D
+said	slant	18	bad	1	AE1 D
+said	slant	19	laid	1	EY1 D
+said	slant	20	died	1	AY1 D
+smile	perfect	1	while	1	AY1 L
+smile	perfect	2	I'll	1	AY1 L
+smile	perfect	3	style	1	AY1 L
+smile	perfect	4	mile	1	AY1 L
+smile	perfect	5	trial	1	AY1 L
+smile	perfect	6	pile	1	AY1 L
+smile	perfect	7	hostile	2	AY1 L
+smile	perfect	8	file	1	AY1 L
+smile	perfect	9	vile	1	AY1 L
+smile	perfect	10	isle	1	AY1 L
+smile	perfect	11	awhile	2	AY1 L
+smile	perfect	12	fertile	2	AY1 L
+smile	perfect	13	aisle	1	AY1 L
+smile	perfect	14	dial	1	AY1 L
+smile	perfect	15	guile	1	AY1 L
+smile	perfect	16	stile	1	AY1 L
+smile	perfect	17	tile	1	AY1 L
+smile	perfect	18	beguile	2	AY1 L
+smile	perfect	19	versatile	3	AY1 L
+smile	perfect	20	bile	1	AY1 L
+smile	perfect	21	wile	1	AY1 L
+smile	perfect	22	revile	2	AY1 L
+smile	perfect	23	compile	2	AY1 L
+smile	perfect	24	camomile	3	AY1 L
+smile	perfect	25	meanwhile	2	AY2 L
+smile	perfect	26	exile	2	AY2 L
+smile	perfect	27	reconcile	3	AY2 L
+smile	perfect	28	profile	2	AY2 L
+smile	perfect	29	mercantile	3	AY2 L
+smile	perfect	30	juvenile	3	AY2 L
+smile	near	1	child	1	AY1 L D
+smile	near	2	miles	1	AY1 L Z
+smile	near	3	wild	1	AY1 L D
+smile	near	4	smiled	1	AY1 L D
+smile	near	5	mild	1	AY1 L D
+smile	near	6	smiles	1	AY1 L Z
+smile	near	7	piled	1	AY1 L D
+smile	near	8	trials	1	AY1 L Z
+smile	near	9	piles	1	AY1 L Z
+smile	near	10	isles	1	AY1 L Z
+smile	near	11	styled	1	AY1 L D
+smile	near	12	filed	1	AY1 L D
+smile	near	13	styles	1	AY1 L Z
+smile	near	14	tiles	1	AY1 L Z
+smile	near	15	files	1	AY1 L Z
+smile	near	16	aisles	1	AY1 L Z
+smile	near	17	wiles	1	AY1 L Z
+smile	near	18	tiled	1	AY1 L D
+smile	near	19	whiles	1	AY1 L Z
+smile	near	20	compiled	2	AY1 L D
+smile	slant	1	all	1	AO1 L
+smile	slant	2	will	1	IH1 L
+smile	slant	3	well	1	EH1 L
+smile	slant	4	shall	1	AE1 L
+smile	slant	5	still	1	IH1 L
+smile	slant	6	tell	1	EH1 L
+smile	slant	7	whole	1	OW1 L
+smile	slant	8	small	1	AO1 L
+smile	slant	9	full	1	UH1 L
+smile	slant	10	until	2	IH1 L
+smile	slant	11	till	1	IH1 L
+smile	slant	12	call	1	AO1 L
+smile	slant	13	girl	1	ER1 L
+smile	slant	14	fell	1	EH1 L
+smile	slant	15	feel	1	IY1 L
+smile	slant	16	school	1	UW1 L
+smile	slant	17	fall	1	AO1 L
+smile	slant	18	soul	1	OW1 L
+smile	slant	19	real	1	IY1 L
+smile	slant	20	wall	1	AO1 L
+ocean	perfect	1	motion	2	OW1 SH AH0 N
+ocean	perfect	2	notion	2	OW1 SH AH0 N
+ocean	perfect	3	emotion	3	OW1 SH AH0 N
+ocean	perfect	4	devotion	3	OW1 SH AH0 N
+ocean	perfect	5	promotion	3	OW1 SH AH0 N
+ocean	perfect	6	commotion	3	OW1 SH AH0 N
+ocean	perfect	7	locomotion	4	OW1 SH AH0 N
+ocean	perfect	8	potion	2	OW1 SH AH0 N
+ocean	perfect	9	lotion	2	OW1 SH AH0 N
+ocean	near	1	notions	2	OW1 SH AH0 N Z
+ocean	near	2	motions	2	OW1 SH AH0 N Z
+ocean	near	3	motioned	2	OW1 SH AH0 N D
+ocean	near	4	explosion	3	OW1 ZH AH0 N
+ocean	near	5	emotions	3	OW1 SH AH0 N Z
+ocean	near	6	oceans	2	OW1 SH AH0 N Z
+ocean	near	7	erosion	3	OW1 ZH AH0 N
+ocean	near	8	promotions	3	OW1 SH AH0 N Z
+ocean	near	9	potions	2	OW1 SH AH0 N Z
+ocean	near	10	corrosion	3	OW1 ZH AH0 N
+ocean	near	11	open	2	OW1 P AH0 N
+ocean	near	12	broken	2	OW1 K AH0 N
+ocean	near	13	chosen	2	OW1 Z AH0 N
+ocean	near	14	social	2	OW1 SH AH0 L
+ocean	near	15	spoken	2	OW1 K AH0 N
+ocean	near	16	frozen	2	OW1 Z AH0 N
+ocean	near	17	woven	2	OW1 V AH0 N
+ocean	near	18	token	2	OW1 K AH0 N
+ocean	near	19	unbroken	3	OW1 K AH0 N
+ocean	near	20	unspoken	3	OW1 K AH0 N
+ocean	slant	1	question	2	EH1 SH AH0 N
+ocean	slant	2	position	3	IH1 SH AH0 N
+ocean	slant	3	station	2	EY1 SH AH0 N
+ocean	slant	4	nation	2	EY1 SH AH0 N
+ocean	slant	5	fashion	2	AE1 SH AH0 N
+ocean	slant	6	passion	2	AE1 SH AH0 N
+ocean	slant	7	condition	3	IH1 SH AH0 N
+ocean	slant	8	expression	3	EH1 SH AH0 N
+ocean	slant	9	possession	3	EH1 SH AH0 N
+ocean	slant	10	impression	3	EH1 SH AH0 N
+ocean	slant	11	information	4	EY1 SH AH0 N
+ocean	slant	12	situation	4	EY1 SH AH0 N
+ocean	slant	13	conversation	4	EY1 SH AH0 N
+ocean	slant	14	education	4	EY1 SH AH0 N
+ocean	slant	15	consideration	5	EY1 SH AH0 N
+ocean	slant	16	mission	2	IH1 SH AH0 N
+ocean	slant	17	Russian	2	AH1 SH AH0 N
+ocean	slant	18	caution	2	AA1 SH AH0 N
+ocean	slant	19	addition	3	IH1 SH AH0 N
+ocean	slant	20	edition	3	IH1 SH AH0 N
+together	perfect	1	whether	2	EH1 DH ER0
+together	perfect	2	weather	2	EH1 DH ER0
+together	perfect	3	altogether	4	EH1 DH ER0
+together	perfect	4	leather	2	EH1 DH ER0
+together	perfect	5	feather	2	EH1 DH ER0
+together	perfect	6	heather	2	EH1 DH ER0
+together	perfect	7	nether	2	EH1 DH ER0
+together	perfect	8	tether	2	EH1 DH ER0
+together	near	1	however	3	EH1 V ER0
+together	near	2	never	2	EH1 V ER0
+together	near	3	ever	2	EH1 V ER0
+together	near	4	whatever	3	EH1 V ER0
+together	near	5	pleasure	2	EH1 ZH ER0
+together	near	6	whenever	3	EH1 V ER0
+together	near	7	measure	2	EH1 ZH ER0
+together	near	8	wherever	3	EH1 V ER0
+together	near	9	forever	3	EH1 V ER0
+together	near	10	treasure	2	EH1 ZH ER0
+together	near	11	clever	2	EH1 V ER0
+together	near	12	leisure	2	EH1 ZH ER0
+together	near	13	feathers	2	EH1 DH ER0 Z
+together	near	14	whoever	3	EH1 V ER0
+together	near	15	endeavour	3	EH1 V ER0
+together	near	16	displeasure	3	EH1 ZH ER0
+together	near	17	endeavor	3	EH1 V ER0
+together	near	18	whichever	3	EH1 V ER0
+together	near	19	whatsoever	4	EH1 V ER0
+together	near	20	lever	2	EH1 V ER0
+together	slant	1	other	2	AH1 DH ER0
+together	slant	2	another	3	AH1 DH ER0
+together	slant	3	father	2	AA1 DH ER0
+together	slant	4	mother	2	AH1 DH ER0
+together	slant	5	rather	2	AE1 DH ER0
+together	slant	6	either	2	IY1 DH ER0
+together	slant	7	further	2	ER1 DH ER0
+together	slant	8	neither	2	IY1 DH ER0
+together	slant	9	brother	2	AH1 DH ER0
+together	slant	10	gather	2	AE1 DH ER0
+together	slant	11	whither	2	IH1 DH ER0
+together	slant	12	hither	2	IH1 DH ER0
+together	slant	13	bother	2	AA1 DH ER0
+together	slant	14	wither	2	IH1 DH ER0
+together	slant	15	smother	2	AH1 DH ER0
+together	slant	16	smoother	2	UW1 DH ER0
+together	slant	17	lather	2	AE1 DH ER0
+together	slant	18	nother	2	AH1 DH ER0
+together	slant	19	bather	2	EY1 DH ER0
+together	slant	20	grandfather	3	AA2 DH ER0
+television	perfect	1	division	3	IH1 ZH AH0 N
+television	perfect	2	decision	3	IH1 ZH AH0 N
+television	perfect	3	provision	3	IH1 ZH AH0 N
+television	perfect	4	vision	2	IH1 ZH AH0 N
+television	perfect	5	supervision	4	IH1 ZH AH0 N
+television	perfect	6	precision	3	IH1 ZH AH0 N
+television	perfect	7	collision	3	IH1 ZH AH0 N
+television	perfect	8	indecision	4	IH1 ZH AH0 N
+television	perfect	9	derision	3	IH1 ZH AH0 N
+television	perfect	10	revision	3	IH1 ZH AH0 N
+television	perfect	11	subdivision	4	IH2 ZH AH0 N
+television	perfect	12	circumcision	4	IH1 ZH AH0 N
+television	perfect	13	incision	3	IH1 ZH AH0 N
+television	near	1	pessimism	4	EH1 S AH0 M IH2 Z AH0 M
+television	near	2	very	2	EH1 R IY0
+television	near	3	any	2	EH1 N IY0
+television	near	4	when	1	EH1 N
+television	near	5	then	1	EH1 N
+television	near	6	well	1	EH1 L
+television	near	7	as	1	EH1 Z
+television	near	8	their	1	EH1 R
+television	near	9	there	1	EH1 R
+television	near	10	them	1	EH1 M
+television	near	11	where	1	EH1 R
+television	near	12	said	1	EH1 D
+television	near	13	however	3	EH1 V ER0
+television	near	14	general	2	EH1 N R AH0 L
+television	near	15	present	2	EH1 Z AH0 N T
+television	near	16	every	2	EH1 V R IY0
+television	near	17	himself	2	EH1 L F
+television	near	18	never	2	EH1 V ER0
+television	near	19	ever	2	EH1 V ER0
+television	near	20	against	2	EH1 N S T
+television	slant	1	occasion	3	EY1 ZH AH0 N
+television	slant	2	conclusion	3	UW1 ZH AH0 N
+television	slant	3	confusion	3	UW1 ZH AH0 N
+television	slant	4	invasion	3	EY1 ZH AH0 N
+television	slant	5	allusion	3	UW1 ZH AH0 N
+television	slant	6	explosion	3	OW1 ZH AH0 N
+television	slant	7	persuasion	3	EY1 ZH AH0 N
+television	slant	8	illusion	3	UW1 ZH AH0 N
+television	slant	9	excursion	3	ER1 ZH AH0 N
+television	slant	10	delusion	3	UW1 ZH AH0 N
+television	slant	11	conversion	3	ER1 ZH AH0 N
+television	slant	12	diversion	3	ER1 ZH AH0 N
+television	slant	13	profusion	3	UW1 ZH AH0 N
+television	slant	14	exclusion	3	UW1 ZH AH0 N
+television	slant	15	aversion	3	ER1 ZH AH0 N
+television	slant	16	seclusion	3	UW1 ZH AH0 N
+television	slant	17	intrusion	3	UW1 ZH AH0 N
+television	slant	18	version	2	ER1 ZH AH0 N
+television	slant	19	Persian	2	ER1 ZH AH0 N
+television	slant	20	evasion	3	EY1 ZH AH0 N
