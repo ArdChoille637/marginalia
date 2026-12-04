@@ -1,0 +1,19 @@
+test	query	word	full_panel_group	full_panel_line
+perfect	lullaby	goodbye	perfect	81. goodbye 2 syl tail AY1 (vs AY2) uncommon (217; weighted 79) score 2.83 [stress-2 tail: pattern]
+slant	noon	sun	slant	21. sun 1 syl tail AH1 N vowel steps 2 common (24520; weighted 20752) score 6.47
+near	tide	time	near	39. time 1 syl tail AY1 M coda 1.05 (tier 3) very common (194183; weighted 193195) score 5.32
+slant	paradise	kiss	slant	57. kiss 1 syl tail IH1 S (vs AY2 S) vowel steps 3 familiar (5040; weighted 2562) score 2.25 [stress-2 tail: compound]
+near	storm	torn	near	27. torn 1 syl tail AO1 R N coda 0.60 (tier 2) familiar (3633; weighted 2488) score 4.52
+near	pray	praise	near	78. praise 1 syl tail EY1 Z coda 1.25 (tier 3) familiar (5163; weighted 3113) score 2.44
+near	pray	grace	near	56. grace 1 syl tail EY1 S coda 1.35 (tier 4) common (10134; weighted 6510) score 2.73
+near	weary	fear	near	- fear 1 syl tail IH1 R coda 3.50 (tier 5) common (21707; weighted 18471) score -4.19 [hidden: distant]
+near	desert	earth	near	34. earth 1 syl tail ER1 TH (vs ER1 T) coda 0.85 (tier 3) common (28067; weighted 24096) score 5.32 [variant: desert(2) D IH0 Z ER1 T]
+near	surrender	forever	near	42. forever 3 syl tail EH1 V ER0 coda 0.95 (tier 3) familiar (4244; weighted 1902) score 3.07
+near	crown	proud	near	21. proud 1 syl tail AW1 D coda 0.70 (tier 2) common (7794; weighted 5494) score 4.86
+slant	crown	throne	slant	30. throne 1 syl tail OW1 N vowel steps 1 familiar (5947; weighted 2525) score 5.64
+near	tune	true	near	17. true 1 syl tail UW1 coda 1.15 (tier 3) common (39149; weighted 36758) score 4.94
+slant	tune	sun	slant	21. sun 1 syl tail AH1 N vowel steps 2 common (24520; weighted 20752) score 6.47
+near	mourn	storm	near	20. storm 1 syl tail AO1 R M coda 0.60 (tier 2) common (9098; weighted 6134) score 5.31
+near	danger	angel	near	26. angel 2 syl tail EY1 N JH AH0 L coda 1.35 (tier 4) familiar (4272; weighted 2095) score 1.75
+near	minute	finish	near	63. finish 2 syl tail IH1 N IH0 SH coda 1.10 (tier 3) familiar (3289; weighted 2252) score 2.69
+must_not_show	grief	sharif	perfect	20. sharif 2 syl tail IY1 F unseen (0; weighted 0) score 0.00 (tier 2) [rare: shown because the list has room]

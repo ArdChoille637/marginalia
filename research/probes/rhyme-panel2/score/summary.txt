@@ -1,0 +1,54 @@
+# research/26 score (2026-12-04 10:46)
+frozen commit   7295cf0a892ec8dd3bf0690a31cbea466e27fc27
+HEAD            7295cf0a892ec8dd3bf0690a31cbea466e27fc27
+fingerprint     8104927fc64674e21dc6fdc645e4ad33a385e3d4 is an ancestor of the frozen commit
+expected.tsv    sha256 6fec0bad5e026f902f1c8d71121c4b3f65cfccb7f8730d9d7c94a76a0e253489; at the fingerprint commit 6fec0bad5e026f902f1c8d71121c4b3f65cfccb7f8730d9d7c94a76a0e253489; at the frozen commit 6fec0bad5e026f902f1c8d71121c4b3f65cfccb7f8730d9d7c94a76a0e253489; gold 6fec0bad5e026f902f1c8d71121c4b3f65cfccb7f8730d9d7c94a76a0e253489 (in the note: 1 line)  MATCH
+queries.tsv    sha256 159e1dbc663c26253166126d5d1c66b2432be50e866cd42407f716363c600b53; at the fingerprint commit 159e1dbc663c26253166126d5d1c66b2432be50e866cd42407f716363c600b53; at the frozen commit 159e1dbc663c26253166126d5d1c66b2432be50e866cd42407f716363c600b53; gold 159e1dbc663c26253166126d5d1c66b2432be50e866cd42407f716363c600b53 (in the note: 1 line)  MATCH
+app/ vs frozen  no changes (git diff 7295cf0a892ec8dd3bf0690a31cbea466e27fc27 -- app/ is empty; no untracked files under app/)
+binary          2026-12-03 22:27:53 /Volumes/ExtSSD/Claude/marginalia-build/rhyme-build/out/Products/Release/marginalia-pronounce
+newest source   2026-12-03 22:27:26 /Volumes/ExtSSD/Claude/marginalia-rhyme/app/Sources/MarginaliaKit/RhymePanel.swift (MarginaliaKit + marginalia-pronounce)
+sources of marginalia-pronounce newer than the binary: 0
+index           cmudict sha256 81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22 (matches cmudict.dict)
+wordfreq        sha256 5098f601490c9b1df44e70411e6adfc310ded6b9cb6fbb0a4036cb6163cda873  /Volumes/ExtSSD/Claude/marginalia-build/data/wordfreq/wordfreq.tsv
+wordfreq README 5098f601490c9b1df44e70411e6adfc310ded6b9cb6fbb0a4036cb6163cda873 (first SHA-256 in README.md)
+selftest        2026-12-03 22:33:52: 542 ok, 0 FAIL, last line: ALL PASS (exit ok)
+overlap grep    app/Sources at the freeze: 6 of 40 query words hit: wound(7) wake(1) angel(1) desert(1) danger(2) minute(5)
+
+all 40    common perfect      82/83 in top 15 perfect (bar >=75)  MET
+all 40    common near/slant   74/90 in top 15 of the hand-class group (bar >=72)  MET;  near 44/56, slant 30/34;  top 15 of near or slant: 74/90;  variant-dependent 2/3
+all 40    must_not_show       1/128 shown in a top 20 (bar 0)  NOT MET
+all 40    judged junk         1 marked by the judge (bar <=2)  MET
+all 40    near/slant quality  29 bad (both judges) of 706 judged = 4.1% (bar <=10%)  MET;  either judge: 116 = 16.4%
+unseen 28 common perfect      73/74 in top 15 perfect (bar >=67)  MET
+unseen 28 common near/slant   50/64 in top 15 of the hand-class group (bar >=52)  NOT MET;  near 27/37, slant 23/27;  top 15 of near or slant: 50/64;  variant-dependent 0/0
+unseen 28 must_not_show       1/90 shown in a top 20 (bar 0)  NOT MET
+unseen 28 judged junk         1 marked by the judge (bar <=2)  MET
+unseen 28 near/slant quality  21 bad (both judges) of 533 judged = 3.9% (bar <=10%)  MET;  either judge: 85 = 15.9%
+no bar: unseen without overlap-grep hits (26 queries): common perfect 67/68; near/slant 47/60; quality bad 20/498
+                    junk judge: the judge's file covers exactly the top 15 perfect lists, in the panel's order;junk-judged.tsv = the non-ok marks of junk-judged-all.tsv;all 40: 34 queries with a perfect list, 429 entries in their top 15 lists;unseen 28: 28 queries with a perfect list, 367 entries;marks: junk 1 ok 428; unsure marks: 0;
+                    judge A: covers exactly the top 10 near and top 10 slant lists, in the panel's order
+                    judge A: 0 marks not 0/1; 0 marked unsure
+                    judge B: covers exactly the top 10 near and top 10 slant lists, in the panel's order
+                    judge B: 0 marks not 0/1; 0 marked unsure
+quality           all 40                 judged 706 | bad (both)  29 =   4.1% | either 116 =  16.4% | A 114, B  31 | agree 619/706 =  87.7%, Cohen kappa 0.36
+quality           all 40, near           judged 400 | bad (both)  25 =   6.2% | either  95 =  23.8% | A  93, B  27 | agree 330/400 =  82.5%, Cohen kappa 0.35
+quality           all 40, slant          judged 306 | bad (both)   4 =   1.3% | either  21 =   6.9% | A  21, B   4 | agree 289/306 =  94.4%, Cohen kappa 0.30
+quality           unseen 28              judged 533 | bad (both)  21 =   3.9% | either  85 =  15.9% | A  84, B  22 | agree 469/533 =  88.0%, Cohen kappa 0.35
+quality           unseen 28, near        judged 280 | bad (both)  18 =   6.4% | either  68 =  24.3% | A  67, B  19 | agree 230/280 =  82.1%, Cohen kappa 0.35
+quality           unseen 28, slant       judged 253 | bad (both)   3 =   1.2% | either  17 =   6.7% | A  17, B   3 | agree 239/253 =  94.5%, Cohen kappa 0.29
+speed (own process) slowest 20.8 ms (hurricane), median 11.9 ms, 40 queries (bar: every query <50 ms)  MET
+load (own process)  index 4.6-5.0 ms (median 4.7); table 427.6-475.4 ms (median 437.6); whole process minus panel 484-530 ms (median 493)
+speed (batch)       batch run 1: index loaded in 4.6 ms | common-word table loaded (and per-word facts worked out) in 441.3 ms | 40 queries: median 10.1 ms, slowest 15.9 ms (minute); index load 4.8 ms | whole process 927 ms | byte-identical to run-panel.tsv
+speed (batch)       batch run 2: index loaded in 5.1 ms | common-word table loaded (and per-word facts worked out) in 438.3 ms | 40 queries: median 10.0 ms, slowest 16.3 ms (minute); index load 5.2 ms | whole process 917 ms | byte-identical to run-panel.tsv
+speed (batch)       batch run 3: index loaded in 4.9 ms | common-word table loaded (and per-word facts worked out) in 430.9 ms | 40 queries: median 9.8 ms, slowest 16.3 ms (minute); index load 5.0 ms | whole process 909 ms | byte-identical to run-panel.tsv
+regression          rhyme: 60/60 exact class (bar >=59/60); slant 10/10; perfect 20/20; near 10/10; none 20/20
+regression          syllables: 200/200 with declared alternates (bar >=199/200); 188/200 on the main count alone
+regression          fallback not exact: yclept hand 2 got 1 [estimate]
+regression          fallback: 50/50 within +-1 (bar >=48/50); 49/50 exact; 0 not from the estimator
+regression          run-rhyme: 0 changed lines vs research/21's raw run; 0 vs research/24's re-run (039540f)
+regression          run-syll-dict: 0 changed lines vs research/21's raw run; 0 vs research/24's re-run (039540f)
+regression          run-syll-unknown: 2 changed lines vs research/21's raw run; 0 vs research/24's re-run (039540f)
+regression          research/24 dev 40: common perfect 95/96 in top 15 perfect (bar >=87)  MET
+regression          research/24 dev 40: near/slant 72/80 in top 15 of the hand-class group (no bar; research/24 frozen: 47/80); top 15 of either 72/80
+regression          research/24 dev 40: must_not_show items in a top 20 (no bar): 1
+regression          research/21 60 pairs through the panel, both directions (no bar): 120/120 land in their hand class (none = in no group); 66/120 of the other words are in the default panel

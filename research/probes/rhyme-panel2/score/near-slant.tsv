@@ -1,0 +1,91 @@
+query	word	hand_class	set	variant	result	in_top15_near_or_slant	where_in_default_panel
+bloom	moon	near	unseen	-	hit	yes	near#5
+bloom	soon	near	unseen	-	hit	yes	near#1
+bloom	home	slant	unseen	-	hit	yes	slant#1
+noon	room	near	unseen	-	hit	yes	near#1
+noon	sun	slant	unseen	-	miss	no	not in the default panel
+lady	baby	near	seen	-	hit	yes	near#2
+lady	ready	slant	seen	-	hit	yes	slant#1
+tide	time	near	unseen	-	miss	no	not in the default panel
+tide	night	near	unseen	-	hit	yes	near#2
+butterfly	light	near	seen	-	hit	yes	near#10
+butterfly	night	near	seen	-	hit	yes	near#9
+butterfly	time	near	seen	-	hit	yes	near#1
+feather	forever	near	unseen	-	hit	yes	near#15
+feather	gather	slant	unseen	-	hit	yes	slant#10
+grief	peace	near	unseen	-	hit	yes	near#7
+grief	life	slant	unseen	-	hit	yes	slant#1
+wound	moon	near	seen	variant-dependent	hit	yes	near#8
+wound	mind	slant	seen	-	hit	yes	slant#4
+thunder	number	near	unseen	-	hit	yes	near#2
+thunder	wander	slant	unseen	-	hit	yes	slant#6
+hurricane	name	near	unseen	-	hit	yes	near#3
+hurricane	came	near	unseen	-	hit	yes	near#1
+paradise	eyes	near	unseen	-	hit	yes	near#1
+paradise	kiss	slant	unseen	-	miss	no	not in the default panel
+pilgrim	wisdom	near	seen	-	hit	yes	near#3
+pilgrim	kingdom	near	seen	-	hit	yes	near#4
+storm	born	near	unseen	-	hit	yes	near#7
+storm	torn	near	unseen	-	miss	no	not in the default panel
+storm	harm	slant	unseen	-	hit	yes	slant#3
+prayer	here	slant	unseen	-	hit	yes	slant#7
+prayer	fear	slant	unseen	-	hit	yes	slant#5
+wake	late	near	unseen	-	hit	yes	near#3
+wake	back	slant	unseen	-	hit	yes	slant#3
+angel	danger	near	seen	-	hit	yes	near#6
+angel	stranger	near	seen	-	hit	yes	near#11
+dust	us	near	unseen	-	hit	yes	near#14
+dust	lost	slant	unseen	-	hit	yes	slant#4
+mystery	mastery	slant	seen	-	hit	yes	slant#1
+mystery	victory	near	seen	-	hit	yes	near#1
+gentle	settle	near	unseen	-	hit	yes	near#2
+gentle	mantle	slant	unseen	-	hit	yes	slant#1
+ghost	close	near	unseen	-	hit	yes	near#1
+ghost	lost	slant	unseen	-	hit	yes	slant#1
+warmth	storm	near	seen	-	hit	yes	near#5
+warmth	north	near	seen	-	hit	yes	near#2
+hollow	sorrow	near	unseen	-	hit	yes	near#7
+hollow	shallow	slant	unseen	-	hit	yes	slant#3
+hollow	yellow	slant	unseen	-	hit	yes	slant#2
+pray	praise	near	unseen	-	miss	no	not in the default panel
+pray	grace	near	unseen	-	miss	no	not in the default panel
+beautiful	dutiful	near	seen	-	hit	yes	near#2
+beautiful	pitiful	slant	seen	-	hit	yes	slant#1
+glory	sorry	slant	unseen	-	hit	yes	slant#2
+glory	forty	near	unseen	-	hit	yes	near#1
+weary	fear	near	unseen	-	miss	no	not in the default panel
+weary	very	slant	unseen	-	hit	yes	slant#1
+desert	heard	near	seen	variant-dependent	hit	yes	near#2
+desert	earth	near	seen	variant-dependent	miss	no	not in the default panel
+entrance	sentence	near	seen	-	hit	yes	near#1
+entrance	repentance	near	seen	-	hit	yes	near#7
+surrender	remember	near	unseen	-	hit	yes	near#5
+surrender	forever	near	unseen	-	miss	no	not in the default panel
+surrender	wonder	slant	unseen	-	hit	yes	slant#2
+spirit	merit	slant	seen	-	hit	yes	slant#1
+spirit	inherit	slant	seen	-	hit	yes	slant#2
+flame	rain	near	unseen	-	hit	yes	near#9
+flame	time	slant	unseen	-	hit	yes	slant#1
+crown	sound	near	unseen	-	hit	yes	near#5
+crown	proud	near	unseen	-	miss	no	not in the default panel
+crown	throne	slant	unseen	-	miss	no	not in the default panel
+tune	room	near	unseen	-	hit	yes	near#1
+tune	true	near	unseen	-	miss	no	near#17
+tune	sun	slant	unseen	-	miss	no	not in the default panel
+tremble	temple	near	unseen	-	hit	yes	near#1
+tremble	humble	slant	unseen	-	hit	yes	slant#1
+tremble	gamble	slant	unseen	-	hit	yes	slant#10
+mourn	more	near	unseen	-	hit	yes	near#1
+mourn	storm	near	unseen	-	miss	no	near#20
+drift	mist	near	unseen	-	hit	yes	near#14
+drift	left	slant	unseen	-	hit	yes	slant#1
+drift	soft	slant	unseen	-	hit	yes	slant#2
+beginning	living	near	unseen	-	hit	yes	near#6
+beginning	running	slant	unseen	-	hit	yes	slant#1
+danger	angel	near	unseen	-	miss	no	not in the default panel
+danger	avenger	slant	unseen	-	hit	yes	slant#2
+lullaby	night	near	unseen	-	hit	yes	near#9
+lullaby	time	near	unseen	-	hit	yes	near#1
+minute	limit	near	seen	-	hit	yes	near#9
+minute	finish	near	seen	-	miss	no	not in the default panel
+minute	planet	slant	seen	-	hit	yes	slant#7

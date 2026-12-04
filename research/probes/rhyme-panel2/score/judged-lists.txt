@@ -1,0 +1,5 @@
+the judge's file covers exactly the top 15 perfect lists, in the panel's order
+junk-judged.tsv = the non-ok marks of junk-judged-all.tsv
+all 40: 34 queries with a perfect list, 429 entries in their top 15 lists
+unseen 28: 28 queries with a perfect list, 367 entries
+marks: junk 1 ok 428; unsure marks: 0

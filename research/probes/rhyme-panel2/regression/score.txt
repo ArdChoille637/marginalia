@@ -1,0 +1,7 @@
+rhyme: 60/60 exact class (bar >=59/60); slant 10/10; perfect 20/20; near 10/10; none 20/20
+syllables: 200/200 with declared alternates (bar >=199/200); 188/200 on the main count alone
+fallback not exact: yclept hand 2 got 1 [estimate]
+fallback: 50/50 within +-1 (bar >=48/50); 49/50 exact; 0 not from the estimator
+run-rhyme: 0 changed lines vs research/21's raw run; 0 vs research/24's re-run (039540f)
+run-syll-dict: 0 changed lines vs research/21's raw run; 0 vs research/24's re-run (039540f)
+run-syll-unknown: 2 changed lines vs research/21's raw run; 0 vs research/24's re-run (039540f)

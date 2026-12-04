@@ -1,0 +1,4 @@
+judge A: covers exactly the top 10 near and top 10 slant lists, in the panel's order
+judge A: 0 marks not 0/1; 0 marked unsure
+judge B: covers exactly the top 10 near and top 10 slant lists, in the panel's order
+judge B: 0 marks not 0/1; 0 marked unsure

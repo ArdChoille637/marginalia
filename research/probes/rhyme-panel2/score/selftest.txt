@@ -1,0 +1,569 @@
+Workspace
+  ok   lists only Markdown, skips hidden + .obsidian, natural order: ["2 early.md", "10 later.md", "broken.md", "Part 1/01-arrival.md"]
+  ok   sub-folder recorded
+  ok   reads UTF-8 exactly (dashes, curly quotes, NBSP)
+  ok   writes and reads back byte-exact
+  ok   refuses non-UTF-8 instead of damaging it
+  ok   new files get unique names
+  ok   new file lands in the current sub-folder
+  ok   rename keeps .md
+  ok   rename refuses to overwrite another file
+  ok   case-only rename works
+  ok   rejects bad name ""
+  ok   rejects bad name "  "
+  ok   rejects bad name ".dot"
+  ok   rejects bad name "a/b"
+  ok   rejects bad name "a:b"
+  ok   .marginalia data folder created
+  ok   data folder never shows in the binder
+Focus paragraphs
+  ok   first paragraph
+  ok   middle line
+  ok   caret at end
+Themes
+  ok   4 themes, valid colours
+  ok   Linen: text on paper 12.7:1 (≥ 7)
+  ok   Linen: binder highlight 6.3:1 with white text (≥ 4.5)
+  ok   Slate: text on paper 11.2:1 (≥ 7)
+  ok   Slate: binder highlight 7.5:1 with white text (≥ 4.5)
+  ok   Sepia: text on paper 10.6:1 (≥ 7)
+  ok   Sepia: binder highlight 6.6:1 with white text (≥ 4.5)
+  ok   High contrast: text on paper 21.0:1 (≥ 7)
+  ok   High contrast: binder highlight 8.6:1 with white text (≥ 4.5)
+  ok   unknown theme falls back to Linen
+Essay: Markdown paragraphs
+  ok   skips front matter, heading, quote, code, comment; joins lines; strips list markers: ["First paragraph line one continues on line two.", "A list item is its own paragraph.", "Second item.", "Last “paragraph” here."]
+  ok   paragraphs numbered in order
+  ok   paragraph range covers its source lines
+  ok   list range excludes the marker
+  ok   thesis read from front matter
+  ok   no front matter → no thesis
+Essay: finding your words
+  ok   fold keeps length (ranges stay valid)
+  ok   finds words across a line break
+  ok   finds words despite curly vs straight quotes
+  ok   changed words → no match (the flag goes)
+  ok   prefers the match inside its own paragraph
+Essay: people cue screen
+  ok   cue clauses are verbatim and clipped at ; and .: ["Every honest mind must rejoice", "Every Tory is a coward"]
+  ok   one clause can carry two cue types
+  ok   every cue clause is your exact words (C1 by construction)
+  ok   no cue in a plain sentence
+Essay: pipeline rules (fake model)
+  ok   kept: judged-yes analysis flag + cue flag of a new type: ["ad-hominem", "hasty-generalization"]
+  ok   analysis flag keeps confidence; cue flag has none
+  ok   every shown flag quotes your exact words
+  ok   Tier 1 below 0.8 dropped
+  ok   invented evidence dropped by C1
+  ok   judge 'no' dropped
+  ok   cue type already flagged on same span is not re-judged
+  ok   claims checked for exact wording (paraphrase marked)
+  ok   hidden logic score kept for metrics
+  ok   invalid model output → nothing shown, reason logged
+  ok   unknown fallacy name dropped (C3)
+Database
+  ok   thesis saved, trimmed
+  ok   cache key changes with thesis, stable otherwise
+  ok   review result round-trips through the cache
+  ok   dismissals are per document
+  ok   mute / unmute
+  ok   every rejection logged
+  ok   metric recorded
+  ok   CSV export escapes commas and quotes
+  ok   rename keeps thesis and dismissals with the file
+  ok   wipe metrics leaves everything else
+
+Claim inventory
+  ok   sentences kept verbatim
+  ok   support kinds found: statistic, study, example
+  ok   every support quote is the author's exact words
+  ok   a bare year is not a statistic
+  ok   according to = expert
+  ok   economists ... said = expert
+  ok   claim with no evidence nearby: none found
+  ok   a claim's own quotation marks don't count as its support
+  ok   "Critics argue ... But ..." counts as answered
+  ok   "Some people say ..." with no reply is unanswered
+  ok   an against claim followed by a new objection is unanswered
+  ok   an against claim answered by the next paragraph's opening "Yet"
+  ok   no 'no counterargument' note when there is one
+  ok   unanswered counters noted with their words
+  ok   support coverage counted
+  ok   one-sided essay: 'No counterargument found.' only
+  ok   a paraphrased claim is never used as a counterargument
+Same-topic view (slice 4)
+  ok   candidates: full sentences only (no heading, question or short line): ["Cities should fund buses because riders depend on them every day.", "Fares for buses should stay low so that riders keep using the routes they need."]
+  ok   candidates keep the margin's paragraph numbers (headings aren't paragraphs): [0, 2]
+  ok   embeds every new sentence once (4)
+  ok   second run reads vectors from the database, embeds nothing new
+  ok   vector survives the database byte-exact
+  ok   never shows the claim's own paragraph
+  ok   both same-topic sentences found, from this file and another: ["Fares for buses shou", "Trains and buses sha"]
+  ok   unrelated sentence stays below the cutoff
+  ok   best first
+  ok   strict cutoff can show nothing
+  ok   the app uses the strict cutoff Michael chose (0.67)
+
+Pronounce (Phase B, research/21)
+  ok   parse: 46 words (variants folded in, ;;; line skipped, repeat line dropped): 46
+  ok   parse: words sorted bytewise
+  ok   parse: variants kept in number order (read, read(2)), as in CMUdict (R EH1 D first)
+  ok   parse: # comment stripped, exact repeat dropped
+  ok   parse: apostrophes and periods kept in words
+  ok   parse refuses "night N AY1 TX" with its line number
+  ok   parse refuses "night" with its line number
+  ok   parse refuses "night(x) N AY1 T" with its line number
+  ok   parse refuses "night N AY T" with its line number
+  ok   parse: a CRLF copy of the fixture parses the same (46 words)
+  ok   parse: a CR copy of the fixture parses the same (46 words)
+  ok   parse: a CRLF file starting with ;;; isn't skipped whole
+  ok   parse: a # comment on a CRLF file's first line doesn't cut off the rest
+  ok   parse: line numbers right in a CRLF file
+  ok   lines: LF, CRLF and CR all end a line
+  ok   TSV: LF rows split, blank line dropped
+  ok   TSV: CRLF rows split, blank line dropped
+  ok   TSV: CR rows split, blank line dropped
+  ok   TSV: byte-order mark removed, empty fields kept
+  ok   index keeps the SHA-256 of its source dict: 66312bb3b9e4…
+  ok   index round trip: 46 words, 49 pronunciations
+  ok   index round trip: every word and pronunciation identical
+  ok   a damaged index is refused (checksum)
+  ok   a truncated index is refused
+  ok   a file that isn't an index is refused
+  ok   a resealed but unchanged index loads
+  ok   a word with 0 pronunciations is refused: pronunciation index unusable: word 0 has no pronunciation
+  ok   a pronunciation with 0 phones is refused: pronunciation index unusable: pronunciation 0 has no phones
+  ok   unsorted words are refused: pronunciation index unusable: words not sorted, or repeated
+  ok   a repeated word is refused: pronunciation index unusable: words not sorted, or repeated
+  ok   an invalid phone code is refused
+  ok   section lengths that don't add up are refused
+  ok   a one-word index with no pronunciation is refused, not loaded
+  ok   lookup "Night," → night (got night)
+  ok   lookup "‘night’" → night (got night)
+  ok   lookup "KNIGHT" → knight (got knight)
+  ok   lookup "“table.”" → table (got table)
+  ok   lookup "’tis" → 'tis (got 'tis)
+  ok   lookup "o’clock" → o'clock (got o'clock)
+  ok   lookup "(able)" → able (got able)
+  ok   lookup "A.M." → a.m. (got a.m.)
+  ok   lookup "A." → a (got a)
+  ok   unknown word: no pronunciation
+  ok   lookup "th'" → unknown, not matched to another word (got nil)
+  ok   lookup "fallin'" → unknown, not matched to another word (got nil)
+  ok   lookup "'n'" → unknown, not matched to another word (got nil)
+  ok   lookup "‘n’" → unknown, not matched to another word (got nil)
+  ok   lookup "night'" → unknown, not matched to another word (got nil)
+  ok   lookup "jus'" → unknown, not matched to another word (got nil)
+  ok   elided words not in CMUdict get labelled estimates: th' ~1 (estimate), fallin' ~2 (estimate)
+  ok   elided words not in CMUdict rhyme as unknown
+  ok   lookup "‘Gain" → gain (got gain)
+  ok   lookup "'gain" → 'gain (got 'gain)
+  ok   lookup "’gain" → 'gain (got 'gain)
+  ok   lookup "‘tis" → 'tis (got 'tis)
+  ok   lookup "'n" → 'n (got 'n)
+  ok   lookup "‘n" → 'n (got 'n)
+  ok   lookup "dogs'" → dogs (got dogs)
+  ok   lookup "'night" → night (got night)
+  ok   lookup "'night'" → night (got night)
+  ok   lookup "‘a" → a (got a)
+  ok   an opening quote (U+2018) isn't an elision: ‘Gain / rain perfect
+  ok   diacritics folded for lookup: naïve 2, café 2 (also decomposed): 2, 2
+  ok   café / day perfect; Naïve / naive identical
+  ok   résumé keeps only resume's sounded-é pronunciation (3), resume stays the verb (2)
+  ok   rosé isn't rose (no sounded final vowel): unknown, estimate 2
+  ok   U+2010, U+2011, U+2212 read as a hyphen; soft hyphen ignored
+  ok   dictionary syllables = vowel phones (table 2, daylight 2, banana 3)
+  ok   a word with no vowel phone has 0 syllables
+  ok   unknown word gets a syllable estimate, labelled as an estimate: ~3 (estimate)
+  ok   no letters → unknown, not estimated
+  ok   stress pattern from the first pronunciation (10, 12, 010)
+  ok   stress of an unknown word is never guessed (nil)
+  ok   perfect: night/light, table/able
+  ok   perfect: daylight/night (tail starts at the secondary-stress vowel)
+  ok   rhyme tail of daylight is AY2 T (stress digit ignored when compared)
+  ok   no stressed vowel → tail from the last vowel (a AH0 / duh D AH1)
+  ok   homophones: same base phones and the main stress on the same vowels; 2 and 0 not told apart (cereal IY0 / serial IY2 identical; a AH0 / uh AH1 perfect, not identical)
+  ok   near: time/mine, free/freed
+  ok   slant: love/move
+  ok   none: cat/dog; a word with no vowel rhymes with nothing
+  ok   homophones are identical (night/knight/nite)
+  ok   the same word is identical, after normalising
+  ok   several pronunciations: read (R EH1 D) = red → identical
+  ok   several pronunciations: wind rhymes with find (wind 1, W AY1 N D, as in CMUdict) and pinned (wind 2)
+  ok   the deciding pronunciation is reported (W AY1 N D)
+  ok   unknown word → unknown, never guessed
+  ok   panel: homophones listed apart: ["knight", "nite"]
+  ok   panel: perfect rhymes, closest syllable count first: ["light", "daylight"]
+  ok   panel: near rhymes, closest ending first (mine, time: one phone off; find, wind: two): ["mine", "time", "find", "wind"]
+  ok   panel: slant rhymes: ["cat"]
+  ok   panel: never lists the word itself or abbreviations
+  ok   panel: a candidate's matching pronunciation is kept (wind as W AY1 N D)
+  ok   panel cap: 1 shown of 2 perfect, total kept
+  ok   panel cap 0: nothing shown, no crash, totals kept
+  ok   panel cap -1: nothing shown, no crash, totals kept
+  ok   panel: stress-only homophones listed as identical (cereal → serial)
+  ok   panel: unknown word → nothing, never guessed
+  ok   Phone(code:): AA0 ok; 3 (AA as a consonant), 156, 255 refused
+  ok   Pronunciation(codes:): invalid byte refused, valid codes kept
+  ok   three 10–20k-letter tokens estimated in 0.018 s (was seconds each)
+  ok   estimate rules: -ed silent, sounded after d, syllabic -cled
+  ok   estimate rules: -ia split, -sion one, -uou two
+  ok   estimate rules: hyphen parts added; digits → no estimate
+  ok   estimate rules: syllabic -sm, and its plural -sms the same (trumpisms 3)
+  ok   estimate rules: a diaeresis after a vowel starts a syllable (naïve 2, Zoë 2, coöperate 4), an umlaut doesn't (Müller 2)
+  ok   estimate rules: a sounded final é / ë isn't a silent e (rosé, clichés, Brontë, sautéed: 2)
+
+Rhyme panel (Phase D, research/24)
+  ok   slant needs a non-empty coda: tree / go is none (got none)
+  ok   slant with a coda still works: night / 'bout (AY T / AW T)
+  ok   billow / below (1 0 / 0 1) isn't identical; its tails differ, so none (got none)
+  ok   insight / incite (1 2 / 2 1) isn't identical: perfect by its tails AY T (got perfect)
+  ok   true homophones are still identical (pair / pear, night / knight, see / sea)
+  ok   coda distance: T–D voicing 0.25, T–S manner 0.40, T–N manner + voicing 0.65; each + 0.25 for a different final phone
+  ok   coda distance: time / mine 0.60, free / freed 1.25, love / enough 0.50
+  ok   coda distance: night / find 1.5 (N added, T–D), the same coda 0, no vowel → nil
+  ok   coda distance is symmetric
+  ok   near tiers: ≤0.5 1, ≤0.75 2, ≤1.25 3, ≤2 4, else 5
+  ok   lookup flags hmm / shh as no-vowel entries (no syllable count, not 0): no-vowel
+  ok   lookup: dictionary (night 1), estimate (zorbleflax 3, labelled), unknown (1984)
+  ok   syllables(_:) unchanged for older callers (hmm 0); hasNoVowel false for words with a vowel and unknown words
+  ok   junk: abbreviations (dr: no vowel letter; a.m.: dots)
+  ok   junk: leading-apostrophe clitics ('bout, 'em)
+  ok   junk: possessives (bright's, dogs'); contractions kept (it's, let's)
+  ok   junk: entries with no vowel (hmm, shh)
+  ok   junk: only a spelled-out reading (fbi EH F B IY AY) is an abbreviation; us keeps its word reading
+  ok   junk: single letters and letter names (c, el); I kept
+  ok   junk: Roman numerals (vi, xv, lxx); mix, did, dim, iiii aren't
+  ok   junk: non-English function words (de, mon); night is fine
+  ok   table: metadata and 31 rows read (31)
+  ok   table: unsorted rows sorted, then found by binary search (time, the first row, found)
+  ok   table: name ratio (mid-sentence capitals / mid-sentence uses) and lead ratio (after an elision apostrophe)
+  ok   bands: log-scaled half-decades per million (0 unseen; 1/M → 4; 31 → 6, 32 → 7; ≥1000 → 10)
+  ok   bands: never below 1 when seen (0.01 per million → 1); plain labels
+  ok   table: a short line is refused with its line number
+  ok   table: midcap above mid is refused
+  ok   table: no "# tokens" line is refused
+  ok   dispersion: bright 60 books of 99.3 expected → 0.604, usage 302; time (all 100 books) 1
+  ok   usage band: bright (500 in 60 books) drops to 8; sight (400 in 80 books) keeps 9 and outranks it
+  ok   names: listed only capitalised (wright), or nearly always capitalised mid-sentence (wight 98%); knight (21%) is a word; I looks like a name to the table (100%), so the table's verdict exempts it
+  ok   clitic: a bare word the sample mostly writes after an apostrophe (tis, 95%)
+  ok   unattested: not in the table (smight), too rare (nite), a dialect past (knowed), not a word-list word nor an inflection (downe); glowed (glow + ed), it's (70 books), fight (20 books) are attested
+  ok   capital-only in the word list: a name when mostly capitalised (rome); used in lower case, judged as a word (miles 2%: mile + s); an inflection is a name only at 90% (states 72%)
+  ok   names, for words seen 1,000 times or more: gen (93%, only 80 lower-case uses), nat (77%, dispersion 0.07: a character in a few books); jack (93%, 200 lower-case uses, spread out) is a word
+  ok   unattested: a dropped g (goin), mixed case off the word list (co 33%), a short form in under a third of the books (dat 80 of 300), a word-list word in under 20 books (rud); box (200 of 300) is a word
+  ok   regular inflections: glowed, cried, stopping, brightness; downe isn't
+  ok   panel: found, ranked, four groups (perfect, near, slant, identical)
+  ok   ranking: one score, commonness capped at 9 (light, sight, delight tie there; bright 8.96, incite 7.20, fight 6.81), ties by the closer syllable count (light, sight before delight), then usage; insight, matched only through a final stress-2 vowel, in tier 1, last: ["light", "sight", "delight", "bright", "incite", "fight", "insight"]
+  ok   perfect: names hidden (wright, wight) and an unattested word (smight), and counted: [unattested: 1, name: 2]
+  ok   a match only through a secondary-stress tail (insight AY2 T for night AY1 T; from its main stress, IH1 N S AY2 T, it doesn't rhyme) is weak and sorts last: insight (band 7, more used than incite) after fight (6)
+  ok   weak: only insight is marked weak; nothing here needs the AA/AO bridge
+  ok   every entry carries its tail and the query's (ARPAbet)
+  ok   entry: syllables, count, band and label (light 1, 2000, 10, very common); delight 2
+  ok   near: one score, commonness less 3.5 × the coda distance (find and mine, at the cap, ahead of the rarer but closer rice); I, a function word, 2.5 lower; I shown capitalised: ["ride", "find", "mine", "rice", "time", "sky", "tie", "I"]
+  ok   near distances (Rhyme.nearDistance): ride 0.25 (t/d, voicing only), find 0.85 (t/d, and an n slipped in beside the d, 0.6 in the final cluster), mine 0.95 (t/n 0.7, a different ending 0.25), rice 0.5, time 1.3, sky, tie, I 1.35 (an open vowel against t, 1.1, + 0.25); tiers 1 3 3 1 4 4 4 4: [0.25, 0.85, 0.95, 0.5, 1.3, 1.35, 1.35, 1.35]
+  ok   near score = commonness (capped at 9) − 3.5 × distance (ride, rice); I also 2.5 lower, marked as a function word
+  ok   near: bright's (possessive), dr and fbi (abbreviations) hidden and counted: [abbreviation: 2, possessive: 1]
+  ok   display: I capitalised, dictionary word kept
+  ok   slant: 'bout hidden as a clitic
+  ok   identical: knight; nite hidden (too rare)
+  ok   the panel never lists the word itself
+  ok   cap: near capped at 3 shown of 8, total reported; uncapped groups whole
+  ok   default caps: perfect 30, near 20, slant 20, identical 10; hidden entries not listed
+  ok   --all: hidden entries listed after the shown ones, with their reasons: ["light", "sight", "delight", "bright", "incite", "fight", "insight", "wight", "wright", "smight"]
+  ok   --all: near's hidden entries with their reasons
+  ok   company (only its final IY2 matches see's IY1) is weak and ranks below tree, though more common: ["tree", "company"]
+  ok   company is marked weak, tree isn't
+  ok   the (only its weak form DH IY0 matches) hidden as unstressed; vi as an abbreviation: [unstressed: 1, abbreviation: 1]
+  ok   identical: sea; c hidden as a letter
+  ok   a spelled-out reading (us(2) Y UW EH S) never makes a rhyme: us is slant to yes by AH1 S
+  ok   unknown word: state unknown, no groups, never guessed
+  ok   no-vowel entry: flagged, no groups
+  ok   no table: unranked (closest syllables, A–Z, weak tail last), no counts: ["bright", "fight", "light", "sight", "smight", "wight", "wright", "delight", "incite", "insight"]
+  ok   no table: the spelling filters still apply
+  ok   a missing table file leaves the panel unranked: unranked: no common-word table at /var/folders/b1/xyn12mzd6b11y1ffrs2xbrz40000gn/T/marginalia-selftest-3D69FFEE-A0A5-430F-9ECC-B0497BCD3FA7/no-such-table.tsv
+  ok   the table loads lazily, on the first panel
+  ok   y before a vowel after a consonant is a vowel: cryoprotectant 5 (5), cryogenic 4, embryo 3, hyena 3, myopia 4, polyester 4
+  ok   y + e: flyer 2, buyer 2, player 2; final -ye, -yes, -yed one syllable (rye, dyes, dyed 1)
+  ok   y stays a glide after vowel + w (lawyer 2), after n (canyon 2) and where hyphenation breaks before it (lanyard, halyard 2)
+  ok   macOS hyphenation (en_US) pinned on Version 27.3 (Build 26C5056a): ["cry-opro-tec-tant", "hal-yard", "cre-at-ed", "re-al-i-ty", "mu-se-um", "po-et-ry"]
+  ok   estimates that hang on hyphenation (a break between two vowel letters), pinned on Version 27.3 (Build 26C5056a): created 3, reality 4, museum 3, poetry 3
+
+Rhyme panel: fixes from the review (before research/24's check)
+  ok   13-column table: context columns read (73 rows)
+  ok   13-column entry: hyph, ital, foreign, abbr, plainbooks, lowbooks; plain = count − the four context counts (138)
+  ok   7-column table: no context; plain = count
+  ok   13-column table: context counts above the count refused with its line number
+  ok   13-column table: lowbooks above plainbooks refused with its line number
+  ok   13-column table: plainbooks above books refused with its line number
+  ok   a 7-column row after 13-column rows is refused
+  ok   context: foreign (bonne 53%, vis 31%, un 45% and only 42% plain); vie (40%) stays: 175 books use it in plain lower case, 59% plain
+  ok   context: abbreviations (lat. 46%, wis. 40%); fig (94% Fig.) stays: a fruit in 184 books
+  ok   context: hyphen halves (criss 92%, plain 8%); morrow (84% to-morrow) stays: 270 books in plain lower case
+  ok   context: a 7-column table gives no context verdicts
+  ok   dialect spellings are unattested (dis, dey, han, tew), however many books have them
+  ok   French elisions are foreign (d'or, l'homme, qu'il); English ones aren't (d'you, o'er, c'mon)
+  ok   suffixes written alone are fragments (ing, ly); Greek letter names are letters (nu, rho); alpha is a word
+  ok   stems: ferri (a name) and gra (33% plain, 7 books) aren't words; delete (5 books, all plain), fig (184 books) and phone are; dey (dialect) isn't
+  ok   ferris looked like ferri + s to a bare word-list check; not with a stem in real use (nor gras)
+  ok   ferris is a name (88%); gras is foreign now (research/26 attempt: 28% foreign or italic, plain lower case in 13 books, unknown to Apple's English lexicon, like carte; it was unattested); deleted (delete + d) and figs (fig + s) are attested inflections
+  ok   gnome (plain 25 in 20 books) and llama (30 in 22) are attested with the context columns
+  ok   without the context columns gnome (35 uses) stays under the 40-use floor
+  ok   address words are never names (mama 83% capitalised, ma)
+  ok   a word 60 books use in plain lower case isn't a name, however often capitalised (daisy 89%)
+  ok   holidays and religions are proper words, never hidden (Christmas, Bible, Easter, Christians)
+  ok   clitics need 65% of uses after an apostrophe: possum (53%) and phoned (64%) are words; tis (95%) is a clitic
+  ok   slurs are hidden as offensive (coon); chink (a chink of light) isn't listed
+  ok   reduced variants: don't(2) D OW1 N drops the T; calm(2) adds an L, so neither is reduced; contrasts(2, 3)
+  ok   main stress: borrow / sorrow perfect (AA R OW), borrow / so perfect but weak; research/21's pair class unchanged (borrow / sorrow none)
+  ok   main stress both ways: willow / pillow perfect; meadow / shadow slant (EH D OW / AE D OW)
+  ok   AA/AO bridge before cloth consonants: dog / frog perfect (bridged); doll / call stays slant; research/21's pair class unchanged
+  ok   coda: a kept coda plus a consonant 0.5 (star / part, stars; fire / tired), a changed one 0.6 (star / doll), two added 1.0
+  ok   coda: an empty coda keeps nothing (law / star, free / freed, dog / saw 1.25)
+  ok   near: star / part (a kept R plus t, 0.5) ranks above star / doll (the r changed into l, 1.0 + 0.25), though doll is commoner: ["march", "part", "starch", "doll", "calm", "frog", "sorrow", "ma", "on", "borrow", "mama", "drama", "llama", "blossom", "polish", "possum", "abolish"]
+  ok   near: march and part are both 0.5 away; march, at the cap, before the rarer part
+  ok   near: fire / tired first (kept ER plus D)
+  ok   borrow: sorrow (from the main stress) before so and willow (weak, through OW2), though so is far commoner; tails as compared
+  ok   willow / pillow both ways
+  ok   dog: frog (bridged) and log perfect
+  ok   alone: own perfect; don't only near (D OW1 N T), never perfect through don't(2), and 2.5 lower as a function word; owned, an inflection of the perfect own, 1.0 lower: ["home", "owned", "phoned", "gnome", "don\'t", "so", "Polish", "borrow", "willow"]
+  ok   the query's own reduced variant isn't used: don't rhymes from D OW1 N T only
+  ok   moon: soon; coon hidden as offensive
+  ok   kiss: miss; criss (fragment), dis (dialect), vis (foreign), wis (abbreviation) hidden
+  ok   kiss: the hidden reasons are fragment, unattested, foreign, abbreviation
+  ok   kiss: equal hidden counts in HiddenReason's fixed order (abbreviation, foreign, unattested, fragment), the same every run
+  ok   door: d'or hidden as foreign
+  ok   on: bonne hidden (foreign); sun: un hidden (foreign)
+  ok   terrace: ferris hidden (a name); ma: gras hidden (foreign); heated: deleted shown
+  ok   home: gnome; drama: llama, mama; lazy: daisy — no longer hidden
+  ok   blossom: possum; owned: phoned
+  ok   display: may, march lower case (name ratios 0.06, 0.50); August (0.92); no table: may lower case; June, Christmas always
+  ok   display: Polish by its sound (P OW1 L IH0 SH), polish otherwise
+  ok   display: I and its contractions capitalised (I'd, I'm); mama lower case
+  ok   panel display: may, polish, march lower case; I'd
+  ok   negative caps: no crash; --all lists everything (20); the default panel shows none, total kept
+  ok   estimate rules: bye-/dye-/rye- compounds, -year/-you compounds, every-/any-one: all 16 right
+  ok   estimate rules: the earlier y + vowel words unchanged
+
+Rhyme panel: near and slant ranking, compounds, variants, junk (research/26 attempt)
+  ok   near distance: summer / number, water / quarter 0.35 (a consonant slipped in beside its twin; an r after the vowel); night / ride 0.25 (voicing only); time / mine 0.6 (a changed place: worse than a slipped-in consonant); summer / cover 0.45; believe / need 0.85; day / made 1.25 (open against closed); star / fall(2) 1.25 (the r changed); star / part 0.5 []
+  ok   slant vowel steps: night / late 1 (AY–EY), fire / power 2 (AY–AA–AW), stone / gone 1 (OW–AO), river / forever 1 (IH–EH), night / it 3 []
+  ok   slant: night / late (1 step) first; that and it, far commoner, are function words 2.5 lower: ["late 8.00", "that 4.50", "it 3.50"]
+  ok   night: daylight, insight (in + sight) are compounds; twilight has the same vowel twice; all three weak, in tier 0; midnight (mid + night) is the query again, hidden as contains-query (review finding 4): ["light", "sight", "daylight", "twilight", "insight"]
+  ok   night: twilight perfect, as in research/21's pair class, 1.0 lower; daylight and insight, on a secondary stress, 0.8 lower (review finding 4: no bonus)
+  ok   day: holiday (1-0-2, holi isn't a word: 0.8 lower) after may and say; birthday (birth + day) hidden as contains-query: ["may 9.00", "say 9.00", "holiday 6.71"]
+  ok   borrow / so: only through CMUdict's 2 on a final syllable: final, tier 1
+  ok   night / nightingale: near only by the stressed vowel, its coda more than 3.0 away: hidden as distant
+  ok   remember: remembered hidden as its own form (Apple's lexicon: lemma remember); member perfect
+  ok   remember: members, an inflection of the perfect member, near at 0.5, 1.0 lower (and 0.3 for a syllable fewer)
+  ok   walk: talk, then chalk (through chalk(2) CH AO1 K: AA and AO are one vowel by accent, no penalty), then rock only through walk(2) W AA1 K: 4.0 lower, marked variant
+  ok   hope: job near only through job(2) JH OW1 B, the name (main vowel AA in job): marked variant, 4.0 lower
+  ok   summer: bummer (not in this table) shown last as rare; brummer stays unattested (Apple's lexicon doesn't know it)
+  ok   summer: number near at 0.35
+  ok   Apple's English lexicon pinned on Version 27.3 (Build 26C5056a): mozzarella known, carte unknown, Stella a name, remembered → remember
+  ok   carte (23% foreign or italic, 30 books, unknown to the lexicon) is foreign; without the word it passed (research/24); tot (25%, but 52 books) stays
+  ok   shooter (61% in sharp-shooter, 24 books): a fragment by the counts alone; not, given the word, since the lexicon knows it
+  ok   sark (30% capitalised, 14 books) is doubtful, 2.0 lower; I'd never is
+  ok   settings: applying sets known weights and returns the rest (["bogus=1", "slantWeight=x"]); the standard is untouched (secondaryBonus 0, compound and pattern 0.8, variant 4.0, two-sound 1.0)
+  ok   settings: a model built with secondaryBonus 0.8 gives daylight it back (0.8 − 0.8)
+
+Rhyme panel: the research/26 attempt's review (findings 1–11)
+  ok   1 wind (W AY1 N D first, as in CMUdict): find, grinned, mind, pinned …, the two senses in turn, each in its own order: ["find", "grinned", "mind", "pinned", "kind", "skinned"]
+  ok   1 again (AH0 G EH1 N first): men, rain, ten, plain; the second sense's rhymes marked variant but not lowered: ["men", "rain", "ten", "plain"]
+  ok   1 rain / again: through again(2) AH0 G EY1 N, a two-sound word's other sound, only 1.0 lower
+  ok   2 fire / admire, desire / admire, power / our perfect (ER0 after AY or AW is R)
+  ok   2 fire: admire and inquire perfect, not variants; desire / admire perfect; inquired near, marked as an inflection of a perfect rhyme
+  ok   3 shadow / tobacco near (as shadow / shallow), not perfect; tomorrow / sorrow perfect, tomorrow / domino not
+  ok   4 house: farmhouse (farm + house, AW2) and boathouse (boat + house, both stressed) hidden as contains-query; mouse shown; night: midnight hidden
+  ok   4 happy: unhappy (an unstressed prefix, happy keeps its stress) after snappy, in tier 3: ["snappy", "unhappy"]
+  ok   4 alone: phone ahead of the commoner backbone (back + bone, a secondary stress, 0.8 lower): ["bone", "phone", "backbone"]
+  ok   5 sit: hit before get (only through get(2) G IH1 T: 4.0 lower): ["hit 9.00", "get 5.00"]
+  ok   6 own forms hidden: man / men, sink / sank and sunk, bend / bent (irregularForms), people / peoples (people + s); ten, send, steeple shown
+  ok   7 freeze / companies and swim / synonym: final (tier 1), after breeze and him
+  ok   8 care / said and year / still: 3.5 apart (NearCosts.rColourMismatch), hidden as distant; care / stairs and year / weird shown
+  ok   9 here / near, dear; year / here perfect, bridged before R; heat / hit stay slant; research/21's pair class (rhyme here near) unchanged, slant
+  ok   10 no table: light, then delight (a main-stress rhyme) before daylight (A–Z first, but a secondary stress): ["light", "delight", "daylight"]
+  ok   11 near distances unchanged by the faster DP: night / ride 0.25, time / mine 0.6, summer / number 0.35, star / part 0.5 []
+
+Rhyme panel on the real data
+  ok   real table loads: 442622 words, 121349100 tokens, 1965 books
+  ok   deep: keep and sleep in the top 5 ["keep", "sleep", "asleep", "sheep", "steep"]; every entry seen in the sample, or marked rare; first panel (with the table load) 465 ms, then median 10.6 ms
+  ok   a panel takes under 50 ms once the table is loaded (median 10.6 ms, slowest 12.0 ms)
+  ok   real table: context columns present; licence-only words (pglaf, etext, merchantability) aren't counted
+  ok   kiss: miss, bliss; no dis, vis, wis, bis, lis, criss: ["this", "miss", "bliss", "dismiss", "Swiss", "abyss", "amiss", "hiss", "sis", "remiss", "piss", "reminisce"]
+  ok   john: on; no non, bonne
+  ok   star near: part, heart, hard first (kept R plus a consonant); not fall, pall, doll, law: ["part", "heart", "large", "hard", "dark", "art", "arm", "march"]
+  ok   borrow: sorrow and morrow ahead of the weak so: ["morrow", "sorrow", "tomorrow", "so", "no", "know"]
+  ok   dog: frog and hog perfect
+  ok   alone: don't isn't perfect; moon: coon never shown
+  ok   home: gnome; say: may (lower case); lazy: daisy; side: I'd
+  ok   near: time / mine, rain / came and same, stone / home in the top 15 (5, 1, 2, 2); inflections of perfect rhymes (times, stones) no longer crowd them out
+  ok   near: summer / number and water / quarter in the top 5 (a consonant slipped in costs less than a changed one)
+  ok   the query's own forms are hidden: remembered, gardens, times
+  ok   television: no near word shares only the stressed vowel (all within 3.0; the first five within 0.5: ["position", "given", "condition", "religion", "addition"])
+  ok   slant: fire / power, night / late, stone / gone, river / forever near the top (3, 4, 3, 13)
+  ok   slant: no function word (for, or, are, that, it, at, in, on) in the top 5 of fire, night, stone, river, heart, kiss []
+  ok   compound and 1-0-2 perfect rhymes inside the cap of 30: daylight, moonlight; yesterday; sunshine []
+  ok   4 the query again after a word is hidden as contains-query: midnight, birthday, lifetime, meantime, farmhouse, boathouse, rainwater, notebook, townspeople, archangel, quicksilver, overshadow []
+  ok   4 prefixed forms listed last: unhappy, endanger, rediscover, misremember []
+  ok   4 alone / phone inside the cap (29); house / spouse, water / granddaughter in the top 5; time / rhyme in the top 8
+  ok   twilight / night perfect in research/21's pair class and in the panel (same vowel twice); lifetime / time perfect in research/21's, hidden in the panel
+  ok   walk: rock only through walk(2) W AA1 K, marked variant, 4.0 lower, after chalk (chalk 1, rock 4)
+  ok   1 heteronyms show both senses at the top: wind ["find", "grinned", "mind", "pinned"], read ["said", "indeed", "head", "need"], tear ["their", "here", "there", "year"], wound ["found", "tuned", "round", "swooned"], again ["when", "plain", "then", "remain"]
+  ok   2 fire / inquire, admire; desire / admire; admire / desire perfect near the top (8, 8)
+  ok   3 shadow / tobacco, tomorrow / cargo, meadow / elbow aren't perfect; shadow / shallow near, in the top 5
+  ok   5 variant-only matches below the true rhymes: sit / get 19, car / our 10, minute / fine 0
+  ok   6 irregular own forms hidden: men, sank, sunk, sung, sang, hung, rang, peoples, peopled, bent []
+  ok   7 a 2 on a suffix is final (tier 1): companies, corroborative, miniature, synonym, staggering []
+  ok   8 care near: no said, well, men; stairs ["tears", "prepared", "scarce", "declared", "affairs", "stairs", "dared", "bears"]; year near: no still, give, thing; weird
+  ok   9 here: near, dear, year at the top ["year", "near", "dear", "clear", "fear", "appear"]; fear / here perfect; research/21's pair class unchanged (fear / hear slant)
+  ok   10 no table: night, day, time and sea list one-syllable rhymes first []
+  ok   11 the review's slowest words each under 50 ms (resenting unranked 24.7 ms) []
+  ok   variants marked: hope / job through job(2) JH OW1 B (the name); smile / hostile through hostile(2) … T AY1 L
+  ok   junk: dark / sark below the top 20 (doubtful, 2.0 lower; was 15th); heart / carte hidden as foreign (was 13th)
+  ok   rare words shown last, marked: summer / bummer, computer / commuter, umbrella / mozzarella; computer / shooter shown (not a fragment)
+  ok   alone / phone is shown (uncommon in the old books, so ranked past 15: research/24's frequency limit)
+
+Scansion (Phase C, research/22)
+  ok   words: split on spaces, edge punctuation stripped, curly apostrophe kept inside (summer's)
+  ok   words: em dashes split words, like spaces
+  ok   words: quotation marks stripped
+  ok   words: a plain-text -- splits; a hyphen stays inside the word
+  ok   words: th' and 'tis keep their apostrophes
+  ok   elision marked in the text: heav'n 1, o'er 1, e'er 1, ne'er 1, ev'ry 2, flow'r 1, 'tis 1, dismay'd 2 (/ x / / /x / x x/)
+  ok   elision marked in the text: each reported as an elision, none unknown (["elision: elision: heav\'n = heaven less one syllable", "built: built: heav\'n = heaven less one syllable", "elision: elision: o\'er = over less one syllable", "built: built: o\'er = over less one syllable", "elision: elision: e\'er = ever less one syllable", "built: built: e\'er = ever less one syllable", "elision: elision: ev\'ry = every less one syllable", "built: built: ev\'ry = every less one syllable", "elision: elision: flow\'r = flower less one syllable", "built: built: flow\'r = flower less one syllable", "elision: elision: dismay\'d = dismayed, -ed silent", "built: built: dismay\'d = dismayed, -ed silent"])
+  ok   elision: restor'd is 2 syllables, -ed silent (x /x / x/ x /x /)
+  ok   elision the meter needs: Heaven 1 syllable in trochaic octameter (/ x / x / x/ x / x / x / x/)
+  ok   elision the meter needs: reported (syncope of -en)
+  ok   elision: th' + executor share one syllable, marked merged (/ x /xx)
+  ok   monosyllables: articles and conjunctions x, nouns / (plain beats, no meter)
+  ok   plain beats: no template positions
+  ok   regular iambic pentameter: research/22's own example (x / x/ x / x /x /)
+  ok   promotion: function words on a beat between two x (I, to)
+  ok   demotion: a content word off the beat next to a beat (sweet) (x / x / x /x)
+  ok   regular iambic line: cost 0, no deviations (x /x / x / x / x /)
+  ok   regular iambic line: beats alternate, feet 1–5
+  ok   inversion at foot 1 (/x x / x / x / x /)
+  ok   a word derived by rule (haply = hap + -ly) is not unknown
+  ok   feminine ending, on the last syllable
+  ok   catalexis: trochaic octameter, last foot one syllable
+  ok   given meter with the wrong foot count: the line's own count, reported (8 feet, not 4)
+  ok   every syllable of a metered scan has a position and a beat
+  ok   lexical stress for polysyllables (com-PARE), nil for monosyllables
+  ok   deviations attached to the syllables they touch
+  ok   the same line scans the same way twice
+  ok   incense: IN-cense as a noun, in-CENSE as a verb
+  ok   detect: iambic 5 (got iambic 5, margin 1.35)
+  ok   detect: trochaic 8 (got trochaic 8, margin 1.75)
+  ok   detect: anapestic 4 (got anapestic 4, margin 1.45)
+  ok   detect: dactylic 6 (got dactylic 6, margin 2.50)
+  ok   detect: unclear on /x/x/x/ (headless iambic = catalectic trochaic): Water, water, every where,
+  ok   detect: unclear on /x/x/x/ (headless iambic = catalectic trochaic): Quoth the Raven, “Nevermore.”
+  ok   unclear: falls back to plain beats, dictionary stress only (every 3 syllables, where x) (/x /x /xx x)
+  ok   detect: a stanza window (Hiawatha) is trochaic 4 (got trochaic)
+  ok   unknown word: Sion shown as ?, line flagged (x x/ x x ? x /x x /)
+  ok   unknown word: its syllables carry no stress at all
+  ok   unknown word: reported
+  ok   unknown word in plain beats: only ?, the rest scanned (?? x /)
+  ok   Meter.parse: common metre, foot names, family:n; nil with no family
+  ok   ScanSettings.apply: named settings and priors set, the unknown name returned
+  ok   inversion, not headless + elision: Being has 2 syllables (Sonnet 57.1) (/x x / x / x / x /)
+  ok   inversion, not headless + elision: Seeing (/x x / x / x/ x /)
+  ok   detect: an inverted iambic line isn't named another family: Music to hear, why hear’st thou music sadly? (got unclear)
+  ok   detect: an inverted iambic line isn't named another family: Little we see in Nature that is ours; (got unclear)
+  ok   detect: a quatrain of inverted lines is iambic as a window (Sonnet 33: got iambic)
+  ok   detect: a quatrain of inverted lines is iambic as a window (Wordsworth: got iambic)
+  ok   detect: the Charge's /xx/x/ lines stay dactylic as a window (a monosyllabic inversion gets no discount)
+  ok   syncope of -en before -ly: heav'nly, no anapestic substitution (/ /x / x / x /x /)
+  ok   syncope of -en before -s: heav'ns (x / x/ x / x / x /x)
+  ok   a derived possessive keeps the syncope: heaven's (not in this fixture) as heav'n's (x / x /)
+  ok   -èd sounded: wingèd 2 syllables, not unknown (x /x /x / x/x /)
+  ok   -èd sounded: blessèd 2 syllables (x / x /x / x / x /)
+  ok   -èd on a word CMUdict lacks: the stem (arm) plus a sounded syllable (/x /)
+  ok   a spelled-out variant (us as U.S.) is never a reading (x / x / x / x / x /)
+  ok   words: ‘…’ stripped; I’ closes the quotation rather than being i' = in
+  ok   ‘Not I’ scans like ‘Not I,’ (/ x x/ x / x / x/)
+  ok   robin’ closing a quotation is robin, not unknown (x / x /x /x /x /)
+  ok   words: ‘Tis keeps its apostrophe (a front elision); th’ stays an elision even inside a quotation
+  ok   an' = and, wi' = with (/ x / x x)
+  ok   -in' = -ing (/x /x /x)
+  ok   a quotation's closing mark after -in is stripped: vain (x / x / x / x /)
+  ok   increase as in-CREASE at the line end, not // (Sonnet 1.1) (x /x /x / x/ x/)
+  ok   detect: a one-line window is decided like the line: Lived on; and so did I. (unclear / unclear)
+  ok   detect: a one-line window is decided like the line: Season of mists and mellow fruitfulness, (unclear / unclear)
+  ok   detect: a one-line window is decided like the line: And the moon on the top of the world, (anapestic / anapestic)
+  ok   a word promoted twice: one label, both syllables ([[3, 5]])
+  ok   every promotion label sits on a / syllable
+  ok   die is an English verb, not the German article (/ / / /)
+  ok   plain beats: th' joins executor (x x /xx)
+  ok   two equal primaries: / in plain beats, lexical stress primary (// //)
+  ok   hmm / shh: ?, flagged and reported (? / x / ?)
+  ok   12 × glittering joined by hyphens scans in 19 ms (was seconds)
+  ok   word ranges: summer’s found in the line as given, though its text is straightened
+  ok   word ranges: a repeated word has its own range
+  ok   iambic with no count: a 10-foot line is 10 feet, not squeezed into 8 (10 feet: x / x / x / x / x / x / x / x / x / x /, cost 0.0)
+  ok   no fit at all: plain beats, and the reason given
+  ok   Meter: a count below 1 means any count; counts up to 10 parse
+  ok   detect(window:): a focus with no words takes the first line's feet, not 0 (4)
+  ok   v2 rule 4: Love keeps its stress at the line's edge; too (next to young) is demoted (/ x x / x / x /x /)
+  ok   v2 rule 4: Hope is an initial inversion, not demoted (/ x x / x /x)
+  ok   v2 rule 4: Look keeps its stress (/ x x / x /x / x/)
+  ok   v2 rule 4: sweet, off the beat between no and bird (both /), is still demoted
+  ok   v2: O and oh are function words (x /x x)
+  ok   v2: ah, lo, alas, hark are content words (/ / x/ /)
+  ok   v2: now, then, how are content words (/ x / / /)
+  ok   v2: existential there (before was) is a function word; there as a place is content (x x x / | / /)
+  ok   v2: 'twas is a function word (x x /)
+  ok   v2: Like opening a line is a preposition; I like is a verb (x x / | x / x /)
+  ok   v2: into is neutral, in-TO on an iambic beat, IN-to on a dactylic one (x / x/ x / | /x x /x x /)
+  ok   v2: with no template, speech stress: IN-to (first syllable), up-ON (second)
+  ok   a CMUdict variant is reported: variant: desolate as … (["variant: desolate as D EH1 S AH0 L EY2 T"])
+  ok   built words carry a built mark naming their parts; a noun + noun compound stresses its first part (["wedding-guest = wedding + guest", "stoppeth = stop + -eth", "turn\'d = turned, -ed silent"])
+  ok   accent folding is never silent: Grand-Pré built, accent as stress (grand-pré = grandpre (hyphen dropped; accent folded; accent as stress))
+  ok   sabring = sabre + -ing: 2 syllables (/x)
+  ok   a word that can't be built is unknown, not built
+  ok   accent marks as stress: Márgarét /x/, áre / (/x/ / x)
+  ok   diaeresis: Zoë 2 syllables (/x)
+  ok   & is the word and (/ x /x)
+  ok   digits and Roman-numeral headings are not words (I in a line is)
+  ok   a trailing hyphen joins the next line's first word (king- / dom); a dash doesn't
+  ok   window cells: | first; / only between lines, never inside the focus line
+  ok   none: a free-verse line's best fit costs more than the ceiling per syllable (none, 0.488)
+  ok   none: scanned as plain beats (x x x x / x x /x / x x/xx x x /x x / x x/ x)
+  ok   none: a free-verse window (got none, 0.401 per syllable)
+  ok   a regular line is not none (iambic)
+  ok   a phrase of a few syllables is unclear, never none
+  ok   short line /xx/x/: unclear
+  ok   short lines need a larger margin (floor 0.6)
+  ok   F1: a-flying is x/x, 3 syllables, no noun / verb variant (Herrick) (x / x / x/x)
+  ok   F1: a-roving is x/x (Byron)
+  ok   F1: up-gathered is x/x, and are is promoted (Wordsworth) (x / x/x / x /x /)
+  ok   F2/F10: ill-starred is x/ by the compound rule (got x/)
+  ok   F2/F10: self-taught is x/ by the compound rule (got x/)
+  ok   F2/F10: red-gold is x/ by the compound rule (got x/)
+  ok   F2/F10: dead-leaf is /x by the compound rule (got /x)
+  ok   F2/F10: three-person'd is x/x by the compound rule (got x/x)
+  ok   F2: self-taught as /x against the rule is reported as a variant (["self-taught: stress on the first part, against the compound rule", "built: self-taught = self + taught"])
+  ok   F3: labouring (labour + -ing) as lab'ring, no anapestic substitution (Goldsmith) (x / x /x / x /x /)
+  ok   F3: wanderest (wander + -est) as wand'rest (x /x / x / x/ x /)
+  ok   F4: Thaïs is 2 syllables (Dryden) (x /x /x / x /)
+  ok   F4: aërial 4 syllables, Eloïse 3
+  ok   F5: locative there is content: I was there (x x /)
+  ok   F5: locative there is content: My heart is there (x / x /)
+  ok   F5: locative there is content: thou art there (x x /)
+  ok   F5: existential there in a question stays a function word (x x x /)
+  ok   F6: Why keeps its stress at the line's edge; did is not promoted (Keats) (/ x x / x/ x / x /)
+  ok   F6: why scans like how (/ x x / | / x x /)
+  ok   F7: England hath need of thee… is unclear, not dactylic (Wordsworth) (unclear, margin 0.5)
+  ok   F8: a mid-line inversion close to an anapestic reading is unclear
+  ok   F9: & is marked built (["& = and (the sign read as the word)"])
+  ok   F11: a one-line window with spaces is decided like the line: 'Red as a rose is she; '
+  ok   F11: a one-line window with spaces is decided like the line: '  Red as a rose is she;'
+  ok   F11: a short phrase with a trailing space is unclear, not none
+  ok   F12: 4th is fourth, built (x / x/ x / x /)
+  ok   F12: 1st is first; 101st is unknown, not st (x / x x ?)
+  ok   F13: increasèd read with CMUdict's variant: ScannedWord.variant set, deviation kind .variant (["substitution", "variant", "elision", "built"])
+  ok   F14: -gét and áre carry the accent flag; -gét is lexically unstressed, áre a function-word monosyllable
+  ok   F15: I alone is a word; IV. is still a heading
+  ok   F16: 'twere and 'twould scan (x /x / x / | x / x / x /)
+
+ALL PASS

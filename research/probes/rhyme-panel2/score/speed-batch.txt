@@ -1,0 +1,3 @@
+batch run 1: index loaded in 4.6 ms | common-word table loaded (and per-word facts worked out) in 441.3 ms | 40 queries: median 10.1 ms, slowest 15.9 ms (minute); index load 4.8 ms | whole process 927 ms | byte-identical to run-panel.tsv
+batch run 2: index loaded in 5.1 ms | common-word table loaded (and per-word facts worked out) in 438.3 ms | 40 queries: median 10.0 ms, slowest 16.3 ms (minute); index load 5.2 ms | whole process 917 ms | byte-identical to run-panel.tsv
+batch run 3: index loaded in 4.9 ms | common-word table loaded (and per-word facts worked out) in 430.9 ms | 40 queries: median 9.8 ms, slowest 16.3 ms (minute); index load 5.0 ms | whole process 909 ms | byte-identical to run-panel.tsv

@@ -215,4 +215,181 @@ Reconciled 2026-12-03, before the panel code freeze. The reconciler is a Claude 
 ---
 
 ## Results
-(Filled in after the check.)
+
+**Verdict: FAIL.** PASS needed every bar met on all 40 queries and on the unseen 28. Two bars are missed:
+- **Junk, listed:** 1 item is shown, and the bar is 0. It's *sharif*, at rank 20 in *grief*'s perfect list. *grief* is one of the unseen 28, so this bar fails on both sets.
+- **Common near and slant, unseen 28:** 50 of 64 are in the top 15 of their hand-class group. The bar is 52, so it's missed by 2. On all 40 it's 74 of 90 against a bar of 72, which is met.
+
+The other bars are met on both sets: common perfect, judged junk, near and slant quality, the regression and speed.
+
+**Frozen commit:** `7295cf0a892ec8dd3bf0690a31cbea466e27fc27` ("Phase D (rhyme): near/slant ranking, compounds, first-pronunciation preference, junk margins, rare words ranked last — frozen for research/26").
+- HEAD was this commit when scored. `git diff 7295cf0… -- app/` is empty, and nothing under `app/` is untracked.
+- **The fingerprint commit** `8104927` is an ancestor of the frozen commit.
+- **The hashes still match.** `expected.tsv` and `queries.tsv` give the "Gold fingerprint" SHA-256 now, at `8104927` and at `7295cf0`.
+- **The binaries are current.** `marginalia-pronounce` was built at 22:27:53. The newest source file, `RhymePanel.swift`, was saved at 22:27:26. No source file is newer than the binary.
+- **Self-tests:** `marginalia-selftest` (built 22:33:52) ran 542 checks: ALL PASS.
+
+**Data:**
+- **CMUdict index:** source SHA-256 `81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22`, which matches `cmudict.dict`.
+- **Common-word table:** `/Volumes/ExtSSD/Claude/marginalia-build/data/wordfreq/wordfreq.tsv`, SHA-256 `5098f601490c9b1df44e70411e6adfc310ded6b9cb6fbb0a4036cb6163cda873`.
+  - That's the hash in its README, and the same table research/24 used.
+  - It was built by `tools/build-wordfreq.swift` from the local Gutenberg ZIM (1,965 books, 121,349,100 tokens) and `/usr/share/dict/words`.
+
+**Overlap grep at the freeze** ([score/overlap-at-freeze.tsv](probes/rhyme-panel2/score/overlap-at-freeze.tsv)):
+- 6 of the 40 query words are in `app/Sources`. All 6 were 0 at `332a634` and at `8104927`, so all 6 came in with the frozen commit.
+- **4 are seen words** (one of the 12 leaked words):
+  - **wound** (7 lines): the heteronym list and the past-tense map, plus a self-test that runs the panel on *wound* (`firstN("wound", 4)` contains *found, tuned*).
+  - **minute** (5 lines): the heteronym list, a comment, and a self-test that runs the panel on *minute* (*minute / fine* not in the top 20 near).
+  - **desert** (1 line): the heteronym list.
+  - **angel** (1 line): a self-test pair, *angel / archangel*.
+  - The test-set rule bans this. These 4 words are outside the unseen 28, so the unseen-28 scores don't use them.
+- **2 are unseen words:**
+  - **danger** (2 lines). A self-test runs the panel on *danger* and checks that *endanger* comes last in its perfect list. A doc comment names the same pair. This breaks the test-set rule for an unseen word.
+  - **wake** (1 line). It's in the irregular-verb table (*wake woke woken*), as a verb form, not as a query or a rhyme example.
+- **The verdict doesn't depend on them.** With *danger* and *wake* also taken out (26 queries, no bar):
+  - common perfect: 67/68;
+  - near and slant: 47/60, under the 48 that 80% would need;
+  - quality: 20 bad of 498.
+
+**Run:**
+- **The panel run:** [run-panel.tsv](probes/rhyme-panel2/run-panel.tsv) is the default panel (`batch-panel`) for the 40 queries. Three re-runs of the frozen binary during scoring gave byte-identical output.
+- **The judges' files:**
+  - [junk-judged-all.tsv](probes/rhyme-panel2/junk-judged-all.tsv) holds the junk judge's marks for **every** top 15 perfect entry: 429 entries over 34 queries, OK marks included. [junk-judged.tsv](probes/rhyme-panel2/junk-judged.tsv) holds the non-OK marks only.
+  - [judge-ns-A.tsv](probes/rhyme-panel2/judge-ns-A.tsv) and [judge-ns-B.tsv](probes/rhyme-panel2/judge-ns-B.tsv) hold both quality judges' marks for every entry, with reasons.
+  - The script checks that each judge file covers exactly the lists it should, in the panel's order. All three do.
+- **Scoring:** by [score-panel.sh](probes/rhyme-panel2/score-panel.sh), in shell and awk with no Python. Its outputs are in [score/](probes/rhyme-panel2/score/) and [regression/](probes/rhyme-panel2/regression/); the summary is [score/summary.txt](probes/rhyme-panel2/score/summary.txt). [score/misses.tsv](probes/rhyme-panel2/score/misses.tsv) shows where each miss sits in the full panel (`panel --all`).
+- **No fixes were made,** so there is no tuned re-run.
+
+| Test | Bar | All 40 | Unseen 28 | |
+|---|---|---|---|---|
+| Common perfect | ≥90% in the top 15 perfect | **82/83** (bar 75) | **73/74** (bar 67) | PASS |
+| Common near and slant | ≥80% in the top 15 of the hand-class group | **74/90** (bar 72): near 44/56, slant 30/34 | **50/64** (bar 52): near 27/37, slant 23/27 | **FAIL** (unseen 28) |
+| Junk, listed | 0 in the top 20 of any group | **1 of 128**: *sharif* | **1 of 90**: *sharif* | **FAIL** |
+| Junk, judged | ≤2 in the top 15 perfect lists | **1** of 429 entries: *pollo* | **1** of 367 | PASS |
+| Near and slant quality | bad (both judges) ≤10% of judged entries | **29 of 706 = 4.1%** | **21 of 533 = 3.9%** | PASS |
+| Regression | research/21: ≥59/60, ≥199/200, ≥48/50; research/24 perfect ≥87/96 | **60/60, 200/200, 50/50; 95/96** | (not split) | PASS |
+| Speed | every query <50 ms after load | slowest **20.8 ms** (*hurricane*), median 11.9 ms | (not split) | PASS |
+
+**More numbers (no bars):**
+- **Near or slant, top 15 of either group:** 74/90 on all 40 and 50/64 on the unseen 28, the same as the hand-class count. No expected near or slant word turned up in the other group, or in perfect.
+- **The hand classes hold up.** research/21's classifier, over all pronunciations, agrees with the hand class for all 90 items ([score/near-slant-definitions.tsv](probes/rhyme-panel2/score/near-slant-definitions.tsv)). So there is no corrected count: every miss below is a ranking miss.
+- **Variant-dependent items:** 2 of 3 hit. *wound / moon* is at near 8 and *desert / heard* at near 2. *desert / earth* is at near 34. All three are seen words.
+- **Where the 16 near and slant misses sit:** 2 are in the default list just past 15 (*tune / true* at near 17, *mourn / storm* at near 20). 13 are past the default cap of 20, at ranks 21 to 78. One is hidden (*weary / fear*).
+- **Against research/24:** common near and slant went from 47/80 (58.8%) to 74/90 (82.2%) on new words, and to 72/80 on research/24's own 40 words. The research/24 words are development words now, so that last figure is tuned, not evidence.
+
+### Misses: common perfect (1)
+| Query | Set | Expected | Where it is | Cause |
+|---|---|---|---|---|
+| lullaby | unseen | goodbye | perfect rank 81 | **Frequency data, and code.** *goodbye* has only 217 uses in the sample (weighted 79), so it's "uncommon". The old books mostly write *good-bye*, and the table counts *goodby* apart (13). The code also marks it with a stress-pattern penalty (*goodbye*'s AY1 against *lullaby*'s AY2), and it sorts behind 80 common one-syllable *-y* words (*I, by, my, why, high …*). |
+
+### Misses: common near and slant (16; 14 in the unseen 28)
+Every one is in its hand-class group in the full panel, except *weary / fear*, which is hidden. **Every one is a code (ranking) miss.** None comes from a wrong hand class or a missing CMUdict entry. Two lean on CMUdict variants (*minute*, *desert*).
+
+**Near (12):**
+| Query | Set | Expected | Near rank | Coda distance (tier) | What ranks ahead, and why (code) |
+|---|---|---|---|---|---|
+| tune | unseen | true | 17 | 1.15 (3) | A vowel-final expected word against a consonant-final query costs a full tier 3. Ahead: *room, school, use, rule, food, news, cool …* (tier 2) |
+| mourn | unseen | storm | 20 | 0.60 (2) | Dropping the final consonant costs 0.50 (tier 1), less than changing it, so *more, four, door, war, before, floor …* rank ahead |
+| crown | unseen | proud | 21 | 0.70 (2) | Adding a D costs 0.50 (tier 1): *found, round, ground, around, sound …*, then the tier 3 *house, out, about* |
+| danger | unseen | angel | 26 | 1.35 (4) | ER0 against AH0 L counts as two phones. Ahead: *nature, major, later, remainder, strangers …* |
+| storm | unseen | torn | 27 | 0.60 (2) | The same as *mourn*: *more, four, door, war, before …* (tier 1) |
+| desert | seen | earth | 34 | 0.85 (3) | Variant-dependent, through *desert(2)* D IH0 Z ER1 T. The list mixes both pronunciations: *entered, heard, effort, word, present …* |
+| tide | unseen | time | 39 | 1.05 (3) | M for D costs more than a full step. Tier 1 and 2 (*right, night, light, white, quite …, find, mind, child*) come first |
+| surrender | unseen | forever | 42 | 0.95 (3) | V for N D. Ahead: *better, enter, letter, centre, remember …* |
+| pray | unseen | grace | 56 | 1.35 (4) | A vowel-final query: every near entry adds a coda, so the order is by frequency. Ahead: *came, same, name, made, gave …* |
+| minute | seen | finish | 63 | 1.10 (3) | The list pools *minute(2)* M AY0 N UW1 T: *use, food, pursued, used, produced, renewed* sit in the top 15 beside *printed, business, visit* |
+| pray | unseen | praise | 78 | 1.25 (3) | The same as *pray / grace* |
+| weary | unseen | fear | hidden: distant | 3.50 (5) | *fear* lacks *weary*'s unstressed final IY0. The code scores a dropped final syllable as 3.50 and hides it. Ahead: *history, series, city, really, pretty, nearer, hero …* |
+
+**Slant (4):**
+| Query | Set | Expected | Slant rank | What ranks ahead, and why (code) |
+|---|---|---|---|---|
+| noon | unseen | sun | 21 | The slant score mixes vowel closeness with frequency. *sun* is 2 vowel steps away (score 6.47). Common words 1 step away score higher: *own, seen, known, between, mean, alone, stone, green …* (8.00 to 7.2) |
+| tune | unseen | sun | 21 | The same list as *noon* |
+| crown | unseen | throne | 30 | *throne* is only 1 vowel step away, but it is "familiar" (5,947 uses). Very common words 2 steps away score higher: *own, known, alone, stone* (1 step), then *one, man, done, soon* (2 steps, 7.00 against 5.64) |
+| paradise | unseen | kiss | 57 | *paradise* ends in a secondary-stressed AY2 S, so every slant entry carries the stress-2 compound mark. *kiss* is 3 vowel steps away, and the far vowel costs it most. Ahead: *place, face, case, voice* (1 step), *house, thus, across* (2 steps) |
+
+### Junk, listed (1)
+*sharif* for *grief* is at perfect rank 20, the last slot of the default list.
+- **Cause: code.** *sharif* never occurs in the sample (0 uses). The panel still shows it as a "rare" word: the list had room, and Apple's English lexicon knows the word (`RhymePanelModel.rareOnly` and the rare-fill rule, new in this freeze). Ranks 15–20 are all rare fills: *fief, massif, debrief, aperitif, leitmotif, sharif*.
+- Other 0-use words in the same list (*keef, keefe, keeffe*) are hidden as unattested, because Apple's lexicon doesn't know them.
+- **The list wasn't wrong by its own rules.** *sharif* isn't in `/usr/share/dict/words`, so the reconciler's check kept it. Some dictionaries carry it as a title, so a writer could argue it's a word. The rules fix the list by its fingerprint, so the frozen count stays at 1. The fault is the code's: it shows a word with 0 uses whenever a list is short.
+
+### Junk, judged (1)
+The judge marked 1 of the 429 entries, and marked none as unsure:
+- *pollo* (for *hollow*, perfect rank 4): "non-word: Spanish for 'chicken'; not in a standard English dictionary".
+- **Cause: code.** It's the same rare-fill rule as *sharif*. *pollo* has 14 uses (weighted 4) and is tagged "rare: shown because the list has room". *hollow* has only 3 other perfect rhymes shown (*follow, swallow, wallow*). CMUdict carries *pollo*, and Apple's lexicon accepts it.
+- The bar allows 2, so it's met with a margin of 1.
+
+### Near and slant quality
+- **Coverage:** 706 entries judged: 400 near and 306 slant, over the 40 queries. 15 queries have no slant list, or a short one.
+- **Both judges' files** match the panel's top 10 lists exactly. Neither judge marked anything as unsure.
+
+| Set | Judged | Bad (both judges) | Either judge | Judge A | Judge B | Agreement | Cohen's κ |
+|---|---|---|---|---|---|---|---|
+| All 40 | 706 | **29 (4.1%)** | 116 (16.4%) | 114 | 31 | 619/706 (87.7%) | 0.36 |
+| All 40, near | 400 | 25 (6.2%) | 95 (23.8%) | 93 | 27 | 82.5% | 0.35 |
+| All 40, slant | 306 | 4 (1.3%) | 21 (6.9%) | 21 | 4 | 94.4% | 0.30 |
+| Unseen 28 | 533 | **21 (3.9%)** | 85 (15.9%) | 84 | 22 | 469/533 (88.0%) | 0.35 |
+| Unseen 28, near | 280 | 18 (6.4%) | 68 (24.3%) | 67 | 19 | 82.1% | 0.35 |
+| Unseen 28, slant | 253 | 3 (1.2%) | 17 (6.7%) | 17 | 3 | 94.5% | 0.29 |
+
+**The 29 entries both judges marked bad** (query: group rank entry):
+- *glory*: near 4 *course*, 6 *lord*, 7 *order*, 8 *form*, 10 *short*
+- *hollow*: near 2 *body*, 6 *honour*, 8 *probably*, 9 *father*, 10 *knowledge*
+- *bloom*: near 3 *use*, 10 *through*
+- *lady* (seen): near 6 *later*, 9 *greater*
+- *grief*: slant 7 *off*, 9 *if*
+- *crown*: near 9 *out*, 10 *house*
+- one each: *thunder* near 9 *money*; *paradise* slant 6 *thus*; *pilgrim* (seen) near 8 *single*; *angel* (seen) near 5 *ancient*; *dust* near 5 *somewhat*; *mystery* (seen) near 7 *really*; *weary* near 10 *spirit*; *desert* (seen) slant 2 *somewhat*; *entrance* (seen) near 2 *general*; *spirit* (seen) near 10 *children*; *danger* near 8 *changed*
+
+**Patterns:**
+- Most bad entries share only the stressed vowel with a quite different ending (*glory / course, order*; *hollow / body, father*).
+- Another group are function words (*if, off, thus, through, out*).
+- **Judge A is much stricter than judge B** (114 marks against 31), and κ is low (0.36). The both-judges count is lenient on purpose, as Known limits said.
+- **The either-judge count is 16.4%.** It's highest for *noon* and *tune*, 12 of 20 each, all from judge A.
+- Per query: [score/ns-quality-by-query.tsv](probes/rhyme-panel2/score/ns-quality-by-query.tsv). Every mark: [score/ns-quality.tsv](probes/rhyme-panel2/score/ns-quality.tsv).
+
+### Regression
+| Set | Bar | research/21 (2321ecc) | research/24 (039540f) | Now (7295cf0) | Lines changed vs research/21 / vs research/24 |
+|---|---|---|---|---|---|
+| Rhyme, 60 pairs | ≥59/60 exact class | 60/60 | 60/60 | **60/60**: perfect 20/20, near 10/10, slant 10/10, none 20/20 | 0 / 0 |
+| Syllables, 200 words | ≥199/200 | 200/200 (188 on main counts) | 200/200 (188) | **200/200** (188 on main counts) | 0 / 0 |
+| Fallback, 50 words | ≥48/50 within ±1 | 50/50; 48/50 exact | 50/50; 49/50 exact | **50/50; 49/50 exact** | 2 / 0 |
+| research/24's 40 words (development) | ≥87/96 in the top 15 perfect | — | 89/96 | **95/96** | — |
+
+- **No class changed,** so the definitions needed no amendment.
+- **The 2 lines changed from research/21** are *cryoprotectant* going from 4 to 5, the hand count. That's research/24's fix 8, unchanged here. *yclept* still comes back 1 against a hand count of 2, which is within ±1.
+- **research/24's one perfect miss** is *alone / phone*, at perfect rank 29. **Cause: frequency data:** it has 690 uses in the old-book sample, and older words outrank it.
+- **No bars on these:**
+  - research/24's near and slant: 72/80, up from 47/80. These are development words, so the number is tuned.
+  - research/24's listed junk: 1 shown, *holden* (*golden*, perfect 2). That's research/24's known labelling error, and it's unchanged.
+  - research/21's 60 pairs through the panel, both directions: 120/120 land in their hand class (for "none", in no group).
+    - Of the 80 directions that aren't "none", 66 are in the default panel.
+    - 14 sit past the default cap: *snow → rainbow* (perfect 44), *cold → coal* (near 31), *map ↔ mat* (near 93, 66), *fate → fade* (near 70), *river → driver* (slant 31), *go ↔ goat* (near 128, 53), *touch → couch* (slant 27), *bomb ↔ comb* (slant 88, 55), *hint ↔ pint* (slant 89, 55), *hidden → kitten* (near 34).
+- Details: [regression/score.txt](probes/rhyme-panel2/regression/score.txt), [regression/r24-perfect.tsv](probes/rhyme-panel2/regression/r24-perfect.tsv), [regression/pairs-through-panel.tsv](probes/rhyme-panel2/regression/pairs-through-panel.tsv).
+
+### Speed and load
+| Measure | Result |
+|---|---|
+| Each query in its own process, query word in → all groups ranked | slowest **20.8 ms** (*hurricane*), median 11.9 ms. None at 50 ms or over |
+| All 40 queries in one process (`batch-panel`, 3 runs) | slowest 15.9–16.3 ms (*minute*), median 9.8–10.1 ms |
+| Load (no bar), each own process | index 4.6–5.0 ms; common-word table, with its per-word facts, 428–475 ms (median 438 ms) |
+| Whole load, process start to ready (no bar) | 484–530 ms, median 493 ms. That's the whole process minus the panel time, so it also includes printing and exit |
+| Whole batch process, 40 queries (no bar) | 909–927 ms |
+
+- The table load grew from research/24's 354–366 ms, as measured then, to about 438 ms. Part of that is the per-word facts the new rules work out at load, and part is that the timer now starts earlier.
+- Per query: [score/speed-per-query.tsv](probes/rhyme-panel2/score/speed-per-query.tsv), [score/speed-batch.txt](probes/rhyme-panel2/score/speed-batch.txt).
+
+### Known limits
+- **Test words in the frozen code.**
+  - 4 seen words and 1 unseen word, *danger*, are used in self-tests or comments, against the test-set rule.
+  - The unseen-28 scoring removes the seen ones. *danger* still counts in the unseen 28: its perfect items all hit, and its near item (*angel*) misses.
+  - Taking *danger* and *wake* out too doesn't change the verdict.
+- **The junk rule that failed is new.** The rare-fill rule ("rare words ranked last" in the freeze message) fixed research/24's hidden *bummer / commuter* problem. It also let in *sharif* and *pollo*. Both junk results come from it.
+- **The near and slant pass on all 40 is thin.** 74 against a bar of 72. The unseen 28 miss by 2.
+- **The quality judges disagree a lot** (κ ≈ 0.36). The bar counts only entries both mark, so the 4.1% is lenient. Judge A alone would mark 16%.
+- **Judge independence rests on the workflow.** That the judges and labellers didn't build the panel, see its code, or see each other's marks rests on the workflow that ran them. This scorer didn't check it.
+- **The labellers, reconciler and judges are all Claude agents.** They can share blind spots.
+- **Old books.** The table is still from old public-domain books. *goodbye* (spelled *good-bye* then) and *phone* rank low because of it.
+- **Small set and one machine.** 40 queries (28 unseen) is a small set. Speed was measured warm, on this Mac.

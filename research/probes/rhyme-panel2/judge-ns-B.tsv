@@ -1,0 +1,707 @@
+word	group	rank	entry	bad	reason
+bloom	near	1	soon	0	same stressed vowel with a close ending (UW1 N); usable near rhyme
+bloom	near	2	school	0	same stressed vowel with a close ending (UW1 L); usable near rhyme
+bloom	near	3	use	1	only the UW is shared; M vs Z unrelated (nasal vs fricative, different place)
+bloom	near	4	move	0	UW + voiced labial (M~V); usable near rhyme
+bloom	near	5	moon	0	same stressed vowel with a close ending (UW1 N); usable near rhyme
+bloom	near	6	June	0	same stressed vowel with a close ending (UW1 N); usable near rhyme
+bloom	near	7	prove	0	UW + voiced labial (M~V); usable near rhyme
+bloom	near	8	afternoon	0	same stressed vowel with a close ending (UW1 N); usable near rhyme
+bloom	near	9	two	1	open vowel only; drops the M coda entirely, nothing but UW in common
+bloom	near	10	through	1	open vowel only; drops the M coda entirely, nothing but UW in common
+bloom	slant	1	home	0	same ending consonants with a changed vowel (OW1 M); usable slant/consonance rhyme
+bloom	slant	2	seem	0	same ending consonants with a changed vowel (IY1 M); usable slant/consonance rhyme
+bloom	slant	3	come	0	same ending consonants with a changed vowel (AH1 M); usable slant/consonance rhyme
+bloom	slant	4	came	0	same ending consonants with a changed vowel (EY1 M); usable slant/consonance rhyme
+bloom	slant	5	same	0	same ending consonants with a changed vowel (EY1 M); usable slant/consonance rhyme
+bloom	slant	6	name	0	same ending consonants with a changed vowel (EY1 M); usable slant/consonance rhyme
+bloom	slant	7	stream	0	same ending consonants with a changed vowel (IY1 M); usable slant/consonance rhyme
+bloom	slant	8	dream	0	same ending consonants with a changed vowel (IY1 M); usable slant/consonance rhyme
+bloom	slant	9	became	0	same ending consonants with a changed vowel (EY1 M); usable slant/consonance rhyme
+bloom	slant	10	become	0	same ending consonants with a changed vowel (AH1 M); usable slant/consonance rhyme
+noon	near	1	room	0	same stressed vowel with a close ending (UW1 M); usable near rhyme
+noon	near	2	school	0	same stressed vowel with a close ending (UW1 L); usable near rhyme
+noon	near	3	use	0	same stressed vowel with a close ending (UW1 Z); usable near rhyme
+noon	near	4	rule	0	same stressed vowel with a close ending (UW1 L); usable near rhyme
+noon	near	5	food	0	same stressed vowel with a close ending (UW1 D); usable near rhyme
+noon	near	6	news	0	same stressed vowel with a close ending (UW1 Z); usable near rhyme
+noon	near	7	cool	0	same stressed vowel with a close ending (UW1 L); usable near rhyme
+noon	near	8	cruel	0	same stressed vowel with a close ending (UW1 L); usable near rhyme
+noon	near	9	fool	0	same stressed vowel with a close ending (UW1 L); usable near rhyme
+noon	near	10	lose	0	same stressed vowel with a close ending (UW1 Z); usable near rhyme
+noon	slant	1	own	0	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+noon	slant	2	seen	0	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+noon	slant	3	known	0	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+noon	slant	4	between	0	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+noon	slant	5	mean	0	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+noon	slant	6	alone	0	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+noon	slant	7	stone	0	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+noon	slant	8	green	0	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+noon	slant	9	one	0	same ending consonants with a changed vowel (AH1 N); usable slant/consonance rhyme
+noon	slant	10	down	0	same ending consonants with a changed vowel (AW1 N); usable slant/consonance rhyme
+lady	near	1	daily	0	same stressed vowel with a close ending (EY1 L IY0); usable near rhyme
+lady	near	2	baby	0	same stressed vowel with a close ending (EY1 B IY0); usable near rhyme
+lady	near	3	eighty	0	same stressed vowel with a close ending (EY1 T IY0); usable near rhyme
+lady	near	4	greatly	0	same stressed vowel with a close ending (EY1 T L IY0); usable near rhyme
+lady	near	5	maybe	0	same stressed vowel with a close ending (EY1 B IY0); usable near rhyme
+lady	near	6	later	1	only the EY is shared: -ter vs -dy, final -er vs -y; not a feminine rhyme
+lady	near	7	crazy	0	same stressed vowel with a close ending (EY1 Z IY0); usable near rhyme
+lady	near	8	lazy	0	same stressed vowel with a close ending (EY1 Z IY0); usable near rhyme
+lady	near	9	greater	1	only the EY is shared: -ter vs -dy, final -er vs -y; not a feminine rhyme
+lady	near	10	lately	0	same stressed vowel with a close ending (EY1 T L IY0); usable near rhyme
+lady	slant	1	ready	0	same ending consonants with a changed vowel (EH1 D IY0); usable slant/consonance rhyme
+lady	slant	2	already	0	same ending consonants with a changed vowel (EH1 D IY0); usable slant/consonance rhyme
+lady	slant	3	body	0	same ending consonants with a changed vowel (AA1 D IY0); usable slant/consonance rhyme
+lady	slant	4	study	0	same ending consonants with a changed vowel (AH1 D IY0); usable slant/consonance rhyme
+lady	slant	5	steady	0	same ending consonants with a changed vowel (EH1 D IY0); usable slant/consonance rhyme
+lady	slant	6	thirty	0	same ending consonants with a changed vowel (ER1 D IY2); usable slant/consonance rhyme
+lady	slant	7	Friday	0	same ending consonants with a changed vowel (AY1 D IY0); usable slant/consonance rhyme
+lady	slant	8	speedy	0	same ending consonants with a changed vowel (IY1 D IY2); usable slant/consonance rhyme
+lady	slant	9	greedy	0	same ending consonants with a changed vowel (IY1 D IY0); usable slant/consonance rhyme
+lady	slant	10	bloody	0	same ending consonants with a changed vowel (AH1 D IY0); usable slant/consonance rhyme
+tide	near	1	right	0	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	2	night	0	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	3	light	0	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	4	white	0	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	5	quite	0	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	6	sight	0	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	7	eyes	0	same stressed vowel with a close ending (AY1 Z); usable near rhyme
+tide	near	8	bright	0	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	9	write	0	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	10	fight	0	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	slant	1	made	0	same ending consonants with a changed vowel (EY1 D); usable slant/consonance rhyme
+tide	slant	2	god	0	same ending consonants with a changed vowel (AA1 D); usable slant/consonance rhyme
+tide	slant	3	laid	0	same ending consonants with a changed vowel (EY1 D); usable slant/consonance rhyme
+tide	slant	4	said	0	same ending consonants with a changed vowel (EH1 D); usable slant/consonance rhyme
+tide	slant	5	head	0	same ending consonants with a changed vowel (EH1 D); usable slant/consonance rhyme
+tide	slant	6	paid	0	same ending consonants with a changed vowel (EY1 D); usable slant/consonance rhyme
+tide	slant	7	dead	0	same ending consonants with a changed vowel (EH1 D); usable slant/consonance rhyme
+tide	slant	8	read	0	same ending consonants with a changed vowel (EH1 D); usable slant/consonance rhyme
+tide	slant	9	red	0	same ending consonants with a changed vowel (EH1 D); usable slant/consonance rhyme
+tide	slant	10	trade	0	same ending consonants with a changed vowel (EY1 D); usable slant/consonance rhyme
+butterfly	near	1	time	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 M)
+butterfly	near	2	line	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 N)
+butterfly	near	3	side	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 D)
+butterfly	near	4	fine	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 N)
+butterfly	near	5	five	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 V)
+butterfly	near	6	like	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 K)
+butterfly	near	7	life	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 F)
+butterfly	near	8	right	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 T)
+butterfly	near	9	night	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 T)
+butterfly	near	10	light	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 T)
+feather	near	1	never	0	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+feather	near	2	ever	0	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+feather	near	3	however	0	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+feather	near	4	pleasure	0	same stressed vowel with a close ending (EH1 ZH ER0); usable near rhyme
+feather	near	5	whatever	0	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+feather	near	6	measure	0	same stressed vowel with a close ending (EH1 ZH ER0); usable near rhyme
+feather	near	7	better	0	same stressed vowel with a close ending (EH1 T ER0); usable near rhyme
+feather	near	8	letter	0	same stressed vowel with a close ending (EH1 T ER0); usable near rhyme
+feather	near	9	whenever	0	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+feather	near	10	treasure	0	same stressed vowel with a close ending (EH1 ZH ER0); usable near rhyme
+feather	slant	1	other	0	same ending consonants with a changed vowel (AH1 DH ER0); usable slant/consonance rhyme
+feather	slant	2	mother	0	same ending consonants with a changed vowel (AH1 DH ER0); usable slant/consonance rhyme
+feather	slant	3	rather	0	same ending consonants with a changed vowel (AE1 DH ER0); usable slant/consonance rhyme
+feather	slant	4	another	0	same ending consonants with a changed vowel (AH1 DH ER0); usable slant/consonance rhyme
+feather	slant	5	brother	0	same ending consonants with a changed vowel (AH1 DH ER0); usable slant/consonance rhyme
+feather	slant	6	father	0	same ending consonants with a changed vowel (AA1 DH ER0); usable slant/consonance rhyme
+feather	slant	7	either	0	same ending consonants with a changed vowel (IY1 DH ER0); usable slant/consonance rhyme
+feather	slant	8	further	0	same ending consonants with a changed vowel (ER1 DH ER0); usable slant/consonance rhyme
+feather	slant	9	neither	0	same ending consonants with a changed vowel (IY1 DH ER0); usable slant/consonance rhyme
+feather	slant	10	gather	0	same ending consonants with a changed vowel (AE1 DH ER0); usable slant/consonance rhyme
+grief	near	1	leave	0	same stressed vowel with a close ending (IY1 V); usable near rhyme
+grief	near	2	believe	0	same stressed vowel with a close ending (IY1 V); usable near rhyme
+grief	near	3	keep	0	same stressed vowel with a close ending (IY1 P); usable near rhyme
+grief	near	4	deep	0	same stressed vowel with a close ending (IY1 P); usable near rhyme
+grief	near	5	receive	0	same stressed vowel with a close ending (IY1 V); usable near rhyme
+grief	near	6	sleep	0	same stressed vowel with a close ending (IY1 P); usable near rhyme
+grief	near	7	peace	0	same stressed vowel with a close ending (IY1 S); usable near rhyme
+grief	near	8	feet	0	same stressed vowel with a close ending (IY1 T); usable near rhyme
+grief	near	9	piece	0	same stressed vowel with a close ending (IY1 S); usable near rhyme
+grief	near	10	speak	0	same stressed vowel with a close ending (IY1 K); usable near rhyme
+grief	slant	1	life	0	same ending consonants with a changed vowel (AY1 F); usable slant/consonance rhyme
+grief	slant	2	enough	0	same ending consonants with a changed vowel (AH1 F); usable slant/consonance rhyme
+grief	slant	3	safe	0	same ending consonants with a changed vowel (EY1 F); usable slant/consonance rhyme
+grief	slant	4	wife	0	same ending consonants with a changed vowel (AY1 F); usable slant/consonance rhyme
+grief	slant	5	proof	0	same ending consonants with a changed vowel (UW1 F); usable slant/consonance rhyme
+grief	slant	6	roof	0	same ending consonants with a changed vowel (UW1 F); usable slant/consonance rhyme
+grief	slant	7	off	1	function word sharing only the final F
+grief	slant	8	half	0	same ending consonants with a changed vowel (AE1 F); usable slant/consonance rhyme
+grief	slant	9	if	1	weightless function word sharing only the final F
+grief	slant	10	stiff	0	same ending consonants with a changed vowel (IH1 F); usable slant/consonance rhyme
+wound	near	1	account	0	fits wound = /waUnd/ (past of wind; old pronunciation of the noun): AW N T~N D
+wound	near	2	used	0	same stressed vowel with a close ending (UW1 Z D); usable near rhyme
+wound	near	3	down	0	fits wound = /waUnd/: AW N, subtractive D
+wound	near	4	soon	0	same stressed vowel with a close ending (UW1 N); usable near rhyme
+wound	near	5	town	0	fits wound = /waUnd/: AW N, subtractive D
+wound	near	6	food	0	same stressed vowel with a close ending (UW1 D); usable near rhyme
+wound	near	7	count	0	fits wound = /waUnd/: AW N T~N D
+wound	near	8	moon	0	same stressed vowel with a close ending (UW1 N); usable near rhyme
+wound	near	9	amount	0	fits wound = /waUnd/: AW N T~N D
+wound	near	10	refused	0	same stressed vowel with a close ending (UW1 Z D); usable near rhyme
+wound	slant	1	beyond	0	same ending consonants with a changed vowel (AA1 N D); usable slant/consonance rhyme
+wound	slant	2	hand	0	same ending consonants with a changed vowel (AE1 N D); usable slant/consonance rhyme
+wound	slant	3	find	0	same ending consonants with a changed vowel (AY1 N D); usable slant/consonance rhyme
+wound	slant	4	mind	0	same ending consonants with a changed vowel (AY1 N D); usable slant/consonance rhyme
+wound	slant	5	kind	0	same ending consonants with a changed vowel (AY1 N D); usable slant/consonance rhyme
+wound	slant	6	land	0	same ending consonants with a changed vowel (AE1 N D); usable slant/consonance rhyme
+wound	slant	7	behind	0	same ending consonants with a changed vowel (AY1 N D); usable slant/consonance rhyme
+wound	slant	8	stand	0	same ending consonants with a changed vowel (AE1 N D); usable slant/consonance rhyme
+wound	slant	9	end	0	same ending consonants with a changed vowel (EH1 N D); usable slant/consonance rhyme
+wound	slant	10	turned	0	same ending consonants with a changed vowel (ER1 N D); usable slant/consonance rhyme
+thunder	near	1	hundred	0	same stressed vowel with a close ending (AH1 N D ER0 D); usable near rhyme
+thunder	near	2	number	0	same stressed vowel with a close ending (AH1 M B ER0); usable near rhyme
+thunder	near	3	other	0	same stressed vowel with a close ending (AH1 DH ER0); usable near rhyme
+thunder	near	4	mother	0	same stressed vowel with a close ending (AH1 DH ER0); usable near rhyme
+thunder	near	5	summer	0	same stressed vowel with a close ending (AH1 M ER0); usable near rhyme
+thunder	near	6	another	0	same stressed vowel with a close ending (AH1 DH ER0); usable near rhyme
+thunder	near	7	hunter	0	same stressed vowel with a close ending (AH1 N T ER0); usable near rhyme
+thunder	near	8	brother	0	same stressed vowel with a close ending (AH1 DH ER0); usable near rhyme
+thunder	near	9	money	1	-ny vs -nder and -y vs -er; only the stressed AH carries over
+thunder	near	10	colour	0	same stressed vowel with a close ending (AH1 L ER0); usable near rhyme
+thunder	slant	1	tender	0	same ending consonants with a changed vowel (EH1 N D ER0); usable slant/consonance rhyme
+thunder	slant	2	render	0	same ending consonants with a changed vowel (EH1 N D ER0); usable slant/consonance rhyme
+thunder	slant	3	slender	0	same ending consonants with a changed vowel (EH1 N D ER0); usable slant/consonance rhyme
+thunder	slant	4	yonder	0	same ending consonants with a changed vowel (AA1 N D ER0); usable slant/consonance rhyme
+thunder	slant	5	surrender	0	same ending consonants with a changed vowel (EH1 N D ER0); usable slant/consonance rhyme
+thunder	slant	6	wander	0	same ending consonants with a changed vowel (AA1 N D ER0); usable slant/consonance rhyme
+thunder	slant	7	hinder	0	same ending consonants with a changed vowel (IH1 N D ER0); usable slant/consonance rhyme
+thunder	slant	8	splendor	0	same ending consonants with a changed vowel (EH1 N D ER0); usable slant/consonance rhyme
+thunder	slant	9	commander	0	same ending consonants with a changed vowel (AE1 N D ER0); usable slant/consonance rhyme
+thunder	slant	10	remainder	0	same ending consonants with a changed vowel (EY1 N D ER0); usable slant/consonance rhyme
+hurricane	near	1	came	0	same stressed vowel with a close ending (EY1 M); usable near rhyme
+hurricane	near	2	same	0	same stressed vowel with a close ending (EY1 M); usable near rhyme
+hurricane	near	3	name	0	same stressed vowel with a close ending (EY1 M); usable near rhyme
+hurricane	near	4	became	0	same stressed vowel with a close ending (EY1 M); usable near rhyme
+hurricane	near	5	strange	0	same stressed vowel with a close ending (EY1 N JH); usable near rhyme
+hurricane	near	6	made	0	same stressed vowel with a close ending (EY1 D); usable near rhyme
+hurricane	near	7	days	0	same stressed vowel with a close ending (EY1 Z); usable near rhyme
+hurricane	near	8	change	0	same stressed vowel with a close ending (EY1 N JH); usable near rhyme
+hurricane	near	9	laid	0	same stressed vowel with a close ending (EY1 D); usable near rhyme
+hurricane	near	10	pale	0	same stressed vowel with a close ending (EY1 L); usable near rhyme
+hurricane	slant	1	between	0	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+hurricane	slant	2	men	0	same ending consonants with a changed vowel (EH1 N); usable slant/consonance rhyme
+hurricane	slant	3	seen	0	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+hurricane	slant	4	line	0	same ending consonants with a changed vowel (AY1 N); usable slant/consonance rhyme
+hurricane	slant	5	ten	0	same ending consonants with a changed vowel (EH1 N); usable slant/consonance rhyme
+hurricane	slant	6	mean	0	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+hurricane	slant	7	fine	0	same ending consonants with a changed vowel (AY1 N); usable slant/consonance rhyme
+hurricane	slant	8	began	0	same ending consonants with a changed vowel (AE1 N); usable slant/consonance rhyme
+hurricane	slant	9	green	0	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+hurricane	slant	10	within	0	same ending consonants with a changed vowel (IH1 N); usable slant/consonance rhyme
+paradise	near	1	eyes	0	same stressed vowel with a close ending (AY1 Z); usable near rhyme
+paradise	near	2	right	0	same stressed vowel with a close ending (AY1 T); usable near rhyme
+paradise	near	3	night	0	same stressed vowel with a close ending (AY1 T); usable near rhyme
+paradise	near	4	light	0	same stressed vowel with a close ending (AY1 T); usable near rhyme
+paradise	near	5	white	0	same stressed vowel with a close ending (AY1 T); usable near rhyme
+paradise	near	6	quite	0	same stressed vowel with a close ending (AY1 T); usable near rhyme
+paradise	near	7	otherwise	0	same stressed vowel with a close ending (AY2 Z); usable near rhyme
+paradise	near	8	surprise	0	same stressed vowel with a close ending (AY1 Z); usable near rhyme
+paradise	near	9	life	0	same stressed vowel with a close ending (AY1 F); usable near rhyme
+paradise	near	10	rise	0	same stressed vowel with a close ending (AY1 Z); usable near rhyme
+paradise	slant	1	place	0	same ending consonants with a changed vowel (EY1 S); usable slant/consonance rhyme
+paradise	slant	2	face	0	same ending consonants with a changed vowel (EY1 S); usable slant/consonance rhyme
+paradise	slant	3	case	0	same ending consonants with a changed vowel (EY1 S); usable slant/consonance rhyme
+paradise	slant	4	voice	0	same ending consonants with a changed vowel (OY1 S); usable slant/consonance rhyme
+paradise	slant	5	house	0	same ending consonants with a changed vowel (AW1 S); usable slant/consonance rhyme
+paradise	slant	6	thus	1	function word sharing only the final S
+paradise	slant	7	across	0	same ending consonants with a changed vowel (AO1 S); usable slant/consonance rhyme
+paradise	slant	8	race	0	same ending consonants with a changed vowel (EY1 S); usable slant/consonance rhyme
+paradise	slant	9	space	0	same ending consonants with a changed vowel (EY1 S); usable slant/consonance rhyme
+paradise	slant	10	grace	0	same ending consonants with a changed vowel (EY1 S); usable slant/consonance rhyme
+pilgrim	near	1	children	0	same stressed vowel with a close ending (IH1 L D R AH0 N); usable near rhyme
+pilgrim	near	2	income	0	same stressed vowel with a close ending (IH1 N K AH2 M); usable near rhyme
+pilgrim	near	3	wisdom	0	same stressed vowel with a close ending (IH1 Z D AH0 M); usable near rhyme
+pilgrim	near	4	kingdom	0	same stressed vowel with a close ending (IH1 NG D AH0 M); usable near rhyme
+pilgrim	near	5	building	0	same stressed vowel with a close ending (IH1 L D IH0 NG); usable near rhyme
+pilgrim	near	6	system	0	same stressed vowel with a close ending (IH1 S T AH0 M); usable near rhyme
+pilgrim	near	7	interim	0	same stressed vowel with a close ending (IH1 N T R AH0 M); usable near rhyme
+pilgrim	near	8	single	1	-gle vs -grim: endings L vs M differ and middle only partly shared; no usable echo
+pilgrim	near	9	given	0	same stressed vowel with a close ending (IH1 V AH0 N); usable near rhyme
+pilgrim	near	10	opinion	0	same stressed vowel with a close ending (IH1 N Y AH0 N); usable near rhyme
+storm	near	1	more	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	near	2	four	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	near	3	door	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	near	4	war	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	near	5	before	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	near	6	floor	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	near	7	born	0	same stressed vowel with a close ending (AO1 R N); usable near rhyme
+storm	near	8	therefore	0	same stressed vowel with a close ending (AO2 R); usable near rhyme
+storm	near	9	shore	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	near	10	bore	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	slant	1	arm	0	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+storm	slant	2	farm	0	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+storm	slant	3	harm	0	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+storm	slant	4	charm	0	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+storm	slant	5	alarm	0	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+storm	slant	6	disarm	0	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+storm	slant	7	firearm	0	same ending consonants with a changed vowel (AA2 R M); usable slant/consonance rhyme
+storm	slant	8	gendarme	0	same ending consonants with a changed vowel (AA2 R M); usable slant/consonance rhyme
+storm	slant	9	rearm	0	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+storm	slant	10	underarm	0	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+prayer	near	1	tears	0	same stressed vowel with a close ending (EH1 R Z); usable near rhyme
+prayer	near	2	prepared	0	same stressed vowel with a close ending (EH1 R D); usable near rhyme
+prayer	near	3	scarce	0	same stressed vowel with a close ending (EH1 R S); usable near rhyme
+prayer	near	4	declared	0	same stressed vowel with a close ending (EH1 R D); usable near rhyme
+prayer	near	5	affairs	0	same stressed vowel with a close ending (EH1 R Z); usable near rhyme
+prayer	near	6	stairs	0	same stressed vowel with a close ending (EH1 R Z); usable near rhyme
+prayer	near	7	dared	0	same stressed vowel with a close ending (EH1 R D); usable near rhyme
+prayer	near	8	bears	0	same stressed vowel with a close ending (EH1 R Z); usable near rhyme
+prayer	near	9	compared	0	same stressed vowel with a close ending (EH1 R D); usable near rhyme
+prayer	near	10	cared	0	same stressed vowel with a close ending (EH1 R D); usable near rhyme
+prayer	slant	1	year	0	same ending consonants with a changed vowel (IH1 R); usable slant/consonance rhyme
+prayer	slant	2	near	0	same ending consonants with a changed vowel (IH1 R); usable slant/consonance rhyme
+prayer	slant	3	dear	0	same ending consonants with a changed vowel (IH1 R); usable slant/consonance rhyme
+prayer	slant	4	clear	0	same ending consonants with a changed vowel (IH1 R); usable slant/consonance rhyme
+prayer	slant	5	fear	0	same ending consonants with a changed vowel (IH1 R); usable slant/consonance rhyme
+prayer	slant	6	more	0	same ending consonants with a changed vowel (AO1 R); usable slant/consonance rhyme
+prayer	slant	7	here	0	same ending consonants with a changed vowel (IY1 R); usable slant/consonance rhyme
+prayer	slant	8	far	0	same ending consonants with a changed vowel (AA1 R); usable slant/consonance rhyme
+prayer	slant	9	four	0	same ending consonants with a changed vowel (AO1 R); usable slant/consonance rhyme
+prayer	slant	10	door	0	same ending consonants with a changed vowel (AO1 R); usable slant/consonance rhyme
+wake	near	1	great	0	same stressed vowel with a close ending (EY1 T); usable near rhyme
+wake	near	2	state	0	same stressed vowel with a close ending (EY1 T); usable near rhyme
+wake	near	3	late	0	same stressed vowel with a close ending (EY1 T); usable near rhyme
+wake	near	4	made	0	same stressed vowel with a close ending (EY1 D); usable near rhyme
+wake	near	5	place	0	same stressed vowel with a close ending (EY1 S); usable near rhyme
+wake	near	6	face	0	same stressed vowel with a close ending (EY1 S); usable near rhyme
+wake	near	7	case	0	same stressed vowel with a close ending (EY1 S); usable near rhyme
+wake	near	8	eight	0	same stressed vowel with a close ending (EY1 T); usable near rhyme
+wake	near	9	wait	0	same stressed vowel with a close ending (EY1 T); usable near rhyme
+wake	near	10	straight	0	same stressed vowel with a close ending (EY1 T); usable near rhyme
+wake	slant	1	like	0	same ending consonants with a changed vowel (AY1 K); usable slant/consonance rhyme
+wake	slant	2	speak	0	same ending consonants with a changed vowel (IY1 K); usable slant/consonance rhyme
+wake	slant	3	back	0	same ending consonants with a changed vowel (AE1 K); usable slant/consonance rhyme
+wake	slant	4	week	0	same ending consonants with a changed vowel (IY1 K); usable slant/consonance rhyme
+wake	slant	5	black	0	same ending consonants with a changed vowel (AE1 K); usable slant/consonance rhyme
+wake	slant	6	neck	0	same ending consonants with a changed vowel (EH1 K); usable slant/consonance rhyme
+wake	slant	7	weak	0	same ending consonants with a changed vowel (IY1 K); usable slant/consonance rhyme
+wake	slant	8	seek	0	same ending consonants with a changed vowel (IY1 K); usable slant/consonance rhyme
+wake	slant	9	Greek	0	same ending consonants with a changed vowel (IY1 K); usable slant/consonance rhyme
+wake	slant	10	strike	0	same ending consonants with a changed vowel (AY1 K); usable slant/consonance rhyme
+angel	near	1	changes	0	same stressed vowel with a close ending (EY1 N JH AH0 Z); usable near rhyme
+angel	near	2	able	0	same stressed vowel with a close ending (EY1 B AH0 L); usable near rhyme
+angel	near	3	table	0	same stressed vowel with a close ending (EY1 B AH0 L); usable near rhyme
+angel	near	4	painful	0	same stressed vowel with a close ending (EY1 N F AH0 L); usable near rhyme
+angel	near	5	ancient	1	-cient vs -gel: different final consonants and only EY+N shared; no usable echo
+angel	near	6	danger	0	same stressed vowel with a close ending (EY1 N JH ER0); usable near rhyme
+angel	near	7	occasion	0	same stressed vowel with a close ending (EY1 ZH AH0 N); usable near rhyme
+angel	near	8	ranges	0	same stressed vowel with a close ending (EY1 N JH AH0 Z); usable near rhyme
+angel	near	9	unable	0	same stressed vowel with a close ending (EY1 B AH0 L); usable near rhyme
+angel	near	10	changing	0	same stressed vowel with a close ending (EY1 N JH IH0 NG); usable near rhyme
+dust	near	1	thus	0	same stressed vowel with a close ending (AH1 S); usable near rhyme
+dust	near	2	cut	0	same stressed vowel with a close ending (AH1 T); usable near rhyme
+dust	near	3	front	0	same stressed vowel with a close ending (AH1 N T); usable near rhyme
+dust	near	4	rushed	0	same stressed vowel with a close ending (AH1 SH T); usable near rhyme
+dust	near	5	somewhat	1	stress is on 'some'; the weak '-what' gives no usable rhyme with dust
+dust	near	6	blood	0	same stressed vowel with a close ending (AH1 D); usable near rhyme
+dust	near	7	shut	0	same stressed vowel with a close ending (AH1 T); usable near rhyme
+dust	near	8	result	0	same stressed vowel with a close ending (AH1 L T); usable near rhyme
+dust	near	9	touched	0	same stressed vowel with a close ending (AH1 CH T); usable near rhyme
+dust	near	10	crushed	0	same stressed vowel with a close ending (AH1 SH T); usable near rhyme
+dust	slant	1	first	0	same ending consonants with a changed vowel (ER1 S T); usable slant/consonance rhyme
+dust	slant	2	best	0	same ending consonants with a changed vowel (EH1 S T); usable slant/consonance rhyme
+dust	slant	3	rest	0	same ending consonants with a changed vowel (EH1 S T); usable slant/consonance rhyme
+dust	slant	4	lost	0	same ending consonants with a changed vowel (AO1 S T); usable slant/consonance rhyme
+dust	slant	5	west	0	same ending consonants with a changed vowel (EH1 S T); usable slant/consonance rhyme
+dust	slant	6	most	0	same ending consonants with a changed vowel (OW1 S T); usable slant/consonance rhyme
+dust	slant	7	last	0	same ending consonants with a changed vowel (AE1 S T); usable slant/consonance rhyme
+dust	slant	8	passed	0	same ending consonants with a changed vowel (AE1 S T); usable slant/consonance rhyme
+dust	slant	9	least	0	same ending consonants with a changed vowel (IY1 S T); usable slant/consonance rhyme
+dust	slant	10	past	0	same ending consonants with a changed vowel (AE1 S T); usable slant/consonance rhyme
+mystery	near	1	victory	0	same stressed vowel with a close ending (IH1 K T ER0 IY0); usable near rhyme
+mystery	near	2	misery	0	same stressed vowel with a close ending (IH1 Z ER0 IY0); usable near rhyme
+mystery	near	3	bitterly	0	same stressed vowel with a close ending (IH1 T ER0 L IY0); usable near rhyme
+mystery	near	4	slippery	0	same stressed vowel with a close ending (IH1 P ER0 IY0); usable near rhyme
+mystery	near	5	city	0	same stressed vowel with a close ending (IH1 T IY0); usable near rhyme
+mystery	near	6	histories	0	same stressed vowel with a close ending (IH1 S T ER0 IY0 Z); usable near rhyme
+mystery	near	7	really	1	drops the -ter- syllable and shares no consonant; only IH + final -y
+mystery	near	8	contradictory	0	same stressed vowel with a close ending (IH1 K T ER0 IY0); usable near rhyme
+mystery	near	9	artillery	0	same stressed vowel with a close ending (IH1 L ER0 IY0); usable near rhyme
+mystery	near	10	liberty	0	same stressed vowel with a close ending (IH1 B ER0 T IY2); usable near rhyme
+mystery	slant	1	mastery	0	same ending consonants with a changed vowel (AE1 S T ER0 IY0); usable slant/consonance rhyme
+mystery	slant	2	blustery	0	same ending consonants with a changed vowel (AH1 S T ER0 IY0); usable slant/consonance rhyme
+gentle	near	1	general	0	same stressed vowel with a close ending (EH1 N R AH0 L); usable near rhyme
+gentle	near	2	settle	0	same stressed vowel with a close ending (EH1 T AH0 L); usable near rhyme
+gentle	near	3	metal	0	same stressed vowel with a close ending (EH1 T AH0 L); usable near rhyme
+gentle	near	4	pencil	0	same stressed vowel with a close ending (EH1 N S AH0 L); usable near rhyme
+gentle	near	5	vessel	0	same stressed vowel with a close ending (EH1 S AH0 L); usable near rhyme
+gentle	near	6	central	0	same stressed vowel with a close ending (EH1 N T R AH0 L); usable near rhyme
+gentle	near	7	presented	0	same stressed vowel with a close ending (EH1 N T AH0 D); usable near rhyme
+gentle	near	8	temple	0	same stressed vowel with a close ending (EH1 M P AH0 L); usable near rhyme
+gentle	near	9	special	0	same stressed vowel with a close ending (EH1 SH AH0 L); usable near rhyme
+gentle	near	10	kettle	0	same stressed vowel with a close ending (EH1 T AH0 L); usable near rhyme
+gentle	slant	1	mantle	0	same ending consonants with a changed vowel (AE1 N T AH0 L); usable slant/consonance rhyme
+gentle	slant	2	mantel	0	same ending consonants with a changed vowel (AE1 N T AH0 L); usable slant/consonance rhyme
+gentle	slant	3	frontal	0	same ending consonants with a changed vowel (AH1 N T AH0 L); usable slant/consonance rhyme
+gentle	slant	4	lintel	0	same ending consonants with a changed vowel (IH1 N T AH0 L); usable slant/consonance rhyme
+gentle	slant	5	horizontal	0	same ending consonants with a changed vowel (AA1 N T AH0 L); usable slant/consonance rhyme
+gentle	slant	6	dismantle	0	same ending consonants with a changed vowel (AE1 N T AH0 L); usable slant/consonance rhyme
+gentle	slant	7	colonel	0	same ending consonants with a changed vowel (ER1 N AH0 L); usable slant/consonance rhyme
+gentle	slant	8	channel	0	same ending consonants with a changed vowel (AE1 N AH0 L); usable slant/consonance rhyme
+gentle	slant	9	final	0	same ending consonants with a changed vowel (AY1 N AH0 L); usable slant/consonance rhyme
+gentle	slant	10	eternal	0	same ending consonants with a changed vowel (ER1 N AH0 L); usable slant/consonance rhyme
+ghost	near	1	close	0	same stressed vowel with a close ending (OW1 S); usable near rhyme
+ghost	near	2	note	0	same stressed vowel with a close ending (OW1 T); usable near rhyme
+ghost	near	3	closed	0	same stressed vowel with a close ending (OW1 Z D); usable near rhyme
+ghost	near	4	wrote	0	same stressed vowel with a close ending (OW1 T); usable near rhyme
+ghost	near	5	old	0	same stressed vowel with a close ending (OW1 L D); usable near rhyme
+ghost	near	6	told	0	same stressed vowel with a close ending (OW1 L D); usable near rhyme
+ghost	near	7	supposed	0	same stressed vowel with a close ending (OW1 Z D); usable near rhyme
+ghost	near	8	boat	0	same stressed vowel with a close ending (OW1 T); usable near rhyme
+ghost	near	9	road	0	same stressed vowel with a close ending (OW1 D); usable near rhyme
+ghost	near	10	hold	0	same stressed vowel with a close ending (OW1 L D); usable near rhyme
+ghost	slant	1	lost	0	same ending consonants with a changed vowel (AO1 S T); usable slant/consonance rhyme
+ghost	slant	2	just	0	same ending consonants with a changed vowel (AH1 S T); usable slant/consonance rhyme
+ghost	slant	3	least	0	same ending consonants with a changed vowel (IY1 S T); usable slant/consonance rhyme
+ghost	slant	4	cost	0	same ending consonants with a changed vowel (AO1 S T); usable slant/consonance rhyme
+ghost	slant	5	produced	0	same ending consonants with a changed vowel (UW1 S T); usable slant/consonance rhyme
+ghost	slant	6	crossed	0	same ending consonants with a changed vowel (AO1 S T); usable slant/consonance rhyme
+ghost	slant	7	east	0	same ending consonants with a changed vowel (IY1 S T); usable slant/consonance rhyme
+ghost	slant	8	first	0	same ending consonants with a changed vowel (ER1 S T); usable slant/consonance rhyme
+ghost	slant	9	last	0	same ending consonants with a changed vowel (AE1 S T); usable slant/consonance rhyme
+ghost	slant	10	best	0	same ending consonants with a changed vowel (EH1 S T); usable slant/consonance rhyme
+warmth	near	1	form	0	same stressed vowel with a close ending (AO1 R M); usable near rhyme
+warmth	near	2	north	0	same stressed vowel with a close ending (AO1 R TH); usable near rhyme
+warmth	near	3	forth	0	same stressed vowel with a close ending (AO1 R TH); usable near rhyme
+warmth	near	4	warm	1	same root as warmth (warm/warmth); a writer would not rhyme a word with its own stem
+warmth	near	5	storm	0	same stressed vowel with a close ending (AO1 R M); usable near rhyme
+warmth	near	6	more	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+warmth	near	7	four	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+warmth	near	8	door	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+warmth	near	9	war	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+warmth	near	10	fourth	0	same stressed vowel with a close ending (AO1 R TH); usable near rhyme
+hollow	near	1	followed	0	same stressed vowel with a close ending (AA1 L OW0 D); usable near rhyme
+hollow	near	2	body	1	only the stressed AA shared; -dy vs -low
+hollow	near	3	follows	0	same stressed vowel with a close ending (AA1 L OW0 Z); usable near rhyme
+hollow	near	4	morrow	0	same stressed vowel with a close ending (AA1 R OW0); usable near rhyme
+hollow	near	5	folly	0	AA + same L, open final vowel; loose but usable
+hollow	near	6	honour	1	only the stressed AA shared; -nour vs -low
+hollow	near	7	sorrow	0	same stressed vowel with a close ending (AA1 R OW0); usable near rhyme
+hollow	near	8	probably	1	only the stressed AA shared; -bly vs -low, extra syllable
+hollow	near	9	father	1	only the stressed AA shared; -ther vs -low
+hollow	near	10	knowledge	1	closed '-edge' ending vs open '-low'; only AA+L shared, no usable echo
+hollow	slant	1	fellow	0	same ending consonants with a changed vowel (EH1 L OW0); usable slant/consonance rhyme
+hollow	slant	2	yellow	0	same ending consonants with a changed vowel (EH1 L OW0); usable slant/consonance rhyme
+hollow	slant	3	shallow	0	same ending consonants with a changed vowel (AE1 L OW0); usable slant/consonance rhyme
+hollow	slant	4	pillow	0	same ending consonants with a changed vowel (IH1 L OW0); usable slant/consonance rhyme
+hollow	slant	5	tallow	0	same ending consonants with a changed vowel (AE1 L OW0); usable slant/consonance rhyme
+hollow	slant	6	willow	0	same ending consonants with a changed vowel (IH1 L OW2); usable slant/consonance rhyme
+hollow	slant	7	fallow	0	same ending consonants with a changed vowel (AE1 L OW2); usable slant/consonance rhyme
+hollow	slant	8	mellow	0	same ending consonants with a changed vowel (EH1 L OW0); usable slant/consonance rhyme
+hollow	slant	9	halo	0	same ending consonants with a changed vowel (EY1 L OW0); usable slant/consonance rhyme
+hollow	slant	10	callow	0	same ending consonants with a changed vowel (AE1 L OW0); usable slant/consonance rhyme
+pray	near	1	came	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 M)
+pray	near	2	same	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 M)
+pray	near	3	name	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 M)
+pray	near	4	made	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 D)
+pray	near	5	gave	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 V)
+pray	near	6	became	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 M)
+pray	near	7	great	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 T)
+pray	near	8	make	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 K)
+pray	near	9	place	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 S)
+pray	near	10	take	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 K)
+beautiful	near	1	suitable	0	same stressed vowel with a close ending (UW1 T AH0 B AH0 L); usable near rhyme
+beautiful	near	2	dutiful	0	same stressed vowel with a close ending (UW1 T IY0 F AH0 L); usable near rhyme
+beautiful	near	3	inscrutable	0	same stressed vowel with a close ending (UW1 T AH0 B AH0 L); usable near rhyme
+beautiful	near	4	unsuitable	0	same stressed vowel with a close ending (UW1 T AH0 B AH0 L); usable near rhyme
+beautiful	near	5	usual	0	same stressed vowel with a close ending (UW1 ZH AH0 W AH0 L); usable near rhyme
+beautiful	near	6	immutable	0	same stressed vowel with a close ending (UW1 T AH0 B AH0 L); usable near rhyme
+beautiful	near	7	indisputable	0	same stressed vowel with a close ending (UW1 T AH0 B AH0 L); usable near rhyme
+beautiful	near	8	musical	0	same stressed vowel with a close ending (UW1 Z IH0 K AH0 L); usable near rhyme
+beautiful	near	9	useful	0	same stressed vowel with a close ending (UW1 S F AH0 L); usable near rhyme
+beautiful	near	10	crucible	0	same stressed vowel with a close ending (UW1 S AH0 B AH0 L); usable near rhyme
+beautiful	slant	1	pitiful	0	same ending consonants with a changed vowel (IH1 T AH0 F AH0 L); usable slant/consonance rhyme
+glory	near	1	forty	0	same stressed vowel with a close ending (AO1 R T IY0); usable near rhyme
+glory	near	2	morrow	0	AO + same R, open final vowel; loose but usable
+glory	near	3	stories	0	same stressed vowel with a close ending (AO1 R IY0 Z); usable near rhyme
+glory	near	4	course	1	one-syllable 'course' cannot answer feminine GLO-ry; only AO R shared
+glory	near	5	shortly	0	same stressed vowel with a close ending (AO1 R T L IY0); usable near rhyme
+glory	near	6	lord	1	one-syllable 'lord' cannot answer feminine GLO-ry; only AO R shared
+glory	near	7	order	1	-rder vs -ry: different ending; only AO R in common
+glory	near	8	form	1	one-syllable 'form' cannot answer feminine GLO-ry; only AO R shared
+glory	near	9	horror	0	AO + same R, -or vs -ry; loose but usable
+glory	near	10	short	1	one-syllable 'short' cannot answer feminine GLO-ry; only AO R shared
+glory	slant	1	very	0	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+glory	slant	2	sorry	0	same ending consonants with a changed vowel (AA1 R IY0); usable slant/consonance rhyme
+glory	slant	3	carry	0	same ending consonants with a changed vowel (AE1 R IY0); usable slant/consonance rhyme
+glory	slant	4	marry	0	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+glory	slant	5	theory	0	same ending consonants with a changed vowel (IH1 R IY0); usable slant/consonance rhyme
+glory	slant	6	necessary	0	same ending consonants with a changed vowel (EH2 R IY0); usable slant/consonance rhyme
+glory	slant	7	weary	0	same ending consonants with a changed vowel (IH1 R IY0); usable slant/consonance rhyme
+glory	slant	8	merry	0	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+glory	slant	9	fury	0	same ending consonants with a changed vowel (UH1 R IY0); usable slant/consonance rhyme
+glory	slant	10	fairy	0	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+weary	near	1	history	0	same stressed vowel with a close ending (IH1 S T R IY0); usable near rhyme
+weary	near	2	series	0	same stressed vowel with a close ending (IH1 R IY0 Z); usable near rhyme
+weary	near	3	city	0	same stressed vowel with a close ending (IH1 T IY0); usable near rhyme
+weary	near	4	really	0	same stressed vowel with a close ending (IH1 L IY0); usable near rhyme
+weary	near	5	pretty	0	same stressed vowel with a close ending (IH1 T IY0); usable near rhyme
+weary	near	6	nearer	0	IH + same R, -er vs -y; loose but usable
+weary	near	7	hero	0	IH + same R, -o vs -y; loose but usable
+weary	near	8	busy	0	same stressed vowel with a close ending (IH1 Z IY0); usable near rhyme
+weary	near	9	pity	0	same stressed vowel with a close ending (IH1 T IY0); usable near rhyme
+weary	near	10	spirit	1	closed '-rit' vs open '-ry'; only IH+R shared, no usable echo
+weary	slant	1	very	0	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+weary	slant	2	story	0	same ending consonants with a changed vowel (AO1 R IY0); usable slant/consonance rhyme
+weary	slant	3	marry	0	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+weary	slant	4	necessary	0	same ending consonants with a changed vowel (EH2 R IY0); usable slant/consonance rhyme
+weary	slant	5	carry	0	same ending consonants with a changed vowel (AE1 R IY0); usable slant/consonance rhyme
+weary	slant	6	merry	0	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+weary	slant	7	sorry	0	same ending consonants with a changed vowel (AA1 R IY0); usable slant/consonance rhyme
+weary	slant	8	glory	0	same ending consonants with a changed vowel (AO1 R IY0); usable slant/consonance rhyme
+weary	slant	9	fairy	0	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+weary	slant	10	ordinary	0	same ending consonants with a changed vowel (EH2 R IY0); usable slant/consonance rhyme
+desert	near	1	entered	0	same stressed vowel with a close ending (EH1 N ER0 D); usable near rhyme
+desert	near	2	heard	0	matches verb de-SERT: ER + D~T
+desert	near	3	effort	0	same stressed vowel with a close ending (EH1 F ER0 T); usable near rhyme
+desert	near	4	word	0	matches verb de-SERT: ER + D~T
+desert	near	5	present	0	same stressed vowel with a close ending (EH1 Z AH0 N T); usable near rhyme
+desert	near	6	third	0	matches verb de-SERT: ER + D~T
+desert	near	7	never	0	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+desert	near	8	first	0	matches verb de-SERT: ER + ST~T
+desert	near	9	ever	0	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+desert	near	10	work	0	matches verb de-SERT: ER + K~T (voiceless stops)
+desert	slant	1	cut	0	same ending consonants with a changed vowel (AH1 T); usable slant/consonance rhyme
+desert	slant	2	somewhat	1	stress on 'some'; only a weak final T in common with desert
+desert	slant	3	thought	0	same ending consonants with a changed vowel (AO1 T); usable slant/consonance rhyme
+desert	slant	4	put	0	same ending consonants with a changed vowel (UH1 T); usable slant/consonance rhyme
+desert	slant	5	got	0	same ending consonants with a changed vowel (AA1 T); usable slant/consonance rhyme
+desert	slant	6	brought	0	same ending consonants with a changed vowel (AO1 T); usable slant/consonance rhyme
+desert	slant	7	shut	0	same ending consonants with a changed vowel (AH1 T); usable slant/consonance rhyme
+desert	slant	8	foot	0	same ending consonants with a changed vowel (UH1 T); usable slant/consonance rhyme
+desert	slant	9	about	0	same ending consonants with a changed vowel (AW1 T); usable slant/consonance rhyme
+desert	slant	10	without	0	same ending consonants with a changed vowel (AW1 T); usable slant/consonance rhyme
+entrance	near	1	sentence	0	same stressed vowel with a close ending (EH1 N T AH0 N S); usable near rhyme
+entrance	near	2	general	1	-ral vs -rance: final L vs NS, no shared final consonant; only EH N R
+entrance	near	3	reference	0	same stressed vowel with a close ending (EH1 F R AH0 N S); usable near rhyme
+entrance	near	4	vengeance	0	same stressed vowel with a close ending (EH1 N JH AH0 N S); usable near rhyme
+entrance	near	5	central	0	same stressed vowel with a close ending (EH1 N T R AH0 L); usable near rhyme
+entrance	near	6	presence	0	same stressed vowel with a close ending (EH1 Z AH0 N S); usable near rhyme
+entrance	near	7	repentance	0	same stressed vowel with a close ending (EH1 N T AH0 N S); usable near rhyme
+entrance	near	8	independence	0	same stressed vowel with a close ending (EH1 N D AH0 N S); usable near rhyme
+entrance	near	9	generals	0	same stressed vowel with a close ending (EH1 N R AH0 L Z); usable near rhyme
+entrance	near	10	temperance	0	same stressed vowel with a close ending (EH1 M P R AH0 N S); usable near rhyme
+surrender	near	1	better	0	same stressed vowel with a close ending (EH1 T ER0); usable near rhyme
+surrender	near	2	enter	0	same stressed vowel with a close ending (EH1 N T ER0); usable near rhyme
+surrender	near	3	letter	0	same stressed vowel with a close ending (EH1 T ER0); usable near rhyme
+surrender	near	4	centre	0	same stressed vowel with a close ending (EH1 N T ER0); usable near rhyme
+surrender	near	5	remember	0	same stressed vowel with a close ending (EH1 M B ER0); usable near rhyme
+surrender	near	6	however	0	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+surrender	near	7	together	0	same stressed vowel with a close ending (EH1 DH ER0); usable near rhyme
+surrender	near	8	never	0	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+surrender	near	9	ever	0	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+surrender	near	10	elder	0	same stressed vowel with a close ending (EH1 L D ER0); usable near rhyme
+surrender	slant	1	under	0	same ending consonants with a changed vowel (AH1 N D ER0); usable slant/consonance rhyme
+surrender	slant	2	wonder	0	same ending consonants with a changed vowel (AH1 N D ER0); usable slant/consonance rhyme
+surrender	slant	3	commander	0	same ending consonants with a changed vowel (AE1 N D ER0); usable slant/consonance rhyme
+surrender	slant	4	remainder	0	same ending consonants with a changed vowel (EY1 N D ER0); usable slant/consonance rhyme
+surrender	slant	5	thunder	0	same ending consonants with a changed vowel (AH1 N D ER0); usable slant/consonance rhyme
+surrender	slant	6	hinder	0	same ending consonants with a changed vowel (IH1 N D ER0); usable slant/consonance rhyme
+surrender	slant	7	asunder	0	same ending consonants with a changed vowel (AH1 N D ER0); usable slant/consonance rhyme
+surrender	slant	8	plunder	0	same ending consonants with a changed vowel (AH1 N D ER0); usable slant/consonance rhyme
+surrender	slant	9	blunder	0	same ending consonants with a changed vowel (AH1 N D ER0); usable slant/consonance rhyme
+surrender	slant	10	yonder	0	same ending consonants with a changed vowel (AA1 N D ER0); usable slant/consonance rhyme
+spirit	near	1	nearest	0	same stressed vowel with a close ending (IH1 R AH0 S T); usable near rhyme
+spirit	near	2	different	0	same stressed vowel with a close ending (IH1 F R AH0 N T); usable near rhyme
+spirit	near	3	minute	0	same stressed vowel with a close ending (IH1 N AH0 T); usable near rhyme
+spirit	near	4	dearest	0	same stressed vowel with a close ending (IH1 R AH0 S T); usable near rhyme
+spirit	near	5	interest	0	same stressed vowel with a close ending (IH1 N T R AH0 S T); usable near rhyme
+spirit	near	6	appearance	0	same stressed vowel with a close ending (IH1 R AH0 N S); usable near rhyme
+spirit	near	7	visit	0	same stressed vowel with a close ending (IH1 Z IH0 T); usable near rhyme
+spirit	near	8	deliberate	0	same stressed vowel with a close ending (IH1 B R AH0 T); usable near rhyme
+spirit	near	9	business	0	same stressed vowel with a close ending (IH1 Z N AH0 S); usable near rhyme
+spirit	near	10	children	1	-dren vs -rit: final N vs T and middle only partly shared; no usable echo
+spirit	slant	1	merit	0	same ending consonants with a changed vowel (EH1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	2	inherit	0	same ending consonants with a changed vowel (EH1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	3	parrot	0	same ending consonants with a changed vowel (EH1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	4	ferret	0	same ending consonants with a changed vowel (EH1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	5	curate	0	same ending consonants with a changed vowel (UH1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	6	pirate	0	same ending consonants with a changed vowel (AY1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	7	carrot	0	same ending consonants with a changed vowel (AE1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	8	demerit	0	same ending consonants with a changed vowel (EH1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	9	garret	0	same ending consonants with a changed vowel (EH1 R IH0 T); usable slant/consonance rhyme
+spirit	slant	10	carat	0	same ending consonants with a changed vowel (EH1 R AH0 T); usable slant/consonance rhyme
+flame	near	1	gave	0	same stressed vowel with a close ending (EY1 V); usable near rhyme
+flame	near	2	plain	0	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	near	3	main	0	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	near	4	save	0	same stressed vowel with a close ending (EY1 V); usable near rhyme
+flame	near	5	again	0	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	near	6	train	0	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	near	7	pain	0	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	near	8	remain	0	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	near	9	rain	0	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	near	10	vain	0	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	slant	1	time	0	same ending consonants with a changed vowel (AY1 M); usable slant/consonance rhyme
+flame	slant	2	seem	0	same ending consonants with a changed vowel (IY1 M); usable slant/consonance rhyme
+flame	slant	3	come	0	same ending consonants with a changed vowel (AH1 M); usable slant/consonance rhyme
+flame	slant	4	room	0	same ending consonants with a changed vowel (UW1 M); usable slant/consonance rhyme
+flame	slant	5	stream	0	same ending consonants with a changed vowel (IY1 M); usable slant/consonance rhyme
+flame	slant	6	dream	0	same ending consonants with a changed vowel (IY1 M); usable slant/consonance rhyme
+flame	slant	7	become	0	same ending consonants with a changed vowel (AH1 M); usable slant/consonance rhyme
+flame	slant	8	home	0	same ending consonants with a changed vowel (OW1 M); usable slant/consonance rhyme
+flame	slant	9	crime	0	same ending consonants with a changed vowel (AY1 M); usable slant/consonance rhyme
+flame	slant	10	extreme	0	same ending consonants with a changed vowel (IY1 M); usable slant/consonance rhyme
+crown	near	1	found	0	same stressed vowel with a close ending (AW1 N D); usable near rhyme
+crown	near	2	round	0	same stressed vowel with a close ending (AW1 N D); usable near rhyme
+crown	near	3	ground	0	same stressed vowel with a close ending (AW1 N D); usable near rhyme
+crown	near	4	around	0	same stressed vowel with a close ending (AW1 N D); usable near rhyme
+crown	near	5	sound	0	same stressed vowel with a close ending (AW1 N D); usable near rhyme
+crown	near	6	account	0	same stressed vowel with a close ending (AW1 N T); usable near rhyme
+crown	near	7	bound	0	same stressed vowel with a close ending (AW1 N D); usable near rhyme
+crown	near	8	count	0	same stressed vowel with a close ending (AW1 N T); usable near rhyme
+crown	near	9	out	1	nasal coda N swapped for voiceless T; only AW shared
+crown	near	10	house	1	nasal coda N swapped for voiceless S; only AW shared
+crown	slant	1	own	0	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+crown	slant	2	known	0	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+crown	slant	3	alone	0	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+crown	slant	4	stone	0	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+crown	slant	5	one	0	same ending consonants with a changed vowel (AH1 N); usable slant/consonance rhyme
+crown	slant	6	man	0	same ending consonants with a changed vowel (AE1 N); usable slant/consonance rhyme
+crown	slant	7	done	0	same ending consonants with a changed vowel (AH1 N); usable slant/consonance rhyme
+crown	slant	8	soon	0	same ending consonants with a changed vowel (UW1 N); usable slant/consonance rhyme
+crown	slant	9	gone	0	same ending consonants with a changed vowel (AO1 N); usable slant/consonance rhyme
+crown	slant	10	shown	0	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+tune	near	1	room	0	same stressed vowel with a close ending (UW1 M); usable near rhyme
+tune	near	2	school	0	same stressed vowel with a close ending (UW1 L); usable near rhyme
+tune	near	3	use	0	same stressed vowel with a close ending (UW1 Z); usable near rhyme
+tune	near	4	rule	0	same stressed vowel with a close ending (UW1 L); usable near rhyme
+tune	near	5	food	0	same stressed vowel with a close ending (UW1 D); usable near rhyme
+tune	near	6	news	0	same stressed vowel with a close ending (UW1 Z); usable near rhyme
+tune	near	7	cool	0	same stressed vowel with a close ending (UW1 L); usable near rhyme
+tune	near	8	cruel	0	same stressed vowel with a close ending (UW1 L); usable near rhyme
+tune	near	9	fool	0	same stressed vowel with a close ending (UW1 L); usable near rhyme
+tune	near	10	lose	0	same stressed vowel with a close ending (UW1 Z); usable near rhyme
+tune	slant	1	own	0	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+tune	slant	2	seen	0	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+tune	slant	3	known	0	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+tune	slant	4	between	0	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+tune	slant	5	mean	0	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+tune	slant	6	alone	0	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+tune	slant	7	stone	0	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+tune	slant	8	green	0	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+tune	slant	9	one	0	same ending consonants with a changed vowel (AH1 N); usable slant/consonance rhyme
+tune	slant	10	down	0	same ending consonants with a changed vowel (AW1 N); usable slant/consonance rhyme
+tremble	near	1	temple	0	same stressed vowel with a close ending (EH1 M P AH0 L); usable near rhyme
+tremble	near	2	level	0	same stressed vowel with a close ending (EH1 V AH0 L); usable near rhyme
+tremble	near	3	general	0	same stressed vowel with a close ending (EH1 N R AH0 L); usable near rhyme
+tremble	near	4	gentle	0	same stressed vowel with a close ending (EH1 N AH0 L); usable near rhyme
+tremble	near	5	devil	0	same stressed vowel with a close ending (EH1 V AH0 L); usable near rhyme
+tremble	near	6	several	0	same stressed vowel with a close ending (EH1 V R AH0 L); usable near rhyme
+tremble	near	7	rebel	0	same stressed vowel with a close ending (EH1 B AH0 L); usable near rhyme
+tremble	near	8	seven	0	same stressed vowel with a close ending (EH1 V AH0 N); usable near rhyme
+tremble	near	9	heaven	0	same stressed vowel with a close ending (EH1 V AH0 N); usable near rhyme
+tremble	near	10	special	0	same stressed vowel with a close ending (EH1 SH AH0 L); usable near rhyme
+tremble	slant	1	humble	0	same ending consonants with a changed vowel (AH1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	2	symbol	0	same ending consonants with a changed vowel (IH1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	3	tumble	0	same ending consonants with a changed vowel (AH1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	4	nimble	0	same ending consonants with a changed vowel (IH1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	5	scramble	0	same ending consonants with a changed vowel (AE1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	6	stumble	0	same ending consonants with a changed vowel (AH1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	7	grumble	0	same ending consonants with a changed vowel (AH1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	8	rumble	0	same ending consonants with a changed vowel (AH1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	9	ramble	0	same ending consonants with a changed vowel (AE1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	10	gamble	0	same ending consonants with a changed vowel (AE1 M B AH0 L); usable slant/consonance rhyme
+mourn	near	1	more	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+mourn	near	2	four	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+mourn	near	3	door	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+mourn	near	4	war	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+mourn	near	5	before	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+mourn	near	6	form	0	same stressed vowel with a close ending (AO1 R M); usable near rhyme
+mourn	near	7	gone	0	same stressed vowel with a close ending (AO1 N); usable near rhyme
+mourn	near	8	lord	0	same stressed vowel with a close ending (AO1 R D); usable near rhyme
+mourn	near	9	floor	0	same stressed vowel with a close ending (AO1 R); usable near rhyme
+mourn	near	10	therefore	0	same stressed vowel with a close ending (AO2 R); usable near rhyme
+mourn	slant	1	iron	0	same ending consonants with a changed vowel (AY1 ER0 N); usable slant/consonance rhyme
+mourn	slant	2	barn	0	same ending consonants with a changed vowel (AA1 R N); usable slant/consonance rhyme
+mourn	slant	3	yarn	0	same ending consonants with a changed vowel (AA1 R N); usable slant/consonance rhyme
+mourn	slant	4	darn	0	same ending consonants with a changed vowel (AA1 R N); usable slant/consonance rhyme
+mourn	slant	5	cairn	0	same ending consonants with a changed vowel (EH1 R N); usable slant/consonance rhyme
+mourn	slant	6	gridiron	0	same ending consonants with a changed vowel (AY2 ER0 N); usable slant/consonance rhyme
+mourn	slant	7	relearn	0	same ending consonants with a changed vowel (EH1 R N); usable slant/consonance rhyme
+mourn	slant	8	andiron	0	same ending consonants with a changed vowel (AY2 ER0 N); usable slant/consonance rhyme
+drift	near	1	lived	0	same stressed vowel with a close ending (IH1 V D); usable near rhyme
+drift	near	2	wished	0	same stressed vowel with a close ending (IH1 SH T); usable near rhyme
+drift	near	3	list	0	same stressed vowel with a close ending (IH1 S T); usable near rhyme
+drift	near	4	slipped	0	same stressed vowel with a close ending (IH1 P T); usable near rhyme
+drift	near	5	bit	0	same stressed vowel with a close ending (IH1 T); usable near rhyme
+drift	near	6	sit	0	same stressed vowel with a close ending (IH1 T); usable near rhyme
+drift	near	7	fit	0	same stressed vowel with a close ending (IH1 T); usable near rhyme
+drift	near	8	kissed	0	same stressed vowel with a close ending (IH1 S T); usable near rhyme
+drift	near	9	lips	0	same stressed vowel with a close ending (IH1 P S); usable near rhyme
+drift	near	10	exist	0	same stressed vowel with a close ending (IH1 S T); usable near rhyme
+drift	slant	1	left	0	same ending consonants with a changed vowel (EH1 F T); usable slant/consonance rhyme
+drift	slant	2	soft	0	same ending consonants with a changed vowel (AA1 F T); usable slant/consonance rhyme
+drift	slant	3	laughed	0	same ending consonants with a changed vowel (AE1 F T); usable slant/consonance rhyme
+drift	slant	4	stuffed	0	same ending consonants with a changed vowel (AH1 F T); usable slant/consonance rhyme
+drift	slant	5	craft	0	same ending consonants with a changed vowel (AE1 F T); usable slant/consonance rhyme
+drift	slant	6	theft	0	same ending consonants with a changed vowel (EH1 F T); usable slant/consonance rhyme
+drift	slant	7	puffed	0	same ending consonants with a changed vowel (AH1 F T); usable slant/consonance rhyme
+drift	slant	8	cleft	0	same ending consonants with a changed vowel (EH1 F T); usable slant/consonance rhyme
+drift	slant	9	draught	0	same ending consonants with a changed vowel (AE1 F T); usable slant/consonance rhyme
+drift	slant	10	shaft	0	same ending consonants with a changed vowel (AE1 F T); usable slant/consonance rhyme
+beginning	near	1	willing	0	same stressed vowel with a close ending (IH1 L IH0 NG); usable near rhyme
+beginning	near	2	bringing	0	same stressed vowel with a close ending (IH1 NG IH0 NG); usable near rhyme
+beginning	near	3	singing	0	same stressed vowel with a close ending (IH1 NG IH0 NG); usable near rhyme
+beginning	near	4	building	0	same stressed vowel with a close ending (IH1 L D IH0 NG); usable near rhyme
+beginning	near	5	listening	0	same stressed vowel with a close ending (IH1 S N IH0 NG); usable near rhyme
+beginning	near	6	living	0	same stressed vowel with a close ending (IH1 V IH0 NG); usable near rhyme
+beginning	near	7	thinking	0	same stressed vowel with a close ending (IH1 NG K IH0 NG); usable near rhyme
+beginning	near	8	filling	0	same stressed vowel with a close ending (IH1 L IH0 NG); usable near rhyme
+beginning	near	9	killing	0	same stressed vowel with a close ending (IH1 L IH0 NG); usable near rhyme
+beginning	near	10	unwilling	0	same stressed vowel with a close ending (IH1 L IH0 NG); usable near rhyme
+beginning	slant	1	running	0	same ending consonants with a changed vowel (AH1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	2	meaning	0	same ending consonants with a changed vowel (IY1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	3	turning	0	same ending consonants with a changed vowel (ER1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	4	leaning	0	same ending consonants with a changed vowel (IY1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	5	concerning	0	same ending consonants with a changed vowel (ER1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	6	returning	0	same ending consonants with a changed vowel (ER1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	7	burning	0	same ending consonants with a changed vowel (ER1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	8	remaining	0	same ending consonants with a changed vowel (EY1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	9	containing	0	same ending consonants with a changed vowel (EY1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	10	cunning	0	same ending consonants with a changed vowel (AH1 N IH0 NG); usable slant/consonance rhyme
+danger	near	1	nature	0	same stressed vowel with a close ending (EY1 CH ER0); usable near rhyme
+danger	near	2	major	0	same stressed vowel with a close ending (EY1 JH ER0); usable near rhyme
+danger	near	3	later	0	same stressed vowel with a close ending (EY1 T ER0); usable near rhyme
+danger	near	4	remainder	0	same stressed vowel with a close ending (EY1 N D ER0); usable near rhyme
+danger	near	5	strangers	0	same stressed vowel with a close ending (EY1 N JH ER0 Z); usable near rhyme
+danger	near	6	chamber	0	same stressed vowel with a close ending (EY1 M B ER0); usable near rhyme
+danger	near	7	greater	0	same stressed vowel with a close ending (EY1 T ER0); usable near rhyme
+danger	near	8	changed	1	one-syllable 'changed' drops the -er; masculine vs feminine, not a rhyme for DAN-ger
+danger	near	9	paper	0	same stressed vowel with a close ending (EY1 P ER0); usable near rhyme
+danger	near	10	failure	0	same stressed vowel with a close ending (EY1 L Y ER0); usable near rhyme
+danger	slant	1	injure	0	same ending consonants with a changed vowel (IH1 N JH ER0); usable slant/consonance rhyme
+danger	slant	2	avenger	0	same ending consonants with a changed vowel (EH1 N JH ER0); usable slant/consonance rhyme
+danger	slant	3	ginger	0	same ending consonants with a changed vowel (IH1 N JH ER0); usable slant/consonance rhyme
+danger	slant	4	conjure	0	same ending consonants with a changed vowel (AA1 N JH ER0); usable slant/consonance rhyme
+danger	slant	5	plunger	0	same ending consonants with a changed vowel (AH1 N JH ER0); usable slant/consonance rhyme
+lullaby	near	1	time	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 M)
+lullaby	near	2	line	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 N)
+lullaby	near	3	side	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 D)
+lullaby	near	4	fine	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 N)
+lullaby	near	5	five	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 V)
+lullaby	near	6	like	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 K)
+lullaby	near	7	life	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 F)
+lullaby	near	8	right	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 T)
+lullaby	near	9	night	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 T)
+lullaby	near	10	light	0	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 T)
+minute	near	1	printed	0	same stressed vowel with a close ending (IH1 N AH0 D); usable near rhyme
+minute	near	2	use	0	fits minute = my-NUTE (tiny): UW + S~T
+minute	near	3	business	0	same stressed vowel with a close ending (IH1 Z N AH0 S); usable near rhyme
+minute	near	4	food	0	fits minute = my-NUTE (tiny): UW + D~T
+minute	near	5	visit	0	same stressed vowel with a close ending (IH1 Z IH0 T); usable near rhyme
+minute	near	6	pursued	0	fits minute = my-NUTE (tiny): UW + D~T
+minute	near	7	spirit	0	same stressed vowel with a close ending (IH1 R AH0 T); usable near rhyme
+minute	near	8	used	0	fits minute = my-NUTE (tiny): UW + ZD~T
+minute	near	9	limit	0	same stressed vowel with a close ending (IH1 M AH0 T); usable near rhyme
+minute	near	10	produced	0	fits minute = my-NUTE (tiny): UW + ST~T
+minute	slant	1	senate	0	same ending consonants with a changed vowel (EH1 N AH0 T); usable slant/consonance rhyme
+minute	slant	2	put	0	same ending consonants with a changed vowel (UH1 T); usable slant/consonance rhyme
+minute	slant	3	bonnet	0	same ending consonants with a changed vowel (AA1 N AH0 T); usable slant/consonance rhyme
+minute	slant	4	feet	0	same ending consonants with a changed vowel (IY1 T); usable slant/consonance rhyme
+minute	slant	5	granite	0	same ending consonants with a changed vowel (AE1 N AH0 T); usable slant/consonance rhyme
+minute	slant	6	street	0	same ending consonants with a changed vowel (IY1 T); usable slant/consonance rhyme
+minute	slant	7	planet	0	same ending consonants with a changed vowel (AE1 N AH0 T); usable slant/consonance rhyme
+minute	slant	8	foot	0	same ending consonants with a changed vowel (UH1 T); usable slant/consonance rhyme
+minute	slant	9	peanut	0	same ending consonants with a changed vowel (IY1 N AH0 T); usable slant/consonance rhyme
+minute	slant	10	about	0	same ending consonants with a changed vowel (AW1 T); usable slant/consonance rhyme

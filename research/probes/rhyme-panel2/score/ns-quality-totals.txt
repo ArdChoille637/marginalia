@@ -1,0 +1,6 @@
+all 40                 judged 706 | bad (both)  29 =   4.1% | either 116 =  16.4% | A 114, B  31 | agree 619/706 =  87.7%, Cohen kappa 0.36
+all 40, near           judged 400 | bad (both)  25 =   6.2% | either  95 =  23.8% | A  93, B  27 | agree 330/400 =  82.5%, Cohen kappa 0.35
+all 40, slant          judged 306 | bad (both)   4 =   1.3% | either  21 =   6.9% | A  21, B   4 | agree 289/306 =  94.4%, Cohen kappa 0.30
+unseen 28              judged 533 | bad (both)  21 =   3.9% | either  85 =  15.9% | A  84, B  22 | agree 469/533 =  88.0%, Cohen kappa 0.35
+unseen 28, near        judged 280 | bad (both)  18 =   6.4% | either  68 =  24.3% | A  67, B  19 | agree 230/280 =  82.1%, Cohen kappa 0.35
+unseen 28, slant       judged 253 | bad (both)   3 =   1.2% | either  17 =   6.7% | A  17, B   3 | agree 239/253 =  94.5%, Cohen kappa 0.29

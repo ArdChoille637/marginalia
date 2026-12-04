@@ -1,0 +1,13 @@
+frozen commit   7295cf0a892ec8dd3bf0690a31cbea466e27fc27
+HEAD            7295cf0a892ec8dd3bf0690a31cbea466e27fc27
+fingerprint     8104927fc64674e21dc6fdc645e4ad33a385e3d4 is an ancestor of the frozen commit
+expected.tsv    sha256 6fec0bad5e026f902f1c8d71121c4b3f65cfccb7f8730d9d7c94a76a0e253489; at the fingerprint commit 6fec0bad5e026f902f1c8d71121c4b3f65cfccb7f8730d9d7c94a76a0e253489; at the frozen commit 6fec0bad5e026f902f1c8d71121c4b3f65cfccb7f8730d9d7c94a76a0e253489; gold 6fec0bad5e026f902f1c8d71121c4b3f65cfccb7f8730d9d7c94a76a0e253489 (in the note: 1 line)  MATCH
+queries.tsv    sha256 159e1dbc663c26253166126d5d1c66b2432be50e866cd42407f716363c600b53; at the fingerprint commit 159e1dbc663c26253166126d5d1c66b2432be50e866cd42407f716363c600b53; at the frozen commit 159e1dbc663c26253166126d5d1c66b2432be50e866cd42407f716363c600b53; gold 159e1dbc663c26253166126d5d1c66b2432be50e866cd42407f716363c600b53 (in the note: 1 line)  MATCH
+app/ vs frozen  no changes (git diff 7295cf0a892ec8dd3bf0690a31cbea466e27fc27 -- app/ is empty; no untracked files under app/)
+binary          2026-12-03 22:27:53 /Volumes/ExtSSD/Claude/marginalia-build/rhyme-build/out/Products/Release/marginalia-pronounce
+newest source   2026-12-03 22:27:26 /Volumes/ExtSSD/Claude/marginalia-rhyme/app/Sources/MarginaliaKit/RhymePanel.swift (MarginaliaKit + marginalia-pronounce)
+sources of marginalia-pronounce newer than the binary: 0
+index           cmudict sha256 81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22 (matches cmudict.dict)
+wordfreq        sha256 5098f601490c9b1df44e70411e6adfc310ded6b9cb6fbb0a4036cb6163cda873  /Volumes/ExtSSD/Claude/marginalia-build/data/wordfreq/wordfreq.tsv
+wordfreq README 5098f601490c9b1df44e70411e6adfc310ded6b9cb6fbb0a4036cb6163cda873 (first SHA-256 in README.md)
+selftest        2026-12-03 22:33:52: 542 ok, 0 FAIL, last line: ALL PASS (exit ok)

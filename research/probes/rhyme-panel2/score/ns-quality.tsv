@@ -1,0 +1,707 @@
+query	group	rank	entry	set	bad_A	bad_B	bad_both	bad_either	reason_A	reason_B
+bloom	near	1	soon	unseen	0	0	0	0	same stressed vowel with a related ending (UW1 N)	same stressed vowel with a close ending (UW1 N); usable near rhyme
+bloom	near	2	school	unseen	1	0	0	1	only the vowel matches; L vs M ending	same stressed vowel with a close ending (UW1 L); usable near rhyme
+bloom	near	3	use	unseen	1	1	1	1	only the vowel matches; Z vs M ending	only the UW is shared; M vs Z unrelated (nasal vs fricative, different place)
+bloom	near	4	move	unseen	1	0	0	1	only the vowel matches; V vs M ending	UW + voiced labial (M~V); usable near rhyme
+bloom	near	5	moon	unseen	0	0	0	0	same stressed vowel with a related ending (UW1 N)	same stressed vowel with a close ending (UW1 N); usable near rhyme
+bloom	near	6	June	unseen	0	0	0	0	same stressed vowel with a related ending (UW1 N)	same stressed vowel with a close ending (UW1 N); usable near rhyme
+bloom	near	7	prove	unseen	1	0	0	1	only the vowel matches; V vs M ending	UW + voiced labial (M~V); usable near rhyme
+bloom	near	8	afternoon	unseen	0	0	0	0	same stressed vowel with a related ending (UW1 N)	same stressed vowel with a close ending (UW1 N); usable near rhyme
+bloom	near	9	two	unseen	0	1	0	1	same stressed vowel with a related ending (UW1)	open vowel only; drops the M coda entirely, nothing but UW in common
+bloom	near	10	through	unseen	1	1	1	1	function word sharing only the vowel	open vowel only; drops the M coda entirely, nothing but UW in common
+bloom	slant	1	home	unseen	0	0	0	0	shares the ending consonants (OW1 M); usable consonance	same ending consonants with a changed vowel (OW1 M); usable slant/consonance rhyme
+bloom	slant	2	seem	unseen	0	0	0	0	shares the ending consonants (IY1 M); usable consonance	same ending consonants with a changed vowel (IY1 M); usable slant/consonance rhyme
+bloom	slant	3	come	unseen	0	0	0	0	shares the ending consonants (AH1 M); usable consonance	same ending consonants with a changed vowel (AH1 M); usable slant/consonance rhyme
+bloom	slant	4	came	unseen	0	0	0	0	shares the ending consonants (EY1 M); usable consonance	same ending consonants with a changed vowel (EY1 M); usable slant/consonance rhyme
+bloom	slant	5	same	unseen	0	0	0	0	shares the ending consonants (EY1 M); usable consonance	same ending consonants with a changed vowel (EY1 M); usable slant/consonance rhyme
+bloom	slant	6	name	unseen	0	0	0	0	shares the ending consonants (EY1 M); usable consonance	same ending consonants with a changed vowel (EY1 M); usable slant/consonance rhyme
+bloom	slant	7	stream	unseen	0	0	0	0	shares the ending consonants (IY1 M); usable consonance	same ending consonants with a changed vowel (IY1 M); usable slant/consonance rhyme
+bloom	slant	8	dream	unseen	0	0	0	0	shares the ending consonants (IY1 M); usable consonance	same ending consonants with a changed vowel (IY1 M); usable slant/consonance rhyme
+bloom	slant	9	became	unseen	0	0	0	0	shares the ending consonants (EY1 M); usable consonance	same ending consonants with a changed vowel (EY1 M); usable slant/consonance rhyme
+bloom	slant	10	become	unseen	0	0	0	0	shares the ending consonants (AH1 M); usable consonance	same ending consonants with a changed vowel (AH1 M); usable slant/consonance rhyme
+noon	near	1	room	unseen	0	0	0	0	same stressed vowel with a related ending (UW1 M)	same stressed vowel with a close ending (UW1 M); usable near rhyme
+noon	near	2	school	unseen	1	0	0	1	only the vowel matches; L vs N ending	same stressed vowel with a close ending (UW1 L); usable near rhyme
+noon	near	3	use	unseen	1	0	0	1	only the vowel matches; Z vs N ending	same stressed vowel with a close ending (UW1 Z); usable near rhyme
+noon	near	4	rule	unseen	1	0	0	1	only the vowel matches; L vs N ending	same stressed vowel with a close ending (UW1 L); usable near rhyme
+noon	near	5	food	unseen	1	0	0	1	only the vowel matches; stop D vs nasal N	same stressed vowel with a close ending (UW1 D); usable near rhyme
+noon	near	6	news	unseen	1	0	0	1	only the vowel matches; Z vs N ending	same stressed vowel with a close ending (UW1 Z); usable near rhyme
+noon	near	7	cool	unseen	1	0	0	1	only the vowel matches; L vs N ending	same stressed vowel with a close ending (UW1 L); usable near rhyme
+noon	near	8	cruel	unseen	1	0	0	1	only the vowel matches; L vs N ending	same stressed vowel with a close ending (UW1 L); usable near rhyme
+noon	near	9	fool	unseen	1	0	0	1	only the vowel matches; L vs N ending	same stressed vowel with a close ending (UW1 L); usable near rhyme
+noon	near	10	lose	unseen	1	0	0	1	only the vowel matches; Z vs N ending	same stressed vowel with a close ending (UW1 Z); usable near rhyme
+noon	slant	1	own	unseen	0	0	0	0	shares the ending consonants (OW1 N); usable consonance	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+noon	slant	2	seen	unseen	0	0	0	0	shares the ending consonants (IY1 N); usable consonance	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+noon	slant	3	known	unseen	0	0	0	0	shares the ending consonants (OW1 N); usable consonance	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+noon	slant	4	between	unseen	1	0	0	1	function word (preposition) sharing only final N	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+noon	slant	5	mean	unseen	0	0	0	0	shares the ending consonants (IY1 N); usable consonance	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+noon	slant	6	alone	unseen	0	0	0	0	shares the ending consonants (OW1 N); usable consonance	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+noon	slant	7	stone	unseen	0	0	0	0	shares the ending consonants (OW1 N); usable consonance	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+noon	slant	8	green	unseen	0	0	0	0	shares the ending consonants (IY1 N); usable consonance	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+noon	slant	9	one	unseen	1	0	0	1	function word (pronoun/numeral) sharing only final N	same ending consonants with a changed vowel (AH1 N); usable slant/consonance rhyme
+noon	slant	10	down	unseen	1	0	0	1	function word (particle) sharing only final N	same ending consonants with a changed vowel (AW1 N); usable slant/consonance rhyme
+lady	near	1	daily	seen	0	0	0	0	same stressed vowel with a related ending (EY1 L IY0)	same stressed vowel with a close ending (EY1 L IY0); usable near rhyme
+lady	near	2	baby	seen	0	0	0	0	same stressed vowel with a related ending (EY1 B IY0)	same stressed vowel with a close ending (EY1 B IY0); usable near rhyme
+lady	near	3	eighty	seen	0	0	0	0	same stressed vowel with a related ending (EY1 T IY0)	same stressed vowel with a close ending (EY1 T IY0); usable near rhyme
+lady	near	4	greatly	seen	0	0	0	0	same stressed vowel with a related ending (EY1 T L IY0)	same stressed vowel with a close ending (EY1 T L IY0); usable near rhyme
+lady	near	5	maybe	seen	0	0	0	0	same stressed vowel with a related ending (EY1 B IY0)	same stressed vowel with a close ending (EY1 B IY0); usable near rhyme
+lady	near	6	later	seen	1	1	1	1	final -er vs -y: ending does not match	only the EY is shared: -ter vs -dy, final -er vs -y; not a feminine rhyme
+lady	near	7	crazy	seen	0	0	0	0	same stressed vowel with a related ending (EY1 Z IY0)	same stressed vowel with a close ending (EY1 Z IY0); usable near rhyme
+lady	near	8	lazy	seen	0	0	0	0	same stressed vowel with a related ending (EY1 Z IY0)	same stressed vowel with a close ending (EY1 Z IY0); usable near rhyme
+lady	near	9	greater	seen	1	1	1	1	final -er vs -y: ending does not match	only the EY is shared: -ter vs -dy, final -er vs -y; not a feminine rhyme
+lady	near	10	lately	seen	0	0	0	0	same stressed vowel with a related ending (EY1 T L IY0)	same stressed vowel with a close ending (EY1 T L IY0); usable near rhyme
+lady	slant	1	ready	seen	0	0	0	0	shares the ending consonants (EH1 D IY0); usable consonance	same ending consonants with a changed vowel (EH1 D IY0); usable slant/consonance rhyme
+lady	slant	2	already	seen	0	0	0	0	shares the ending consonants (EH1 D IY0); usable consonance	same ending consonants with a changed vowel (EH1 D IY0); usable slant/consonance rhyme
+lady	slant	3	body	seen	0	0	0	0	shares the ending consonants (AA1 D IY0); usable consonance	same ending consonants with a changed vowel (AA1 D IY0); usable slant/consonance rhyme
+lady	slant	4	study	seen	0	0	0	0	shares the ending consonants (AH1 D IY0); usable consonance	same ending consonants with a changed vowel (AH1 D IY0); usable slant/consonance rhyme
+lady	slant	5	steady	seen	0	0	0	0	shares the ending consonants (EH1 D IY0); usable consonance	same ending consonants with a changed vowel (EH1 D IY0); usable slant/consonance rhyme
+lady	slant	6	thirty	seen	0	0	0	0	shares the ending consonants (ER1 D IY2); usable consonance	same ending consonants with a changed vowel (ER1 D IY2); usable slant/consonance rhyme
+lady	slant	7	Friday	seen	0	0	0	0	shares the ending consonants (AY1 D IY0); usable consonance	same ending consonants with a changed vowel (AY1 D IY0); usable slant/consonance rhyme
+lady	slant	8	speedy	seen	0	0	0	0	shares the ending consonants (IY1 D IY2); usable consonance	same ending consonants with a changed vowel (IY1 D IY2); usable slant/consonance rhyme
+lady	slant	9	greedy	seen	0	0	0	0	shares the ending consonants (IY1 D IY0); usable consonance	same ending consonants with a changed vowel (IY1 D IY0); usable slant/consonance rhyme
+lady	slant	10	bloody	seen	0	0	0	0	shares the ending consonants (AH1 D IY0); usable consonance	same ending consonants with a changed vowel (AH1 D IY0); usable slant/consonance rhyme
+tide	near	1	right	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 T)	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	2	night	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 T)	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	3	light	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 T)	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	4	white	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 T)	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	5	quite	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 T)	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	6	sight	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 T)	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	7	eyes	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 Z)	same stressed vowel with a close ending (AY1 Z); usable near rhyme
+tide	near	8	bright	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 T)	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	9	write	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 T)	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	near	10	fight	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 T)	same stressed vowel with a close ending (AY1 T); usable near rhyme
+tide	slant	1	made	unseen	0	0	0	0	shares the ending consonants (EY1 D); usable consonance	same ending consonants with a changed vowel (EY1 D); usable slant/consonance rhyme
+tide	slant	2	god	unseen	0	0	0	0	shares the ending consonants (AA1 D); usable consonance	same ending consonants with a changed vowel (AA1 D); usable slant/consonance rhyme
+tide	slant	3	laid	unseen	0	0	0	0	shares the ending consonants (EY1 D); usable consonance	same ending consonants with a changed vowel (EY1 D); usable slant/consonance rhyme
+tide	slant	4	said	unseen	0	0	0	0	shares the ending consonants (EH1 D); usable consonance	same ending consonants with a changed vowel (EH1 D); usable slant/consonance rhyme
+tide	slant	5	head	unseen	0	0	0	0	shares the ending consonants (EH1 D); usable consonance	same ending consonants with a changed vowel (EH1 D); usable slant/consonance rhyme
+tide	slant	6	paid	unseen	0	0	0	0	shares the ending consonants (EY1 D); usable consonance	same ending consonants with a changed vowel (EY1 D); usable slant/consonance rhyme
+tide	slant	7	dead	unseen	0	0	0	0	shares the ending consonants (EH1 D); usable consonance	same ending consonants with a changed vowel (EH1 D); usable slant/consonance rhyme
+tide	slant	8	read	unseen	0	0	0	0	shares the ending consonants (EH1 D); usable consonance	same ending consonants with a changed vowel (EH1 D); usable slant/consonance rhyme
+tide	slant	9	red	unseen	0	0	0	0	shares the ending consonants (EH1 D); usable consonance	same ending consonants with a changed vowel (EH1 D); usable slant/consonance rhyme
+tide	slant	10	trade	unseen	0	0	0	0	shares the ending consonants (EY1 D); usable consonance	same ending consonants with a changed vowel (EY1 D); usable slant/consonance rhyme
+butterfly	near	1	time	seen	0	0	0	0	same stressed vowel with a related ending (AY1 M)	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 M)
+butterfly	near	2	line	seen	0	0	0	0	same stressed vowel with a related ending (AY1 N)	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 N)
+butterfly	near	3	side	seen	0	0	0	0	same stressed vowel with a related ending (AY1 D)	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 D)
+butterfly	near	4	fine	seen	0	0	0	0	same stressed vowel with a related ending (AY1 N)	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 N)
+butterfly	near	5	five	seen	0	0	0	0	same stressed vowel with a related ending (AY1 V)	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 V)
+butterfly	near	6	like	seen	1	0	0	1	function word; adds voiceless K to open -y	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 K)
+butterfly	near	7	life	seen	1	0	0	1	adds voiceless F to open -y; vowel only	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 F)
+butterfly	near	8	right	seen	1	0	0	1	adds voiceless T to open -y; vowel only	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 T)
+butterfly	near	9	night	seen	1	0	0	1	adds voiceless T to open -y; vowel only	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 T)
+butterfly	near	10	light	seen	1	0	0	1	adds voiceless T to open -y; vowel only	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 T)
+feather	near	1	never	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 V ER0)	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+feather	near	2	ever	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 V ER0)	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+feather	near	3	however	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 V ER0)	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+feather	near	4	pleasure	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 ZH ER0)	same stressed vowel with a close ending (EH1 ZH ER0); usable near rhyme
+feather	near	5	whatever	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 V ER0)	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+feather	near	6	measure	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 ZH ER0)	same stressed vowel with a close ending (EH1 ZH ER0); usable near rhyme
+feather	near	7	better	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 T ER0)	same stressed vowel with a close ending (EH1 T ER0); usable near rhyme
+feather	near	8	letter	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 T ER0)	same stressed vowel with a close ending (EH1 T ER0); usable near rhyme
+feather	near	9	whenever	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 V ER0)	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+feather	near	10	treasure	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 ZH ER0)	same stressed vowel with a close ending (EH1 ZH ER0); usable near rhyme
+feather	slant	1	other	unseen	0	0	0	0	shares the ending consonants (AH1 DH ER0); usable consonance	same ending consonants with a changed vowel (AH1 DH ER0); usable slant/consonance rhyme
+feather	slant	2	mother	unseen	0	0	0	0	shares the ending consonants (AH1 DH ER0); usable consonance	same ending consonants with a changed vowel (AH1 DH ER0); usable slant/consonance rhyme
+feather	slant	3	rather	unseen	0	0	0	0	shares the ending consonants (AE1 DH ER0); usable consonance	same ending consonants with a changed vowel (AE1 DH ER0); usable slant/consonance rhyme
+feather	slant	4	another	unseen	0	0	0	0	shares the ending consonants (AH1 DH ER0); usable consonance	same ending consonants with a changed vowel (AH1 DH ER0); usable slant/consonance rhyme
+feather	slant	5	brother	unseen	0	0	0	0	shares the ending consonants (AH1 DH ER0); usable consonance	same ending consonants with a changed vowel (AH1 DH ER0); usable slant/consonance rhyme
+feather	slant	6	father	unseen	0	0	0	0	shares the ending consonants (AA1 DH ER0); usable consonance	same ending consonants with a changed vowel (AA1 DH ER0); usable slant/consonance rhyme
+feather	slant	7	either	unseen	0	0	0	0	shares the ending consonants (IY1 DH ER0); usable consonance	same ending consonants with a changed vowel (IY1 DH ER0); usable slant/consonance rhyme
+feather	slant	8	further	unseen	0	0	0	0	shares the ending consonants (ER1 DH ER0); usable consonance	same ending consonants with a changed vowel (ER1 DH ER0); usable slant/consonance rhyme
+feather	slant	9	neither	unseen	0	0	0	0	shares the ending consonants (IY1 DH ER0); usable consonance	same ending consonants with a changed vowel (IY1 DH ER0); usable slant/consonance rhyme
+feather	slant	10	gather	unseen	0	0	0	0	shares the ending consonants (AE1 DH ER0); usable consonance	same ending consonants with a changed vowel (AE1 DH ER0); usable slant/consonance rhyme
+grief	near	1	leave	unseen	0	0	0	0	same stressed vowel with a related ending (IY1 V)	same stressed vowel with a close ending (IY1 V); usable near rhyme
+grief	near	2	believe	unseen	0	0	0	0	same stressed vowel with a related ending (IY1 V)	same stressed vowel with a close ending (IY1 V); usable near rhyme
+grief	near	3	keep	unseen	0	0	0	0	same stressed vowel with a related ending (IY1 P)	same stressed vowel with a close ending (IY1 P); usable near rhyme
+grief	near	4	deep	unseen	0	0	0	0	same stressed vowel with a related ending (IY1 P)	same stressed vowel with a close ending (IY1 P); usable near rhyme
+grief	near	5	receive	unseen	0	0	0	0	same stressed vowel with a related ending (IY1 V)	same stressed vowel with a close ending (IY1 V); usable near rhyme
+grief	near	6	sleep	unseen	0	0	0	0	same stressed vowel with a related ending (IY1 P)	same stressed vowel with a close ending (IY1 P); usable near rhyme
+grief	near	7	peace	unseen	0	0	0	0	same stressed vowel with a related ending (IY1 S)	same stressed vowel with a close ending (IY1 S); usable near rhyme
+grief	near	8	feet	unseen	0	0	0	0	same stressed vowel with a related ending (IY1 T)	same stressed vowel with a close ending (IY1 T); usable near rhyme
+grief	near	9	piece	unseen	0	0	0	0	same stressed vowel with a related ending (IY1 S)	same stressed vowel with a close ending (IY1 S); usable near rhyme
+grief	near	10	speak	unseen	0	0	0	0	same stressed vowel with a related ending (IY1 K)	same stressed vowel with a close ending (IY1 K); usable near rhyme
+grief	slant	1	life	unseen	0	0	0	0	shares the ending consonants (AY1 F); usable consonance	same ending consonants with a changed vowel (AY1 F); usable slant/consonance rhyme
+grief	slant	2	enough	unseen	1	0	0	1	function word (quantifier) sharing only final F	same ending consonants with a changed vowel (AH1 F); usable slant/consonance rhyme
+grief	slant	3	safe	unseen	0	0	0	0	shares the ending consonants (EY1 F); usable consonance	same ending consonants with a changed vowel (EY1 F); usable slant/consonance rhyme
+grief	slant	4	wife	unseen	0	0	0	0	shares the ending consonants (AY1 F); usable consonance	same ending consonants with a changed vowel (AY1 F); usable slant/consonance rhyme
+grief	slant	5	proof	unseen	0	0	0	0	shares the ending consonants (UW1 F); usable consonance	same ending consonants with a changed vowel (UW1 F); usable slant/consonance rhyme
+grief	slant	6	roof	unseen	0	0	0	0	shares the ending consonants (UW1 F); usable consonance	same ending consonants with a changed vowel (UW1 F); usable slant/consonance rhyme
+grief	slant	7	off	unseen	1	1	1	1	function word (preposition) sharing only final F	function word sharing only the final F
+grief	slant	8	half	unseen	0	0	0	0	shares the ending consonants (AE1 F); usable consonance	same ending consonants with a changed vowel (AE1 F); usable slant/consonance rhyme
+grief	slant	9	if	unseen	1	1	1	1	function word (conjunction) sharing only final F	weightless function word sharing only the final F
+grief	slant	10	stiff	unseen	0	0	0	0	shares the ending consonants (IH1 F); usable consonance	same ending consonants with a changed vowel (IH1 F); usable slant/consonance rhyme
+wound	near	1	account	seen	0	0	0	0	same stressed vowel with a related ending (AW1 N T)	fits wound = /waUnd/ (past of wind; old pronunciation of the noun): AW N T~N D
+wound	near	2	used	seen	0	0	0	0	same stressed vowel with a related ending (UW1 Z D)	same stressed vowel with a close ending (UW1 Z D); usable near rhyme
+wound	near	3	down	seen	0	0	0	0	same stressed vowel with a related ending (AW1 N)	fits wound = /waUnd/: AW N, subtractive D
+wound	near	4	soon	seen	0	0	0	0	same stressed vowel with a related ending (UW1 N)	same stressed vowel with a close ending (UW1 N); usable near rhyme
+wound	near	5	town	seen	0	0	0	0	same stressed vowel with a related ending (AW1 N)	fits wound = /waUnd/: AW N, subtractive D
+wound	near	6	food	seen	0	0	0	0	same stressed vowel with a related ending (UW1 D)	same stressed vowel with a close ending (UW1 D); usable near rhyme
+wound	near	7	count	seen	0	0	0	0	same stressed vowel with a related ending (AW1 N T)	fits wound = /waUnd/: AW N T~N D
+wound	near	8	moon	seen	0	0	0	0	same stressed vowel with a related ending (UW1 N)	same stressed vowel with a close ending (UW1 N); usable near rhyme
+wound	near	9	amount	seen	0	0	0	0	same stressed vowel with a related ending (AW1 N T)	fits wound = /waUnd/: AW N T~N D
+wound	near	10	refused	seen	0	0	0	0	same stressed vowel with a related ending (UW1 Z D)	same stressed vowel with a close ending (UW1 Z D); usable near rhyme
+wound	slant	1	beyond	seen	0	0	0	0	shares the ending consonants (AA1 N D); usable consonance	same ending consonants with a changed vowel (AA1 N D); usable slant/consonance rhyme
+wound	slant	2	hand	seen	0	0	0	0	shares the ending consonants (AE1 N D); usable consonance	same ending consonants with a changed vowel (AE1 N D); usable slant/consonance rhyme
+wound	slant	3	find	seen	0	0	0	0	shares the ending consonants (AY1 N D); usable consonance	same ending consonants with a changed vowel (AY1 N D); usable slant/consonance rhyme
+wound	slant	4	mind	seen	0	0	0	0	shares the ending consonants (AY1 N D); usable consonance	same ending consonants with a changed vowel (AY1 N D); usable slant/consonance rhyme
+wound	slant	5	kind	seen	0	0	0	0	shares the ending consonants (AY1 N D); usable consonance	same ending consonants with a changed vowel (AY1 N D); usable slant/consonance rhyme
+wound	slant	6	land	seen	0	0	0	0	shares the ending consonants (AE1 N D); usable consonance	same ending consonants with a changed vowel (AE1 N D); usable slant/consonance rhyme
+wound	slant	7	behind	seen	0	0	0	0	shares the ending consonants (AY1 N D); usable consonance	same ending consonants with a changed vowel (AY1 N D); usable slant/consonance rhyme
+wound	slant	8	stand	seen	0	0	0	0	shares the ending consonants (AE1 N D); usable consonance	same ending consonants with a changed vowel (AE1 N D); usable slant/consonance rhyme
+wound	slant	9	end	seen	0	0	0	0	shares the ending consonants (EH1 N D); usable consonance	same ending consonants with a changed vowel (EH1 N D); usable slant/consonance rhyme
+wound	slant	10	turned	seen	0	0	0	0	shares the ending consonants (ER1 N D); usable consonance	same ending consonants with a changed vowel (ER1 N D); usable slant/consonance rhyme
+thunder	near	1	hundred	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 N D ER0 D)	same stressed vowel with a close ending (AH1 N D ER0 D); usable near rhyme
+thunder	near	2	number	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 M B ER0)	same stressed vowel with a close ending (AH1 M B ER0); usable near rhyme
+thunder	near	3	other	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 DH ER0)	same stressed vowel with a close ending (AH1 DH ER0); usable near rhyme
+thunder	near	4	mother	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 DH ER0)	same stressed vowel with a close ending (AH1 DH ER0); usable near rhyme
+thunder	near	5	summer	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 M ER0)	same stressed vowel with a close ending (AH1 M ER0); usable near rhyme
+thunder	near	6	another	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 DH ER0)	same stressed vowel with a close ending (AH1 DH ER0); usable near rhyme
+thunder	near	7	hunter	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 N T ER0)	same stressed vowel with a close ending (AH1 N T ER0); usable near rhyme
+thunder	near	8	brother	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 DH ER0)	same stressed vowel with a close ending (AH1 DH ER0); usable near rhyme
+thunder	near	9	money	unseen	1	1	1	1	ends -ey not -er; final sound differs	-ny vs -nder and -y vs -er; only the stressed AH carries over
+thunder	near	10	colour	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 L ER0)	same stressed vowel with a close ending (AH1 L ER0); usable near rhyme
+thunder	slant	1	tender	unseen	0	0	0	0	shares the ending consonants (EH1 N D ER0); usable consonance	same ending consonants with a changed vowel (EH1 N D ER0); usable slant/consonance rhyme
+thunder	slant	2	render	unseen	0	0	0	0	shares the ending consonants (EH1 N D ER0); usable consonance	same ending consonants with a changed vowel (EH1 N D ER0); usable slant/consonance rhyme
+thunder	slant	3	slender	unseen	0	0	0	0	shares the ending consonants (EH1 N D ER0); usable consonance	same ending consonants with a changed vowel (EH1 N D ER0); usable slant/consonance rhyme
+thunder	slant	4	yonder	unseen	0	0	0	0	shares the ending consonants (AA1 N D ER0); usable consonance	same ending consonants with a changed vowel (AA1 N D ER0); usable slant/consonance rhyme
+thunder	slant	5	surrender	unseen	0	0	0	0	shares the ending consonants (EH1 N D ER0); usable consonance	same ending consonants with a changed vowel (EH1 N D ER0); usable slant/consonance rhyme
+thunder	slant	6	wander	unseen	0	0	0	0	shares the ending consonants (AA1 N D ER0); usable consonance	same ending consonants with a changed vowel (AA1 N D ER0); usable slant/consonance rhyme
+thunder	slant	7	hinder	unseen	0	0	0	0	shares the ending consonants (IH1 N D ER0); usable consonance	same ending consonants with a changed vowel (IH1 N D ER0); usable slant/consonance rhyme
+thunder	slant	8	splendor	unseen	0	0	0	0	shares the ending consonants (EH1 N D ER0); usable consonance	same ending consonants with a changed vowel (EH1 N D ER0); usable slant/consonance rhyme
+thunder	slant	9	commander	unseen	0	0	0	0	shares the ending consonants (AE1 N D ER0); usable consonance	same ending consonants with a changed vowel (AE1 N D ER0); usable slant/consonance rhyme
+thunder	slant	10	remainder	unseen	0	0	0	0	shares the ending consonants (EY1 N D ER0); usable consonance	same ending consonants with a changed vowel (EY1 N D ER0); usable slant/consonance rhyme
+hurricane	near	1	came	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 M)	same stressed vowel with a close ending (EY1 M); usable near rhyme
+hurricane	near	2	same	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 M)	same stressed vowel with a close ending (EY1 M); usable near rhyme
+hurricane	near	3	name	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 M)	same stressed vowel with a close ending (EY1 M); usable near rhyme
+hurricane	near	4	became	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 M)	same stressed vowel with a close ending (EY1 M); usable near rhyme
+hurricane	near	5	strange	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 N JH)	same stressed vowel with a close ending (EY1 N JH); usable near rhyme
+hurricane	near	6	made	unseen	1	0	0	1	only the vowel matches; D vs N ending	same stressed vowel with a close ending (EY1 D); usable near rhyme
+hurricane	near	7	days	unseen	1	0	0	1	only the vowel matches; Z vs N ending	same stressed vowel with a close ending (EY1 Z); usable near rhyme
+hurricane	near	8	change	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 N JH)	same stressed vowel with a close ending (EY1 N JH); usable near rhyme
+hurricane	near	9	laid	unseen	1	0	0	1	only the vowel matches; D vs N ending	same stressed vowel with a close ending (EY1 D); usable near rhyme
+hurricane	near	10	pale	unseen	1	0	0	1	only the vowel matches; L vs N ending	same stressed vowel with a close ending (EY1 L); usable near rhyme
+hurricane	slant	1	between	unseen	1	0	0	1	function word (preposition) sharing only final N	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+hurricane	slant	2	men	unseen	0	0	0	0	shares the ending consonants (EH1 N); usable consonance	same ending consonants with a changed vowel (EH1 N); usable slant/consonance rhyme
+hurricane	slant	3	seen	unseen	0	0	0	0	shares the ending consonants (IY1 N); usable consonance	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+hurricane	slant	4	line	unseen	0	0	0	0	shares the ending consonants (AY1 N); usable consonance	same ending consonants with a changed vowel (AY1 N); usable slant/consonance rhyme
+hurricane	slant	5	ten	unseen	0	0	0	0	shares the ending consonants (EH1 N); usable consonance	same ending consonants with a changed vowel (EH1 N); usable slant/consonance rhyme
+hurricane	slant	6	mean	unseen	0	0	0	0	shares the ending consonants (IY1 N); usable consonance	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+hurricane	slant	7	fine	unseen	0	0	0	0	shares the ending consonants (AY1 N); usable consonance	same ending consonants with a changed vowel (AY1 N); usable slant/consonance rhyme
+hurricane	slant	8	began	unseen	0	0	0	0	shares the ending consonants (AE1 N); usable consonance	same ending consonants with a changed vowel (AE1 N); usable slant/consonance rhyme
+hurricane	slant	9	green	unseen	0	0	0	0	shares the ending consonants (IY1 N); usable consonance	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+hurricane	slant	10	within	unseen	1	0	0	1	function word (preposition) sharing only final N	same ending consonants with a changed vowel (IH1 N); usable slant/consonance rhyme
+paradise	near	1	eyes	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 Z)	same stressed vowel with a close ending (AY1 Z); usable near rhyme
+paradise	near	2	right	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 T)	same stressed vowel with a close ending (AY1 T); usable near rhyme
+paradise	near	3	night	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 T)	same stressed vowel with a close ending (AY1 T); usable near rhyme
+paradise	near	4	light	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 T)	same stressed vowel with a close ending (AY1 T); usable near rhyme
+paradise	near	5	white	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 T)	same stressed vowel with a close ending (AY1 T); usable near rhyme
+paradise	near	6	quite	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 T)	same stressed vowel with a close ending (AY1 T); usable near rhyme
+paradise	near	7	otherwise	unseen	0	0	0	0	same stressed vowel with a related ending (AY2 Z)	same stressed vowel with a close ending (AY2 Z); usable near rhyme
+paradise	near	8	surprise	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 Z)	same stressed vowel with a close ending (AY1 Z); usable near rhyme
+paradise	near	9	life	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 F)	same stressed vowel with a close ending (AY1 F); usable near rhyme
+paradise	near	10	rise	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 Z)	same stressed vowel with a close ending (AY1 Z); usable near rhyme
+paradise	slant	1	place	unseen	0	0	0	0	shares the ending consonants (EY1 S); usable consonance	same ending consonants with a changed vowel (EY1 S); usable slant/consonance rhyme
+paradise	slant	2	face	unseen	0	0	0	0	shares the ending consonants (EY1 S); usable consonance	same ending consonants with a changed vowel (EY1 S); usable slant/consonance rhyme
+paradise	slant	3	case	unseen	0	0	0	0	shares the ending consonants (EY1 S); usable consonance	same ending consonants with a changed vowel (EY1 S); usable slant/consonance rhyme
+paradise	slant	4	voice	unseen	0	0	0	0	shares the ending consonants (OY1 S); usable consonance	same ending consonants with a changed vowel (OY1 S); usable slant/consonance rhyme
+paradise	slant	5	house	unseen	0	0	0	0	shares the ending consonants (AW1 S); usable consonance	same ending consonants with a changed vowel (AW1 S); usable slant/consonance rhyme
+paradise	slant	6	thus	unseen	1	1	1	1	function word sharing only final S	function word sharing only the final S
+paradise	slant	7	across	unseen	1	0	0	1	function word (preposition) sharing only final S	same ending consonants with a changed vowel (AO1 S); usable slant/consonance rhyme
+paradise	slant	8	race	unseen	0	0	0	0	shares the ending consonants (EY1 S); usable consonance	same ending consonants with a changed vowel (EY1 S); usable slant/consonance rhyme
+paradise	slant	9	space	unseen	0	0	0	0	shares the ending consonants (EY1 S); usable consonance	same ending consonants with a changed vowel (EY1 S); usable slant/consonance rhyme
+paradise	slant	10	grace	unseen	0	0	0	0	shares the ending consonants (EY1 S); usable consonance	same ending consonants with a changed vowel (EY1 S); usable slant/consonance rhyme
+pilgrim	near	1	children	seen	0	0	0	0	same stressed vowel with a related ending (IH1 L D R AH0 N)	same stressed vowel with a close ending (IH1 L D R AH0 N); usable near rhyme
+pilgrim	near	2	income	seen	0	0	0	0	same stressed vowel with a related ending (IH1 N K AH2 M)	same stressed vowel with a close ending (IH1 N K AH2 M); usable near rhyme
+pilgrim	near	3	wisdom	seen	0	0	0	0	same stressed vowel with a related ending (IH1 Z D AH0 M)	same stressed vowel with a close ending (IH1 Z D AH0 M); usable near rhyme
+pilgrim	near	4	kingdom	seen	0	0	0	0	same stressed vowel with a related ending (IH1 NG D AH0 M)	same stressed vowel with a close ending (IH1 NG D AH0 M); usable near rhyme
+pilgrim	near	5	building	seen	0	0	0	0	same stressed vowel with a related ending (IH1 L D IH0 NG)	same stressed vowel with a close ending (IH1 L D IH0 NG); usable near rhyme
+pilgrim	near	6	system	seen	0	0	0	0	same stressed vowel with a related ending (IH1 S T AH0 M)	same stressed vowel with a close ending (IH1 S T AH0 M); usable near rhyme
+pilgrim	near	7	interim	seen	0	0	0	0	same stressed vowel with a related ending (IH1 N T R AH0 M)	same stressed vowel with a close ending (IH1 N T R AH0 M); usable near rhyme
+pilgrim	near	8	single	seen	1	1	1	1	ending -gle (L) vs -grim (M): no shared end sound	-gle vs -grim: endings L vs M differ and middle only partly shared; no usable echo
+pilgrim	near	9	given	seen	0	0	0	0	same stressed vowel with a related ending (IH1 V AH0 N)	same stressed vowel with a close ending (IH1 V AH0 N); usable near rhyme
+pilgrim	near	10	opinion	seen	0	0	0	0	same stressed vowel with a related ending (IH1 N Y AH0 N)	same stressed vowel with a close ending (IH1 N Y AH0 N); usable near rhyme
+storm	near	1	more	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R)	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	near	2	four	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R)	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	near	3	door	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R)	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	near	4	war	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R)	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	near	5	before	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R)	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	near	6	floor	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R)	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	near	7	born	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R N)	same stressed vowel with a close ending (AO1 R N); usable near rhyme
+storm	near	8	therefore	unseen	1	0	0	1	function adverb; rhyme lands on its weak second syllable	same stressed vowel with a close ending (AO2 R); usable near rhyme
+storm	near	9	shore	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R)	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	near	10	bore	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R)	same stressed vowel with a close ending (AO1 R); usable near rhyme
+storm	slant	1	arm	unseen	0	0	0	0	shares the ending consonants (AA1 R M); usable consonance	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+storm	slant	2	farm	unseen	0	0	0	0	shares the ending consonants (AA1 R M); usable consonance	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+storm	slant	3	harm	unseen	0	0	0	0	shares the ending consonants (AA1 R M); usable consonance	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+storm	slant	4	charm	unseen	0	0	0	0	shares the ending consonants (AA1 R M); usable consonance	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+storm	slant	5	alarm	unseen	0	0	0	0	shares the ending consonants (AA1 R M); usable consonance	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+storm	slant	6	disarm	unseen	0	0	0	0	shares the ending consonants (AA1 R M); usable consonance	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+storm	slant	7	firearm	unseen	0	0	0	0	shares the ending consonants (AA2 R M); usable consonance	same ending consonants with a changed vowel (AA2 R M); usable slant/consonance rhyme
+storm	slant	8	gendarme	unseen	0	0	0	0	shares the ending consonants (AA2 R M); usable consonance	same ending consonants with a changed vowel (AA2 R M); usable slant/consonance rhyme
+storm	slant	9	rearm	unseen	0	0	0	0	shares the ending consonants (AA1 R M); usable consonance	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+storm	slant	10	underarm	unseen	0	0	0	0	shares the ending consonants (AA1 R M); usable consonance	same ending consonants with a changed vowel (AA1 R M); usable slant/consonance rhyme
+prayer	near	1	tears	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 R Z)	same stressed vowel with a close ending (EH1 R Z); usable near rhyme
+prayer	near	2	prepared	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 R D)	same stressed vowel with a close ending (EH1 R D); usable near rhyme
+prayer	near	3	scarce	unseen	1	0	0	1	adds voiceless S cluster; reads as vowel-only	same stressed vowel with a close ending (EH1 R S); usable near rhyme
+prayer	near	4	declared	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 R D)	same stressed vowel with a close ending (EH1 R D); usable near rhyme
+prayer	near	5	affairs	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 R Z)	same stressed vowel with a close ending (EH1 R Z); usable near rhyme
+prayer	near	6	stairs	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 R Z)	same stressed vowel with a close ending (EH1 R Z); usable near rhyme
+prayer	near	7	dared	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 R D)	same stressed vowel with a close ending (EH1 R D); usable near rhyme
+prayer	near	8	bears	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 R Z)	same stressed vowel with a close ending (EH1 R Z); usable near rhyme
+prayer	near	9	compared	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 R D)	same stressed vowel with a close ending (EH1 R D); usable near rhyme
+prayer	near	10	cared	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 R D)	same stressed vowel with a close ending (EH1 R D); usable near rhyme
+prayer	slant	1	year	unseen	0	0	0	0	shares the ending consonants (IH1 R); usable consonance	same ending consonants with a changed vowel (IH1 R); usable slant/consonance rhyme
+prayer	slant	2	near	unseen	0	0	0	0	shares the ending consonants (IH1 R); usable consonance	same ending consonants with a changed vowel (IH1 R); usable slant/consonance rhyme
+prayer	slant	3	dear	unseen	0	0	0	0	shares the ending consonants (IH1 R); usable consonance	same ending consonants with a changed vowel (IH1 R); usable slant/consonance rhyme
+prayer	slant	4	clear	unseen	0	0	0	0	shares the ending consonants (IH1 R); usable consonance	same ending consonants with a changed vowel (IH1 R); usable slant/consonance rhyme
+prayer	slant	5	fear	unseen	0	0	0	0	shares the ending consonants (IH1 R); usable consonance	same ending consonants with a changed vowel (IH1 R); usable slant/consonance rhyme
+prayer	slant	6	more	unseen	1	0	0	1	function word (quantifier) sharing only final R	same ending consonants with a changed vowel (AO1 R); usable slant/consonance rhyme
+prayer	slant	7	here	unseen	1	0	0	1	function word (deictic adverb) sharing only final R	same ending consonants with a changed vowel (IY1 R); usable slant/consonance rhyme
+prayer	slant	8	far	unseen	0	0	0	0	shares the ending consonants (AA1 R); usable consonance	same ending consonants with a changed vowel (AA1 R); usable slant/consonance rhyme
+prayer	slant	9	four	unseen	0	0	0	0	shares the ending consonants (AO1 R); usable consonance	same ending consonants with a changed vowel (AO1 R); usable slant/consonance rhyme
+prayer	slant	10	door	unseen	0	0	0	0	shares the ending consonants (AO1 R); usable consonance	same ending consonants with a changed vowel (AO1 R); usable slant/consonance rhyme
+wake	near	1	great	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 T)	same stressed vowel with a close ending (EY1 T); usable near rhyme
+wake	near	2	state	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 T)	same stressed vowel with a close ending (EY1 T); usable near rhyme
+wake	near	3	late	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 T)	same stressed vowel with a close ending (EY1 T); usable near rhyme
+wake	near	4	made	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 D)	same stressed vowel with a close ending (EY1 D); usable near rhyme
+wake	near	5	place	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 S)	same stressed vowel with a close ending (EY1 S); usable near rhyme
+wake	near	6	face	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 S)	same stressed vowel with a close ending (EY1 S); usable near rhyme
+wake	near	7	case	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 S)	same stressed vowel with a close ending (EY1 S); usable near rhyme
+wake	near	8	eight	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 T)	same stressed vowel with a close ending (EY1 T); usable near rhyme
+wake	near	9	wait	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 T)	same stressed vowel with a close ending (EY1 T); usable near rhyme
+wake	near	10	straight	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 T)	same stressed vowel with a close ending (EY1 T); usable near rhyme
+wake	slant	1	like	unseen	1	0	0	1	function word (preposition) sharing only final K	same ending consonants with a changed vowel (AY1 K); usable slant/consonance rhyme
+wake	slant	2	speak	unseen	0	0	0	0	shares the ending consonants (IY1 K); usable consonance	same ending consonants with a changed vowel (IY1 K); usable slant/consonance rhyme
+wake	slant	3	back	unseen	0	0	0	0	shares the ending consonants (AE1 K); usable consonance	same ending consonants with a changed vowel (AE1 K); usable slant/consonance rhyme
+wake	slant	4	week	unseen	0	0	0	0	shares the ending consonants (IY1 K); usable consonance	same ending consonants with a changed vowel (IY1 K); usable slant/consonance rhyme
+wake	slant	5	black	unseen	0	0	0	0	shares the ending consonants (AE1 K); usable consonance	same ending consonants with a changed vowel (AE1 K); usable slant/consonance rhyme
+wake	slant	6	neck	unseen	0	0	0	0	shares the ending consonants (EH1 K); usable consonance	same ending consonants with a changed vowel (EH1 K); usable slant/consonance rhyme
+wake	slant	7	weak	unseen	0	0	0	0	shares the ending consonants (IY1 K); usable consonance	same ending consonants with a changed vowel (IY1 K); usable slant/consonance rhyme
+wake	slant	8	seek	unseen	0	0	0	0	shares the ending consonants (IY1 K); usable consonance	same ending consonants with a changed vowel (IY1 K); usable slant/consonance rhyme
+wake	slant	9	Greek	unseen	0	0	0	0	shares the ending consonants (IY1 K); usable consonance	same ending consonants with a changed vowel (IY1 K); usable slant/consonance rhyme
+wake	slant	10	strike	unseen	0	0	0	0	shares the ending consonants (AY1 K); usable consonance	same ending consonants with a changed vowel (AY1 K); usable slant/consonance rhyme
+angel	near	1	changes	seen	1	0	0	1	ending -ges (Z) vs -gel (L): final sound differs	same stressed vowel with a close ending (EY1 N JH AH0 Z); usable near rhyme
+angel	near	2	able	seen	0	0	0	0	same stressed vowel with a related ending (EY1 B AH0 L)	same stressed vowel with a close ending (EY1 B AH0 L); usable near rhyme
+angel	near	3	table	seen	0	0	0	0	same stressed vowel with a related ending (EY1 B AH0 L)	same stressed vowel with a close ending (EY1 B AH0 L); usable near rhyme
+angel	near	4	painful	seen	0	0	0	0	same stressed vowel with a related ending (EY1 N F AH0 L)	same stressed vowel with a close ending (EY1 N F AH0 L); usable near rhyme
+angel	near	5	ancient	seen	1	1	1	1	ending -nt vs -l: final syllable differs	-cient vs -gel: different final consonants and only EY+N shared; no usable echo
+angel	near	6	danger	seen	0	0	0	0	same stressed vowel with a related ending (EY1 N JH ER0)	same stressed vowel with a close ending (EY1 N JH ER0); usable near rhyme
+angel	near	7	occasion	seen	1	0	0	1	ending -n vs -l: final syllable differs	same stressed vowel with a close ending (EY1 ZH AH0 N); usable near rhyme
+angel	near	8	ranges	seen	1	0	0	1	ending -ges (Z) vs -gel (L): final sound differs	same stressed vowel with a close ending (EY1 N JH AH0 Z); usable near rhyme
+angel	near	9	unable	seen	0	0	0	0	same stressed vowel with a related ending (EY1 B AH0 L)	same stressed vowel with a close ending (EY1 B AH0 L); usable near rhyme
+angel	near	10	changing	seen	1	0	0	1	ending -ing vs -el: final syllable differs	same stressed vowel with a close ending (EY1 N JH IH0 NG); usable near rhyme
+dust	near	1	thus	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 S)	same stressed vowel with a close ending (AH1 S); usable near rhyme
+dust	near	2	cut	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 T)	same stressed vowel with a close ending (AH1 T); usable near rhyme
+dust	near	3	front	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 N T)	same stressed vowel with a close ending (AH1 N T); usable near rhyme
+dust	near	4	rushed	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 SH T)	same stressed vowel with a close ending (AH1 SH T); usable near rhyme
+dust	near	5	somewhat	unseen	1	1	1	1	function adverb; rhyme on its weak second syllable	stress is on 'some'; the weak '-what' gives no usable rhyme with dust
+dust	near	6	blood	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 D)	same stressed vowel with a close ending (AH1 D); usable near rhyme
+dust	near	7	shut	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 T)	same stressed vowel with a close ending (AH1 T); usable near rhyme
+dust	near	8	result	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 L T)	same stressed vowel with a close ending (AH1 L T); usable near rhyme
+dust	near	9	touched	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 CH T)	same stressed vowel with a close ending (AH1 CH T); usable near rhyme
+dust	near	10	crushed	unseen	0	0	0	0	same stressed vowel with a related ending (AH1 SH T)	same stressed vowel with a close ending (AH1 SH T); usable near rhyme
+dust	slant	1	first	unseen	0	0	0	0	shares the ending consonants (ER1 S T); usable consonance	same ending consonants with a changed vowel (ER1 S T); usable slant/consonance rhyme
+dust	slant	2	best	unseen	0	0	0	0	shares the ending consonants (EH1 S T); usable consonance	same ending consonants with a changed vowel (EH1 S T); usable slant/consonance rhyme
+dust	slant	3	rest	unseen	0	0	0	0	shares the ending consonants (EH1 S T); usable consonance	same ending consonants with a changed vowel (EH1 S T); usable slant/consonance rhyme
+dust	slant	4	lost	unseen	0	0	0	0	shares the ending consonants (AO1 S T); usable consonance	same ending consonants with a changed vowel (AO1 S T); usable slant/consonance rhyme
+dust	slant	5	west	unseen	0	0	0	0	shares the ending consonants (EH1 S T); usable consonance	same ending consonants with a changed vowel (EH1 S T); usable slant/consonance rhyme
+dust	slant	6	most	unseen	0	0	0	0	shares the ending consonants (OW1 S T); usable consonance	same ending consonants with a changed vowel (OW1 S T); usable slant/consonance rhyme
+dust	slant	7	last	unseen	0	0	0	0	shares the ending consonants (AE1 S T); usable consonance	same ending consonants with a changed vowel (AE1 S T); usable slant/consonance rhyme
+dust	slant	8	passed	unseen	0	0	0	0	shares the ending consonants (AE1 S T); usable consonance	same ending consonants with a changed vowel (AE1 S T); usable slant/consonance rhyme
+dust	slant	9	least	unseen	0	0	0	0	shares the ending consonants (IY1 S T); usable consonance	same ending consonants with a changed vowel (IY1 S T); usable slant/consonance rhyme
+dust	slant	10	past	unseen	0	0	0	0	shares the ending consonants (AE1 S T); usable consonance	same ending consonants with a changed vowel (AE1 S T); usable slant/consonance rhyme
+mystery	near	1	victory	seen	0	0	0	0	same stressed vowel with a related ending (IH1 K T ER0 IY0)	same stressed vowel with a close ending (IH1 K T ER0 IY0); usable near rhyme
+mystery	near	2	misery	seen	0	0	0	0	same stressed vowel with a related ending (IH1 Z ER0 IY0)	same stressed vowel with a close ending (IH1 Z ER0 IY0); usable near rhyme
+mystery	near	3	bitterly	seen	0	0	0	0	same stressed vowel with a related ending (IH1 T ER0 L IY0)	same stressed vowel with a close ending (IH1 T ER0 L IY0); usable near rhyme
+mystery	near	4	slippery	seen	0	0	0	0	same stressed vowel with a related ending (IH1 P ER0 IY0)	same stressed vowel with a close ending (IH1 P ER0 IY0); usable near rhyme
+mystery	near	5	city	seen	0	0	0	0	same stressed vowel with a related ending (IH1 T IY0)	same stressed vowel with a close ending (IH1 T IY0); usable near rhyme
+mystery	near	6	histories	seen	0	0	0	0	same stressed vowel with a related ending (IH1 S T ER0 IY0 Z)	same stressed vowel with a close ending (IH1 S T ER0 IY0 Z); usable near rhyme
+mystery	near	7	really	seen	1	1	1	1	commonly said with the ear/ee vowel, not short i; only -y shared	drops the -ter- syllable and shares no consonant; only IH + final -y
+mystery	near	8	contradictory	seen	0	0	0	0	same stressed vowel with a related ending (IH1 K T ER0 IY0)	same stressed vowel with a close ending (IH1 K T ER0 IY0); usable near rhyme
+mystery	near	9	artillery	seen	0	0	0	0	same stressed vowel with a related ending (IH1 L ER0 IY0)	same stressed vowel with a close ending (IH1 L ER0 IY0); usable near rhyme
+mystery	near	10	liberty	seen	0	0	0	0	same stressed vowel with a related ending (IH1 B ER0 T IY2)	same stressed vowel with a close ending (IH1 B ER0 T IY2); usable near rhyme
+mystery	slant	1	mastery	seen	0	0	0	0	shares the ending consonants (AE1 S T ER0 IY0); usable consonance	same ending consonants with a changed vowel (AE1 S T ER0 IY0); usable slant/consonance rhyme
+mystery	slant	2	blustery	seen	0	0	0	0	shares the ending consonants (AH1 S T ER0 IY0); usable consonance	same ending consonants with a changed vowel (AH1 S T ER0 IY0); usable slant/consonance rhyme
+gentle	near	1	general	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 N R AH0 L)	same stressed vowel with a close ending (EH1 N R AH0 L); usable near rhyme
+gentle	near	2	settle	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 T AH0 L)	same stressed vowel with a close ending (EH1 T AH0 L); usable near rhyme
+gentle	near	3	metal	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 T AH0 L)	same stressed vowel with a close ending (EH1 T AH0 L); usable near rhyme
+gentle	near	4	pencil	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 N S AH0 L)	same stressed vowel with a close ending (EH1 N S AH0 L); usable near rhyme
+gentle	near	5	vessel	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 S AH0 L)	same stressed vowel with a close ending (EH1 S AH0 L); usable near rhyme
+gentle	near	6	central	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 N T R AH0 L)	same stressed vowel with a close ending (EH1 N T R AH0 L); usable near rhyme
+gentle	near	7	presented	unseen	1	0	0	1	ending -ted vs -tle: final sound differs	same stressed vowel with a close ending (EH1 N T AH0 D); usable near rhyme
+gentle	near	8	temple	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 M P AH0 L)	same stressed vowel with a close ending (EH1 M P AH0 L); usable near rhyme
+gentle	near	9	special	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 SH AH0 L)	same stressed vowel with a close ending (EH1 SH AH0 L); usable near rhyme
+gentle	near	10	kettle	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 T AH0 L)	same stressed vowel with a close ending (EH1 T AH0 L); usable near rhyme
+gentle	slant	1	mantle	unseen	0	0	0	0	shares the ending consonants (AE1 N T AH0 L); usable consonance	same ending consonants with a changed vowel (AE1 N T AH0 L); usable slant/consonance rhyme
+gentle	slant	2	mantel	unseen	0	0	0	0	shares the ending consonants (AE1 N T AH0 L); usable consonance	same ending consonants with a changed vowel (AE1 N T AH0 L); usable slant/consonance rhyme
+gentle	slant	3	frontal	unseen	0	0	0	0	shares the ending consonants (AH1 N T AH0 L); usable consonance	same ending consonants with a changed vowel (AH1 N T AH0 L); usable slant/consonance rhyme
+gentle	slant	4	lintel	unseen	0	0	0	0	shares the ending consonants (IH1 N T AH0 L); usable consonance	same ending consonants with a changed vowel (IH1 N T AH0 L); usable slant/consonance rhyme
+gentle	slant	5	horizontal	unseen	0	0	0	0	shares the ending consonants (AA1 N T AH0 L); usable consonance	same ending consonants with a changed vowel (AA1 N T AH0 L); usable slant/consonance rhyme
+gentle	slant	6	dismantle	unseen	0	0	0	0	shares the ending consonants (AE1 N T AH0 L); usable consonance	same ending consonants with a changed vowel (AE1 N T AH0 L); usable slant/consonance rhyme
+gentle	slant	7	colonel	unseen	0	0	0	0	shares the ending consonants (ER1 N AH0 L); usable consonance	same ending consonants with a changed vowel (ER1 N AH0 L); usable slant/consonance rhyme
+gentle	slant	8	channel	unseen	0	0	0	0	shares the ending consonants (AE1 N AH0 L); usable consonance	same ending consonants with a changed vowel (AE1 N AH0 L); usable slant/consonance rhyme
+gentle	slant	9	final	unseen	0	0	0	0	shares the ending consonants (AY1 N AH0 L); usable consonance	same ending consonants with a changed vowel (AY1 N AH0 L); usable slant/consonance rhyme
+gentle	slant	10	eternal	unseen	0	0	0	0	shares the ending consonants (ER1 N AH0 L); usable consonance	same ending consonants with a changed vowel (ER1 N AH0 L); usable slant/consonance rhyme
+ghost	near	1	close	unseen	0	0	0	0	same stressed vowel with a related ending (OW1 S)	same stressed vowel with a close ending (OW1 S); usable near rhyme
+ghost	near	2	note	unseen	0	0	0	0	same stressed vowel with a related ending (OW1 T)	same stressed vowel with a close ending (OW1 T); usable near rhyme
+ghost	near	3	closed	unseen	0	0	0	0	same stressed vowel with a related ending (OW1 Z D)	same stressed vowel with a close ending (OW1 Z D); usable near rhyme
+ghost	near	4	wrote	unseen	0	0	0	0	same stressed vowel with a related ending (OW1 T)	same stressed vowel with a close ending (OW1 T); usable near rhyme
+ghost	near	5	old	unseen	0	0	0	0	same stressed vowel with a related ending (OW1 L D)	same stressed vowel with a close ending (OW1 L D); usable near rhyme
+ghost	near	6	told	unseen	0	0	0	0	same stressed vowel with a related ending (OW1 L D)	same stressed vowel with a close ending (OW1 L D); usable near rhyme
+ghost	near	7	supposed	unseen	0	0	0	0	same stressed vowel with a related ending (OW1 Z D)	same stressed vowel with a close ending (OW1 Z D); usable near rhyme
+ghost	near	8	boat	unseen	0	0	0	0	same stressed vowel with a related ending (OW1 T)	same stressed vowel with a close ending (OW1 T); usable near rhyme
+ghost	near	9	road	unseen	0	0	0	0	same stressed vowel with a related ending (OW1 D)	same stressed vowel with a close ending (OW1 D); usable near rhyme
+ghost	near	10	hold	unseen	0	0	0	0	same stressed vowel with a related ending (OW1 L D)	same stressed vowel with a close ending (OW1 L D); usable near rhyme
+ghost	slant	1	lost	unseen	0	0	0	0	shares the ending consonants (AO1 S T); usable consonance	same ending consonants with a changed vowel (AO1 S T); usable slant/consonance rhyme
+ghost	slant	2	just	unseen	0	0	0	0	shares the ending consonants (AH1 S T); usable consonance	same ending consonants with a changed vowel (AH1 S T); usable slant/consonance rhyme
+ghost	slant	3	least	unseen	0	0	0	0	shares the ending consonants (IY1 S T); usable consonance	same ending consonants with a changed vowel (IY1 S T); usable slant/consonance rhyme
+ghost	slant	4	cost	unseen	0	0	0	0	shares the ending consonants (AO1 S T); usable consonance	same ending consonants with a changed vowel (AO1 S T); usable slant/consonance rhyme
+ghost	slant	5	produced	unseen	0	0	0	0	shares the ending consonants (UW1 S T); usable consonance	same ending consonants with a changed vowel (UW1 S T); usable slant/consonance rhyme
+ghost	slant	6	crossed	unseen	0	0	0	0	shares the ending consonants (AO1 S T); usable consonance	same ending consonants with a changed vowel (AO1 S T); usable slant/consonance rhyme
+ghost	slant	7	east	unseen	0	0	0	0	shares the ending consonants (IY1 S T); usable consonance	same ending consonants with a changed vowel (IY1 S T); usable slant/consonance rhyme
+ghost	slant	8	first	unseen	0	0	0	0	shares the ending consonants (ER1 S T); usable consonance	same ending consonants with a changed vowel (ER1 S T); usable slant/consonance rhyme
+ghost	slant	9	last	unseen	0	0	0	0	shares the ending consonants (AE1 S T); usable consonance	same ending consonants with a changed vowel (AE1 S T); usable slant/consonance rhyme
+ghost	slant	10	best	unseen	0	0	0	0	shares the ending consonants (EH1 S T); usable consonance	same ending consonants with a changed vowel (EH1 S T); usable slant/consonance rhyme
+warmth	near	1	form	seen	0	0	0	0	same stressed vowel with a related ending (AO1 R M)	same stressed vowel with a close ending (AO1 R M); usable near rhyme
+warmth	near	2	north	seen	0	0	0	0	same stressed vowel with a related ending (AO1 R TH)	same stressed vowel with a close ending (AO1 R TH); usable near rhyme
+warmth	near	3	forth	seen	0	0	0	0	same stressed vowel with a related ending (AO1 R TH)	same stressed vowel with a close ending (AO1 R TH); usable near rhyme
+warmth	near	4	warm	seen	0	1	0	1	same stressed vowel with a related ending (AO1 R M)	same root as warmth (warm/warmth); a writer would not rhyme a word with its own stem
+warmth	near	5	storm	seen	0	0	0	0	same stressed vowel with a related ending (AO1 R M)	same stressed vowel with a close ending (AO1 R M); usable near rhyme
+warmth	near	6	more	seen	1	0	0	1	loses the whole -mth coda; only the vowel+R left	same stressed vowel with a close ending (AO1 R); usable near rhyme
+warmth	near	7	four	seen	1	0	0	1	loses the whole -mth coda; only the vowel+R left	same stressed vowel with a close ending (AO1 R); usable near rhyme
+warmth	near	8	door	seen	1	0	0	1	loses the whole -mth coda; only the vowel+R left	same stressed vowel with a close ending (AO1 R); usable near rhyme
+warmth	near	9	war	seen	1	0	0	1	loses the whole -mth coda; only the vowel+R left	same stressed vowel with a close ending (AO1 R); usable near rhyme
+warmth	near	10	fourth	seen	0	0	0	0	same stressed vowel with a related ending (AO1 R TH)	same stressed vowel with a close ending (AO1 R TH); usable near rhyme
+hollow	near	1	followed	unseen	0	0	0	0	same stressed vowel with a related ending (AA1 L OW0 D)	same stressed vowel with a close ending (AA1 L OW0 D); usable near rhyme
+hollow	near	2	body	unseen	1	1	1	1	ends -y not -ow; only the stressed vowel shared	only the stressed AA shared; -dy vs -low
+hollow	near	3	follows	unseen	0	0	0	0	same stressed vowel with a related ending (AA1 L OW0 Z)	same stressed vowel with a close ending (AA1 L OW0 Z); usable near rhyme
+hollow	near	4	morrow	unseen	0	0	0	0	same stressed vowel with a related ending (AA1 R OW0)	same stressed vowel with a close ending (AA1 R OW0); usable near rhyme
+hollow	near	5	folly	unseen	1	0	0	1	ends -y not -ow; only the stressed vowel shared	AA + same L, open final vowel; loose but usable
+hollow	near	6	honour	unseen	1	1	1	1	ends -our not -ow; only the stressed vowel shared	only the stressed AA shared; -nour vs -low
+hollow	near	7	sorrow	unseen	0	0	0	0	same stressed vowel with a related ending (AA1 R OW0)	same stressed vowel with a close ending (AA1 R OW0); usable near rhyme
+hollow	near	8	probably	unseen	1	1	1	1	ends -ly not -ow; only the stressed vowel shared	only the stressed AA shared; -bly vs -low, extra syllable
+hollow	near	9	father	unseen	1	1	1	1	ends -er not -ow; only the stressed vowel shared	only the stressed AA shared; -ther vs -low
+hollow	near	10	knowledge	unseen	1	1	1	1	ends -edge not -ow; only the stressed vowel shared	closed '-edge' ending vs open '-low'; only AA+L shared, no usable echo
+hollow	slant	1	fellow	unseen	0	0	0	0	shares the ending consonants (EH1 L OW0); usable consonance	same ending consonants with a changed vowel (EH1 L OW0); usable slant/consonance rhyme
+hollow	slant	2	yellow	unseen	0	0	0	0	shares the ending consonants (EH1 L OW0); usable consonance	same ending consonants with a changed vowel (EH1 L OW0); usable slant/consonance rhyme
+hollow	slant	3	shallow	unseen	0	0	0	0	shares the ending consonants (AE1 L OW0); usable consonance	same ending consonants with a changed vowel (AE1 L OW0); usable slant/consonance rhyme
+hollow	slant	4	pillow	unseen	0	0	0	0	shares the ending consonants (IH1 L OW0); usable consonance	same ending consonants with a changed vowel (IH1 L OW0); usable slant/consonance rhyme
+hollow	slant	5	tallow	unseen	0	0	0	0	shares the ending consonants (AE1 L OW0); usable consonance	same ending consonants with a changed vowel (AE1 L OW0); usable slant/consonance rhyme
+hollow	slant	6	willow	unseen	0	0	0	0	shares the ending consonants (IH1 L OW2); usable consonance	same ending consonants with a changed vowel (IH1 L OW2); usable slant/consonance rhyme
+hollow	slant	7	fallow	unseen	0	0	0	0	shares the ending consonants (AE1 L OW2); usable consonance	same ending consonants with a changed vowel (AE1 L OW2); usable slant/consonance rhyme
+hollow	slant	8	mellow	unseen	0	0	0	0	shares the ending consonants (EH1 L OW0); usable consonance	same ending consonants with a changed vowel (EH1 L OW0); usable slant/consonance rhyme
+hollow	slant	9	halo	unseen	0	0	0	0	shares the ending consonants (EY1 L OW0); usable consonance	same ending consonants with a changed vowel (EY1 L OW0); usable slant/consonance rhyme
+hollow	slant	10	callow	unseen	0	0	0	0	shares the ending consonants (AE1 L OW0); usable consonance	same ending consonants with a changed vowel (AE1 L OW0); usable slant/consonance rhyme
+pray	near	1	came	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 M)	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 M)
+pray	near	2	same	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 M)	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 M)
+pray	near	3	name	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 M)	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 M)
+pray	near	4	made	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 D)	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 D)
+pray	near	5	gave	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 V)	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 V)
+pray	near	6	became	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 M)	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 M)
+pray	near	7	great	unseen	1	0	0	1	adds voiceless T to open -ay; vowel only	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 T)
+pray	near	8	make	unseen	1	0	0	1	adds voiceless K to open -ay; vowel only	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 K)
+pray	near	9	place	unseen	1	0	0	1	adds voiceless S to open -ay; vowel only	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 S)
+pray	near	10	take	unseen	1	0	0	1	adds voiceless K to open -ay; vowel only	additive: query ends in an open vowel; entry keeps it and adds a consonant (EY1 K)
+beautiful	near	1	suitable	seen	0	0	0	0	same stressed vowel with a related ending (UW1 T AH0 B AH0 L)	same stressed vowel with a close ending (UW1 T AH0 B AH0 L); usable near rhyme
+beautiful	near	2	dutiful	seen	0	0	0	0	same stressed vowel with a related ending (UW1 T IY0 F AH0 L)	same stressed vowel with a close ending (UW1 T IY0 F AH0 L); usable near rhyme
+beautiful	near	3	inscrutable	seen	0	0	0	0	same stressed vowel with a related ending (UW1 T AH0 B AH0 L)	same stressed vowel with a close ending (UW1 T AH0 B AH0 L); usable near rhyme
+beautiful	near	4	unsuitable	seen	0	0	0	0	same stressed vowel with a related ending (UW1 T AH0 B AH0 L)	same stressed vowel with a close ending (UW1 T AH0 B AH0 L); usable near rhyme
+beautiful	near	5	usual	seen	0	0	0	0	same stressed vowel with a related ending (UW1 ZH AH0 W AH0 L)	same stressed vowel with a close ending (UW1 ZH AH0 W AH0 L); usable near rhyme
+beautiful	near	6	immutable	seen	0	0	0	0	same stressed vowel with a related ending (UW1 T AH0 B AH0 L)	same stressed vowel with a close ending (UW1 T AH0 B AH0 L); usable near rhyme
+beautiful	near	7	indisputable	seen	0	0	0	0	same stressed vowel with a related ending (UW1 T AH0 B AH0 L)	same stressed vowel with a close ending (UW1 T AH0 B AH0 L); usable near rhyme
+beautiful	near	8	musical	seen	0	0	0	0	same stressed vowel with a related ending (UW1 Z IH0 K AH0 L)	same stressed vowel with a close ending (UW1 Z IH0 K AH0 L); usable near rhyme
+beautiful	near	9	useful	seen	0	0	0	0	same stressed vowel with a related ending (UW1 S F AH0 L)	same stressed vowel with a close ending (UW1 S F AH0 L); usable near rhyme
+beautiful	near	10	crucible	seen	0	0	0	0	same stressed vowel with a related ending (UW1 S AH0 B AH0 L)	same stressed vowel with a close ending (UW1 S AH0 B AH0 L); usable near rhyme
+beautiful	slant	1	pitiful	seen	0	0	0	0	shares the ending consonants (IH1 T AH0 F AH0 L); usable consonance	same ending consonants with a changed vowel (IH1 T AH0 F AH0 L); usable slant/consonance rhyme
+glory	near	1	forty	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R T IY0)	same stressed vowel with a close ending (AO1 R T IY0); usable near rhyme
+glory	near	2	morrow	unseen	1	0	0	1	ends -ow not -y; final sound differs	AO + same R, open final vowel; loose but usable
+glory	near	3	stories	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R IY0 Z)	same stressed vowel with a close ending (AO1 R IY0 Z); usable near rhyme
+glory	near	4	course	unseen	1	1	1	1	one syllable, no -y ending; only the stressed vowel+R	one-syllable 'course' cannot answer feminine GLO-ry; only AO R shared
+glory	near	5	shortly	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R T L IY0)	same stressed vowel with a close ending (AO1 R T L IY0); usable near rhyme
+glory	near	6	lord	unseen	1	1	1	1	one syllable, no -y ending; only the stressed vowel+R	one-syllable 'lord' cannot answer feminine GLO-ry; only AO R shared
+glory	near	7	order	unseen	1	1	1	1	ends -er not -y; final sound differs	-rder vs -ry: different ending; only AO R in common
+glory	near	8	form	unseen	1	1	1	1	one syllable, no -y ending; only the stressed vowel+R	one-syllable 'form' cannot answer feminine GLO-ry; only AO R shared
+glory	near	9	horror	unseen	1	0	0	1	ends -or not -y; final sound differs	AO + same R, -or vs -ry; loose but usable
+glory	near	10	short	unseen	1	1	1	1	one syllable, no -y ending; only the stressed vowel+R	one-syllable 'short' cannot answer feminine GLO-ry; only AO R shared
+glory	slant	1	very	unseen	0	0	0	0	shares the ending consonants (EH1 R IY0); usable consonance	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+glory	slant	2	sorry	unseen	0	0	0	0	shares the ending consonants (AA1 R IY0); usable consonance	same ending consonants with a changed vowel (AA1 R IY0); usable slant/consonance rhyme
+glory	slant	3	carry	unseen	0	0	0	0	shares the ending consonants (AE1 R IY0); usable consonance	same ending consonants with a changed vowel (AE1 R IY0); usable slant/consonance rhyme
+glory	slant	4	marry	unseen	0	0	0	0	shares the ending consonants (EH1 R IY0); usable consonance	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+glory	slant	5	theory	unseen	0	0	0	0	shares the ending consonants (IH1 R IY0); usable consonance	same ending consonants with a changed vowel (IH1 R IY0); usable slant/consonance rhyme
+glory	slant	6	necessary	unseen	0	0	0	0	shares the ending consonants (EH2 R IY0); usable consonance	same ending consonants with a changed vowel (EH2 R IY0); usable slant/consonance rhyme
+glory	slant	7	weary	unseen	0	0	0	0	shares the ending consonants (IH1 R IY0); usable consonance	same ending consonants with a changed vowel (IH1 R IY0); usable slant/consonance rhyme
+glory	slant	8	merry	unseen	0	0	0	0	shares the ending consonants (EH1 R IY0); usable consonance	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+glory	slant	9	fury	unseen	0	0	0	0	shares the ending consonants (UH1 R IY0); usable consonance	same ending consonants with a changed vowel (UH1 R IY0); usable slant/consonance rhyme
+glory	slant	10	fairy	unseen	0	0	0	0	shares the ending consonants (EH1 R IY0); usable consonance	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+weary	near	1	history	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 S T R IY0)	same stressed vowel with a close ending (IH1 S T R IY0); usable near rhyme
+weary	near	2	series	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 R IY0 Z)	same stressed vowel with a close ending (IH1 R IY0 Z); usable near rhyme
+weary	near	3	city	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 T IY0)	same stressed vowel with a close ending (IH1 T IY0); usable near rhyme
+weary	near	4	really	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 L IY0)	same stressed vowel with a close ending (IH1 L IY0); usable near rhyme
+weary	near	5	pretty	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 T IY0)	same stressed vowel with a close ending (IH1 T IY0); usable near rhyme
+weary	near	6	nearer	unseen	1	0	0	1	ends -er not -y; final sound differs	IH + same R, -er vs -y; loose but usable
+weary	near	7	hero	unseen	1	0	0	1	ends -o not -y; final sound differs	IH + same R, -o vs -y; loose but usable
+weary	near	8	busy	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 Z IY0)	same stressed vowel with a close ending (IH1 Z IY0); usable near rhyme
+weary	near	9	pity	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 T IY0)	same stressed vowel with a close ending (IH1 T IY0); usable near rhyme
+weary	near	10	spirit	unseen	1	1	1	1	ends -it not -y; final sound differs	closed '-rit' vs open '-ry'; only IH+R shared, no usable echo
+weary	slant	1	very	unseen	0	0	0	0	shares the ending consonants (EH1 R IY0); usable consonance	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+weary	slant	2	story	unseen	0	0	0	0	shares the ending consonants (AO1 R IY0); usable consonance	same ending consonants with a changed vowel (AO1 R IY0); usable slant/consonance rhyme
+weary	slant	3	marry	unseen	0	0	0	0	shares the ending consonants (EH1 R IY0); usable consonance	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+weary	slant	4	necessary	unseen	0	0	0	0	shares the ending consonants (EH2 R IY0); usable consonance	same ending consonants with a changed vowel (EH2 R IY0); usable slant/consonance rhyme
+weary	slant	5	carry	unseen	0	0	0	0	shares the ending consonants (AE1 R IY0); usable consonance	same ending consonants with a changed vowel (AE1 R IY0); usable slant/consonance rhyme
+weary	slant	6	merry	unseen	0	0	0	0	shares the ending consonants (EH1 R IY0); usable consonance	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+weary	slant	7	sorry	unseen	0	0	0	0	shares the ending consonants (AA1 R IY0); usable consonance	same ending consonants with a changed vowel (AA1 R IY0); usable slant/consonance rhyme
+weary	slant	8	glory	unseen	0	0	0	0	shares the ending consonants (AO1 R IY0); usable consonance	same ending consonants with a changed vowel (AO1 R IY0); usable slant/consonance rhyme
+weary	slant	9	fairy	unseen	0	0	0	0	shares the ending consonants (EH1 R IY0); usable consonance	same ending consonants with a changed vowel (EH1 R IY0); usable slant/consonance rhyme
+weary	slant	10	ordinary	unseen	0	0	0	0	shares the ending consonants (EH2 R IY0); usable consonance	same ending consonants with a changed vowel (EH2 R IY0); usable slant/consonance rhyme
+desert	near	1	entered	seen	0	0	0	0	same stressed vowel with a related ending (EH1 N ER0 D)	same stressed vowel with a close ending (EH1 N ER0 D); usable near rhyme
+desert	near	2	heard	seen	0	0	0	0	same stressed vowel with a related ending (ER1 D)	matches verb de-SERT: ER + D~T
+desert	near	3	effort	seen	0	0	0	0	same stressed vowel with a related ending (EH1 F ER0 T)	same stressed vowel with a close ending (EH1 F ER0 T); usable near rhyme
+desert	near	4	word	seen	0	0	0	0	same stressed vowel with a related ending (ER1 D)	matches verb de-SERT: ER + D~T
+desert	near	5	present	seen	0	0	0	0	same stressed vowel with a related ending (EH1 Z AH0 N T)	same stressed vowel with a close ending (EH1 Z AH0 N T); usable near rhyme
+desert	near	6	third	seen	0	0	0	0	same stressed vowel with a related ending (ER1 D)	matches verb de-SERT: ER + D~T
+desert	near	7	never	seen	1	0	0	1	drops the final T; ending -er vs -ert	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+desert	near	8	first	seen	0	0	0	0	same stressed vowel with a related ending (ER1 S T)	matches verb de-SERT: ER + ST~T
+desert	near	9	ever	seen	1	0	0	1	drops the final T; ending -er vs -ert	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+desert	near	10	work	seen	0	0	0	0	same stressed vowel with a related ending (ER1 K)	matches verb de-SERT: ER + K~T (voiceless stops)
+desert	slant	1	cut	seen	0	0	0	0	shares the ending consonants (AH1 T); usable consonance	same ending consonants with a changed vowel (AH1 T); usable slant/consonance rhyme
+desert	slant	2	somewhat	seen	1	1	1	1	function adverb; rhyme on its weak second syllable	stress on 'some'; only a weak final T in common with desert
+desert	slant	3	thought	seen	0	0	0	0	shares the ending consonants (AO1 T); usable consonance	same ending consonants with a changed vowel (AO1 T); usable slant/consonance rhyme
+desert	slant	4	put	seen	0	0	0	0	shares the ending consonants (UH1 T); usable consonance	same ending consonants with a changed vowel (UH1 T); usable slant/consonance rhyme
+desert	slant	5	got	seen	0	0	0	0	shares the ending consonants (AA1 T); usable consonance	same ending consonants with a changed vowel (AA1 T); usable slant/consonance rhyme
+desert	slant	6	brought	seen	0	0	0	0	shares the ending consonants (AO1 T); usable consonance	same ending consonants with a changed vowel (AO1 T); usable slant/consonance rhyme
+desert	slant	7	shut	seen	0	0	0	0	shares the ending consonants (AH1 T); usable consonance	same ending consonants with a changed vowel (AH1 T); usable slant/consonance rhyme
+desert	slant	8	foot	seen	0	0	0	0	shares the ending consonants (UH1 T); usable consonance	same ending consonants with a changed vowel (UH1 T); usable slant/consonance rhyme
+desert	slant	9	about	seen	1	0	0	1	function word (preposition) sharing only final T	same ending consonants with a changed vowel (AW1 T); usable slant/consonance rhyme
+desert	slant	10	without	seen	1	0	0	1	function word (preposition) sharing only final T	same ending consonants with a changed vowel (AW1 T); usable slant/consonance rhyme
+entrance	near	1	sentence	seen	0	0	0	0	same stressed vowel with a related ending (EH1 N T AH0 N S)	same stressed vowel with a close ending (EH1 N T AH0 N S); usable near rhyme
+entrance	near	2	general	seen	1	1	1	1	ending -al vs -ance: no shared end sound	-ral vs -rance: final L vs NS, no shared final consonant; only EH N R
+entrance	near	3	reference	seen	0	0	0	0	same stressed vowel with a related ending (EH1 F R AH0 N S)	same stressed vowel with a close ending (EH1 F R AH0 N S); usable near rhyme
+entrance	near	4	vengeance	seen	0	0	0	0	same stressed vowel with a related ending (EH1 N JH AH0 N S)	same stressed vowel with a close ending (EH1 N JH AH0 N S); usable near rhyme
+entrance	near	5	central	seen	1	0	0	1	ending -al vs -ance: no shared end sound	same stressed vowel with a close ending (EH1 N T R AH0 L); usable near rhyme
+entrance	near	6	presence	seen	0	0	0	0	same stressed vowel with a related ending (EH1 Z AH0 N S)	same stressed vowel with a close ending (EH1 Z AH0 N S); usable near rhyme
+entrance	near	7	repentance	seen	0	0	0	0	same stressed vowel with a related ending (EH1 N T AH0 N S)	same stressed vowel with a close ending (EH1 N T AH0 N S); usable near rhyme
+entrance	near	8	independence	seen	0	0	0	0	same stressed vowel with a related ending (EH1 N D AH0 N S)	same stressed vowel with a close ending (EH1 N D AH0 N S); usable near rhyme
+entrance	near	9	generals	seen	1	0	0	1	ending -als vs -ance: no shared end sound	same stressed vowel with a close ending (EH1 N R AH0 L Z); usable near rhyme
+entrance	near	10	temperance	seen	0	0	0	0	same stressed vowel with a related ending (EH1 M P R AH0 N S)	same stressed vowel with a close ending (EH1 M P R AH0 N S); usable near rhyme
+surrender	near	1	better	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 T ER0)	same stressed vowel with a close ending (EH1 T ER0); usable near rhyme
+surrender	near	2	enter	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 N T ER0)	same stressed vowel with a close ending (EH1 N T ER0); usable near rhyme
+surrender	near	3	letter	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 T ER0)	same stressed vowel with a close ending (EH1 T ER0); usable near rhyme
+surrender	near	4	centre	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 N T ER0)	same stressed vowel with a close ending (EH1 N T ER0); usable near rhyme
+surrender	near	5	remember	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 M B ER0)	same stressed vowel with a close ending (EH1 M B ER0); usable near rhyme
+surrender	near	6	however	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 V ER0)	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+surrender	near	7	together	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 DH ER0)	same stressed vowel with a close ending (EH1 DH ER0); usable near rhyme
+surrender	near	8	never	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 V ER0)	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+surrender	near	9	ever	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 V ER0)	same stressed vowel with a close ending (EH1 V ER0); usable near rhyme
+surrender	near	10	elder	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 L D ER0)	same stressed vowel with a close ending (EH1 L D ER0); usable near rhyme
+surrender	slant	1	under	unseen	0	0	0	0	shares the ending consonants (AH1 N D ER0); usable consonance	same ending consonants with a changed vowel (AH1 N D ER0); usable slant/consonance rhyme
+surrender	slant	2	wonder	unseen	0	0	0	0	shares the ending consonants (AH1 N D ER0); usable consonance	same ending consonants with a changed vowel (AH1 N D ER0); usable slant/consonance rhyme
+surrender	slant	3	commander	unseen	0	0	0	0	shares the ending consonants (AE1 N D ER0); usable consonance	same ending consonants with a changed vowel (AE1 N D ER0); usable slant/consonance rhyme
+surrender	slant	4	remainder	unseen	0	0	0	0	shares the ending consonants (EY1 N D ER0); usable consonance	same ending consonants with a changed vowel (EY1 N D ER0); usable slant/consonance rhyme
+surrender	slant	5	thunder	unseen	0	0	0	0	shares the ending consonants (AH1 N D ER0); usable consonance	same ending consonants with a changed vowel (AH1 N D ER0); usable slant/consonance rhyme
+surrender	slant	6	hinder	unseen	0	0	0	0	shares the ending consonants (IH1 N D ER0); usable consonance	same ending consonants with a changed vowel (IH1 N D ER0); usable slant/consonance rhyme
+surrender	slant	7	asunder	unseen	0	0	0	0	shares the ending consonants (AH1 N D ER0); usable consonance	same ending consonants with a changed vowel (AH1 N D ER0); usable slant/consonance rhyme
+surrender	slant	8	plunder	unseen	0	0	0	0	shares the ending consonants (AH1 N D ER0); usable consonance	same ending consonants with a changed vowel (AH1 N D ER0); usable slant/consonance rhyme
+surrender	slant	9	blunder	unseen	0	0	0	0	shares the ending consonants (AH1 N D ER0); usable consonance	same ending consonants with a changed vowel (AH1 N D ER0); usable slant/consonance rhyme
+surrender	slant	10	yonder	unseen	0	0	0	0	shares the ending consonants (AA1 N D ER0); usable consonance	same ending consonants with a changed vowel (AA1 N D ER0); usable slant/consonance rhyme
+spirit	near	1	nearest	seen	0	0	0	0	same stressed vowel with a related ending (IH1 R AH0 S T)	same stressed vowel with a close ending (IH1 R AH0 S T); usable near rhyme
+spirit	near	2	different	seen	0	0	0	0	same stressed vowel with a related ending (IH1 F R AH0 N T)	same stressed vowel with a close ending (IH1 F R AH0 N T); usable near rhyme
+spirit	near	3	minute	seen	0	0	0	0	same stressed vowel with a related ending (IH1 N AH0 T)	same stressed vowel with a close ending (IH1 N AH0 T); usable near rhyme
+spirit	near	4	dearest	seen	0	0	0	0	same stressed vowel with a related ending (IH1 R AH0 S T)	same stressed vowel with a close ending (IH1 R AH0 S T); usable near rhyme
+spirit	near	5	interest	seen	0	0	0	0	same stressed vowel with a related ending (IH1 N T R AH0 S T)	same stressed vowel with a close ending (IH1 N T R AH0 S T); usable near rhyme
+spirit	near	6	appearance	seen	1	0	0	1	ending -ance vs -it: no shared end sound	same stressed vowel with a close ending (IH1 R AH0 N S); usable near rhyme
+spirit	near	7	visit	seen	0	0	0	0	same stressed vowel with a related ending (IH1 Z IH0 T)	same stressed vowel with a close ending (IH1 Z IH0 T); usable near rhyme
+spirit	near	8	deliberate	seen	0	0	0	0	same stressed vowel with a related ending (IH1 B R AH0 T)	same stressed vowel with a close ending (IH1 B R AH0 T); usable near rhyme
+spirit	near	9	business	seen	1	0	0	1	ending -ness vs -it: no shared end sound	same stressed vowel with a close ending (IH1 Z N AH0 S); usable near rhyme
+spirit	near	10	children	seen	1	1	1	1	ending -en vs -it: no shared end sound	-dren vs -rit: final N vs T and middle only partly shared; no usable echo
+spirit	slant	1	merit	seen	0	0	0	0	shares the ending consonants (EH1 R AH0 T); usable consonance	same ending consonants with a changed vowel (EH1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	2	inherit	seen	0	0	0	0	shares the ending consonants (EH1 R AH0 T); usable consonance	same ending consonants with a changed vowel (EH1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	3	parrot	seen	0	0	0	0	shares the ending consonants (EH1 R AH0 T); usable consonance	same ending consonants with a changed vowel (EH1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	4	ferret	seen	0	0	0	0	shares the ending consonants (EH1 R AH0 T); usable consonance	same ending consonants with a changed vowel (EH1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	5	curate	seen	0	0	0	0	shares the ending consonants (UH1 R AH0 T); usable consonance	same ending consonants with a changed vowel (UH1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	6	pirate	seen	0	0	0	0	shares the ending consonants (AY1 R AH0 T); usable consonance	same ending consonants with a changed vowel (AY1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	7	carrot	seen	0	0	0	0	shares the ending consonants (AE1 R AH0 T); usable consonance	same ending consonants with a changed vowel (AE1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	8	demerit	seen	0	0	0	0	shares the ending consonants (EH1 R AH0 T); usable consonance	same ending consonants with a changed vowel (EH1 R AH0 T); usable slant/consonance rhyme
+spirit	slant	9	garret	seen	0	0	0	0	shares the ending consonants (EH1 R IH0 T); usable consonance	same ending consonants with a changed vowel (EH1 R IH0 T); usable slant/consonance rhyme
+spirit	slant	10	carat	seen	0	0	0	0	shares the ending consonants (EH1 R AH0 T); usable consonance	same ending consonants with a changed vowel (EH1 R AH0 T); usable slant/consonance rhyme
+flame	near	1	gave	unseen	1	0	0	1	only the vowel matches; V vs M ending	same stressed vowel with a close ending (EY1 V); usable near rhyme
+flame	near	2	plain	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 N)	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	near	3	main	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 N)	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	near	4	save	unseen	1	0	0	1	only the vowel matches; V vs M ending	same stressed vowel with a close ending (EY1 V); usable near rhyme
+flame	near	5	again	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 N)	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	near	6	train	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 N)	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	near	7	pain	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 N)	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	near	8	remain	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 N)	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	near	9	rain	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 N)	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	near	10	vain	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 N)	same stressed vowel with a close ending (EY1 N); usable near rhyme
+flame	slant	1	time	unseen	0	0	0	0	shares the ending consonants (AY1 M); usable consonance	same ending consonants with a changed vowel (AY1 M); usable slant/consonance rhyme
+flame	slant	2	seem	unseen	0	0	0	0	shares the ending consonants (IY1 M); usable consonance	same ending consonants with a changed vowel (IY1 M); usable slant/consonance rhyme
+flame	slant	3	come	unseen	0	0	0	0	shares the ending consonants (AH1 M); usable consonance	same ending consonants with a changed vowel (AH1 M); usable slant/consonance rhyme
+flame	slant	4	room	unseen	0	0	0	0	shares the ending consonants (UW1 M); usable consonance	same ending consonants with a changed vowel (UW1 M); usable slant/consonance rhyme
+flame	slant	5	stream	unseen	0	0	0	0	shares the ending consonants (IY1 M); usable consonance	same ending consonants with a changed vowel (IY1 M); usable slant/consonance rhyme
+flame	slant	6	dream	unseen	0	0	0	0	shares the ending consonants (IY1 M); usable consonance	same ending consonants with a changed vowel (IY1 M); usable slant/consonance rhyme
+flame	slant	7	become	unseen	0	0	0	0	shares the ending consonants (AH1 M); usable consonance	same ending consonants with a changed vowel (AH1 M); usable slant/consonance rhyme
+flame	slant	8	home	unseen	0	0	0	0	shares the ending consonants (OW1 M); usable consonance	same ending consonants with a changed vowel (OW1 M); usable slant/consonance rhyme
+flame	slant	9	crime	unseen	0	0	0	0	shares the ending consonants (AY1 M); usable consonance	same ending consonants with a changed vowel (AY1 M); usable slant/consonance rhyme
+flame	slant	10	extreme	unseen	0	0	0	0	shares the ending consonants (IY1 M); usable consonance	same ending consonants with a changed vowel (IY1 M); usable slant/consonance rhyme
+crown	near	1	found	unseen	0	0	0	0	same stressed vowel with a related ending (AW1 N D)	same stressed vowel with a close ending (AW1 N D); usable near rhyme
+crown	near	2	round	unseen	0	0	0	0	same stressed vowel with a related ending (AW1 N D)	same stressed vowel with a close ending (AW1 N D); usable near rhyme
+crown	near	3	ground	unseen	0	0	0	0	same stressed vowel with a related ending (AW1 N D)	same stressed vowel with a close ending (AW1 N D); usable near rhyme
+crown	near	4	around	unseen	0	0	0	0	same stressed vowel with a related ending (AW1 N D)	same stressed vowel with a close ending (AW1 N D); usable near rhyme
+crown	near	5	sound	unseen	0	0	0	0	same stressed vowel with a related ending (AW1 N D)	same stressed vowel with a close ending (AW1 N D); usable near rhyme
+crown	near	6	account	unseen	0	0	0	0	same stressed vowel with a related ending (AW1 N T)	same stressed vowel with a close ending (AW1 N T); usable near rhyme
+crown	near	7	bound	unseen	0	0	0	0	same stressed vowel with a related ending (AW1 N D)	same stressed vowel with a close ending (AW1 N D); usable near rhyme
+crown	near	8	count	unseen	0	0	0	0	same stressed vowel with a related ending (AW1 N T)	same stressed vowel with a close ending (AW1 N T); usable near rhyme
+crown	near	9	out	unseen	1	1	1	1	function word; T replaces N, vowel only	nasal coda N swapped for voiceless T; only AW shared
+crown	near	10	house	unseen	1	1	1	1	only the vowel matches; S vs N ending	nasal coda N swapped for voiceless S; only AW shared
+crown	slant	1	own	unseen	0	0	0	0	shares the ending consonants (OW1 N); usable consonance	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+crown	slant	2	known	unseen	0	0	0	0	shares the ending consonants (OW1 N); usable consonance	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+crown	slant	3	alone	unseen	0	0	0	0	shares the ending consonants (OW1 N); usable consonance	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+crown	slant	4	stone	unseen	0	0	0	0	shares the ending consonants (OW1 N); usable consonance	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+crown	slant	5	one	unseen	1	0	0	1	function word (pronoun/numeral) sharing only final N	same ending consonants with a changed vowel (AH1 N); usable slant/consonance rhyme
+crown	slant	6	man	unseen	0	0	0	0	shares the ending consonants (AE1 N); usable consonance	same ending consonants with a changed vowel (AE1 N); usable slant/consonance rhyme
+crown	slant	7	done	unseen	0	0	0	0	shares the ending consonants (AH1 N); usable consonance	same ending consonants with a changed vowel (AH1 N); usable slant/consonance rhyme
+crown	slant	8	soon	unseen	0	0	0	0	shares the ending consonants (UW1 N); usable consonance	same ending consonants with a changed vowel (UW1 N); usable slant/consonance rhyme
+crown	slant	9	gone	unseen	0	0	0	0	shares the ending consonants (AO1 N); usable consonance	same ending consonants with a changed vowel (AO1 N); usable slant/consonance rhyme
+crown	slant	10	shown	unseen	0	0	0	0	shares the ending consonants (OW1 N); usable consonance	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+tune	near	1	room	unseen	0	0	0	0	same stressed vowel with a related ending (UW1 M)	same stressed vowel with a close ending (UW1 M); usable near rhyme
+tune	near	2	school	unseen	1	0	0	1	only the vowel matches; L vs N ending	same stressed vowel with a close ending (UW1 L); usable near rhyme
+tune	near	3	use	unseen	1	0	0	1	only the vowel matches; Z vs N ending	same stressed vowel with a close ending (UW1 Z); usable near rhyme
+tune	near	4	rule	unseen	1	0	0	1	only the vowel matches; L vs N ending	same stressed vowel with a close ending (UW1 L); usable near rhyme
+tune	near	5	food	unseen	1	0	0	1	only the vowel matches; stop D vs nasal N	same stressed vowel with a close ending (UW1 D); usable near rhyme
+tune	near	6	news	unseen	1	0	0	1	only the vowel matches; Z vs N ending	same stressed vowel with a close ending (UW1 Z); usable near rhyme
+tune	near	7	cool	unseen	1	0	0	1	only the vowel matches; L vs N ending	same stressed vowel with a close ending (UW1 L); usable near rhyme
+tune	near	8	cruel	unseen	1	0	0	1	only the vowel matches; L vs N ending	same stressed vowel with a close ending (UW1 L); usable near rhyme
+tune	near	9	fool	unseen	1	0	0	1	only the vowel matches; L vs N ending	same stressed vowel with a close ending (UW1 L); usable near rhyme
+tune	near	10	lose	unseen	1	0	0	1	only the vowel matches; Z vs N ending	same stressed vowel with a close ending (UW1 Z); usable near rhyme
+tune	slant	1	own	unseen	0	0	0	0	shares the ending consonants (OW1 N); usable consonance	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+tune	slant	2	seen	unseen	0	0	0	0	shares the ending consonants (IY1 N); usable consonance	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+tune	slant	3	known	unseen	0	0	0	0	shares the ending consonants (OW1 N); usable consonance	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+tune	slant	4	between	unseen	1	0	0	1	function word (preposition) sharing only final N	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+tune	slant	5	mean	unseen	0	0	0	0	shares the ending consonants (IY1 N); usable consonance	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+tune	slant	6	alone	unseen	0	0	0	0	shares the ending consonants (OW1 N); usable consonance	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+tune	slant	7	stone	unseen	0	0	0	0	shares the ending consonants (OW1 N); usable consonance	same ending consonants with a changed vowel (OW1 N); usable slant/consonance rhyme
+tune	slant	8	green	unseen	0	0	0	0	shares the ending consonants (IY1 N); usable consonance	same ending consonants with a changed vowel (IY1 N); usable slant/consonance rhyme
+tune	slant	9	one	unseen	1	0	0	1	function word (pronoun/numeral) sharing only final N	same ending consonants with a changed vowel (AH1 N); usable slant/consonance rhyme
+tune	slant	10	down	unseen	1	0	0	1	function word (particle) sharing only final N	same ending consonants with a changed vowel (AW1 N); usable slant/consonance rhyme
+tremble	near	1	temple	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 M P AH0 L)	same stressed vowel with a close ending (EH1 M P AH0 L); usable near rhyme
+tremble	near	2	level	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 V AH0 L)	same stressed vowel with a close ending (EH1 V AH0 L); usable near rhyme
+tremble	near	3	general	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 N R AH0 L)	same stressed vowel with a close ending (EH1 N R AH0 L); usable near rhyme
+tremble	near	4	gentle	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 N AH0 L)	same stressed vowel with a close ending (EH1 N AH0 L); usable near rhyme
+tremble	near	5	devil	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 V AH0 L)	same stressed vowel with a close ending (EH1 V AH0 L); usable near rhyme
+tremble	near	6	several	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 V R AH0 L)	same stressed vowel with a close ending (EH1 V R AH0 L); usable near rhyme
+tremble	near	7	rebel	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 B AH0 L)	same stressed vowel with a close ending (EH1 B AH0 L); usable near rhyme
+tremble	near	8	seven	unseen	1	0	0	1	ending -en vs -le: final sound differs	same stressed vowel with a close ending (EH1 V AH0 N); usable near rhyme
+tremble	near	9	heaven	unseen	1	0	0	1	ending -en vs -le: final sound differs	same stressed vowel with a close ending (EH1 V AH0 N); usable near rhyme
+tremble	near	10	special	unseen	0	0	0	0	same stressed vowel with a related ending (EH1 SH AH0 L)	same stressed vowel with a close ending (EH1 SH AH0 L); usable near rhyme
+tremble	slant	1	humble	unseen	0	0	0	0	shares the ending consonants (AH1 M B AH0 L); usable consonance	same ending consonants with a changed vowel (AH1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	2	symbol	unseen	0	0	0	0	shares the ending consonants (IH1 M B AH0 L); usable consonance	same ending consonants with a changed vowel (IH1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	3	tumble	unseen	0	0	0	0	shares the ending consonants (AH1 M B AH0 L); usable consonance	same ending consonants with a changed vowel (AH1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	4	nimble	unseen	0	0	0	0	shares the ending consonants (IH1 M B AH0 L); usable consonance	same ending consonants with a changed vowel (IH1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	5	scramble	unseen	0	0	0	0	shares the ending consonants (AE1 M B AH0 L); usable consonance	same ending consonants with a changed vowel (AE1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	6	stumble	unseen	0	0	0	0	shares the ending consonants (AH1 M B AH0 L); usable consonance	same ending consonants with a changed vowel (AH1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	7	grumble	unseen	0	0	0	0	shares the ending consonants (AH1 M B AH0 L); usable consonance	same ending consonants with a changed vowel (AH1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	8	rumble	unseen	0	0	0	0	shares the ending consonants (AH1 M B AH0 L); usable consonance	same ending consonants with a changed vowel (AH1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	9	ramble	unseen	0	0	0	0	shares the ending consonants (AE1 M B AH0 L); usable consonance	same ending consonants with a changed vowel (AE1 M B AH0 L); usable slant/consonance rhyme
+tremble	slant	10	gamble	unseen	0	0	0	0	shares the ending consonants (AE1 M B AH0 L); usable consonance	same ending consonants with a changed vowel (AE1 M B AH0 L); usable slant/consonance rhyme
+mourn	near	1	more	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R)	same stressed vowel with a close ending (AO1 R); usable near rhyme
+mourn	near	2	four	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R)	same stressed vowel with a close ending (AO1 R); usable near rhyme
+mourn	near	3	door	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R)	same stressed vowel with a close ending (AO1 R); usable near rhyme
+mourn	near	4	war	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R)	same stressed vowel with a close ending (AO1 R); usable near rhyme
+mourn	near	5	before	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R)	same stressed vowel with a close ending (AO1 R); usable near rhyme
+mourn	near	6	form	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R M)	same stressed vowel with a close ending (AO1 R M); usable near rhyme
+mourn	near	7	gone	unseen	1	0	0	1	no R; short o vs r-colored or, only N shared	same stressed vowel with a close ending (AO1 N); usable near rhyme
+mourn	near	8	lord	unseen	1	0	0	1	D replaces N; only the vowel+R left	same stressed vowel with a close ending (AO1 R D); usable near rhyme
+mourn	near	9	floor	unseen	0	0	0	0	same stressed vowel with a related ending (AO1 R)	same stressed vowel with a close ending (AO1 R); usable near rhyme
+mourn	near	10	therefore	unseen	1	0	0	1	function adverb; rhyme lands on its weak second syllable	same stressed vowel with a close ending (AO2 R); usable near rhyme
+mourn	slant	1	iron	unseen	0	0	0	0	shares the ending consonants (AY1 ER0 N); usable consonance	same ending consonants with a changed vowel (AY1 ER0 N); usable slant/consonance rhyme
+mourn	slant	2	barn	unseen	0	0	0	0	shares the ending consonants (AA1 R N); usable consonance	same ending consonants with a changed vowel (AA1 R N); usable slant/consonance rhyme
+mourn	slant	3	yarn	unseen	0	0	0	0	shares the ending consonants (AA1 R N); usable consonance	same ending consonants with a changed vowel (AA1 R N); usable slant/consonance rhyme
+mourn	slant	4	darn	unseen	0	0	0	0	shares the ending consonants (AA1 R N); usable consonance	same ending consonants with a changed vowel (AA1 R N); usable slant/consonance rhyme
+mourn	slant	5	cairn	unseen	0	0	0	0	shares the ending consonants (EH1 R N); usable consonance	same ending consonants with a changed vowel (EH1 R N); usable slant/consonance rhyme
+mourn	slant	6	gridiron	unseen	0	0	0	0	shares the ending consonants (AY2 ER0 N); usable consonance	same ending consonants with a changed vowel (AY2 ER0 N); usable slant/consonance rhyme
+mourn	slant	7	relearn	unseen	0	0	0	0	shares the ending consonants (EH1 R N); usable consonance	same ending consonants with a changed vowel (EH1 R N); usable slant/consonance rhyme
+mourn	slant	8	andiron	unseen	0	0	0	0	shares the ending consonants (AY2 ER0 N); usable consonance	same ending consonants with a changed vowel (AY2 ER0 N); usable slant/consonance rhyme
+drift	near	1	lived	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 V D)	same stressed vowel with a close ending (IH1 V D); usable near rhyme
+drift	near	2	wished	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 SH T)	same stressed vowel with a close ending (IH1 SH T); usable near rhyme
+drift	near	3	list	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 S T)	same stressed vowel with a close ending (IH1 S T); usable near rhyme
+drift	near	4	slipped	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 P T)	same stressed vowel with a close ending (IH1 P T); usable near rhyme
+drift	near	5	bit	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 T)	same stressed vowel with a close ending (IH1 T); usable near rhyme
+drift	near	6	sit	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 T)	same stressed vowel with a close ending (IH1 T); usable near rhyme
+drift	near	7	fit	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 T)	same stressed vowel with a close ending (IH1 T); usable near rhyme
+drift	near	8	kissed	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 S T)	same stressed vowel with a close ending (IH1 S T); usable near rhyme
+drift	near	9	lips	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 P S)	same stressed vowel with a close ending (IH1 P S); usable near rhyme
+drift	near	10	exist	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 S T)	same stressed vowel with a close ending (IH1 S T); usable near rhyme
+drift	slant	1	left	unseen	0	0	0	0	shares the ending consonants (EH1 F T); usable consonance	same ending consonants with a changed vowel (EH1 F T); usable slant/consonance rhyme
+drift	slant	2	soft	unseen	0	0	0	0	shares the ending consonants (AA1 F T); usable consonance	same ending consonants with a changed vowel (AA1 F T); usable slant/consonance rhyme
+drift	slant	3	laughed	unseen	0	0	0	0	shares the ending consonants (AE1 F T); usable consonance	same ending consonants with a changed vowel (AE1 F T); usable slant/consonance rhyme
+drift	slant	4	stuffed	unseen	0	0	0	0	shares the ending consonants (AH1 F T); usable consonance	same ending consonants with a changed vowel (AH1 F T); usable slant/consonance rhyme
+drift	slant	5	craft	unseen	0	0	0	0	shares the ending consonants (AE1 F T); usable consonance	same ending consonants with a changed vowel (AE1 F T); usable slant/consonance rhyme
+drift	slant	6	theft	unseen	0	0	0	0	shares the ending consonants (EH1 F T); usable consonance	same ending consonants with a changed vowel (EH1 F T); usable slant/consonance rhyme
+drift	slant	7	puffed	unseen	0	0	0	0	shares the ending consonants (AH1 F T); usable consonance	same ending consonants with a changed vowel (AH1 F T); usable slant/consonance rhyme
+drift	slant	8	cleft	unseen	0	0	0	0	shares the ending consonants (EH1 F T); usable consonance	same ending consonants with a changed vowel (EH1 F T); usable slant/consonance rhyme
+drift	slant	9	draught	unseen	0	0	0	0	shares the ending consonants (AE1 F T); usable consonance	same ending consonants with a changed vowel (AE1 F T); usable slant/consonance rhyme
+drift	slant	10	shaft	unseen	0	0	0	0	shares the ending consonants (AE1 F T); usable consonance	same ending consonants with a changed vowel (AE1 F T); usable slant/consonance rhyme
+beginning	near	1	willing	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 L IH0 NG)	same stressed vowel with a close ending (IH1 L IH0 NG); usable near rhyme
+beginning	near	2	bringing	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 NG IH0 NG)	same stressed vowel with a close ending (IH1 NG IH0 NG); usable near rhyme
+beginning	near	3	singing	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 NG IH0 NG)	same stressed vowel with a close ending (IH1 NG IH0 NG); usable near rhyme
+beginning	near	4	building	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 L D IH0 NG)	same stressed vowel with a close ending (IH1 L D IH0 NG); usable near rhyme
+beginning	near	5	listening	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 S N IH0 NG)	same stressed vowel with a close ending (IH1 S N IH0 NG); usable near rhyme
+beginning	near	6	living	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 V IH0 NG)	same stressed vowel with a close ending (IH1 V IH0 NG); usable near rhyme
+beginning	near	7	thinking	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 NG K IH0 NG)	same stressed vowel with a close ending (IH1 NG K IH0 NG); usable near rhyme
+beginning	near	8	filling	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 L IH0 NG)	same stressed vowel with a close ending (IH1 L IH0 NG); usable near rhyme
+beginning	near	9	killing	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 L IH0 NG)	same stressed vowel with a close ending (IH1 L IH0 NG); usable near rhyme
+beginning	near	10	unwilling	unseen	0	0	0	0	same stressed vowel with a related ending (IH1 L IH0 NG)	same stressed vowel with a close ending (IH1 L IH0 NG); usable near rhyme
+beginning	slant	1	running	unseen	0	0	0	0	shares the ending consonants (AH1 N IH0 NG); usable consonance	same ending consonants with a changed vowel (AH1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	2	meaning	unseen	0	0	0	0	shares the ending consonants (IY1 N IH0 NG); usable consonance	same ending consonants with a changed vowel (IY1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	3	turning	unseen	0	0	0	0	shares the ending consonants (ER1 N IH0 NG); usable consonance	same ending consonants with a changed vowel (ER1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	4	leaning	unseen	0	0	0	0	shares the ending consonants (IY1 N IH0 NG); usable consonance	same ending consonants with a changed vowel (IY1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	5	concerning	unseen	0	0	0	0	shares the ending consonants (ER1 N IH0 NG); usable consonance	same ending consonants with a changed vowel (ER1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	6	returning	unseen	0	0	0	0	shares the ending consonants (ER1 N IH0 NG); usable consonance	same ending consonants with a changed vowel (ER1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	7	burning	unseen	0	0	0	0	shares the ending consonants (ER1 N IH0 NG); usable consonance	same ending consonants with a changed vowel (ER1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	8	remaining	unseen	0	0	0	0	shares the ending consonants (EY1 N IH0 NG); usable consonance	same ending consonants with a changed vowel (EY1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	9	containing	unseen	0	0	0	0	shares the ending consonants (EY1 N IH0 NG); usable consonance	same ending consonants with a changed vowel (EY1 N IH0 NG); usable slant/consonance rhyme
+beginning	slant	10	cunning	unseen	0	0	0	0	shares the ending consonants (AH1 N IH0 NG); usable consonance	same ending consonants with a changed vowel (AH1 N IH0 NG); usable slant/consonance rhyme
+danger	near	1	nature	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 CH ER0)	same stressed vowel with a close ending (EY1 CH ER0); usable near rhyme
+danger	near	2	major	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 JH ER0)	same stressed vowel with a close ending (EY1 JH ER0); usable near rhyme
+danger	near	3	later	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 T ER0)	same stressed vowel with a close ending (EY1 T ER0); usable near rhyme
+danger	near	4	remainder	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 N D ER0)	same stressed vowel with a close ending (EY1 N D ER0); usable near rhyme
+danger	near	5	strangers	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 N JH ER0 Z)	same stressed vowel with a close ending (EY1 N JH ER0 Z); usable near rhyme
+danger	near	6	chamber	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 M B ER0)	same stressed vowel with a close ending (EY1 M B ER0); usable near rhyme
+danger	near	7	greater	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 T ER0)	same stressed vowel with a close ending (EY1 T ER0); usable near rhyme
+danger	near	8	changed	unseen	1	1	1	1	one syllable ending -ged, no -er	one-syllable 'changed' drops the -er; masculine vs feminine, not a rhyme for DAN-ger
+danger	near	9	paper	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 P ER0)	same stressed vowel with a close ending (EY1 P ER0); usable near rhyme
+danger	near	10	failure	unseen	0	0	0	0	same stressed vowel with a related ending (EY1 L Y ER0)	same stressed vowel with a close ending (EY1 L Y ER0); usable near rhyme
+danger	slant	1	injure	unseen	0	0	0	0	shares the ending consonants (IH1 N JH ER0); usable consonance	same ending consonants with a changed vowel (IH1 N JH ER0); usable slant/consonance rhyme
+danger	slant	2	avenger	unseen	0	0	0	0	shares the ending consonants (EH1 N JH ER0); usable consonance	same ending consonants with a changed vowel (EH1 N JH ER0); usable slant/consonance rhyme
+danger	slant	3	ginger	unseen	0	0	0	0	shares the ending consonants (IH1 N JH ER0); usable consonance	same ending consonants with a changed vowel (IH1 N JH ER0); usable slant/consonance rhyme
+danger	slant	4	conjure	unseen	0	0	0	0	shares the ending consonants (AA1 N JH ER0); usable consonance	same ending consonants with a changed vowel (AA1 N JH ER0); usable slant/consonance rhyme
+danger	slant	5	plunger	unseen	0	0	0	0	shares the ending consonants (AH1 N JH ER0); usable consonance	same ending consonants with a changed vowel (AH1 N JH ER0); usable slant/consonance rhyme
+lullaby	near	1	time	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 M)	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 M)
+lullaby	near	2	line	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 N)	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 N)
+lullaby	near	3	side	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 D)	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 D)
+lullaby	near	4	fine	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 N)	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 N)
+lullaby	near	5	five	unseen	0	0	0	0	same stressed vowel with a related ending (AY1 V)	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 V)
+lullaby	near	6	like	unseen	1	0	0	1	function word; adds voiceless K to open -y	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 K)
+lullaby	near	7	life	unseen	1	0	0	1	adds voiceless F to open -y; vowel only	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 F)
+lullaby	near	8	right	unseen	1	0	0	1	adds voiceless T to open -y; vowel only	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 T)
+lullaby	near	9	night	unseen	1	0	0	1	adds voiceless T to open -y; vowel only	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 T)
+lullaby	near	10	light	unseen	1	0	0	1	adds voiceless T to open -y; vowel only	additive: query ends in an open vowel; entry keeps it and adds a consonant (AY1 T)
+minute	near	1	printed	seen	0	0	0	0	same stressed vowel with a related ending (IH1 N AH0 D)	same stressed vowel with a close ending (IH1 N AH0 D); usable near rhyme
+minute	near	2	use	seen	0	0	0	0	same stressed vowel with a related ending (UW1 S)	fits minute = my-NUTE (tiny): UW + S~T
+minute	near	3	business	seen	0	0	0	0	same stressed vowel with a related ending (IH1 Z N AH0 S)	same stressed vowel with a close ending (IH1 Z N AH0 S); usable near rhyme
+minute	near	4	food	seen	0	0	0	0	same stressed vowel with a related ending (UW1 D)	fits minute = my-NUTE (tiny): UW + D~T
+minute	near	5	visit	seen	0	0	0	0	same stressed vowel with a related ending (IH1 Z IH0 T)	same stressed vowel with a close ending (IH1 Z IH0 T); usable near rhyme
+minute	near	6	pursued	seen	0	0	0	0	same stressed vowel with a related ending (UW1 D)	fits minute = my-NUTE (tiny): UW + D~T
+minute	near	7	spirit	seen	0	0	0	0	same stressed vowel with a related ending (IH1 R AH0 T)	same stressed vowel with a close ending (IH1 R AH0 T); usable near rhyme
+minute	near	8	used	seen	0	0	0	0	same stressed vowel with a related ending (UW1 Z D)	fits minute = my-NUTE (tiny): UW + ZD~T
+minute	near	9	limit	seen	0	0	0	0	same stressed vowel with a related ending (IH1 M AH0 T)	same stressed vowel with a close ending (IH1 M AH0 T); usable near rhyme
+minute	near	10	produced	seen	0	0	0	0	same stressed vowel with a related ending (UW1 S T)	fits minute = my-NUTE (tiny): UW + ST~T
+minute	slant	1	senate	seen	0	0	0	0	shares the ending consonants (EH1 N AH0 T); usable consonance	same ending consonants with a changed vowel (EH1 N AH0 T); usable slant/consonance rhyme
+minute	slant	2	put	seen	0	0	0	0	shares the ending consonants (UH1 T); usable consonance	same ending consonants with a changed vowel (UH1 T); usable slant/consonance rhyme
+minute	slant	3	bonnet	seen	0	0	0	0	shares the ending consonants (AA1 N AH0 T); usable consonance	same ending consonants with a changed vowel (AA1 N AH0 T); usable slant/consonance rhyme
+minute	slant	4	feet	seen	0	0	0	0	shares the ending consonants (IY1 T); usable consonance	same ending consonants with a changed vowel (IY1 T); usable slant/consonance rhyme
+minute	slant	5	granite	seen	0	0	0	0	shares the ending consonants (AE1 N AH0 T); usable consonance	same ending consonants with a changed vowel (AE1 N AH0 T); usable slant/consonance rhyme
+minute	slant	6	street	seen	0	0	0	0	shares the ending consonants (IY1 T); usable consonance	same ending consonants with a changed vowel (IY1 T); usable slant/consonance rhyme
+minute	slant	7	planet	seen	0	0	0	0	shares the ending consonants (AE1 N AH0 T); usable consonance	same ending consonants with a changed vowel (AE1 N AH0 T); usable slant/consonance rhyme
+minute	slant	8	foot	seen	0	0	0	0	shares the ending consonants (UH1 T); usable consonance	same ending consonants with a changed vowel (UH1 T); usable slant/consonance rhyme
+minute	slant	9	peanut	seen	0	0	0	0	shares the ending consonants (IY1 N AH0 T); usable consonance	same ending consonants with a changed vowel (IY1 N AH0 T); usable slant/consonance rhyme
+minute	slant	10	about	seen	1	0	0	1	function word (preposition) sharing only final T	same ending consonants with a changed vowel (AW1 T); usable slant/consonance rhyme
