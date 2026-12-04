@@ -14,6 +14,10 @@
 //   check-estimates <dev.tsv>     word\tcount[\twhy] → the estimator against hand counts (exact and within ±1)
 //   info                          the index's counts and source hash, and whether it matches cmudict.dict
 //   scan [--meter family:feet] "<line>"   beat pattern (research/22); with no meter: detected family, or plain beats
+//   scan-passage --meter <family:feet> | --common | --plain <file>   (alias: passage) the beat view's call
+//                                 (MeterScanner.scanPassage, research/25 fix 9): each line with its marks under
+//                                 its syllables and the deviations in plain words; blank lines end stanzas
+//                                 (common metre: odd lines iambic 4, even 3); index load and call timed apart
 //   detect "<line>"               meter family and feet, unclear, or none (each family's best fit shown)
 //   batch-scan <in.tsv>           columns by header (id, meter_given or meter, line, window) →
 //                                 id\tscan\tfamily_line\tfeet_line\tfamily_window\tfeet_window\tunknown_words\tdeviations\tms
@@ -54,6 +58,7 @@ usage: marginalia-pronounce [--index <path>] [--wordfreq <path>|none] <command> 
   check-estimates <dev.tsv>    (word\\tcount[\\twhy])
   info
   scan [--meter family:feet] "<line>"
+  scan-passage --meter <family:feet> | --common | --plain <file>   (alias: passage; blank lines end stanzas)
   detect "<line>"
   batch-scan <in.tsv>          (header row starting "id"; columns id, meter_given (or meter), line, window found by name)
   batch-fits <in.tsv>          (calibration: each family's raw cost per foot count for each line and window line)
@@ -357,6 +362,64 @@ case "scan":
   for d in result.deviations { print("  - \(d)") }
   if result.flagged { print("FLAGGED: unknown word(s) \(result.unknownWords.joined(separator: ", ")); their stress is not guessed") }
   note("scanned in \(took)")
+
+case "scan-passage", "passage":
+  // The beat view's call (research/25 fix 9), for checking: MeterScanner.scanPassage on a text file, one line per
+  // line, blank lines between stanzas. Prints each line with its marks under its syllables, then the deviations in
+  // plain words. The index load and the call are timed apart (bar g: the first call after the load is the one timed).
+  var opts = rest
+  var choice: BeatChoice?
+  if let i = opts.firstIndex(of: "--common") { choice = .commonMetre; opts.remove(at: i) }
+  if let i = opts.firstIndex(of: "--plain") {
+    guard choice == nil else { fail("scan-passage: give one of --meter, --common, --plain\n" + usage, code: 2) }
+    choice = .plain; opts.remove(at: i)
+  }
+  if let m = meterArg {
+    guard choice == nil else { fail("scan-passage: give one of --meter, --common, --plain\n" + usage, code: 2) }
+    choice = .meter(m)
+  }
+  guard let choice, opts.count == 1 else { fail("scan-passage: --meter <family:feet> | --common | --plain <file>\n" + usage, code: 2) }
+  guard let text = try? String(contentsOfFile: opts[0], encoding: .utf8) else { fail("can't read \(opts[0]) as UTF-8") }
+  // One line per line whatever the line ends (ScanText.lines: \r\n is one end, not two, so a Windows-saved file
+  // doesn't get a blank line, a stanza break, after every line).
+  let lines = ScanText.lines(text)
+  let tLoad = Date()
+  let sc = makeScanner()
+  let loadMs = Date().timeIntervalSince(tLoad) * 1000
+  let t = Date()
+  let scans = sc.scanPassage(lines, choice: choice)
+  let callMs = Date().timeIntervalSince(t) * 1000
+  let choiceText: String
+  switch choice {
+  case .meter(let m): choiceText = "meter \(m)"
+  case .commonMetre: choiceText = "common metre (odd lines iambic 4, even lines iambic 3, by stanza)"
+  case .plain: choiceText = "plain stress (no meter)"
+  }
+  print("passage \(opts[0]): \(lines.count) lines, \(choiceText)")
+  let pad = String(repeating: " ", count: 7)
+  for (n, s) in scans.enumerated() {
+    if s.stanzaBreak { print(""); continue }
+    print(String(format: "%3d %2d ", n + 1, s.lineInStanza ?? 0) + s.line)
+    // Each syllable's mark over (here: under) its part of the word; a clitic printed apart gets `-`.
+    var row: [Character] = []
+    func put(_ c: Character, at col: Int) {
+      var at = col
+      if let last = row.lastIndex(where: { $0 != " " }), at <= last { at = last + 1 }
+      while row.count < at { row.append(" ") }
+      row.append(c)
+    }
+    for (wi, w) in s.words.enumerated() {
+      let own = s.syllables(ofWord: wi)
+      if own.isEmpty { for c in w.marks { put(c, at: w.range.lowerBound) }; continue }
+      for si in own { put(s.syllables[si].mark, at: s.characterRange(ofSyllable: si).lowerBound) }
+    }
+    let meterNote = s.meter.map { m in
+      "   [\(m.family.rawValue) \(m.feet.map(String.init).joined(separator: "|")): \(s.feet ?? 0) \(s.feet == 1 ? "foot" : "feet")]"
+    } ?? ""
+    print(pad + String(row) + meterNote)
+    for d in s.plainDeviations { print(pad + "  - " + d) }
+  }
+  print(String(format: "index load %.1f ms (apart)  scanPassage %.1f ms for %d lines", loadMs, callMs, lines.count))
 
 case "detect":
   guard rest.count == 1 else { fail(usage, code: 2) }

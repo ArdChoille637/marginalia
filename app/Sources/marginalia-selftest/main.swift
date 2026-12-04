@@ -1762,6 +1762,328 @@ do {
   let twould = sc4.scan("’Twould break my heart in two", meter: Meter(.iambic, feet: 3))
   check(!twere.flagged && twere.scan == "x /x / x /" && twere.words[0].isBuilt && !twould.flagged && twould.scan == "x / x / x /",
         "F16: 'twere and 'twould scan (\(twere.scan) | \(twould.scan))")
+
+  // research/25 word fixes (1–8) and the beat-view passage call (9). Lines: made-up phrases and development lines
+  // (Pope's Rape of the Lock, Scott's Marmion, Kingsley's Andromeda), never research/23's test lines except b03 + b04,
+  // which research/25 names as fix 8's test. Each message quotes the cause the fix answers. Entries copied from
+  // cmudict.dict.
+  let fixture5 = """
+  's EH1 S; aisle AY1 L; aisle(2) AY1 AH0 L; basalt B AH0 S AO1 L T; beam B IY1 M; bell B EH1 L
+  ben B EH1 N; beside B IH0 S AY1 D; beside(2) B IY2 S AY1 D; birds B ER1 D Z; care K EH1 R; cleft K L EH1 F T
+  could K UH1 D; crag K R AE1 G; cranny K R AE1 N IY0; doth D AO1 TH; down D AW1 N; even IY1 V IH0 N
+  fair F EH1 R; faith F EY1 TH; fallen F AA1 L AH0 N; fell F EH1 L; friend F R EH1 N D; game G EY1 M
+  grey G R EY1; homage AA1 M AH0 JH; homage(2) HH AA1 M AH0 JH; kings K IH1 NG Z; ling L IH1 NG; looks L UH1 K S
+  manna M AE1 N AH0; marmion M AA1 R M IY0 AH0 N; merry M EH1 R IY0; mountains M AW1 N T AH0 N Z; nevis N EH1 V IH0 S
+  one W AH1 N; overthrew OW2 V ER0 TH R UW1; pam P AE1 M; path P AE1 TH; pillars P IH1 L ER0 Z; queens K W IY1 N Z
+  rather R AE1 DH ER0; rather(2) R AH1 DH ER0; rise R AY1 Z; roaring R AO1 R IH0 NG; roses R OW1 Z IH0 Z
+  safely S EY1 F L IY0; sate S EY1 T; saw S AO1; settle S EH1 T AH0 L; sil S IH1 L; since S IH1 N S
+  somber S AA1 M B ER0; south S AW1 TH; spake S P EY1 K; swore S W AO1 R; there's DH EH1 R Z; they'd DH EY1 D
+  till T IH1 L; toil T OY1 L; toiled T OY1 L D; trod T R AA1 D; trust T R AH1 S T; valor V AE1 L ER0; van V AE1 N
+  wear W EH1 R; white W AY1 T; white(2) HH W AY1 T; wrath R AE1 TH; home HH OW1 M; light L AY1 T; part P AA1 R T
+  ride R AY1 D; wife W AY1 F; usher AH1 SH ER0; wealthy W EH1 L TH IY0
+  """.replacingOccurrences(of: "; ", with: "\n")
+  let sc5 = MeterScanner(dictionary: try PronouncingDictionary(dictText: [fixture, fixture2, fixture3, fixture4, fixture5].joined(separator: "\n")))
+  let iam3 = Meter(.iambic, feet: 3), iam4 = Meter(.iambic, feet: 4), iam5 = Meter(.iambic, feet: 5)
+
+  // [Fix 1] Auxiliary have / do by rule, not only by the tagger reading the next word as a verb. Cause: research/23's
+  // q010 have toil'd, q015 doth know, q021 did ride, q087 doth safely trust scored right only because the auxiliary was
+  // demoted as a content word ("demoted: have").
+  for (phrase, i, why) in [("And I have trod the path", 2, "an irregular participle (trod)"),
+                           ("Since I have toil'd so long", 2, "a -'d participle (toil'd)"),
+                           ("He doth safely trust his friend", 1, "an adverb skipped (doth safely trust)"),
+                           ("And did ride away", 1, "a bare verb the tagger may read as a noun (did ride)"),
+                           ("The leaves have fáir fállen", 2, "an adjective skipped; accented fáir fállen are tagged with their accents folded")] {
+    let r = sc5.plainBeats(phrase)
+    check(r.words[i].functionWord && r.words[i].marks == "x",
+          "fix 1: \(r.words[i].text) is an auxiliary before \(why) (\(phrase): \(r.scan))")
+  }
+  let toil3 = sc5.scan("Since I have toil'd so long", meter: iam3)
+  check(!toil3.deviations.contains("demoted: have"),
+        "fix 1: have toil'd is not 'demoted: have' (the cause: an auxiliary scored as a demoted content word) (\(toil3.deviations))")
+  for (phrase, i) in [("I have a care", 1), ("They did homage to the king", 1)] {
+    let r = sc5.plainBeats(phrase)
+    check(!r.words[i].functionWord, "fix 1: main-verb \(r.words[i].text) stays a content word (\(phrase): \(r.scan))")
+  }
+
+  // [Fix 2] One and where by use, not by a hard-coded list. Cause: the lists made one a content word everywhere (One
+  // could see he was wise, q053) and where a function word everywhere (Where are the songs of Spring?, n01).
+  let oneG = sc5.plainBeats("One could hear the bell")
+  check(oneG.words[0].functionWord && oneG.words[0].marks == "x", "fix 2: generic One (One could …) is a pronoun, a function word (\(oneG.scan))")
+  let oneN = sc5.plainBeats("They fell one by one"), oneD = sc5.plainBeats("the one I love")
+  check(!oneN.words[2].functionWord && !oneN.words[4].functionWord && !oneD.words[1].functionWord,
+        "fix 2: numeral one (one by one) and noun one (the one) stay content words (\(oneN.scan) | \(oneD.scan))")
+  for (phrase, i) in [("Where are the roses now?", 0), ("But where are they?", 1)] {
+    let r = sc5.plainBeats(phrase)
+    check(!r.words[i].functionWord && r.words[i].marks == "/", "fix 2: interrogative where is a content word (\(phrase): \(r.scan))")
+  }
+  for phrase in ["Where the mountains rise", "Where, in a secret aisle beneath,"] {
+    let r = sc5.plainBeats(phrase)
+    check(r.words[0].functionWord, "fix 2: relative where stays a function word, even set off by a comma (\(phrase): \(r.scan))")
+  }
+
+  // [Fix 3] Particles by rule before the tagger. Cause: the tagger read adverb particles as prepositions (threw its
+  // patches down upon me, q106; Then up an' spake, b05; By and by, q086).
+  let downUp = sc5.scan("Looks down upon the Wear;", meter: iam3)
+  check(downUp.scan == "x / x/ x /" && !downUp.words[1].functionWord,
+        "fix 3: down before another preposition (down upon) is an adverb (Marmion) (\(downUp.scan))")
+  let upSpake = sc5.plainBeats("Then up and spake the king")
+  check(!upSpake.words[1].functionWord && upSpake.words[1].marks == "/", "fix 3: up opening its clause before and + verb is an adverb (\(upSpake.scan))")
+  let byBy = sc5.plainBeats("By and by they come")
+  check(!byBy.words[0].functionWord && !byBy.words[2].functionWord, "fix 3: both by of by and by are content words (\(byBy.scan))")
+  let inCame = sc5.plainBeats("In came the king")
+  check(!inCame.words[0].functionWord, "fix 3: In opening its clause before its verb is an adverb, whatever the tagger says (\(inCame.scan))")
+  let oaken = sc5.plainBeats("On oaken settle Marmion sate,")
+  check(oaken.words[0].functionWord && oaken.words[1].unknown,
+        "fix 3: the tagger's guess for an unknown word (oaken as a verb) doesn't make On an adverb (Marmion) (\(oaken.scan))")
+
+  // [Fix 4] Spaced contractions joined. Cause: Dickinson's 'T is / there 's / They 'd: 'T and 'd came out unknown, and
+  // 's became a syllable of its own that could take a beat (d07, d04).
+  let tis = sc5.plainBeats("'T is the season")
+  check(tis.scan == "- x x /x" && tis.words[0].clitic && tis.words[0].joinedWith == 1 && tis.words[1].joinedWith == 0
+        && tis.syllables(ofWord: 0).isEmpty && tis.syllables.count == 4 && !tis.flagged
+        && tis.builtWords == ["'T is = 'tis ('t printed apart, joined)"],
+        "fix 4: 'T is = 'tis; 'T has no syllable of its own and is shown - (\(tis.scan), \(tis.builtWords))")
+  let theres = sc5.plainBeats("And there 's a light"), theyd = sc5.plainBeats("They 'd go")
+  check(theres.scan == "x x - x /" && theres.words[2].clitic && theres.builtWords.count == 1 && theyd.scan == "x - /" && !theyd.flagged,
+        "fix 4: there 's and They 'd are joined; 's and 'd get - and never a syllable (\(theres.scan) | \(theyd.scan))")
+
+  // [Fix 5] Builder gaps, marked built. Cause: sombre (q081) and whitebeam / straightway (h06, d06) were unknown though
+  // CMUdict has somber, white, beam, straight, way. A split must not invent a reading for a name (Mannahatta).
+  for (word, built, marks) in [("sombre", "sombre = somber (British -re as -er)", "/x"),
+                               ("valour", "valour = valor (British -our as -or)", "/x"),
+                               ("whitebeam", "whitebeam = white + beam (closed compound)", "/x")] {
+    let r = sc5.plainBeats(word)
+    check(r.words[0].built == built && r.words[0].marks == marks, "fix 5: \(built), \(marks) (got \(r.words[0].built ?? "nil"), \(r.scan))")
+  }
+  let forswore = sc5.plainBeats("his faith forswore")
+  check(forswore.words[2].built == "forswore = for + swore (closed compound)" && forswore.words[2].marks == "x/",
+        "fix 5: forswore = for + swore, the verb prefix for- unstressed (\(forswore.scan))")
+  for (phrase, i, why) in [("A song of Mannahatta", 3, "a capitalised word inside the line is a name"),
+                           ("Bennevis grey", 0, "NLTagger knows ben only as the name Ben"),
+                           ("In wrath, for loss of silvan game,", 5, "sil is no word (a three-letter part with no lemma)"),
+                           ("darkling", 0, "-ling is a suffix, not the word ling")] {
+    let r = sc5.plainBeats(phrase)
+    check(r.words[i].unknown && r.words[i].built == nil, "fix 5: \(r.words[i].text) is not split: \(why) (\(r.scan))")
+  }
+
+  // [Fix 6] A merged or elided polysyllable keeps its primary stress. Cause: h01 under iambic 5 merged Crying to one
+  // syllable and demoted it ("demoted: Crying"), against rule 2.
+  let flyingM = sc5.scan("Flying Fár from hóme, the birds go south again.", meter: iam5)
+  check(flyingM.scan == "/ / x / x / x / x/" && flyingM.words[0].marks == "/" && !flyingM.deviations.contains("demoted: Flying")
+        && flyingM.deviations.contains { $0.contains("-ing merged") },
+        "fix 6: Flying merged to one syllable keeps its stress, never demoted (\(flyingM.scan); \(flyingM.deviations))")
+  let evn = sc5.scan("Ev'n mighty Pam, that Kings and Queens o'erthrew", meter: iam5)
+  check(evn.words[0].marks == "/" && !evn.deviations.contains("demoted: Ev'n"),
+        "fix 6: elided Ev'n (even less one syllable) keeps its stress (Pope) (\(evn.scan))")
+
+  // [Fix 7] A written tie-break between alignments of equal cost: fewer function words on a beat, then fewer stressed
+  // syllables off the beat, then the first found. Cause: in q086 two hexameter alignments cost the same and the code
+  // took the unnatural one, with they promoted. This Kingsley line keeps the before basalt off the beat; it scans the
+  // same without the tie-break (the code review found that), so the check that the tie-break decides is review fix 7.
+  let roar = sc5.scan("Roaring in cranny and crag, till the pillars and clefts of the basalt", meter: Meter(.dactylic, feet: 6))
+  check(roar.scan == "/x x /x x / x x /x x / x x x/" && !roar.deviations.contains("promoted: the"),
+        "fix 7: the before basalt stays off the beat (Kingsley) (\(roar.scan))")
+
+  // [Fix 8] Common metre by stanza position. Cause: given common metre, every line could take 4 or 3 feet, so a line
+  // opening with an anapest got a phantom fourth beat (b04 And a wealthy wife was she, with And on a beat).
+  let ballad = ["There lived a man beside the sea,", "And a merry man was he;", "", "And a merry man was he;"]
+  let cm = sc5.scanPassage(ballad, choice: .commonMetre)
+  check(cm.count == 4 && cm[0].scan == "x / x / x/ x /" && cm[0].meter?.feet == [4] && cm[1].scan == "x x /x / x /"
+        && cm[1].meter?.feet == [3] && cm[1].syllables[0].beat == false,
+        "fix 8: common metre: line 1 of the stanza iambic 4, line 2 iambic 3; And stays off the beat (\(cm.map(\.scan)))")
+  check(cm[2].stanzaBreak && cm[2].words.isEmpty && cm[2].syllables.isEmpty && cm[3].stanza == 1 && cm[3].lineInStanza == 1
+        && cm[3].meter?.feet == [4] && cm[1].stanza == 0 && cm[1].lineInStanza == 2,
+        "fix 8: a blank line ends the stanza; the next line is line 1 again, iambic 4")
+  // research/25's own fix-8 test (bar f): b03 + b04 as one stanza in common metre.
+  let usher = sc5.scanPassage(["There lived a wife at Usher's Well,", "And a wealthy wife was she;"], choice: .commonMetre)
+  check(usher.map(\.scan) == ["x / x / x /x /", "x x /x / x /"],
+        "fix 8: b03 + b04 as one stanza in common metre give x / x / x /x / and x x /x / x / (4-or-3 on every line gave b04 a phantom fourth beat, And on a beat) (\(usher.map(\.scan)))")
+  check(Meter.parse("common metre")?.feet == [4, 3],
+        "fix 8: a single line given as common metre, with no stanza around it, keeps 4 or 3 feet")
+
+  // [Fix 9] The beat-view call: one call per passage, never detection; words, syllables and marks, beats, built and
+  // unknown words, deviations in plain words. Cause: the app needs one call it can rely on (research/25 fix 9).
+  func requireSendable<T: Sendable>(_: T.Type) {}
+  requireSendable(BeatChoice.self); requireSendable(LineScan.self); requireSendable(Deviation.self)
+  let passage = ["Where are the roses now?", "", "'T is the season", "A song of Mannahatta", "whitebeam and sombre",
+                 "Flying Fár from hóme, the birds go south again.", "And rather part of us than ours;"]
+  let viaMeter = sc5.scanPassage(passage, choice: .meter(iam4))
+  let viaPlain = sc5.scanPassage(passage, choice: .plain)
+  check(viaMeter.count == passage.count && viaPlain.count == passage.count, "fix 9: one result per line given")
+  check(zip(passage, viaMeter).allSatisfy { line, r in line.isEmpty ? r.stanzaBreak : r.scan == sc5.scan(line, meter: iam4).scan },
+        "fix 9: .meter scans each line as scan(_:meter:) does (no detection)")
+  check(zip(passage, viaPlain).allSatisfy { line, r in line.isEmpty ? r.stanzaBreak : (r.scan == sc5.plainBeats(line).scan && r.meter == nil
+          && r.syllables.allSatisfy { $0.beat == nil }) }, "fix 9: .plain is plain stress for every line: no meter, no beats")
+  check(viaMeter.filter { !$0.stanzaBreak }.allSatisfy { r in r.syllables.allSatisfy { $0.beat != nil } },
+        "fix 9: with a meter, every syllable is on or off the beat")
+  let us = viaMeter[6]
+  check(us.plainDeviations.contains("us takes a beat between two light syllables."),
+        "fix 9: plain words: 'us takes a beat between two light syllables', not 'promoted: us' (\(us.plainDeviations))")
+  let jargon = ["foot", "feet", "promot", "demot", "anapest", "iamb", "dactyl", "trochee", "catalect", "feminine",
+                "anacrusis", "elision", "syncope", "synaloepha", "diaeresis", "CMUdict", "inversion", "variant", "substitution"]
+  let allPlain = (viaMeter + viaPlain + sc5.scanPassage(passage, choice: .meter(Meter(.trochaic, feet: 3)))).flatMap(\.plainDeviations)
+  let withJargon = allPlain.filter { p in jargon.contains { p.lowercased().contains($0.lowercased()) } }
+  check(!allPlain.isEmpty && withJargon.isEmpty, "fix 9: no deviation's plain wording uses a term to look up (\(withJargon))")
+  check(viaMeter.allSatisfy { r in r.deviationDetails.allSatisfy { d in d.syllables.allSatisfy { $0 < r.syllables.count } } }
+        && us.plainDeviations(atSyllable: us.syllables(ofWord: 4)[0]).contains("us takes a beat between two light syllables."),
+        "fix 9: each deviation is tied to its syllables")
+  let mann = viaMeter[3], twoBuilt = viaMeter[4]
+  check(mann.flagged && mann.words[3].unknown && mann.syllables(ofWord: 3).allSatisfy { mann.syllables[$0].mark == "?" }
+        && twoBuilt.builtWords == ["whitebeam = white + beam (closed compound)", "sombre = somber (British -re as -er)"],
+        "fix 9: unknown words flagged with ? marks; built words with their parts (\(twoBuilt.builtWords))")
+  // Every syllable's mark has a place over its own word, in order (the view puts marks over syllables).
+  check(viaMeter.allSatisfy { r in
+    r.syllables.indices.allSatisfy { i in
+      let c = r.characterRange(ofSyllable: i), w = r.words[r.syllables[i].word].range
+      return c.lowerBound >= w.lowerBound && c.upperBound <= w.upperBound && !c.isEmpty
+        && (i == 0 || c.lowerBound >= r.characterRange(ofSyllable: i - 1).lowerBound)
+    }
+  }, "fix 9: each syllable's character range lies in its word, in line order")
+  let roses = viaMeter[0]
+  check(roses.characterRange(ofSyllable: roses.syllables(ofWord: 3)[1]).lowerBound > roses.words[3].range.lowerBound,
+        "fix 9: a two-syllable word's second mark sits after its first (roses)")
+
+  // research/25, fixes after the code review (before the freeze). Lines: the reviewer's, from public-domain works not
+  // in any scored set (Wordsworth, Gray, Goldsmith, Scott, Whitman, Shelley), and made-up phrases. Each message names
+  // the cause. Entries copied from cmudict.dict.
+  let fixture6 = """
+  sly S L AY1; set S EH1 T; tee T IY1; brig B R IH1 G; ands AE1 N D Z; ban B AE1 N; inter IH2 N T ER1
+  fused F Y UW1 Z D; has HH AE1 Z; has(2) HH AH0 Z; soared S AO1 R D; shadow SH AE1 D OW2; town T AW1 N
+  par P AA1 R; took T UH1 K; feast F IY1 S T; maid M EY1 D; reply R IH0 P L AY1; reply(2) R IY0 P L AY1
+  unroll AH2 N R OW1 L; oft AO1 F T; harvest HH AA1 R V AH0 S T; their DH EH1 R; sickle S IH1 K AH0 L
+  yield Y IY1 L D; put P UH1 T; clothes K L OW1 DH Z; clothes(2) K L OW1 Z; horse HH AO1 R S; rung R AH1 NG
+  bells B EH1 L Z; loud L AW1 D; save S EY1 V; river R IH1 V ER0; runs R AH1 N Z; youth Y UW1 TH
+  faded F EY1 D AH0 D; faded(2) F EY1 D IH0 D; robes R OW1 B Z; stay S T EY1; behind B IH0 HH AY1 N D
+  haggard HH AE1 G ER0 D; wild W AY1 L D; church CH ER1 CH; rang R AE1 NG; deed D IY1 D; duty D UW1 T IY0
+  duty(2) D Y UW1 T IY0; vouch V AW1 CH; safe S EY1 F; arms AA1 R M Z; spread S P R EH1 D; sand S AE1 N D
+  worn W AO1 R N; creed K R IY1 D; stand S T AE1 N D; knights N AY1 T S; beetle B IY1 T AH0 L; wheels W IY1 L Z
+  wheels(2) HH W IY1 L Z; word W ER1 D; sleep S L IY1 P; caves K EY1 V Z; waters W AO1 T ER0 Z
+  hidden HH IH1 D AH0 N; bended B EH1 N D IH0 D; knee N IY1; beg B EH1 G; speed S P IY1 D; only OW1 N L IY0
+  win W IH1 N; race R EY1 S; straight S T R EY1 T; way W EY1; words W ER1 D Z; dum D AH1 M; fries F R AY1 Z
+  ere EH1 R; thronged TH R AO1 NG D; rest R EH1 S T; farewell F EH2 R W EH1 L
+  """.replacingOccurrences(of: "; ", with: "\n")
+  let sc6 = MeterScanner(dictionary: try PronouncingDictionary(dictText: [fixture, fixture2, fixture3, fixture4, fixture5, fixture6].joined(separator: "\n")))
+
+  // [Review, fix 5] Closed compounds: a split must not make false parts or give a prefixed verb the compound noun's
+  // stress. Cause: the splitter built lambent = lam + bent, settee = set + tee, brigands = brig + ands, Theban = the +
+  // ban (a name at the line's start), interfused = inter + fused (stressed /x/), and out- verbs stressed first.
+  for (phrase, i, why) in [("the sly settee", 2, "a doubled consonant at the split (set + tee) spells one consonant"),
+                           ("the brigands came", 1, "a second part starting with a vowel (brig + ands)"),
+                           ("Theban and Trojan", 0, "a capitalised word, even the line's first, may be a name"),
+                           ("more deeply interfused,", 2, "inter- is a bound prefix, not a word (inter + fused)"),
+                           ("and partook of the feast", 1, "a verb whose first part isn't a particle (par + took)")] {
+    let r = sc6.plainBeats(phrase)
+    check(r.words[i].unknown && r.words[i].built == nil, "review fix 5: \(r.words[i].text) is not split: \(why) (\(r.scan))")
+  }
+  let dumfries = sc6.plainBeats("Dumfries is far away"), straightway = sc6.plainBeats("Straightway in such words as follow.")
+  check(dumfries.words[0].unknown && straightway.words[0].built == "straightway = straight + way (closed compound)"
+        && straightway.words[0].marks == "/x",
+        "review fix 5: a capitalised first word is split only if NLTagger knows it as a common word: Straightway (Hiawatha), not the name Dumfries = dum + fries (\(dumfries.scan) | \(straightway.scan))")
+  let soared = sc6.plainBeats("He has outsoared the shadow")
+  check(soared.words[2].built == "outsoared = out + soared (closed compound)" && soared.words[2].marks == "x/",
+        "review fix 5: out- in front of a participle is unstressed, outSOARED, as hyphenated out-WORN (Shelley) (\(soared.scan))")
+  let outworks = sc6.plainBeats("the outworks of the town")
+  check(outworks.words[1].built == "outworks = out + works (closed compound)" && outworks.words[1].marks == "/x",
+        "review fix 5: out- in front of a noun makes a compound noun, OUTworks (\(outworks.scan))")
+  let spread = sc6.scan("With arms outspread upon the sand", meter: iam4)
+  check(spread.words[2].marks == "x/" && !spread.deviations.contains { $0.contains("against the compound rule") },
+        "review fix 5: outspread is outSPREAD by the rule itself, not as a reading against it (\(spread.scan); \(spread.deviations))")
+  // The function-word rule must not lose the adverb ere-, unstressed like for- (Evangeline's erelong, three times).
+  let erelong = sc6.plainBeats("Thronged erelong was the church with men.")
+  check(erelong.words[1].built == "erelong = ere + long (closed compound)" && erelong.words[1].marks == "x/",
+        "review fix 5: erelong = ere + long, stressed ereLONG like forSWORE (Longfellow) (\(erelong.scan))")
+
+  // [Review, fix 1] Periphrastic do with a whole phrase before its verb, and a phrase-final verb the tagger misreads.
+  // Cause: did / does stayed content words before a noun or prepositional phrase (Then did the little Maid reply) and
+  // before a line-final verb tagged as an adjective (did not unroll;), and were scanned or demoted as stressed words.
+  let maid = sc6.scan("Then did the little Maid reply,", meter: iam4)
+  check(maid.words[1].functionWord && maid.scan == "/ x x /x / x/" && !maid.deviations.contains("demoted: Then"),
+        "review fix 1: did the little Maid reply: did is an auxiliary, Then keeps its stress (Wordsworth) (\(maid.scan); \(maid.deviations))")
+  let harvest = sc6.scan("Oft did the Harvest to their Sickle yield,", meter: iam5)
+  check(harvest.words[1].functionWord && harvest.scan == "/ x x /x / x /x /",
+        "review fix 1: did the Harvest to their Sickle yield: did is an auxiliary (Gray) (\(harvest.scan))")
+  let unroll = sc6.scan("The man did not unroll;", meter: iam3)
+  check(unroll.words[2].functionWord && !unroll.deviations.contains("demoted: did"),
+        "review fix 1: did not unroll; with unroll tagged an adjective: did is an auxiliary (\(unroll.scan); \(unroll.deviations))")
+  for (phrase, i) in [("He did his duty", 1), ("They did the deed again", 1)] {
+    let r = sc6.plainBeats(phrase)
+    check(!r.words[i].functionWord, "review fix 1: main-verb did before its object stays a content word (\(phrase): \(r.scan))")
+  }
+
+  // [Review, fixes 2 and 3] one, where, save and particles. Causes: not one / only one read as the generic pronoun; the
+  // first of Where, where left a function word; save (except) read as the verb at a line start; a participle used as an
+  // adjective after a fronted preposition (In faded robes) read as its verb; put on his clothes left to the tagger,
+  // which gave the line a phantom beat on When.
+  let notOne = sc6.scan("Not one would stay behind", meter: iam3)
+  check(!notOne.words[1].functionWord && notOne.scan == "x / x / x/",
+        "review fix 2: not one would: the emphatic numeral, a content word (\(notOne.scan))")
+  check(!sc6.plainBeats("Only one can win the race").words[1].functionWord, "review fix 2: only one can: the numeral")
+  let whereWhere = sc6.scan("Where, where was the king then!", meter: iam3)
+  check(!whereWhere.words[0].functionWord && !whereWhere.words[1].functionWord && whereWhere.words[0].marks == "/",
+        "review fix 2: Where, where …: both are the interrogative, content words (\(whereWhere.scan))")
+  let saveWhere = sc6.scan("Save where the river runs", meter: iam3)
+  check(saveWhere.words[0].functionWord && saveWhere.scan.hasPrefix("x /"),
+        "review fix 2: save before where means except, a function word (Gray) (\(saveWhere.scan))")
+  for phrase in ["In faded robes she walked", "On bended knee I beg", "In hidden caves the waters sleep"] {
+    let r = sc6.scan(phrase, meter: phrase.count > 26 ? iam4 : iam3)
+    check(r.words[0].functionWord && !r.deviations.contains { $0.hasPrefix("demoted:") },
+          "review fix 3: a fronted preposition before an adjective participle stays a preposition (\(phrase): \(r.scan))")
+  }
+  let clothes = sc6.scan("When he put on his clothes.", meter: iam3)
+  check(!clothes.words[3].functionWord && clothes.scan == "x / x / x /",
+        "review fix 3: put on his clothes: on is the particle, and When gets no phantom beat (Goldsmith) (\(clothes.scan))")
+  let sat = sc6.plainBeats("He sat on his horse")
+  check(sat.words[2].functionWord, "review fix 3: sat on his horse: on stays a preposition (\(sat.scan))")
+  let rungOut = sc6.scan("The bells were rung out, loud and long", meter: iam4)
+  check(!rungOut.words[4].functionWord && !rungOut.deviations.contains("promoted: out"),
+        "review fix 3: a particle ending its phrase (rung out,) is an adverb (\(rungOut.scan); \(rungOut.deviations))")
+  // Figures aren't a word, but the comma after them doesn't end the phrase of the word before (Scott's editor).
+  let figures = sc6.plainBeats("When, in 1804, he came")
+  check(figures.words[1].text == "in" && figures.words[1].functionWord && figures.words[1].marks == "x"
+        && ScanText.tokenize("When, in 1804, he came").map(\.breakAfter) == [true, false, false, false],
+        "review fix 3: in before a number in figures keeps its object: a preposition, not a phrase-final adverb (\(figures.scan))")
+
+  // [Review, fix 4] Spaced contractions. Causes: a clitic typed with a smart quote (‘T is, look ‘d) was taken for an
+  // opening quotation mark and became a syllable; after a sibilant (church 's) the joined word's extra syllable was
+  // drawn over the host; a reading note on 'T were told the writer that were was shortened.
+  let curlyT = sc6.plainBeats("\u{2018}T is the season"), curlyD = sc6.scan("His eye look \u{2018}d haggard wild:", meter: iam3)
+  check(curlyT.scan == "- x x /x" && curlyT.words[0].clitic && curlyD.words[3].clitic && curlyD.scan == "x / x - /x /",
+        "review fix 4: ‘T and ‘d typed with U+2018 are clitics, not quotation marks (\(curlyT.scan) | \(curlyD.scan))")
+  let church = sc6.scan("The church 's bell rang out", meter: iam3)
+  check(church.scan == "x / x / x /" && church.words[2].marks == "x" && !church.words[2].clitic
+        && church.words[2].joinedWith == 1 && church.syllables(ofWord: 1).count == 1
+        && church.builtWords == ["church 's = church's ('s printed apart, its own syllable)"],
+        "review fix 4: church 's: the extra syllable of church's is the clitic's own, x (\(church.scan); \(church.builtWords))")
+  let tWere = sc6.scanPassage(["'T were long to tell"], choice: .meter(iam3))[0]
+  check(tWere.plainDeviations.contains("'T were is said shorter, in 1 syllable.")
+        && !tWere.plainDeviations.contains("were is said shorter, in 1 syllable."),
+        "review fix 4: the elision note names the pair, 'T were, not the host (\(tWere.plainDeviations))")
+
+  // [Review, fix 7] The tie-break decides a real tie. Cause: the Kingsley line above scans the same without it, so
+  // nothing tested it. In this made-up line, given dactylic 4, two alignments cost the same: a trochee in foot 3 with
+  // long on its beat, or a final trochee with long demoted and farewell stressed on both syllables. Neither puts a
+  // function word on a beat; the second takes a stressed syllable off the beat, so the tie-break keeps the first.
+  // Without the tie-break the scanner kept the second (checked against a build with keepOld always true).
+  let tie = sc6.scan("Here we may rest, and then a long farewell.", meter: Meter(.dactylic, feet: 4))
+  check(tie.scan == "/ x x / x / x / x/" && !tie.deviations.contains("demoted: long")
+        && tie.deviations.contains("trochee at foot 3"),
+        "review fix 7: of two equal-cost alignments, the one with fewer stressed syllables off the beat: a LONG fareWELL, not long demoted (\(tie.scan); \(tie.deviations))")
+
+  // [Review, fix 9] Passage call: plain stress for our; singular beat; a line with no fit; \r\n line ends.
+  let ourPlain = sc6.scanPassage(["In our youth"], choice: .plain)[0]
+  check(ourPlain.words[1].marks == "x", "review fix 9: plain stress shows the function word our as x, not /x (\(ourPlain.scan))")
+  let oneBeat = sc6.scanPassage(["O"], choice: .commonMetre)[0]
+  check(oneBeat.plainDeviations.contains("This line has 1 beat, not the 4 the meter asks for."),
+        "review fix 9: one beat is 'beat', not 'beats' (\(oneBeat.plainDeviations))")
+  let noFit = sc6.scanPassage([Array(repeating: "the merry man beside the sea", count: 6).joined(separator: " ")],
+                                choice: .meter(iam5))[0]
+  check(noFit.meter == nil && noFit.syllables.allSatisfy { $0.beat == nil }
+        && noFit.plainDeviations.contains("The line doesn't fit this meter, so its natural stresses are shown instead."),
+        "review fix 9: a line too long for any foot count has meter nil and no beats, as documented (\(noFit.syllables.count) syllables)")
+  let crlf = ScanText.lines("There lived a man beside the sea,\r\nAnd a merry man was he;\r\n\r\nAnd a merry man was he;\r\n")
+  let crlfScan = sc6.scanPassage(crlf, choice: .commonMetre)
+  check(crlf.count == 4 && crlfScan.map { $0.lineInStanza ?? 0 } == [1, 2, 0, 1] && crlfScan[1].scan == "x x /x / x /",
+        "review fix 9: \\r\\n ends a line once; no stanza break after every line (\(crlf.count) lines, \(crlfScan.map(\.scan)))")
 }
 print(failures == 0 ? "\nALL PASS" : "\n\(failures) FAILED")
 exit(failures == 0 ? 0 : 1)
