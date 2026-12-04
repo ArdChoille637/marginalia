@@ -27,6 +27,8 @@
 //                                 Window cell: lines joined with " | " (the extraction format). A cell with no " | " is
 //                                 split on a literal \n, then " // ", then " / " — " / " ONLY as the separator between
 //                                 lines, never inside the row's own line (a slash in the verse itself stays whole).
+//   detect-passage <file>         research/27: the beat view's sure-meter call (detectAndScanPassage) per passage →
+//                                 id\tcall\tms\t… (call iambic:5, common, or none = not sure); see the case below
 // Options: --index <path> (default /Volumes/ExtSSD/Claude/marginalia-build/data/cmudict/cmudict.idx),
 //          --wordfreq <path> (default /Volumes/ExtSSD/Claude/marginalia-build/data/wordfreq/wordfreq.tsv; "none" for no table).
 // Environment: MARGINALIA_SCAN_SETTINGS="name=value;…" overrides scan settings (calibration on development lines only).
@@ -62,6 +64,7 @@ usage: marginalia-pronounce [--index <path>] [--wordfreq <path>|none] <command> 
   detect "<line>"
   batch-scan <in.tsv>          (header row starting "id"; columns id, meter_given (or meter), line, window found by name)
   batch-fits <in.tsv>          (calibration: each family's raw cost per foot count for each line and window line)
+  detect-passage <file>        (research/27: sure meter per passage; TSV id + line rows, or blank-line blocks starting with an id)
 """
 
 var args = Array(CommandLine.arguments.dropFirst())
@@ -482,6 +485,73 @@ case "batch-scan":
   if n == 0 { fail("batch-scan: no data row had a line in \(rest[0])") }
   note(String(format: "%d lines, %.1f ms per line on average", n, total / Double(n)))
 
+
+case "detect-passage", "batch-detect-passage":
+  // research/27: the beat view's sure-meter call (MeterScanner.detectAndScanPassage, the same function the app calls)
+  // on a file of passages. One row per passage: id, call (iambic:5 / common / none), ms (detection plus scan, timed
+  // in-process after the index load; the first call carries the tagger's warm-up), then the reason, the numbers
+  // behind it and the heading lines left out (1-based, comma-separated). Input, either:
+  //   - TSV: a header row naming an id column (id or pid) and a text column (line, text or passage), or no header
+  //     (id first, text last). Rows with the same id in a row are one passage's lines; a passage given as one row has
+  //     its lines joined with " | " (else a literal \n, " // " or " / "); a blank text cell is a stanza break;
+  //   - text: passages separated by blank lines, each starting with a line holding only its id.
+  guard rest.count == 1 else { fail("detect-passage <passages.tsv | passages.txt>\n" + usage, code: 2) }
+  guard let text = try? String(contentsOfFile: rest[0], encoding: .utf8) else { fail("can't read \(rest[0]) as UTF-8") }
+  var passages: [(id: String, lines: [String])] = []
+  let rawLines = ScanText.lines(text)
+  if rawLines.contains(where: { $0.contains("\t") }) {
+    var rows = PlainText.tsvRows(text)
+    var idC = 0, textC: Int? = nil
+    if let h = rows.first?.map({ $0.trimmingCharacters(in: .whitespaces).lowercased() }), h.first == "id" || h.first == "pid" || h.contains("id") && (h.contains("line") || h.contains("text") || h.contains("passage")) {
+      idC = h.firstIndex(of: "id") ?? h.firstIndex(of: "pid") ?? 0
+      textC = h.firstIndex(of: "line") ?? h.firstIndex(of: "text") ?? h.firstIndex(of: "passage")
+      rows.removeFirst()
+    }
+    requireRows(rows, rest[0])
+    for r in rows {
+      let id = idC < r.count ? r[idC].trimmingCharacters(in: .whitespaces) : ""
+      let cell = (textC.map { $0 < r.count ? r[$0] : "" } ?? (r.count > 1 ? r[r.count - 1] : "")).trimmingCharacters(in: .whitespaces)
+      guard !id.isEmpty else { continue }
+      if passages.last?.id == id { passages[passages.count - 1].lines.append(cell) }
+      else { passages.append((id, [cell])) }
+    }
+    // A passage given as one row: its lines joined in the cell.
+    for k in passages.indices where passages[k].lines.count == 1 {
+      // The extraction format (" | "), else a literal \n, " // " or " / " (ScanText.splitWindow, as batch-scan reads windows).
+      passages[k].lines = ScanText.splitWindow(passages[k].lines[0])
+    }
+  } else {
+    var cur: (id: String, lines: [String])?
+    for l in rawLines {
+      let t = l.trimmingCharacters(in: .whitespaces)
+      if t.isEmpty { if let c = cur { passages.append(c) }; cur = nil; continue }
+      if cur == nil { cur = (t, []) } else { cur!.lines.append(t) }
+    }
+    if let c = cur { passages.append(c) }
+  }
+  passages.removeAll { $0.lines.allSatisfy { $0.isEmpty } }
+  if passages.isEmpty { fail("detect-passage: no passages in \(rest[0])") }
+  let tLoad = Date()
+  let sc = makeScanner()
+  note(String(format: "index load %.1f ms (apart)", Date().timeIntervalSince(tLoad) * 1000))
+  print("id\tcall\tms\tlines\tsyllables\treason\tbest\tcost_per_syl\tfamily_margin\tbeat_margin\tagree\tdisagree\tnone_lines\tbeats_match\tspread\trunner_family\trunner_beats\toff_start\theadings")
+  var slowest = 0.0
+  for p in passages {
+    let t = Date()
+    let (call, scans) = sc.detectAndScanPassage(p.lines)
+    let elapsed = Date().timeIntervalSince(t) * 1000
+    slowest = max(slowest, elapsed)
+    precondition(scans.count == p.lines.count)
+    let e = call.evidence
+    let best = e.bestFamily.map { f in e.bestCommon ? (f == .iambic ? "common" : "\(f.rawValue):4/3") : "\(f.rawValue):\(e.bestBeats ?? 0)" } ?? ""
+    func num(_ x: Double) -> String { x.isFinite ? String(format: "%.3f", x) : "inf" }
+    print([p.id, call.label, String(format: "%.1f", elapsed), String(e.lines), String(e.syllables), call.reason.replacingOccurrences(of: "\t", with: " "),
+           best, num(e.costPerSyllable), num(e.familyMarginPerLine), num(e.beatMarginPerLine), String(e.agreeing),
+           String(e.disagreeing), String(e.noneLines), String(e.beatsMatching), num(e.syllableSpread),
+           e.runnerUpFamily?.rawValue ?? "", e.runnerUpBeats.map(String.init) ?? "", String(e.offStart),
+           call.headingLines.map { String($0 + 1) }.joined(separator: ",")].joined(separator: "\t"))
+  }
+  note(String(format: "%d passages; slowest %.1f ms", passages.count, slowest))
 
 case "batch-fits":
   // Calibration aid: every family's raw cost at each foot count, for each row's line (which = 0) and window lines (1…).

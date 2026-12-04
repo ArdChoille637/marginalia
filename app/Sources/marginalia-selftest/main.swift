@@ -2085,5 +2085,150 @@ do {
   check(crlf.count == 4 && crlfScan.map { $0.lineInStanza ?? 0 } == [1, 2, 0, 1] && crlfScan[1].scan == "x x /x / x /",
         "review fix 9: \\r\\n ends a line once; no stanza break after every line (\(crlf.count) lines, \(crlfScan.map(\.scan)))")
 }
+
+// research/27: sure meter for a passage (MeterScanner.detectPassage / detectAndScanPassage). Development material only
+// (research/27 §5: works saved for research/22–25 in marginalia-build/pdtext/zim-verse*, and made-up lines). Needs the
+// real CMUdict index; skipped without ExtSSD.
+if FileManager.default.fileExists(atPath: realIndex) {
+  print("\nSure meter for a passage (research/27)")
+  let scR = MeterScanner(dictionary: try PronouncingDictionary(indexURL: URL(fileURLWithPath: realIndex)))
+  let gilpin = ["John Gilpin's spouse said to her dear:", "Though wedded we have been", "These twice ten tedious years, yet we",
+                "No holiday have seen."]
+  let ulysses = ["It little profits that an idle king,", "By this still hearth, among these barren crags,",
+                 "Match’d with an aged wife, I mete and dole", "Unequal laws unto a savage race,",
+                 "That hoard, and sleep, and feed, and know not me."]
+  let hiawatha = ["Should you ask me, whence these stories?", "Whence these legends and traditions,", "With the odors of the forest",
+                  "With the dew and damp of meadows,", "With the curling smoke of wigwams,", "With the rushing of great rivers,"]
+  let riders = ["Black Riders came from the sea.", "There was clang and clang of spear and shield,", "And clash and clash of hoof and heel,",
+                "Wild shouts and the wave of hair", "In the rush upon the wind:", "Thus the ride of Sin."]
+  let snark = ["The crew was complete: it included a Boots—", "A maker of Bonnets and Hoods—",
+               "A Barrister, brought to arrange their disputes—", "And a Broker, to value their goods."]
+  let locksley = ["’Tis the place, and all around it, as of old, the curlews call,",
+                  "Dreary gleams about the moorland flying over Locksley Hall;"]
+  let g = scR.detectPassage(gilpin)
+  check(g.sure && g.commonMetre && g.label == "common" && g.choice == .commonMetre && g.reason.hasPrefix("common metre"),
+        "sure meter: a common-metre stanza (Gilpin) is named common metre (\(g.label): \(g.reason))")
+  let u = scR.detectPassage(ulysses)
+  check(u.sure && u.family == .iambic && u.beatsPerLine == 5 && u.label == "iambic:5" && u.choice == .meter(Meter(.iambic, feet: 5)),
+        "sure meter: blank verse (Ulysses) is named iambic 5 (\(u.label))")
+  let h = scR.detectPassage(hiawatha)
+  check(h.label == "trochaic:4", "sure meter: Hiawatha's opening is named trochaic 4 (\(h.label): \(h.reason))")
+  let r = scR.detectPassage(riders)
+  check(!r.sure && r.label == "none" && r.choice == .plain && !r.reason.isEmpty,
+        "sure meter: free verse (Crane) is not named; plain stress, with the reason (\(r.reason))")
+  let sn = scR.detectPassage(snark)
+  check(!sn.sure && sn.reason.contains("take turns between 4 and 3 beats"),
+        "sure meter: anapestic lines taking turns between 4 and 3 beats (Snark) aren't named anapestic 4 or common metre (\(sn.label): \(sn.reason))")
+  let lk = scR.detectPassage(locksley)
+  check(lk.label == "trochaic:8", "sure meter: two long lines that each show the meter alone (Locksley Hall) are named trochaic 8 (\(lk.label))")
+  let two = scR.detectPassage(Array(gilpin.prefix(2)))
+  check(!two.sure && two.reason.hasPrefix("Two lines are too few"), "sure meter: two short lines are never enough (\(two.reason))")
+  let one = scR.detectPassage([ulysses[0]])
+  check(!one.sure && one.reason.hasPrefix("Too few lines"), "sure meter: one line is never enough (\(one.reason))")
+  let empty = scR.detectPassage(["", "  ", "1804"])
+  check(!empty.sure && empty.evidence.lines == 0 && empty.reason == "There are no lines with words to read.",
+        "sure meter: no lines with words: not sure, and says so")
+  // Made-up lines: a short phrase repeated is no evidence of a meter.
+  let madeUp = scR.detectPassage(["the cat", "a dog", "the cat"])
+  check(!madeUp.sure, "sure meter: three two-syllable phrases aren't named (\(madeUp.reason))")
+  // Common metre counts from each stanza's first line: two stanzas with a blank line between are still common metre.
+  let twoStanzas = scR.detectPassage(gilpin + [""] + gilpin)
+  check(twoStanzas.label == "common" && twoStanzas.evidence.lines == 8 && twoStanzas.evidence.beatsMatching == 8,
+        "sure meter: a blank line starts a new stanza; common metre counts again from its first line (\(twoStanzas.label))")
+  // The app's call: detectAndScanPassage gives detectPassage's call and exactly scanPassage's scans with its choice.
+  var same = true, sameCall = true
+  for p in [gilpin, ulysses, hiawatha, riders, snark, locksley, gilpin + [""] + gilpin, ["", "  "]] {
+    let (call, scans) = scR.detectAndScanPassage(p)
+    let alone = scR.detectPassage(p)
+    let ref = scR.scanPassage(p, choice: call.choice)
+    sameCall = sameCall && call.label == alone.label && call.reason == alone.reason
+    same = same && scans.count == p.count && zip(scans, ref).allSatisfy { a, b in
+      a.scan == b.scan && a.meter == b.meter && a.feet == b.feet && a.cost == b.cost && a.deviations == b.deviations
+        && a.stanzaBreak == b.stanzaBreak && a.stanza == b.stanza && a.lineInStanza == b.lineInStanza
+        && a.syllables.map(\.beat) == b.syllables.map(\.beat)
+    }
+  }
+  check(sameCall, "sure meter: detectAndScanPassage's call is detectPassage's (label and reason)")
+  check(same, "sure meter: detectAndScanPassage's scans are exactly scanPassage's with the call's choice (shared work changes nothing)")
+  // research/27 review fixes (development material only).
+  // Three lines are never common metre: a 3-line stanza can't be a whole common-metre stanza. Marmion's iambic-4
+  // introductions, where one short or misread middle line made 3 lines look like 4, 3, 4 beats.
+  var threeCommon: [String] = []
+  for p in [["A worthy meed may thus be won;", "Ytene’s oaks-beneath whose shade", "Their theme the merry minstrels made,"],
+            ["Speak more the father than the friend:", "Scarce had lamented Forbes paid", "The tribute to his Minstrel’s shade;"],
+            Array(gilpin.prefix(3))] {
+    let c = scR.detectPassage(p)
+    if c.commonMetre || c.label == "common" { threeCommon.append(p[0]) }
+  }
+  check(threeCommon.isEmpty, "sure meter: a 3-line passage is never named common metre (\(threeCommon))")
+  let gilpin3 = scR.detectPassage(Array(gilpin.prefix(3)))
+  check(!gilpin3.sure && gilpin3.reason.hasPrefix("Too few lines to be sure of common metre"),
+        "sure meter: three lines of a common-metre stanza aren't named, and the reason says common metre needs more lines (\(gilpin3.label): \(gilpin3.reason))")
+  // A blank line after every line (one-line stanzas): no 4-and-3 candidate, so the meter is still named, and the
+  // reason never claims the lines take turns.
+  let hiaDouble = scR.detectPassage(hiawatha.flatMap { [$0, ""] }.dropLast())
+  check(hiaDouble.label == "trochaic:4" && !hiaDouble.reason.contains("take turns"),
+        "sure meter: Hiawatha with a blank line after every line is still named trochaic 4 (\(hiaDouble.label): \(hiaDouble.reason))")
+  let ulyDouble = scR.detectPassage(ulysses.flatMap { [$0, ""] }.dropLast())
+  check(ulyDouble.label == "iambic:5" && !ulyDouble.reason.contains("take turns") && !ulyDouble.reason.contains("common metre"),
+        "sure meter: Ulysses with a blank line after every line is still named iambic 5 (\(ulyDouble.label): \(ulyDouble.reason))")
+  // A common-metre stanza with a blank line after every line can't show its stanzas: never named 4 beats a line.
+  let gilpinDouble = scR.detectPassage((gilpin + gilpin).flatMap { [$0, ""] }.dropLast())
+  check(!gilpinDouble.sure, "sure meter: a ballad stanza with a blank line after every line isn't named (\(gilpinDouble.label): \(gilpinDouble.reason))")
+  // A title above the poem, with a blank line after it, is a heading: left out of the decision and scanned plain.
+  let pope = ["What dire offence from am'rous causes springs,", "What mighty contests rise from trivial things,",
+              "I sing — This verse to Caryl, Muse! is due:", "This, ev'n Belinda may vouchsafe to view:"]
+  let popeTitled = ["Canto I", ""] + pope
+  let pt = scR.detectAndScanPassage(popeTitled)
+  check(pt.call.label == "iambic:5" && pt.call.headingLines == [0] && pt.scans[0].meter == nil
+          && pt.scans[0].syllables.allSatisfy { $0.beat == nil } && pt.scans[2].meter == Meter(.iambic, feet: 5),
+        "sure meter: a title line above the poem ('Canto I') is a heading: left out, scanned plain; the poem is still iambic 5 (\(pt.call.label), headings \(pt.call.headingLines))")
+  let ut = scR.detectPassage(["Ulysses", ""] + ulysses)
+  check(ut.label == "iambic:5" && ut.headingLines == [0], "sure meter: 'Ulysses' above the poem is a heading (\(ut.label): \(ut.reason))")
+  // Every stanza must follow the meter: a free-verse or common-metre stanza after blank verse isn't carried along.
+  let devDir = "/Volumes/ExtSSD/Claude/marginalia-build/pdtext/zim-verse2/"
+  func devVerse(_ file: String, _ n: Int) -> [String]? {
+    guard let t = try? String(contentsOfFile: devDir + file, encoding: .utf8) else { return nil }
+    let ls = ScanText.lines(t).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    return ls.count >= n ? Array(ls.prefix(n)) : nil
+  }
+  if let uly20 = devVerse("ulysses.txt", 20), let lock40 = devVerse("locksley-hall.txt", 40) {
+    let ur = scR.detectPassage(uly20 + [""] + Array(riders.prefix(5)))
+    check(!ur.sure && ur.reason.hasPrefix("Part of the passage, from line 22,"),
+          "sure meter: Ulysses then a Black Riders stanza isn't named; the reason points at the free-verse stanza (\(ur.label): \(ur.reason))")
+    let ug = scR.detectPassage(Array(uly20.prefix(12)) + [""] + gilpin)
+    check(!ug.sure, "sure meter: Ulysses then a common-metre stanza isn't named (\(ug.label): \(ug.reason))")
+    // More lines of the same poem don't make the call less sure: Locksley Hall at 8 and 40 lines stays trochaic 8.
+    let lk8 = scR.detectPassage(Array(lock40.prefix(8))), lk40 = scR.detectPassage(lock40)
+    check(lk8.label == "trochaic:8" && lk40.label == "trochaic:8",
+          "sure meter: Locksley Hall at 8 and 40 lines is still trochaic 8 (\(lk8.label), \(lk40.label): \(lk40.reason))")
+    let lkCouplets = scR.detectPassage(stride(from: 0, to: 40, by: 2).flatMap { [lock40[$0], lock40[$0 + 1], ""] }.dropLast())
+    check(lkCouplets.label == "trochaic:8", "sure meter: Locksley Hall in 20 two-line stanzas is trochaic 8 (\(lkCouplets.label): \(lkCouplets.reason))")
+  } else { print("  (skipped: development texts in \(devDir) not found)") }
+  // Two lines of very different length aren't enough, however long (a free-verse guard).
+  let twoUneven = scR.detectPassage(["’Tis the place, and all around it, as of old, the curlews call,",
+                                     "Dreary gleams about the moorland flying over Locksley Hall and over all the hills;"])
+  check(!twoUneven.sure, "sure meter: two long lines of different lengths aren't named (\(twoUneven.label): \(twoUneven.reason))")
+  // The reasons are plain words: no prosody terms to look up.
+  let terms = ["foot", "feet", "catalect", "anacrusis", "headless", "cost", "margin", "synaloepha", "elision", "trimeter",
+               "tetrameter", "pentameter", "hexameter", "octameter"]
+  let reasons = [g, u, h, r, sn, lk, two, one, empty, madeUp, twoStanzas, gilpin3, hiaDouble, ulyDouble, gilpinDouble, pt.call, ut, twoUneven].map(\.reason)
+  let jargonReasons = reasons.filter { t in terms.contains { t.lowercased().contains($0) } }
+  check(jargonReasons.isEmpty, "sure meter: reasons use no term to look up (\(jargonReasons))")
+  // Speed (an app requirement): sure detection plus the scan of a 40-line passage under 250 ms, first call after the
+  // load included. research/25's 40-line development passage.
+  let passage40 = "/Users/home/Claude/marginalia/research/probes/scansion-fixes/passages/andromeda-40.txt"
+  if let text = try? String(contentsOfFile: passage40, encoding: .utf8) {
+    let lines = ScanText.lines(text)
+    let scFresh = MeterScanner(dictionary: try PronouncingDictionary(indexURL: URL(fileURLWithPath: realIndex)))
+    let t = Date()
+    let (call40, scans40) = scFresh.detectAndScanPassage(lines)
+    let ms40 = Date().timeIntervalSince(t) * 1000
+    check(lines.count == 40 && scans40.count == 40 && call40.label == "dactylic:6" && ms40 < 250,
+          String(format: "sure meter: 40 lines (Andromeda) named dactylic 6 and scanned in %.0f ms (under 250 ms) (%@)", ms40, call40.label))
+  } else { print("  (skipped: \(passage40) not found)") }
+} else {
+  print("\n(skipped sure-meter checks: no CMUdict index on ExtSSD)")
+}
 print(failures == 0 ? "\nALL PASS" : "\n\(failures) FAILED")
 exit(failures == 0 ? 0 : 1)

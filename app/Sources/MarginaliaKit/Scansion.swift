@@ -60,6 +60,14 @@ import NaturalLanguage
 //   (`Deviation.plain`). It never runs detection; `detect` stays for marginalia-pronounce.
 // NLTagger and macOS hyphenation output may change between macOS versions; the rules that use them say so.
 //
+// research/27 (2026-12-04): sure meter for a passage, for the beat view when the writer hasn't picked a meter.
+// `detectPassage(_:)` returns a `PassageMeterCall`: a family and beats per line, or common metre, only when every
+// "sure" test passes (`ScanSettings.sure…`); otherwise not sure, with the reason in plain words, and the view shows plain
+// stress. `detectAndScanPassage(_:)` does that and scans with the call's choice, sharing the work (its scans equal
+// `scanPassage(lines, choice: call.choice)`, except a title line, `call.headingLines`, scanned with plain stress). Scanning
+// with a given meter is unchanged (research/25's regression check: identical). The sure tests were tuned only on
+// research/27's development list (probes/sure-meter-dev), then fixed after review on the same list (2026-12-04).
+//
 // Costs and margins were tuned only on development material named in research/23: probes/scansion-dev/dev-v2.tsv
 // (research/22's dev lines and spent test lines, relabelled to v2), family-dev.tsv, verifier-spotcheck.txt and the
 // development works in pdtext/zim-verse-dev (Pope, Kingsley, Keats, Lochinvar; Whitman's "Song of Myself" and Lowell's
@@ -445,6 +453,86 @@ public struct FamilyCall: Sendable {
   public var label: String { family?.rawValue ?? (none ? "none" : "unclear") }
 }
 
+/// What `MeterScanner.detectPassage` found in a passage: a meter named only when detection is sure (research/27).
+public struct PassageMeterCall: Sendable {
+  /// The family named; nil when not sure.
+  public let family: MeterFamily?
+  /// Beats per line named; nil for common metre and when not sure.
+  public let beatsPerLine: Int?
+  /// Common metre named: within each stanza, odd lines iambic 4 and even lines iambic 3.
+  public let commonMetre: Bool
+  /// Sure means a meter is named; otherwise the beat view shows plain stress and the writer picks.
+  public var sure: Bool { family != nil }
+  /// In plain words: what was found when sure, or why it isn't sure.
+  public let reason: String
+  /// The numbers behind the decision (for checking and tuning; never shown as a meter).
+  public let evidence: PassageEvidence
+  /// Lines taken as a title or heading (indexes into the lines given): a stanza of one line much shorter than the
+  /// rest. They are left out of the decision, and `detectAndScanPassage` scans them with plain stress.
+  public let headingLines: [Int]
+  public init(family: MeterFamily?, beatsPerLine: Int?, commonMetre: Bool, reason: String, evidence: PassageEvidence,
+              headingLines: [Int] = []) {
+    self.family = family; self.beatsPerLine = beatsPerLine; self.commonMetre = commonMetre && family != nil
+    self.reason = reason; self.evidence = evidence; self.headingLines = headingLines
+  }
+  /// What to scan with: the named meter, common metre, or plain stress when not sure.
+  public var choice: BeatChoice {
+    guard let f = family else { return .plain }
+    if commonMetre { return .commonMetre }
+    return .meter(beatsPerLine.map { Meter(f, feet: $0) } ?? Meter(f))
+  }
+  /// The scorer's form: `iambic:5`, `common`, or `none` (not sure).
+  public var label: String {
+    guard let f = family else { return "none" }
+    if commonMetre { return "common" }
+    return beatsPerLine.map { "\(f.rawValue):\($0)" } ?? f.rawValue
+  }
+  /// "iambic, 5 beats a line" or "common metre (4 and 3 beats, taking turns)".
+  public static func plainName(_ f: MeterFamily, beats: Int?) -> String {
+    guard let k = beats else {
+      return f == .iambic ? "common metre (4 and 3 beats, taking turns)" : "\(f.rawValue), 4 and 3 beats taking turns"
+    }
+    return "\(f.rawValue), \(k) beat\(k == 1 ? "" : "s") a line"
+  }
+}
+
+/// The numbers `detectPassage` decides on, for the best-fitting meter (family and beats, or common metre).
+public struct PassageEvidence: Sendable {
+  /// Verse lines (lines with words).
+  public var lines: Int
+  public var syllables = 0
+  /// The best meter's cost over the passage per syllable.
+  public var costPerSyllable = 0.0
+  /// How much worse the best other family fits, per line.
+  public var familyMarginPerLine = 0.0
+  /// How much worse the same family with another beat count (or common metre against even beats) fits, per line.
+  public var beatMarginPerLine = 0.0
+  /// Lines whose own call (the single-line detector) is the best family, another family, or no meter.
+  public var agreeing = 0, disagreeing = 0, noneLines = 0
+  /// Lines whose own cheapest beat count in the family is the one the meter asks of them.
+  public var beatsMatching = 0
+  /// Lines that start against the family (see `sureOffStartShare`).
+  public var offStart = 0
+  /// Spread of the lines' syllable counts (standard deviation over the mean; for common metre, odd and even lines apart).
+  public var syllableSpread = 0.0
+  public var bestFamily: MeterFamily? = nil
+  public var bestBeats: Int? = nil
+  public var bestCommon = false
+  public var runnerUpFamily: MeterFamily? = nil
+  /// The same family's next-best beat count (0: common metre).
+  public var runnerUpBeats: Int? = nil
+  public init(lines: Int) { self.lines = lines }
+  public init(lines: Int, syllables: Int, costPerSyllable: Double, familyMarginPerLine: Double, beatMarginPerLine: Double,
+              agreeing: Int, disagreeing: Int, noneLines: Int, beatsMatching: Int, syllableSpread: Double,
+              bestFamily: MeterFamily?, bestBeats: Int?, bestCommon: Bool, runnerUpFamily: MeterFamily?, runnerUpBeats: Int?) {
+    self.lines = lines; self.syllables = syllables; self.costPerSyllable = costPerSyllable
+    self.familyMarginPerLine = familyMarginPerLine; self.beatMarginPerLine = beatMarginPerLine
+    self.agreeing = agreeing; self.disagreeing = disagreeing; self.noneLines = noneLines; self.beatsMatching = beatsMatching
+    self.syllableSpread = syllableSpread; self.bestFamily = bestFamily; self.bestBeats = bestBeats; self.bestCommon = bestCommon
+    self.runnerUpFamily = runnerUpFamily; self.runnerUpBeats = runnerUpBeats
+  }
+}
+
 // MARK: - Settings (tuned on research/probes/scansion-dev only)
 
 public struct ScanSettings: Sendable, Hashable {
@@ -556,6 +644,58 @@ public struct ScanSettings: Sendable, Hashable {
   /// would cover the reviewer's example ("Sweet rose, whose hue angry and brave", gap 0.80) but turns ten right
   /// anapestic lines unclear for the same one wrong.
   public var midInversionMargin = 0.5
+  // Sure meter for a passage (research/27; `MeterScanner.detectPassage`). Tuned on development data only
+  // (research/probes/sure-meter-dev). A meter is named only when every test below passes.
+  /// At least this many verse lines.
+  public var sureMinLines = 3.0
+  /// The best meter costs at most this per syllable over the passage.
+  public var sureCeiling = 0.12
+  /// The best other family costs at least this much more, per line.
+  public var sureFamilyMargin = 0.4
+  /// At least this share of the lines, read alone, is called the same family …
+  public var sureAgreeShare = 0.25
+  /// … and at most this share is called another family.
+  public var sureDisagreeShare = 0.2
+  /// At least this share of the lines has, on its own, exactly the beats the meter asks of it.
+  public var sureBeatsShare = 0.75
+  /// The same family with another beat count (or common metre against even beats) costs at least this much more, per line.
+  public var sureBeatMargin = 0.3
+  /// The lines' syllable counts spread at most this much (standard deviation over the mean).
+  public var sureSyllableSpread = 0.16
+  /// Added once to common metre's cost (against iambic with one beat count).
+  public var sureCommonPrior = 0.0
+  /// At most this share of the lines starts against the family (headless iambic lines read as well as trochaic ones).
+  public var sureOffStartShare = 0.5
+  /// Two-line passages: named only when this is on (1), both lines alone are called the meter with its beats, the best
+  /// other family costs at least `sureTwoLineFamilyMargin` more per line, the cost per syllable is at most
+  /// `sureTwoLineCeiling`, the lines average at least `sureTwoLineSyllables` syllables, and their syllable counts
+  /// differ by at most `sureTwoLineSyllableGap`.
+  public var sureTwoLines = 1.0
+  public var sureTwoLineFamilyMargin = 0.6
+  public var sureTwoLineCeiling = 0.1
+  public var sureTwoLineSyllables = 12.0
+  public var sureTwoLineSyllableGap = 1.0
+  /// Three-line passages: at least this many lines, read alone, are called the family.
+  public var sureThreeLineAgree = 2.0
+  /// Common metre is named only on at least this many lines …
+  public var sureCommonMinLines = 4.0
+  /// … with at least this many in the odd (4-beat) places of their stanzas and this many in the even (3-beat) ones.
+  public var sureCommonMinEach = 2.0
+  /// When at least `sureHighAgreeMinLines` lines are given, at least this share of them is called the family on its
+  /// own and at most `sureHighAgreeDisagree` another family, the best other family need only cost
+  /// `sureHighAgreeFamilyMargin` more per line (not `sureFamilyMargin`).
+  public var sureHighAgreeShare = 0.85
+  public var sureHighAgreeDisagree = 0.05
+  public var sureHighAgreeMinLines = 4.0
+  public var sureHighAgreeFamilyMargin = 0.15
+  /// Every stanza of 3 or more lines: more than this share of its lines has the beats asked of it and isn't called
+  /// another family on its own (a stanza of 2 lines: at least one such line) …
+  public var sureStanzaShare = 0.5
+  /// … and at most this share of its lines is called another family on its own.
+  public var sureStanzaOther = 1.0 / 3.0
+  /// A stanza of one line is a heading (left out of the decision) when its syllables are at most this share of the
+  /// median of the passage's other verse lines.
+  public var sureHeadingShare = 0.6
   public init() {}
   public static let standard = ScanSettings()
 
@@ -617,6 +757,31 @@ public struct ScanSettings: Sendable, Hashable {
     "inversionMargin": \.inversionMargin,
     "shortLineInversionMargin": \.shortLineInversionMargin,
     "midInversionMargin": \.midInversionMargin,
+    "sureMinLines": \.sureMinLines,
+    "sureCeiling": \.sureCeiling,
+    "sureFamilyMargin": \.sureFamilyMargin,
+    "sureAgreeShare": \.sureAgreeShare,
+    "sureDisagreeShare": \.sureDisagreeShare,
+    "sureBeatsShare": \.sureBeatsShare,
+    "sureBeatMargin": \.sureBeatMargin,
+    "sureSyllableSpread": \.sureSyllableSpread,
+    "sureCommonPrior": \.sureCommonPrior,
+    "sureOffStartShare": \.sureOffStartShare,
+    "sureTwoLines": \.sureTwoLines,
+    "sureTwoLineFamilyMargin": \.sureTwoLineFamilyMargin,
+    "sureTwoLineCeiling": \.sureTwoLineCeiling,
+    "sureTwoLineSyllables": \.sureTwoLineSyllables,
+    "sureTwoLineSyllableGap": \.sureTwoLineSyllableGap,
+    "sureThreeLineAgree": \.sureThreeLineAgree,
+    "sureCommonMinLines": \.sureCommonMinLines,
+    "sureCommonMinEach": \.sureCommonMinEach,
+    "sureHighAgreeShare": \.sureHighAgreeShare,
+    "sureHighAgreeDisagree": \.sureHighAgreeDisagree,
+    "sureHighAgreeMinLines": \.sureHighAgreeMinLines,
+    "sureHighAgreeFamilyMargin": \.sureHighAgreeFamilyMargin,
+    "sureStanzaShare": \.sureStanzaShare,
+    "sureStanzaOther": \.sureStanzaOther,
+    "sureHeadingShare": \.sureHeadingShare,
   ]
 
   /// Applies "name=value" settings separated by ";" or ",": numeric names above, "family.<family>=v" (family prior)
@@ -3266,8 +3431,9 @@ public final class MeterScanner: Sendable {
     return scan(an, meter: meter)
   }
 
-  func scan(_ an: Analysed, meter: Meter) -> LineScan {
-    let all = fits(an, meter.family)
+  /// `cached`: this family's fits for the line, already worked out (`detectAndScanPassage`); the same as computing them.
+  func scan(_ an: Analysed, meter: Meter, cached: [Int: Fit]? = nil) -> LineScan {
+    let all = cached ?? fits(an, meter.family)
     let allowed = meter.feet
     var best: (Double, Fit, Int)?
     // Any foot count the template reaches (1 to `maxFeet`): with no count given, a 9- or 10-foot line is scanned as
@@ -3309,13 +3475,18 @@ public final class MeterScanner: Sendable {
   /// never runs meter detection, and needs nothing else from this file. Safe to
   /// call from any thread; a 40-line passage takes well under 200 ms once the index is loaded (research/25 bar g).
   public func scanPassage(_ lines: [String], choice: BeatChoice) -> [LineScan] {
+    scanPassage(lines.map(analyse), choice: choice)
+  }
+
+  /// `scanPassage` on lines already analysed; `cached[k][f]`: line k's fits in family f, when already worked out
+  /// (`detectAndScanPassage`). The same result as working them out here.
+  func scanPassage(_ ans: [Analysed], choice: BeatChoice, cached: [[MeterFamily: [Int: Fit]]]? = nil) -> [LineScan] {
     var out: [LineScan] = []
-    out.reserveCapacity(lines.count)
+    out.reserveCapacity(ans.count)
     var stanza = 0, inStanza = 0
-    for line in lines {
-      let an = analyse(line)
+    for (k, an) in ans.enumerated() {
       if an.tokens.isEmpty {
-        var empty = LineScan(line: line, words: [], syllables: [], meter: nil, feet: nil, cost: 0, deviationDetails: [])
+        var empty = LineScan(line: an.line, words: [], syllables: [], meter: nil, feet: nil, cost: 0, deviationDetails: [])
         empty.stanzaBreak = true
         if inStanza > 0 { stanza += 1; inStanza = 0 }
         out.append(empty)
@@ -3324,8 +3495,8 @@ public final class MeterScanner: Sendable {
       inStanza += 1
       var ls: LineScan
       switch choice {
-      case .meter(let m): ls = scan(an, meter: m)
-      case .commonMetre: ls = scan(an, meter: Meter(.iambic, feet: inStanza % 2 == 1 ? 4 : 3))
+      case .meter(let m): ls = scan(an, meter: m, cached: cached?[k][m.family])
+      case .commonMetre: ls = scan(an, meter: Meter(.iambic, feet: inStanza % 2 == 1 ? 4 : 3), cached: cached?[k][.iambic])
       case .plain: ls = build(an, fit: nil, meter: nil)
       }
       ls.stanza = stanza
@@ -3348,12 +3519,13 @@ public final class MeterScanner: Sendable {
   }
 
   /// Each family's best fit (any foot count 1–8), priors included (detection only), best first.
-  func familyFits(_ an: Analysed) -> [LineFit] {
+  /// `cached`: the line's fits per family, already worked out (the same as working them out here).
+  func familyFits(_ an: Analysed, cached: [MeterFamily: [Int: Fit]]? = nil) -> [LineFit] {
     var out: [LineFit] = []
     for f in MeterFamily.allCases {
       let prior = settings.familyPrior[f] ?? 0
       var b: (Double, Fit)?
-      for (feet, fit) in fits(an, f) where (1...8).contains(feet) {
+      for (feet, fit) in cached?[f] ?? fits(an, f) where (1...8).contains(feet) {
         let c = fit.cost + prior + (settings.feetPrior[f]?[feet] ?? 0)
         if b == nil || c < b!.0 || (c == b!.0 && feet < b!.1.feet) { b = (c, fit) }
       }
@@ -3407,8 +3579,8 @@ public final class MeterScanner: Sendable {
   /// family is ternary and the iambic reading is within `midInversionMargin` of it.
   public func detect(_ line: String) -> FamilyCall { detect(analyse(line)) }
 
-  func detect(_ an: Analysed) -> FamilyCall {
-    let ff = familyFits(an)
+  func detect(_ an: Analysed, familyFits given: [LineFit]? = nil) -> FamilyCall {
+    let ff = given ?? familyFits(an)
     let fs = ff.map(\.fit)
     guard let b = ff.first else {
       return FamilyCall(family: nil, feet: nil, fits: [], margin: 0, none: !an.tokens.isEmpty)
@@ -3456,7 +3628,7 @@ public final class MeterScanner: Sendable {
     // trimmed as the window's lines are, so an indented line or one with a trailing space is still that line.
     let focusAn = focus.map { analyse($0.trimmingCharacters(in: .whitespacesAndNewlines)) }.flatMap { $0.tokens.isEmpty ? nil : $0 }
     if ans.count == 1 && (focusAn == nil || focusAn!.line == ans[0].line) { return detect(ans[0]) }
-    let perLine = ans.map(familyFits)
+    let perLine = ans.map { familyFits($0) }
     var sums: [MeterFamily: Double] = [:], lineCount: [MeterFamily: Int] = [:], sylSums: [MeterFamily: Int] = [:]
     var feetRange: [MeterFamily: (Int, Int)] = [:]
     for lf in perLine {
@@ -3495,6 +3667,302 @@ public final class MeterScanner: Sendable {
       return FamilyCall(family: nil, feet: nil, fits: fs, margin: margin, costPerSyllable: perSyl)
     }
     return FamilyCall(family: b.family, feet: b.feet, fits: fs, margin: margin, costPerSyllable: perSyl)
+  }
+
+  // MARK: Sure meter for a passage (research/27)
+
+  /// A family's (or common metre's) fit to every line of a passage.
+  struct PassageCandidate {
+    let family: MeterFamily
+    /// Beats per line; nil for common metre (odd lines of a stanza 4, even lines 3).
+    let beats: Int?
+    /// Summed over the lines as a scan with this meter given prices them, plus the detection priors once.
+    let cost: Double
+    /// Lines whose own cheapest beat count in this family is the one this meter asks of them …
+    let exact: Int
+    /// … and which lines they are (in the order of the verse lines).
+    let exactLines: [Bool]
+    /// Syllables per line in the fits chosen.
+    let syllables: [Int]
+    /// Lines that start against the family: on a beat in a rising family (headless iambic), off it in a falling one
+    /// (anacrusis).
+    let offStart: Int
+    /// Lines taking turns between 4 and 3 beats by their order in the passage, not by stanza (only when every stanza is
+    /// one line): a guard, never named.
+    var byOrder = false
+  }
+
+  /// A line's cost and foot count with `beats` beats asked for, as `scan(_:meter:)` picks them (cheapest, then the
+  /// fewest feet away, then the fewest feet).
+  func costAt(_ fits: [Int: Fit], beats k: Int) -> (cost: Double, feet: Int)? {
+    var best: (Double, Int, Int)?
+    for (feet, fit) in fits {
+      let off = abs(feet - k)
+      let c = fit.cost + Double(off) * settings.feetMismatch
+      if best == nil || c < best!.0 || (c == best!.0 && (off, feet) < (best!.1, best!.2)) { best = (c, off, feet) }
+    }
+    return best.map { ($0.0, $0.2) }
+  }
+
+  /// A line's own cheapest beat count in one family (no priors; ties to the fewer).
+  static func ownBeats(_ fits: [Int: Fit]) -> Int? {
+    var best: (Double, Int)?
+    for (feet, fit) in fits where best == nil || (fit.cost, feet) < best! { best = (fit.cost, feet) }
+    return best?.1
+  }
+
+  /// A line's syllables as its own best iambic reading counts them (another family's when iambic has no fit).
+  static func plainSyllables(_ d: [MeterFamily: [Int: Fit]]) -> Int {
+    for f in [MeterFamily.iambic] + MeterFamily.allCases {
+      if let fits = d[f], let k = ownBeats(fits), let fit = fits[k] { return fit.syllables.count }
+    }
+    return 0
+  }
+
+  /// Names the meter of a passage (its lines; blank lines end stanzas) only when it is sure (research/27). Otherwise
+  /// `sure` is false and `reason` says why in plain words; the beat view then shows plain stress and the writer picks.
+  /// `choice` is what to scan with: the named meter, or `.plain` when not sure. Same thing as the first half of
+  /// `detectAndScanPassage`, which also scans the passage with that choice.
+  ///
+  /// Pass the poem's lines with blank lines between stanzas. A title or heading above the poem ("Canto I",
+  /// "Ulysses") is fine if a blank line follows it: a stanza of one line much shorter than the passage's other lines
+  /// (`sureHeadingShare` of their median syllables or less) is taken as a heading, left out of the decision, and
+  /// listed in `headingLines`. A title with no blank line after it counts as a verse line and usually makes the call
+  /// not sure.
+  ///
+  /// How: every candidate meter (each family at 1–8 beats a line, and lines taking turns between 4 and 3 beats by
+  /// stanza position; with a blank line after every line, by their order instead, as a guard that is never named) is
+  /// fitted to every line as a scan with that meter given would fit it, and the costs are summed; the cheapest is the
+  /// best reading (a tie goes to one beat count). It is
+  /// named only if all of these hold (settings `sure…`, tuned on development data only): enough lines (3; or 2 long
+  /// lines that each show the meter alone); a low cost per syllable; the best other family clearly worse (a little
+  /// less clearly when nearly every line reads as this family on its own); enough lines called this family on their
+  /// own and few called another (2 of 3 when there are 3); most lines with exactly the beats asked of them; another
+  /// beat count clearly worse; even line lengths; not most lines starting the other way round (headless iambic reads
+  /// as trochaic); and every stanza of 2 or more lines following the meter on its own (more than half of its lines
+  /// with the beats asked of them and not called another family, at most a third called another family; in a stanza
+  /// of 2 lines, one). Lines taking turns between 4 and 3 beats are named only in the iambic family (common metre),
+  /// and only on 4 or more lines with at least 2 of each length.
+  public func detectPassage(_ lines: [String]) -> PassageMeterCall {
+    let ans = lines.map(analyse)
+    return detectPassage(ans, cache: passageFits(ans))
+  }
+
+  /// The beat view's call when the writer hasn't picked a meter: `detectPassage`, then `scanPassage` with its
+  /// `choice` (plain stress when not sure), sharing the work. The scans are exactly `scanPassage(lines, choice:
+  /// call.choice)`, except that a heading line (`call.headingLines`) is scanned with plain stress.
+  public func detectAndScanPassage(_ lines: [String]) -> (call: PassageMeterCall, scans: [LineScan]) {
+    let ans = lines.map(analyse)
+    let cache = passageFits(ans)
+    let call = detectPassage(ans, cache: cache)
+    var scans = scanPassage(ans, choice: call.choice, cached: cache)
+    if call.sure {
+      for k in call.headingLines {
+        var ls = build(ans[k], fit: nil, meter: nil)
+        ls.stanza = scans[k].stanza
+        ls.lineInStanza = scans[k].lineInStanza
+        scans[k] = ls
+      }
+    }
+    return (call, scans)
+  }
+
+  /// Every family's fits for each line (empty for a line with no words).
+  func passageFits(_ ans: [Analysed]) -> [[MeterFamily: [Int: Fit]]] {
+    ans.map { an in
+      guard !an.tokens.isEmpty else { return [:] }
+      var d: [MeterFamily: [Int: Fit]] = [:]
+      for f in MeterFamily.allCases { d[f] = fits(an, f) }
+      return d
+    }
+  }
+
+  func detectPassage(_ ans: [Analysed], cache: [[MeterFamily: [Int: Fit]]]) -> PassageMeterCall {
+    let s = settings
+    // Stanzas: the verse lines (lines with words) between lines with none.
+    var stanzas: [[Int]] = [], cur: [Int] = []
+    for (k, an) in ans.enumerated() {
+      if an.tokens.isEmpty { if !cur.isEmpty { stanzas.append(cur); cur = [] }; continue }
+      cur.append(k)
+    }
+    if !cur.isEmpty { stanzas.append(cur) }
+    // Headings: a stanza of one line much shorter than the passage's other verse lines (a title such as "Canto I"
+    // above the poem, with a blank line after it). Left out of the decision; `detectAndScanPassage` scans it plain.
+    var headings: [Int] = []
+    let verse = stanzas.flatMap { $0 }
+    if stanzas.count > 1 {
+      let syl = Dictionary(uniqueKeysWithValues: verse.map { ($0, Self.plainSyllables(cache[$0])) })
+      for st in stanzas where st.count == 1 {
+        let others = verse.filter { $0 != st[0] }.map { syl[$0]! }.sorted()
+        guard others.count >= 2 else { continue }
+        let m = others.count
+        let median = m % 2 == 1 ? Double(others[m / 2]) : Double(others[m / 2 - 1] + others[m / 2]) / 2
+        if Double(syl[st[0]]!) <= s.sureHeadingShare * median + 1e-9 { headings.append(st[0]) }
+      }
+    }
+    // The verse lines left, each with its place in its stanza (common metre counts from each stanza's first line)
+    // and its stanza. A heading is a stanza of its own, so leaving it out moves no other line's place.
+    var idx: [Int] = [], place: [Int] = [], stanzaOf: [Int] = []
+    for (si, st) in stanzas.enumerated() where !(st.count == 1 && headings.contains(st[0])) {
+      for (p, k) in st.enumerated() { idx.append(k); place.append(p + 1); stanzaOf.append(si) }
+    }
+    let n = idx.count
+    func notSure(_ why: String, _ ev: PassageEvidence) -> PassageMeterCall {
+      PassageMeterCall(family: nil, beatsPerLine: nil, commonMetre: false, reason: why, evidence: ev, headingLines: headings)
+    }
+    guard n > 0 else { return notSure("There are no lines with words to read.", PassageEvidence(lines: 0)) }
+    // Each line's own call (the single-line detector), for agreement.
+    let calls = idx.map { k in detect(ans[k], familyFits: familyFits(ans[k], cached: cache[k])) }
+    // Lines taking turns between 4 and 3 beats, by stanza place, is a candidate when some stanza has a second line.
+    // With one line to a stanza (a blank line after every line) that would ask 4 beats of every line, the same as even
+    // 4 beats; then lines taking turns by their order in the passage are tried instead, only as a guard: a ballad
+    // stanza with a blank line after every line mustn't pass for even 4 beats.
+    let alternates = place.contains { $0 % 2 == 0 }
+    // Every candidate meter's fit to the whole passage.
+    var cands: [PassageCandidate] = []
+    for f in MeterFamily.allCases {
+      guard idx.allSatisfy({ !(cache[$0][f] ?? [:]).isEmpty }) else { continue }
+      let own = idx.map { Self.ownBeats(cache[$0][f]!) }
+      let prior = s.familyPrior[f] ?? 0
+      var asks: [[Int]] = (1...8).map { k in Array(repeating: k, count: n) }
+      // Lines taking turns between 4 and 3 beats, counted from each stanza's first line: common metre in the iambic
+      // family; in another family a pattern the app doesn't name, kept so that it can't pass for even beats.
+      if alternates { asks.append(place.map { $0 % 2 == 1 ? 4 : 3 }) }
+      else if n >= 2 { asks.append((0..<n).map { $0 % 2 == 0 ? 4 : 3 }) }
+      for (a, ask) in asks.enumerated() {
+        var cost = 0.0, exact = 0, exactLines: [Bool] = [], syl: [Int] = [], offStart = 0
+        for (j, k) in idx.enumerated() {
+          let fitsK = cache[k][f]!
+          guard let (c, feet) = costAt(fitsK, beats: ask[j]) else { exactLines.append(false); continue }
+          cost += c
+          syl.append(fitsK[feet]?.syllables.count ?? 0)
+          if let first = fitsK[feet]?.beats.first, first == f.rising { offStart += 1 }
+          exactLines.append(own[j] == ask[j])
+          if own[j] == ask[j] { exact += 1 }
+        }
+        let common = a == 8
+        cost += prior + (common ? (f == .iambic ? s.sureCommonPrior : 0) : (s.feetPrior[f]?[a + 1] ?? 0))
+        var cand = PassageCandidate(family: f, beats: common ? nil : a + 1, cost: cost, exact: exact,
+                                    exactLines: exactLines, syllables: syl, offStart: offStart)
+        cand.byOrder = common && !alternates
+        cands.append(cand)
+      }
+    }
+    let order = MeterFamily.allCases
+    // Cheapest first; on a tie, the family order, then one beat count before lines taking turns (nil sorts last).
+    cands.sort { ($0.cost, order.firstIndex(of: $0.family)!, $0.beats ?? Int.max) < ($1.cost, order.firstIndex(of: $1.family)!, $1.beats ?? Int.max) }
+    guard let b = cands.first else {
+      return notSure("No regular meter fits every line.", PassageEvidence(lines: n))
+    }
+    let totalSyl = b.syllables.reduce(0, +)
+    let perSyl = b.cost / Double(max(1, totalSyl))
+    let otherFamily = cands.first { $0.family != b.family }
+    let otherBeats = cands.first { $0.family == b.family && $0.beats != b.beats }
+    let famMargin = otherFamily.map { ($0.cost - b.cost) / Double(n) } ?? .infinity
+    let beatMargin = otherBeats.map { ($0.cost - b.cost) / Double(n) } ?? .infinity
+    let agree = calls.filter { $0.family == b.family }.count
+    let disagree = calls.filter { $0.family != nil && $0.family != b.family }.count
+    let noneLines = calls.filter(\.none).count
+    let mean = Double(totalSyl) / Double(n)
+    let sd = (b.syllables.map { pow(Double($0) - mean, 2) }.reduce(0, +) / Double(n)).squareRoot()
+    // Common metre alternates 8 and 6 syllables by design: its spread is measured within odd and even lines apart.
+    let spread: Double
+    if b.beats == nil {
+      var parts: [[Int]] = [[], []]
+      for (j, c) in b.syllables.enumerated() { parts[place[j] % 2].append(c) }
+      spread = parts.filter { !$0.isEmpty }.map { p -> Double in
+        let m = Double(p.reduce(0, +)) / Double(p.count)
+        return (p.map { pow(Double($0) - m, 2) }.reduce(0, +) / Double(p.count)).squareRoot() / max(1, m)
+      }.max() ?? 0
+    } else { spread = sd / max(1, mean) }
+    var ev = PassageEvidence(lines: n, syllables: totalSyl, costPerSyllable: perSyl, familyMarginPerLine: famMargin,
+                             beatMarginPerLine: beatMargin, agreeing: agree, disagreeing: disagree, noneLines: noneLines,
+                             beatsMatching: b.exact, syllableSpread: spread, bestFamily: b.family, bestBeats: b.beats,
+                             bestCommon: b.beats == nil, runnerUpFamily: otherFamily?.family, runnerUpBeats: otherBeats.map { $0.beats ?? 0 })
+    ev.offStart = b.offStart
+    let name = PassageMeterCall.plainName(b.family, beats: b.beats)
+    let dn = Double(n)
+    // Two lines are enough only when both are long and both, read alone, say the same meter and beats.
+    let twoLineCase = n == 2 && agree == 2 && b.exact == 2 && famMargin + 1e-9 >= s.sureTwoLineFamilyMargin
+      && perSyl <= s.sureTwoLineCeiling + 1e-9 && mean + 1e-9 >= s.sureTwoLineSyllables
+      && b.syllables.count == 2 && Double(abs(b.syllables[0] - b.syllables[1])) <= s.sureTwoLineSyllableGap + 1e-9
+    if dn + 1e-9 < s.sureMinLines && !(s.sureTwoLines > 0.5 && twoLineCase) {
+      return notSure(n == 2
+        ? "Two lines are too few to be sure unless both are long, about the same length, and each one alone shows the same meter."
+        : "Too few lines to be sure: it takes at least \(Int(s.sureMinLines)) lines.", ev)
+    }
+    if b.byOrder {
+      return notSure("The lines take turns between 4 and 3 beats, but with a blank line after every line the stanzas can't be told apart, so no meter is named.", ev)
+    }
+    if b.beats == nil && b.family != .iambic {
+      return notSure("The lines take turns between 4 and 3 beats in \(b.family == .anapestic ? "an" : "a") \(b.family.rawValue) pattern. That isn't common metre, so no meter is named.", ev)
+    }
+    // Common metre needs whole pairs of lines: at least 4 lines, and at least 2 in the odd (4-beat) and 2 in the even
+    // (3-beat) places of their stanzas. Three lines can't show it (4 and 3 beats taking turns is not one short line).
+    if b.beats == nil {
+      let even = place.filter { $0 % 2 == 0 }.count
+      if dn + 1e-9 < s.sureCommonMinLines || Double(even) + 1e-9 < s.sureCommonMinEach || Double(n - even) + 1e-9 < s.sureCommonMinEach {
+        return notSure("Too few lines to be sure of common metre (4 and 3 beats, taking turns): it takes at least \(Int(s.sureCommonMinLines)) lines, \(Int(s.sureCommonMinEach)) of each length.", ev)
+      }
+    }
+    if perSyl > s.sureCeiling + 1e-9 {
+      return notSure("The lines don't keep one steady pattern of light and strong syllables.", ev)
+    }
+    // The family margin is per line. When nearly every line reads as this family on its own and almost none as
+    // another, a smaller margin per line is enough: more lines of the same poem shouldn't make the call less sure.
+    let nearlyAll = dn + 1e-9 >= s.sureHighAgreeMinLines && Double(agree) + 1e-9 >= s.sureHighAgreeShare * dn
+      && Double(disagree) <= s.sureHighAgreeDisagree * dn + 1e-9
+    let famNeed = nearlyAll ? min(s.sureFamilyMargin, s.sureHighAgreeFamilyMargin) : s.sureFamilyMargin
+    if famMargin + 1e-9 < famNeed, let o = otherFamily {
+      return notSure("Two patterns fit about equally well: \(name) and \(PassageMeterCall.plainName(o.family, beats: o.beats)).", ev)
+    }
+    let agreeNeed = max(s.sureAgreeShare * dn, n == 3 ? s.sureThreeLineAgree : 0)
+    if Double(agree) + 1e-9 < agreeNeed || Double(disagree) > s.sureDisagreeShare * dn + 1e-9 {
+      return notSure("The lines don't agree: \(agree) of \(n) read as \(b.family.rawValue) on their own, \(disagree) as another pattern.", ev)
+    }
+    if Double(b.exact) + 1e-9 < s.sureBeatsShare * dn {
+      return notSure("The lines don't keep the same number of beats: \(b.exact) of \(n) fit \(name).", ev)
+    }
+    if beatMargin + 1e-9 < s.sureBeatMargin, let o = otherBeats {
+      return notSure("The number of beats isn't clear: \(name) or \(PassageMeterCall.plainName(o.family, beats: o.beats)).", ev)
+    }
+    if spread > s.sureSyllableSpread + 1e-9 {
+      return notSure("The lines vary too much in length for one meter.", ev)
+    }
+    if Double(b.offStart) > s.sureOffStartShare * dn + 1e-9 {
+      return notSure(b.family.rising
+        ? "Most lines start on a strong syllable, so they read just as well the other way round (DUM-da instead of da-DUM)."
+        : "Most lines start with a light syllable, so they read just as well the other way round (da-DUM instead of DUM-da).", ev)
+    }
+    // Every stanza of 2 or more lines must follow the meter on its own (`sureStanzaShare`, `sureStanzaOther`):
+    // otherwise a stanza in another meter, or in free verse, could ride along with the rest of the passage. For a
+    // passage of one stanza this follows from the tests above; it matters when the passage spans stanzas.
+    var j0 = 0
+    while j0 < n {
+      var j1 = j0
+      while j1 < n && stanzaOf[j1] == stanzaOf[j0] { j1 += 1 }
+      let ns = j1 - j0
+      if ns >= 2 {
+        var good = 0, other = 0
+        for j in j0..<j1 {
+          let against = calls[j].family != nil && calls[j].family != b.family
+          if against { other += 1 }
+          if b.exactLines[j] && !against { good += 1 }
+        }
+        // Two lines: at least one follows. Three or more: more than half follow, and at most a third are called
+        // another family.
+        let follows = ns == 2
+          ? good >= 1
+          : Double(good) > s.sureStanzaShare * Double(ns) + 1e-9 && Double(other) <= s.sureStanzaOther * Double(ns) + 1e-9
+        if !follows {
+          return notSure("Part of the passage, from line \(idx[j0] + 1), doesn't follow \(name).", ev)
+        }
+      }
+      j0 = j1
+    }
+    return PassageMeterCall(family: b.family, beatsPerLine: b.beats, commonMetre: b.beats == nil,
+                            reason: "\(name): \(agree) of \(n) lines read as \(b.family.rawValue) on their own, and \(b.exact) of \(n) have exactly the beats this meter asks for.",
+                            evidence: ev, headingLines: headings)
   }
 
   /// Every family's best raw cost at each foot count 1–8 (no detection priors), for calibration on a development set.
