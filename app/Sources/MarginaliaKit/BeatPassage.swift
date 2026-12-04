@@ -32,17 +32,21 @@ public struct BeatPassage: Sendable, Equatable {
   /// (`anchor(ofLine:)`), so the marks find their own copy of a repeated line again.
   public let above: [String]
   public let below: [String]
+  /// Per entry of `lines`: which part of its document line it is (0, or 1, 2… after a `<br>`; 0 for a stanza break).
+  /// With the line's place in the text, it names the line the writer's stress marks are kept with (`BeatLineRef`).
+  public let parts: [Int]
 
   /// research/25 bar (g) times `scanPassage` on 40 lines; the view never asks for more.
   public static let maxLines = 40
 
   public init(scope: Scope, lines: [String], lineNumbers: [Int], caretLine: Int?, truncated: Bool, section: BeatSection,
-              totalLines: Int, copies: [Int]? = nil, above: [String]? = nil, below: [String]? = nil) {
+              totalLines: Int, copies: [Int]? = nil, above: [String]? = nil, below: [String]? = nil, parts: [Int]? = nil) {
     self.scope = scope; self.lines = lines; self.lineNumbers = lineNumbers; self.caretLine = caretLine
     self.truncated = truncated; self.section = section; self.totalLines = totalLines
     self.copies = copies ?? [Int](repeating: 0, count: lines.count)
     self.above = above ?? [String](repeating: "", count: lines.count)
     self.below = below ?? [String](repeating: "", count: lines.count)
+    self.parts = parts ?? [Int](repeating: 0, count: lines.count)
   }
 
   /// Which line of the document `lines[k]` is, in the document as it is now (`BeatLineID`).
@@ -75,18 +79,29 @@ public struct BeatPassage: Sendable, Equatable {
 /// One verse line of the document as it is now: its exact text (as the scanner sees it), and which copy of that text it
 /// is, counting from the top of the document (0 for the first line with this text). Two lines with the same words (a
 /// refrain) are different lines. The number holds only for this text: adding, deleting or changing a copy above a line
-/// changes it. So the writer's stress marks are not stored by it. They are stored with their line's neighbours
-/// (`BeatLineAnchor`) and found again each time the text changes (`BeatDocument.matchLines`).
+/// changes it.
+/// How the writer's stress marks keep to their line (review-4 follow-up, 2026-12-04):
+/// - While the document is open, by the editor's own edits, never by matching text (`BeatMarkedLines`, `BeatLineRef`).
+///   A line the writer changes loses its marks at once; a line deleted takes its marks with it; a line added has none;
+///   every other line keeps its own marks however much the text around it moves. Two copies of a line can't trade marks.
+/// - In the database, each marked line is stored with its text, its neighbours and its copy number (`BeatLineAnchor`),
+///   and with the layout of the document it was stored from (`BeatDocument.layoutKey`). On opening, if the verse lines
+///   are the ones they were stored from, each mark goes back to its own copy. If they changed (in another program, or
+///   just after the last save), a mark goes back only to the one line with its text and both its neighbours, which no
+///   other stored line could claim; anything less certain is dropped (`BeatDocument.placeStored`).
+/// What this can still lose (never put on another line): marks inside a multi-line paste, Replace All or undo (the edit
+/// covers them); and, after changes made in another program, marks on a line whose neighbour changed, or on copies the
+/// lines around them can't tell apart (a whole stanza repeated, or a third identical line right beside a pair).
 public struct BeatLineID: Sendable, Hashable {
   public let text: String
   public let copy: Int
   public init(text: String, copy: Int = 0) { self.text = text; self.copy = copy }
 }
 
-/// A verse line as the writer's stress marks are stored with it: its exact text (as the scanner sees it), the nearest
-/// verse line above it and below it in the document, read the same way ("" when there is none), and which copy of its
-/// text it was, counting from the top. The neighbours tell the copies of a repeated line (a refrain) apart, so each
-/// copy keeps its own marks when a copy above it is added, deleted or changed. The copy number only settles a tie.
+/// A verse line as the writer's stress marks are stored with it in the database: its exact text (as the scanner sees
+/// it), the nearest verse line above it and below it in the document, read the same way ("" when there is none, at the
+/// top or bottom of the document), and which copy of its text it was, counting from the top. Used only when the
+/// document is opened (`BeatDocument.placeStored`); while it is open, marks follow the editor's edits instead.
 public struct BeatLineAnchor: Sendable, Hashable {
   public let text: String
   public let above: String
@@ -97,22 +112,6 @@ public struct BeatLineAnchor: Sendable, Hashable {
   }
   /// The line it names, in the document it was stored from.
   public var id: BeatLineID { BeatLineID(text: text, copy: copy) }
-  /// How many of a line's neighbours now (`above`, `below`) are its own stored ones: 2, 1 or 0. A missing neighbour ("")
-  /// never counts: the top of a document is no sign of which copy a line is.
-  func score(_ above: String, _ below: String) -> Int {
-    (!self.above.isEmpty && self.above == above ? 1 : 0) + (!self.below.isEmpty && self.below == below ? 1 : 0)
-  }
-}
-
-/// Where a stored line's marks go in the document now (`BeatDocument.matchLines`).
-public struct BeatLineMatch: Sendable, Equatable {
-  /// The line as its marks are stored.
-  public let stored: BeatLineAnchor
-  /// The line it was matched to, as it is now.
-  public let now: BeatLineAnchor
-  /// No other free line with this text fitted as well, so the marks can be stored with `now` from here on (their
-  /// neighbours kept up to date). False when the copy number had to choose between equally good lines.
-  public let clear: Bool
 }
 
 /// One poem in a document: the lines under a heading, or the lines before the first heading.
@@ -200,8 +199,7 @@ public struct BeatDocument: Sendable {
   /// Marks kept for any other line belong to text that has been changed or deleted.
   public var verseLines: Set<String> { Set(doc.kinds.indices.filter { doc.kinds[$0] == .verse }.map { doc.rowText[$0] }) }
 
-  /// Every verse line as the writer's stress marks are kept (`BeatLineID`: its text, and which copy of that text it
-  /// is). Marks kept for any other line belong to text that has been changed or deleted.
+  /// Every verse line by its text and which copy of that text it is (`BeatLineID`).
   public var verseLineIDs: Set<BeatLineID> {
     Set(doc.kinds.indices.filter { doc.kinds[$0] == .verse }.map { BeatLineID(text: doc.rowText[$0], copy: doc.rowCopy[$0]) })
   }
@@ -241,7 +239,9 @@ public struct BeatDocument: Sendable {
   /// by its first line (false: by its place, because its first line has changed).
   func matchSectionKeys(_ stored: [String: String]) -> [String: (was: String, byOpening: Bool)] {
     var out: [String: (was: String, byOpening: Bool)] = [:]
-    if stored[""] != nil, sectionKeys.contains("") { out[""] = ("", true) }
+    // The lines above the first heading are a poem while they have verse; in a document with no headings, the whole
+    // document is the poem (its choice stays while the writer clears the text to start again).
+    if stored[""] != nil, doc.sections.count == 1 || sectionKeys.contains("") { out[""] = ("", true) }
     var storedByName: [String: [String]] = [:]
     for k in stored.keys where !k.isEmpty { storedByName[BeatDocument.split(k).name, default: []].append(k) }
     guard !storedByName.isEmpty else { return out }
@@ -282,7 +282,7 @@ public struct BeatDocument: Sendable {
   }
 
   /// The first verse line of every poem under a heading, by heading name, in order (`opening(ofSection:)`). What
-  /// `keptCurrent` checks a choice matched by its place against.
+  /// `keepChoices` compares the poems now against.
   public var sectionLayout: BeatSectionLayout {
     let openings = sectionOpenings
     var out: [String: [String]] = [:]
@@ -290,36 +290,62 @@ public struct BeatDocument: Sendable {
     return BeatSectionLayout(openings: out)
   }
 
-  /// The stored meter choices, kept up to date while the writer types: matched to the poems now (`matchSections`),
-  /// under the poems' keys now, each with its poem's first line now (`reopened` makes a choice with a new first line).
-  /// Nil when the match isn't certain, and then nothing should be stored:
-  /// - a choice has no poem now (a heading being retyped, say: its choice comes back when the name does);
-  /// - a poem with a choice has the same first line as another poem of its name;
-  /// - a choice was matched by its place (its poem's first line changed), and since `layout` (this document's
-  ///   `sectionLayout` when the choices were last stored) a poem of that name was added or removed, or another poem of
-  ///   that name changed its first line too. With no `layout`, a match by place is never certain.
-  public func keptCurrent<T>(_ stored: [String: T], opening: (T) -> String, since layout: BeatSectionLayout?,
-                             reopened: (T, String) -> T) -> [String: T]? {
-    let match = matchSectionKeys(stored.mapValues(opening))
-    guard match.count == stored.count else { return nil }
-    let openings = sectionOpenings, now = sectionLayout
-    var index: [String: Int] = [:]
-    for i in doc.sections.indices { index[doc.sections[i].key] = i }
+  /// The meter choices kept while the writer types (review-4 follow-up, 2026-12-04). `stored`: the choices as they
+  /// were brought up to date last time, under the poems' keys then, each with its poem's first line then; `layout`: this
+  /// document's `sectionLayout` then. Gives each choice that still has its poem, under the poem's key now and with its
+  /// first line now (`reopened`). Each choice is judged on its own:
+  /// - kept, by its first line, when that line is the first line of exactly one poem of its name now and was of exactly
+  ///   one then;
+  /// - else kept by its place, when the poems of its name can only have changed one way since `layout`: none added or
+  ///   removed and no other first line changed (its own may have), or exactly one poem added or removed, its own first
+  ///   line the same, and every possible reading of that putting this poem at the same place;
+  /// - dropped otherwise (DECISIONS 2026-12-03 and 2026-12-04: when unsure, a choice goes rather than land on another
+  ///   poem). Also dropped: a choice whose poem is gone (its heading renamed or its poem deleted; a renamed heading
+  ///   doesn't carry its choice), and two choices that would land on one poem.
+  /// Without a `layout` only the first rule applies (and the lines above the first heading, which are one poem).
+  public func keepChoices<T>(_ stored: [String: T], opening: (T) -> String, since layout: BeatSectionLayout?,
+                             reopened: (T, String) -> T) -> [String: T] {
     var out: [String: T] = [:]
-    for (key, m) in match {
-      let o = index[key].map { openings[$0] } ?? ""
-      if !key.isEmpty {
-        let (name, ordinal) = BeatDocument.split(key)
-        let list = now.openings[name] ?? []
-        if list.filter({ $0 == o }).count > 1 { return nil }
-        if !m.byOpening {
-          guard let was = layout?.openings[name], was.count == list.count else { return nil }
-          for i in list.indices where i != ordinal - 1 && list[i] != was[i] { return nil }
-        }
+    if let v = stored[""], doc.sections.count == 1 || sectionKeys.contains("") { out[""] = reopened(v, self.opening(ofSection: "")) }
+    let named = stored.keys.filter { !$0.isEmpty }
+    guard !named.isEmpty else { return out }
+    let openings = sectionOpenings, now = sectionLayout
+    var sectionsByName: [String: [Int]] = [:]
+    for i in doc.sections.indices.dropFirst() { sectionsByName[doc.sections[i].name, default: []].append(i) }
+    var target: [String: Int] = [:]   // stored key -> section now
+    for key in named {
+      let (name, ordinal) = BeatDocument.split(key)
+      guard let sections = sectionsByName[name] else { continue }
+      let list = now.openings[name] ?? [], was = layout?.openings[name], o = opening(stored[key]!)
+      if !o.isEmpty, list.filter({ $0 == o }).count == 1, (was?.filter { $0 == o }.count ?? 0) <= 1 {
+        target[key] = sections[list.firstIndex(of: o)!]
+      } else if let was, was.indices.contains(ordinal - 1), let d = BeatDocument.samePlace(ordinal - 1, was: was, now: list) {
+        target[key] = sections[d]
       }
-      out[key] = reopened(stored[m.was]!, o)
     }
+    var claims: [Int: Int] = [:]
+    for s in target.values { claims[s, default: 0] += 1 }
+    for (key, s) in target where claims[s] == 1 { out[doc.sections[s].key] = reopened(stored[key]!, openings[s]) }
     return out
+  }
+
+  /// Where poem `k` of `was` (the first lines of the poems of one name, in order) is in `now`, if the change can only
+  /// be read one way; nil if it can't be told, or the poem is gone. Poem `k`'s own first line may differ only when no
+  /// poem was added or removed (a first line revised and a poem added in one go can't be told apart).
+  static func samePlace(_ k: Int, was: [String], now: [String]) -> Int? {
+    func fits(_ i: Int, _ s: String) -> Bool { (i == k && was.count == now.count) || was[i] == s }
+    if was.count == now.count { return was.indices.allSatisfy { fits($0, now[$0]) } ? k : nil }
+    var outcomes = Set<Int>(), gone = false
+    if now.count == was.count + 1 {   // one poem added, at j
+      for j in 0...was.count where was.indices.allSatisfy({ fits($0, now[$0 < j ? $0 : $0 + 1]) }) {
+        outcomes.insert(k < j ? k : k + 1)
+      }
+    } else if now.count + 1 == was.count {   // one poem removed, at j
+      for j in was.indices where was.indices.allSatisfy({ $0 == j || fits($0, now[$0 < j ? $0 : $0 - 1]) }) {
+        if j == k { gone = true } else { outcomes.insert(k < j ? k : k - 1) }
+      }
+    }
+    return outcomes.count == 1 && !gone ? outcomes.first : nil
   }
 
   /// Every verse line, in order, as the writer's stress marks are stored with it (`BeatLineAnchor`).
@@ -327,44 +353,85 @@ public struct BeatDocument: Sendable {
     doc.kinds.indices.filter { doc.kinds[$0] == .verse }.map(rowAnchor)
   }
 
+  /// Every verse line, in order: its text, its place in the text (`BeatLineRef`) and its stored form.
+  public var verseLineRefs: [(text: String, ref: BeatLineRef, anchor: BeatLineAnchor)] {
+    doc.kinds.indices.filter { doc.kinds[$0] == .verse }.map { (doc.rowText[$0], ref(ofRow: $0), rowAnchor($0)) }
+  }
+
   func rowAnchor(_ r: Int) -> BeatLineAnchor {
     BeatLineAnchor(text: doc.rowText[r], above: doc.rowAbove[r], below: doc.rowBelow[r], copy: doc.rowCopy[r])
   }
 
-  /// The writer's stored lines (`BeatLineAnchor`), matched to this document's verse lines, by line now. A stored line
-  /// can only go to a line with exactly its text. Among those, it goes to the one whose neighbours match its own best
-  /// (both, then one, then neither); among equally good ones, to the one whose copy number is nearest its own. Each line
-  /// now takes the marks of one stored line at most, and a stored line goes to one line at most. Stored lines that find
-  /// no line (their text was changed or deleted, or there are fewer copies of it now) are left out.
-  /// Within each round (both neighbours, one, none), stored lines with only one free line to go to are placed first,
-  /// then the rest in order of copy number.
-  public func matchLines<S: Sequence>(_ stored: S) -> [BeatLineID: BeatLineMatch] where S.Element == BeatLineAnchor {
-    let anchors = stored.sorted { ($0.copy, $0.text, $0.above, $0.below) < ($1.copy, $1.text, $1.above, $1.below) }
-    guard !anchors.isEmpty else { return [:] }
-    let wanted = Set(anchors.map(\.text))
-    var byText: [String: [Int]] = [:]
-    for r in doc.kinds.indices where doc.kinds[r] == .verse && wanted.contains(doc.rowText[r]) { byText[doc.rowText[r], default: []].append(r) }
-    var taken = Set<Int>(), placed = [Bool](repeating: false, count: anchors.count)
-    var out: [BeatLineID: BeatLineMatch] = [:]
-    for need in [2, 1, 0] {
-      // Each stored line's free lines with this many neighbours in common.
-      func candidates(_ a: BeatLineAnchor) -> [Int] {
-        (byText[a.text] ?? []).filter { !taken.contains($0) && (need == 0 || a.score(doc.rowAbove[$0], doc.rowBelow[$0]) == need) }
-      }
-      for onlyOne in [true, false] {
-        for (i, a) in anchors.enumerated() where !placed[i] {
-          if need == 2 && (a.above.isEmpty || a.below.isEmpty) { continue }
-          if need == 1 && a.above.isEmpty && a.below.isEmpty { continue }
-          let c = candidates(a)
-          if c.isEmpty || (onlyOne && c.count > 1) { continue }
-          let r = c.min { (abs(doc.rowCopy[$0] - a.copy), $0) < (abs(doc.rowCopy[$1] - a.copy), $1) }!
-          taken.insert(r); placed[i] = true
-          out[BeatLineID(text: doc.rowText[r], copy: doc.rowCopy[r])] = BeatLineMatch(stored: a, now: rowAnchor(r), clear: c.count == 1)
-        }
-      }
+  /// Which verse lines the document has, in order, as one short key: their number and a 64-bit FNV-1a hash of their
+  /// text (as the scanner sees it). Stored with the writer's marks: the same key when the document is opened again means
+  /// the same verse lines in the same order, so each mark's line is the one with its text and copy number.
+  public var layoutKey: String {
+    var h: UInt64 = 0xcbf2_9ce4_8422_2325, n = 0
+    for r in doc.kinds.indices where doc.kinds[r] == .verse {
+      for byte in doc.rowText[r].utf8 { h = (h ^ UInt64(byte)) &* 0x100_0000_01b3 }
+      h = (h ^ 0x1E) &* 0x100_0000_01b3
+      n += 1
     }
+    return "\(n):" + String(h, radix: 16)
+  }
+
+  /// The writer's stored lines (`BeatLineAnchor`, each with the `layoutKey` it was stored with) put back on this
+  /// document's verse lines when it is opened. Gives the row each one goes to; the rest are dropped, never guessed:
+  /// - stored with this document's layout (nothing changed since): each goes to the line with its text and copy number;
+  /// - otherwise (the text changed in another program, or after the marks were last stored): a stored line goes to a
+  ///   line only when that is the one line with its text and both its neighbours, and no other stored line has that line
+  ///   as its one choice or could go there. No line above or below (the top or bottom of the document) is a neighbour
+  ///   like any other, and a neighbour that differs rules a line out. A tie, or a line with only one neighbour the same,
+  ///   drops the stored line: losing a mark is better than showing it on a line the writer didn't mark.
+  public func placeStored(_ stored: [BeatLineAnchor: String]) -> [BeatLineAnchor: Int] {
+    guard !stored.isEmpty else { return [:] }
+    let key = layoutKey, wanted = Set(stored.keys.map(\.text))
+    struct Context: Hashable { let text: String, above: String, below: String }
+    var byID: [BeatLineID: Int] = [:], byContext: [Context: [Int]] = [:]
+    for r in doc.kinds.indices where doc.kinds[r] == .verse && wanted.contains(doc.rowText[r]) {
+      byID[BeatLineID(text: doc.rowText[r], copy: doc.rowCopy[r])] = r
+      byContext[Context(text: doc.rowText[r], above: doc.rowAbove[r], below: doc.rowBelow[r]), default: []].append(r)
+    }
+    var out: [BeatLineAnchor: Int] = [:], taken = Set<Int>()
+    for (a, layout) in stored where layout == key {
+      if let r = byID[a.id], doc.rowAbove[r] == a.above, doc.rowBelow[r] == a.below, !taken.contains(r) { out[a] = r; taken.insert(r) }
+    }
+    var candidates: [BeatLineAnchor: [Int]] = [:], claims: [Int: Int] = [:]
+    for a in stored.keys where out[a] == nil {
+      let c = (byContext[Context(text: a.text, above: a.above, below: a.below)] ?? []).filter { !taken.contains($0) }
+      candidates[a] = c
+      for r in c { claims[r, default: 0] += 1 }
+    }
+    for (a, c) in candidates where c.count == 1 && claims[c[0]] == 1 { out[a] = c[0] }
     return out
   }
+
+  /// Where row `r`'s line is in the text, and which part of it `r` is (`BeatLineRef`).
+  func ref(ofRow r: Int) -> BeatLineRef {
+    let l = doc.rowLine[r]
+    return BeatLineRef(start: doc.starts[l], length: doc.lines[l].utf16.count, part: r - doc.firstRow[l])
+  }
+
+  /// Where entry `k` of a passage of this document is in the text (`BeatLineRef`); nil for a stanza break.
+  public func ref(of p: BeatPassage, entry k: Int) -> BeatLineRef? {
+    guard p.lines.indices.contains(k), !p.lines[k].isEmpty, p.lineNumbers[k] < doc.starts.count else { return nil }
+    let l = p.lineNumbers[k]
+    return BeatLineRef(start: doc.starts[l], length: doc.lines[l].utf16.count, part: p.parts.indices.contains(k) ? p.parts[k] : 0)
+  }
+
+  /// The verse row `ref` names in this document: its line must start there and have that length, and that part of it
+  /// must be verse. Nil otherwise.
+  func row(of ref: BeatLineRef) -> Int? {
+    guard ref.start >= 0, !doc.starts.isEmpty else { return nil }
+    let l = doc.lineIndex(ofOffset: ref.start)
+    guard doc.starts[l] == ref.start, doc.lines[l].utf16.count == ref.length else { return nil }
+    let r = doc.firstRow[l] + ref.part
+    guard ref.part >= 0, r <= doc.lastRow(ofLine: l), doc.kinds[r] == .verse else { return nil }
+    return r
+  }
+
+  /// Row `r`'s text as the scanner sees it.
+  func rowText(_ r: Int) -> String { doc.rowText[r] }
 
   /// The passage for a cursor or selection (UTF-16 offsets, as `NSTextView` gives them).
   /// - With a selection: every verse line it touches; a run of stanza-ending lines inside it becomes one "". A
@@ -391,29 +458,34 @@ public struct BeatDocument: Sendable {
       }
       // Verse lines, with each run of stanza-ending lines folded into one "" (none at either end).
       var lines: [String] = [], numbers: [Int] = [], copies: [Int] = [], above: [String] = [], below: [String] = []
+      var parts: [Int] = []
       for i in first...max(first, last) {
         switch kinds[i] {
         case .hidden: continue
         case .break:
           if let l = lines.last, !l.isEmpty {
             lines.append(""); numbers.append(doc.rowLine[i]); copies.append(0); above.append(""); below.append("")
+            parts.append(0)
           }
         case .verse:
           lines.append(doc.rowText[i]); numbers.append(doc.rowLine[i]); copies.append(doc.rowCopy[i])
-          above.append(doc.rowAbove[i]); below.append(doc.rowBelow[i])
+          above.append(doc.rowAbove[i]); below.append(doc.rowBelow[i]); parts.append(i - doc.firstRow[doc.rowLine[i]])
         }
       }
-      while lines.last == "" { lines.removeLast(); numbers.removeLast(); copies.removeLast(); above.removeLast(); below.removeLast() }
+      while lines.last == "" {
+        lines.removeLast(); numbers.removeLast(); copies.removeLast(); above.removeLast(); below.removeLast(); parts.removeLast()
+      }
       guard !lines.isEmpty else { return nil }
       let total = lines.filter { !$0.isEmpty }.count
       let truncated = lines.count > BeatPassage.maxLines
       if truncated {
         lines = Array(lines.prefix(BeatPassage.maxLines)); numbers = Array(numbers.prefix(BeatPassage.maxLines))
         copies = Array(copies.prefix(BeatPassage.maxLines)); above = Array(above.prefix(BeatPassage.maxLines))
-        below = Array(below.prefix(BeatPassage.maxLines))
+        below = Array(below.prefix(BeatPassage.maxLines)); parts = Array(parts.prefix(BeatPassage.maxLines))
       }
       return BeatPassage(scope: .selection, lines: lines, lineNumbers: numbers, caretLine: numbers.firstIndex(of: caretLine),
-                         truncated: truncated, section: sec, totalLines: total, copies: copies, above: above, below: below)
+                         truncated: truncated, section: sec, totalLines: total, copies: copies, above: above, below: below,
+                         parts: parts)
     }
     guard kinds[caret] != .break else { return nil }
     var s = caret, e = caret
@@ -438,7 +510,8 @@ public struct BeatDocument: Sendable {
     return BeatPassage(scope: .stanza, lines: rows.map { doc.rowText[$0] }, lineNumbers: numbers,
                        caretLine: numbers.firstIndex(of: caretLine), truncated: truncated, section: sec,
                        totalLines: verse.count, copies: rows.map { doc.rowCopy[$0] },
-                       above: rows.map { doc.rowAbove[$0] }, below: rows.map { doc.rowBelow[$0] })
+                       above: rows.map { doc.rowAbove[$0] }, below: rows.map { doc.rowBelow[$0] },
+                       parts: rows.map { $0 - doc.firstRow[doc.rowLine[$0]] })
   }
 }
 

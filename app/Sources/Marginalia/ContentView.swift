@@ -191,7 +191,8 @@ struct ContentView: View {
                  revealToken: r.revealToken,
                  onChange: { m.textChanged($0); beats.textChanged() },
                  onCaret: { r.caretMoved(to: $0) },
-                 onSelection: { beats.selectionChanged($0) })
+                 onSelection: { beats.selectionChanged($0) },
+                 onEdit: { beats.textEdited($0, editedRange: $1, changeInLength: $2) })
     } else {
       VStack(spacing: 10) {
         Text(m.hasFolder ? "Choose a document on the left, or make a new one." : "Open a folder to start writing.")

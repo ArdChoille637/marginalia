@@ -16,6 +16,10 @@ struct EditorView: NSViewRepresentable {
   var onCaret: (Int) -> Void = { _ in }
   /// The whole selection (location and length), for the beat view.
   var onSelection: (NSRange) -> Void = { _ in }
+  /// Each edit to the characters, as the text storage reports it (the text after it, the edited range in it, the change
+  /// in length), just before `onChange`. Not called when a document is loaded. For the beat view, whose marks follow
+  /// their lines by these edits. The text is only read during the call.
+  var onEdit: (NSString, NSRange, Int) -> Void = { _, _, _ in }
 
   func makeCoordinator() -> Coordinator { Coordinator(onChange: onChange) }
 
@@ -55,6 +59,10 @@ struct EditorView: NSViewRepresentable {
     sv.postsFrameChangedNotifications = true
     NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Coordinator.scrollViewResized(_:)),
                                            name: NSView.frameDidChangeNotification, object: sv)
+    // Every edit to the text, as the text storage sees it (typing, paste, undo, Replace All, drag and drop). Any text
+    // storage is observed and checked against this view's, so a storage swapped in later is still followed.
+    NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Coordinator.textStorageEdited(_:)),
+                                           name: NSTextStorage.didProcessEditingNotification, object: nil)
     return sv
   }
 
@@ -64,13 +72,16 @@ struct EditorView: NSViewRepresentable {
     c.onChange = onChange
     c.onCaret = onCaret
     c.onSelection = onSelection
+    c.onEdit = onEdit
     let styleChanged = c.style != style
     let loaded = c.loadToken != loadToken
     c.style = style
     if c.loadToken != loadToken {
       c.loadToken = loadToken
       c.lastFocus = nil
+      c.loading = true   // a document loaded is not an edit
       tv.string = text
+      c.loading = false
       tv.undoManager?.removeAllActions()
       tv.setSelectedRange(NSRange(location: 0, length: 0))
       c.applyStyle(tv, scrollView: sv)
@@ -95,6 +106,9 @@ struct EditorView: NSViewRepresentable {
     var onChange: (String) -> Void
     var onCaret: (Int) -> Void = { _ in }
     var onSelection: (NSRange) -> Void = { _ in }
+    var onEdit: (NSString, NSRange, Int) -> Void = { _, _, _ in }
+    /// A document's text is being put in (`onEdit` isn't called for it).
+    var loading = false
     var loadToken: UUID?
     var revealToken = 0
     private var shownHighlights: [NSRange] = []
@@ -203,6 +217,14 @@ struct EditorView: NSViewRepresentable {
         clip.setBoundsOrigin(NSPoint(x: clip.bounds.origin.x, y: y))
         sv.reflectScrolledClipView(clip)
       }
+    }
+
+    /// The text storage finished an edit (`NSTextStorage.didProcessEditingNotification`). Its edited range and change in
+    /// length are good only now, so they are passed on at once. Changes to looks only (highlights, focus) are skipped.
+    @objc func textStorageEdited(_ n: Notification) {
+      guard !loading, let ts = n.object as? NSTextStorage, ts === textView?.textStorage,
+            ts.editedMask.contains(.editedCharacters) else { return }
+      onEdit(ts.mutableString, ts.editedRange, ts.changeInLength)
     }
 
     func textDidChange(_ n: Notification) {

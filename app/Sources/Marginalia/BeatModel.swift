@@ -8,7 +8,8 @@ import SwiftUI
 /// and the cursor, nothing else.
 /// The writer can also set a syllable's stress themselves (DECISIONS 2026-12-04, "This line only"): their marks are
 /// kept per line in the folder's database (never in the file), the beats are fitted around them, and a line whose
-/// text changes loses them.
+/// text changes loses them. While the document is open the marks follow the editor's own edits (`textEdited`), never a
+/// guess from the text; when unsure, a mark is dropped rather than shown on a line the writer didn't mark.
 @MainActor final class BeatModel: ObservableObject {
   enum DictionaryState: Equatable { case notLoaded, loading, ready, missing(String) }
 
@@ -35,29 +36,40 @@ import SwiftUI
 
   private weak var app: AppModel?
   private var selection = NSRange(location: 0, length: 0)
-  /// This document's choices, kept in the folder's database (they follow a renamed file): by the section key they were
-  /// stored under, each with its poem's first line, so `BeatDocument.matchSections` keeps each with its poem when
-  /// another poem of the same name is added or removed above it. Kept up to date while the writer types
-  /// (`BeatDocument.keptCurrent`), and stored a moment later (`scheduleSave`).
+  /// This document's choices, kept in the folder's database (they follow a renamed file): by the section key of their
+  /// poem, each with its poem's first line, so a choice stays with its poem when another poem of the same name is added
+  /// or removed above it. Brought up to date with the poems while the panel is open (`BeatDocument.keepChoices`: each
+  /// choice on its own; one whose poem is gone, or that can't be placed for certain, is dropped), and stored a moment
+  /// later (`scheduleSave`).
   private var choices: [String: StoredChoice] = [:]
   struct StoredChoice: Sendable, Equatable { let choice: BeatChoice; let opening: String }
-  /// The poems' first lines when `choices` were last brought up to date with them (`BeatDocument.keptCurrent`).
+  /// The poems' first lines when `choices` were last brought up to date with them.
   private var layout: BeatSectionLayout?
   private var scanner: MeterScanner?
   private var pending: Task<Void, Never>?
   private var generation = 0
-  /// The writer's stress marks in this document, by the line they were stored with (`BeatLineAnchor`: its exact text,
-  /// its neighbours, which copy of that text it was), each line's in the order set. Each mark names its word and
-  /// syllable (`WriterStress`). Kept in the folder's database (`AppDatabase.stressMarks`). Marks whose line has changed
-  /// stay here until the document is opened again (so undoing the change brings them back), then are forgotten.
-  private var marks: [BeatLineAnchor: [WriterStress]] = [:]
-  /// For the text the scans on show were made from: which stored line (a key of `marks`) each of its lines is
-  /// (`BeatDocument.matchLines`).
-  private var lineAnchors: [BeatLineID: BeatLineAnchor] = [:]
-  /// What the folder's database holds for this document, as this model last read or wrote it. Changes made while the
-  /// writer types are written only over this (`AppDatabase.replaceBeatChoices`, `replaceStressMarks`).
+  /// The writer's stress marks on this document's lines. Each line is kept by its place in the text and moved by the
+  /// editor's own edits (`textEdited`): a line the writer changes loses its marks at once, a deleted line takes them
+  /// with it, and no other line ever takes them. Nothing is matched while the document is open. Read from the folder's
+  /// database when the document is opened (`BeatMarkedLines(placing:in:)`); a change the writer makes is written at
+  /// once, and the lines' stored forms (their neighbours now) a second after typing stops (`scheduleAnchor`).
+  private var marks = BeatMarkedLines()
+  /// Goes up whenever the marks or the lines they are on change (an edit, a click, a clear, the document read again),
+  /// not when only their stored forms are brought up to date. Work started on an older version is not used.
+  private var marksVersion = 0
+  /// The text the marks' places are in.
+  private var marksText = ""
+  /// The length of the text after the editor's last edit, until `textChanged` takes the text; and whether an edit
+  /// didn't fit the marks. Either way off means the marks lost track of their lines: they are read again.
+  private var editLength: Int?
+  private var lostTrack = false
+  /// The marks' stored forms are out of date with the text (`scheduleAnchor` brings them up to date).
+  private var anchorsStale = false
+  private var anchorTask: Task<Void, Never>?
+  /// What the folder's database holds for this document, as this model last read or wrote it. Changes made in the
+  /// background are written only over this (`AppDatabase.replaceBeatChoices`, `replaceStressLines`).
   private var storedChoices: [String: AppDatabase.BeatChoiceRow] = [:]
-  private var storedMarks: [BeatLineAnchor: [WriterStress]] = [:]
+  private var storedMarks: [BeatLineAnchor: AppDatabase.StressLine] = [:]
   /// The document `choices` and `marks` were read for (its path; follows a rename made in the app).
   private var loadedDoc: String?
   private var saveTask: Task<Void, Never>?
@@ -68,6 +80,13 @@ import SwiftUI
   /// moment, and a mark set on it could land on a line that no longer has that text.
   private var scannedText: String?
   private var scannedChoice: BeatChoice?
+  /// For the passage on show, as scanned: each entry's line by its place (nil for a stanza break) and its stored form
+  /// then; that text's layout key; how many of the writer's marks the scans were made with, and from which version.
+  private var shownRefs: [BeatLineRef?] = []
+  private var shownAnchors: [BeatLineAnchor?] = []
+  private var shownLayout = ""
+  private var scannedMarkCount = 0
+  private var scannedVersion = -1
 
   init(app: AppModel) {
     self.app = app
@@ -79,7 +98,7 @@ import SwiftUI
   // MARK: Events from the window
 
   func documentLoaded() {
-    save()   // what was brought up to date for the document left (or for this one, before it changed on disk)
+    settleMarks(); save()   // what was brought up to date for the document left (or for this one, before it changed on disk)
     load()
     selection = NSRange(location: 0, length: 0)
     lastKey = nil
@@ -89,19 +108,36 @@ import SwiftUI
 
   private func load() {
     choices = loadChoices()
-    marks = loadMarks()
-    lineAnchors = [:]
+    loadMarks()
     loadedDoc = app?.selected?.relativePath
   }
 
-  /// Every keystroke. Does nothing while the panel is closed (drafting must not pay for it).
-  func textChanged() { if shown { refresh() } }
+  /// The editor's own edit, as its text storage reports it (`NSTextStorage.editedRange`, `changeInLength`), with the
+  /// text after it. Comes just before `textChanged`. Moves the writer's marks with their lines (`BeatMarkedLines.edit`):
+  /// a line the edit touched loses its marks. Free when the document has no marks.
+  func textEdited(_ text: NSString, editedRange: NSRange, changeInLength: Int) {
+    editLength = text.length
+    guard !marks.isEmpty else { return }
+    if !marks.edit(in: text, editedRange: editedRange, changeInLength: changeInLength) { lostTrack = true }
+    marksVersion += 1
+    anchorsStale = true
+  }
+
+  /// Every keystroke. Keeps the marks with the text (even with the panel closed; nothing to do when there are none);
+  /// the rest waits while the panel is closed (drafting must not pay for it).
+  func textChanged() {
+    syncMarks()
+    if shown { refresh() }
+  }
 
   func selectionChanged(_ r: NSRange) {
     guard r != selection else { return }
     selection = r
     if shown { refresh() }
   }
+
+  /// Writes anything waiting now (the app is quitting).
+  func flush() { settleMarks(); followRename(); save() }
 
   /// The writer's choice for the section the cursor or selection is in (a selection's section is that of its first
   /// verse line, as the passage shows it). Worked out here and now, not taken from the last refresh, which can lag a
@@ -111,10 +147,10 @@ import SwiftUI
     let s = doc?.section(for: selection) ?? section ?? .top(documentHasHeadings: false)
     if section != s { section = s }
     if let doc {
-      // The stored choices, matched to the poems as the document has them now (a poem of the same name added above
-      // shifts the keys of those below), each with its poem's first line now. Choices for poems the document no longer
-      // has are forgotten, so a later heading with an old name starts with none.
-      var now = doc.matchSections(choices, opening: \.opening)
+      // The other choices, brought up to date with the poems now (a poem of the same name added above shifts the keys
+      // of those below; a poem that's gone takes its choice with it), each with its poem's first line now.
+      var now = layout == nil ? doc.matchSections(choices, opening: \.opening)
+        : doc.keepChoices(choices, opening: \.opening, since: layout, reopened: { StoredChoice(choice: $0.choice, opening: $1) })
       for (k, v) in now { now[k] = StoredChoice(choice: v.choice, opening: doc.opening(ofSection: k)) }
       now[s.key] = c.map { StoredChoice(choice: $0, opening: doc.opening(ofSection: s.key)) }
       choices = now
@@ -171,8 +207,8 @@ import SwiftUI
 
   // MARK: Keeping the stored choices and marks up to date
 
-  /// Stores, a second after the last change, what `refresh` brought up to date while the writer typed: the poems' first
-  /// lines kept with the meter choices, and the neighbours kept with the marks. Not on every keystroke.
+  /// Stores, a second after the last change, the meter choices as `refresh` brought them up to date while the writer
+  /// typed. Not on every keystroke.
   private func scheduleSave() {
     saveTask?.cancel()
     saveTask = Task { [weak self] in
@@ -190,35 +226,109 @@ import SwiftUI
     loadedDoc = path
   }
 
-  /// Writes any change waiting from `scheduleSave` now, for the document the choices and marks were read for. Each is
-  /// written only over what this model last read or wrote there, so it never overwrites a change made elsewhere or
-  /// writes under a path the file has left.
+  /// Writes any change waiting from `scheduleSave` or `scheduleAnchor` now, for the document the choices and marks were
+  /// read for. Each is written only over what this model last read or wrote there, so it never overwrites a change made
+  /// elsewhere or writes under a path the file has left.
   private func save() {
     saveTask?.cancel(); saveTask = nil
     guard let doc = loadedDoc, let db = app?.db else { return }
     let rows = choiceRows(choices)
     if rows != storedChoices, db.replaceBeatChoices(rows, doc: doc, ifStill: storedChoices) { storedChoices = rows }
-    if marks != storedMarks, db.replaceStressMarks(marks, doc: doc, ifStill: storedMarks) { storedMarks = marks }
+    let lines = marks.stored
+    if lines != storedMarks, db.replaceStressLines(lines, doc: doc, ifStill: storedMarks) { storedMarks = lines }
   }
 
   // MARK: The writer's stress marks
+
+  /// This document's marks, put back on its lines (`BeatMarkedLines(placing:in:)`: a stored line goes back to its own
+  /// line when the document's verse lines are as they were stored, else only to the one line with its text and both
+  /// neighbours; the rest are dropped), and stored again with their lines now.
+  private func loadMarks() {
+    anchorTask?.cancel(); anchorTask = nil
+    marksVersion += 1
+    editLength = nil; lostTrack = false; anchorsStale = false
+    marks = BeatMarkedLines(); storedMarks = [:]
+    marksText = app?.text ?? ""
+    guard let app, let f = app.selected, let db = app.db else { return }
+    let all = db.stressLines(doc: f.relativePath)
+    storedMarks = all
+    guard !all.isEmpty else { return }
+    marks = BeatMarkedLines(placing: all, in: BeatDocument(app.text))
+    let lines = marks.stored
+    if lines != all, db.replaceStressLines(lines, doc: f.relativePath, ifStill: all) { storedMarks = lines }
+  }
+
+  /// After a text change: the marks moved with the editor's edit (`textEdited`) are now in this text. If no edit came,
+  /// or it didn't fit, the marks lost track of their lines, and are read again from the database (placed only where
+  /// certain).
+  private func syncMarks() {
+    guard let app else { return }
+    let edited = editLength, lost = lostTrack
+    editLength = nil; lostTrack = false
+    // An edit that didn't fit has already cleared the marks (`BeatMarkedLines.edit`), so `lost` is checked on its own.
+    if lost || (!marks.isEmpty && edited != (app.text as NSString).length) {
+      followRename(); loadMarks()
+      return
+    }
+    marksText = app.text
+    if anchorsStale { scheduleAnchor() }   // also when an edit took the last marked line (stored as none a second later)
+  }
+
+  /// A second after the text last changed, brings the marks' stored forms up to date with it (each marked line's
+  /// neighbours and copy number now: `BeatMarkedLines.reanchor`) and stores them. Off the main thread; not used if the
+  /// marks or their lines changed meanwhile.
+  private func scheduleAnchor() {
+    anchorTask?.cancel()
+    let snapshot = marks, text = marksText, version = marksVersion
+    anchorTask = Task { [weak self] in
+      try? await Task.sleep(for: .seconds(1))
+      guard !Task.isCancelled else { return }
+      let done = await Task.detached(priority: .utility) { () -> BeatMarkedLines in
+        var m = snapshot
+        m.reanchor(BeatDocument(text))
+        return m
+      }.value
+      guard let self, !Task.isCancelled, self.marksVersion == version else { return }
+      self.marks = done; self.anchorsStale = false
+      self.followRename(); self.save()
+    }
+  }
+
+  /// Brings the marks' stored forms up to date now, if they are behind (before the document is left or the app quits).
+  private func settleMarks() {
+    guard anchorsStale else { return }
+    anchorTask?.cancel(); anchorTask = nil
+    if !marks.isEmpty { marks.reanchor(BeatDocument(marksText)) }
+    anchorsStale = false
+  }
+
+  /// Writes all of this document's marks now (after the writer changed some).
+  private func writeMarks() {
+    guard let app, let f = app.selected, let db = app.db else { return }
+    followRename(); save()   // a waiting meter choice first
+    let lines = marks.stored
+    db.replaceStressLines(lines, doc: f.relativePath, ifStill: nil)
+    storedMarks = lines
+    if anchorsStale { scheduleAnchor() }   // what was waiting was for the marks before this change
+  }
 
   /// What a click or a menu item does to a syllable's mark.
   enum MarkChange { case cycle, stressed, light, dictionary }
 
   /// Sets the writer's mark on syllable `syllable` of shown line `line` (an index into `passage.lines` and `scans`).
-  /// `.cycle` goes the dictionary's reading → stressed → light → the dictionary's reading. Kept in the folder's database
-  /// with this line (its text, its neighbours now and which copy of it it is), by the syllable's word and its place in
-  /// the word, so it stays on that syllable under any meter. Only the mark on this syllable is replaced; marks on any
-  /// other syllable (shown or not under this meter) are kept. The passage is scanned again at once, the beats fitted
-  /// around the marks.
+  /// `.cycle` goes the dictionary's reading → stressed → light → the dictionary's reading. Kept with this line (its
+  /// place in the text while the document is open; in the database, its text, its neighbours now and which copy of it
+  /// it is), by the syllable's word and its place in the word, so it stays on that syllable under any meter. Only the
+  /// mark on this syllable is replaced; marks on any other syllable (shown or not under this meter) are kept. The
+  /// passage is scanned again at once, the beats fitted around the marks.
   /// A click made on a scan that is out of date (the text changed a moment ago and the panel hasn't caught up) is not
   /// taken: the panel is brought up to date instead, and the writer clicks again on what it shows then.
   func changeMark(_ change: MarkChange, line: Int, syllable: Int) {
     guard let p = passage, p.lines.indices.contains(line), scans.indices.contains(line),
           scans[line].syllables.indices.contains(syllable) else { return }
-    guard let app, app.text == scannedText, choice == scannedChoice else { refresh(now: true); return }
-    let s = scans[line], id = p.id(ofLine: line), was = lineAnchors[id], had = was.flatMap { marks[$0] } ?? []
+    guard let app, app.text == scannedText, choice == scannedChoice, shownRefs.indices.contains(line),
+          let ref = shownRefs[line], let anchor = shownAnchors[line] else { refresh(now: true); return }
+    let s = scans[line], had = marks.marks(at: ref, text: p.lines[line]) ?? []
     // The writer's mark on this syllable now: the last of theirs that falls on it (as the scan places them).
     let current: Bool? = had.last { s.syllable(of: $0) == syllable }?.stressed
     let next: Bool?
@@ -234,79 +344,53 @@ import SwiftUI
       s.syllable(of: m) != syllable && !(m.word == here.word && m.part == here.part && m.of == here.of)
     }
     if let next { lineMarks.append(here.with(stressed: next)) }
-    // Stored from now on with the line as it is now (its neighbours and copy number up to date), unless another line
-    // on show already has its marks under that.
-    let now = p.anchor(ofLine: line)
-    let target = now == was || !lineAnchors.contains(where: { $0.key != id && $0.value == now }) ? now : (was ?? now)
-    if let f = app.selected, let db = app.db {
-      followRename(); save()   // anything waiting first, so the database holds the marks under the lines they're kept under here
-      db.moveStressMarks(lineMarks, doc: f.relativePath, from: was, to: target)
-      if let was { storedMarks[was] = nil }
-      storedMarks[target] = lineMarks.isEmpty ? nil : lineMarks
-      // Note which file the marks belong to (as a meter choice does), so they follow it if it's renamed elsewhere.
-      if next != nil, let created = app.workspace?.created(f) {
-        db.recordBeatFile(doc: f.relativePath, created: created.timeIntervalSince1970, opening: BeatDocument(app.text).opening)
-      }
+    marks.set(lineMarks, at: ref, text: p.lines[line], anchor: anchor, layout: shownLayout)
+    marksVersion += 1
+    writeMarks()
+    // Note which file the marks belong to (as a meter choice does), so they follow it if it's renamed elsewhere.
+    if next != nil, let f = app.selected, let db = app.db, let created = app.workspace?.created(f) {
+      db.recordBeatFile(doc: f.relativePath, created: created.timeIntervalSince1970, opening: BeatDocument(app.text).opening)
     }
-    if let was { marks[was] = nil }
-    marks[target] = lineMarks.isEmpty ? nil : lineMarks
-    lineAnchors[id] = lineMarks.isEmpty ? nil : target
     refresh(now: true)
   }
 
   /// How many of the shown syllables carry the writer's mark.
   var shownMarkCount: Int { scans.reduce(0) { $0 + $1.writerMarks.count } }
 
-  /// The stored lines (keys of `marks`) of the verse lines on show.
-  private var shownAnchors: Set<BeatLineAnchor> {
-    guard let p = passage else { return [] }
-    return Set(p.lines.indices.filter { !p.lines[$0].isEmpty }.compactMap { lineAnchors[p.id(ofLine: $0)] })
-  }
-
   /// How many marks the writer has kept on the shown lines, including any this meter's reading has no syllable for
   /// (a mark on the middle syllable of every, under a meter that reads ev'ry): those come back with a reading that has
   /// the syllable.
-  var keptMarkCount: Int { shownAnchors.reduce(0) { $0 + (marks[$1]?.count ?? 0) } }
+  var keptMarkCount: Int {
+    guard let p = passage else { return 0 }
+    return p.lines.indices.reduce(0) { n, k in
+      guard shownRefs.indices.contains(k), let ref = shownRefs[k], let m = marks.marks(at: ref, text: p.lines[k]) else { return n }
+      return n + m.count
+    }
+  }
 
   /// The footer's note about marks on the shown lines that this reading leaves out (`BeatChoice.hiddenMarksNote`). Only
-  /// when a meter (or plain stress) is chosen and the scans on show were made in it for these lines: never before the
-  /// first scan arrives, nor when the dictionary is missing.
+  /// when a meter (or plain stress) is chosen and the scans on show are current: made in that choice, for this text and
+  /// with the marks as they are now. So never before the first scan arrives, nor when the dictionary is missing, nor
+  /// for the moment between a click and its rescan. It compares the marks those scans were made with to those they show.
   var hiddenMarksNote: String? {
-    guard let choice, choice == scannedChoice, let p = passage, !scans.isEmpty, scans.count == p.lines.count else { return nil }
-    return choice.hiddenMarksNote(kept: keptMarkCount, shown: shownMarkCount)
+    guard let choice, choice == scannedChoice, let p = passage, !scans.isEmpty, scans.count == p.lines.count,
+          scannedVersion == marksVersion, let app, app.text == scannedText else { return nil }
+    return choice.hiddenMarksNote(kept: scannedMarkCount, shown: shownMarkCount)
   }
 
   /// Forgets the writer's marks on every shown line (the stanza at the cursor, or the selected lines), including any
-  /// not shown under this meter. Other copies of the same line elsewhere keep theirs.
+  /// not shown under this meter. Other copies of the same line elsewhere keep theirs. Like a click, only taken on a
+  /// panel that is up to date with the text.
   func clearShownMarks() {
-    let gone = shownAnchors
-    guard !gone.isEmpty else { return }
-    if let app, let f = app.selected, let db = app.db {
-      followRename(); save()
-      db.clearStressMarks(doc: f.relativePath, lines: gone)
-      for a in gone { storedMarks[a] = nil }
+    guard let p = passage, let app, app.text == scannedText else { refresh(now: true); return }
+    var gone = false
+    for k in p.lines.indices where shownRefs.indices.contains(k) {
+      if let ref = shownRefs[k], marks.remove(at: ref) { gone = true }
     }
-    for a in gone { marks[a] = nil }
-    lineAnchors = lineAnchors.filter { !gone.contains($0.value) }
+    guard gone else { return }
+    marksVersion += 1
+    writeMarks()
     refresh(now: true)
-  }
-
-  /// This document's marks, each matched to its line now (`BeatDocument.matchLines`). Marks kept for lines the
-  /// document no longer has (changed or deleted, or fewer copies now) are forgotten. Marks whose line was found without
-  /// doubt are stored again with its neighbours and copy number now.
-  private func loadMarks() -> [BeatLineAnchor: [WriterStress]] {
-    storedMarks = [:]
-    guard let app, let f = app.selected, let db = app.db else { return [:] }
-    let all = db.stressMarks(doc: f.relativePath)
-    storedMarks = all
-    guard !all.isEmpty else { return [:] }
-    var kept: [BeatLineAnchor: [WriterStress]] = [:]
-    for m in BeatDocument(app.text).matchLines(all.keys).values.sorted(by: { $0.now.copy < $1.now.copy || ($0.now.copy == $1.now.copy && $0.now.text < $1.now.text) }) {
-      if m.clear && kept[m.now] == nil { kept[m.now] = all[m.stored] }
-      else if kept[m.stored] == nil { kept[m.stored] = all[m.stored] }
-    }
-    if kept != all && db.replaceStressMarks(kept, doc: f.relativePath, ifStill: all) { storedMarks = kept }
-    return kept
   }
 
   private func clear() {
@@ -345,24 +429,28 @@ import SwiftUI
     let scans: [LineScan]?
     let fresh: Bool
     let pins: [Int: [Int: WriterStress]]
-    /// The stored choices brought up to date with the poems now (nil: not certain, leave them), and the poems' first
-    /// lines they were brought up to date with.
+    /// The meter choices brought up to date with the poems now (nil: another document), and the poems' first lines.
     let kept: [String: StoredChoice]?
     let layout: BeatSectionLayout?
-    /// The stored lines of marks matched to the lines now.
-    let lines: [BeatLineID: BeatLineMatch]
+    /// Per passage entry: its line by its place, and its stored form now; the text's layout key; how many of the
+    /// writer's marks the scan was made with, and the marks' version.
+    let refs: [BeatLineRef?]
+    let anchors: [BeatLineAnchor?]
+    let layoutKey: String
+    let pinCount: Int
+    let version: Int
   }
 
   /// Works out the section, the passage and its scan off the main thread, a moment after the last keystroke or
-  /// cursor move. Only the newest request is shown. On the way it matches the stored meter choices and the stored
-  /// lines of the writer's marks to the text now, and keeps them up to date with it where the match is certain
-  /// (stored a second later, `scheduleSave`).
+  /// cursor move. Only the newest request is shown. On the way it brings the meter choices up to date with the poems
+  /// (stored a second later, `scheduleSave`), and gives each shown line the writer's marks on it.
   func refresh(now: Bool = false) {
     pending?.cancel()
     guard shown, let app, let path = app.selected?.relativePath else { clear(); return }
     followRename()
     let sameDoc = path == loadedDoc
     let text = app.text, sel = selection, choices = choices, scanner = scanner, marks = marks, layout = layout
+    let version = marksVersion
     generation += 1
     let g = generation, reuse = lastKey, reused = scans
     pending = Task { [weak self] in
@@ -371,28 +459,31 @@ import SwiftUI
       let work = Task.detached(priority: .userInitiated) { () -> Worked in
         let doc = BeatDocument(text)
         let section = doc.section(for: sel)
-        // The stored choices matched to the poems as they are now (keys shift when a poem of the same name is added
-        // or removed above), so a choice stays with its poem while the writer types.
-        let choice = doc.matchSections(choices, opening: \.opening)[section.key]?.choice
-        // Kept up to date with the poems' first lines, so a first line revised and then a poem of the same name added
-        // above doesn't move the choice.
-        let kept = !sameDoc || choices.isEmpty ? nil
-          : doc.keptCurrent(choices, opening: \.opening, since: layout, reopened: { StoredChoice(choice: $0.choice, opening: $1) })
-        let lines = marks.isEmpty ? [:] : doc.matchLines(marks.keys)
+        // The choices brought up to date with the poems as they are now (keys shift when a poem of the same name is
+        // added or removed above; a choice whose poem is gone, or can't be told for certain, is dropped).
+        let kept = sameDoc
+          ? doc.keepChoices(choices, opening: \.opening, since: layout, reopened: { StoredChoice(choice: $0.choice, opening: $1) })
+          : nil
+        let choice = (kept ?? doc.matchSections(choices, opening: \.opening))[section.key]?.choice
         let p = doc.passage(selection: sel, commonMetre: choice == .commonMetre)
         // The writer's marks for each shown line (by its place in the passage; each mark is placed by its word and
         // part, so its key only orders it: a later mark wins on a syllable two share).
-        var pins: [Int: [Int: WriterStress]] = [:]
+        var pins: [Int: [Int: WriterStress]] = [:], refs: [BeatLineRef?] = [], anchors: [BeatLineAnchor?] = [], count = 0
         if let p {
-          for k in p.lines.indices where !p.lines[k].isEmpty {
-            if let a = lines[p.id(ofLine: k)]?.stored, let m = marks[a], !m.isEmpty {
+          for k in p.lines.indices {
+            let ref = doc.ref(of: p, entry: k)
+            refs.append(ref); anchors.append(ref == nil ? nil : p.anchor(ofLine: k))
+            if let ref, let m = marks.marks(at: ref, text: p.lines[k]), !m.isEmpty {
               pins[k] = Dictionary(uniqueKeysWithValues: m.enumerated().map { ($0.offset, $0.element) })
+              count += m.count
             }
           }
         }
+        let key = p == nil ? "" : doc.layoutKey
         let worked = { (s: [LineScan]?, fresh: Bool) in
           Worked(section: section, choice: choice, passage: p, scans: s, fresh: fresh, pins: pins, kept: kept,
-                 layout: kept == nil ? nil : doc.sectionLayout, lines: lines)
+                 layout: kept == nil ? nil : doc.sectionLayout, refs: refs, anchors: anchors, layoutKey: key,
+                 pinCount: count, version: version)
         }
         guard let p, let choice, let scanner else { return worked(nil, false) }
         if let reuse, reuse.lines == p.lines, reuse.choice == choice, reuse.pins == pins { return worked(reused, false) }
@@ -410,22 +501,13 @@ import SwiftUI
     }
   }
 
-  /// After a refresh: which stored line each line now is, and the stored choices and lines brought up to date where
-  /// the match was certain (a mark's line: no other free copy fitted as well; a choice: `BeatDocument.keptCurrent`).
+  /// After a refresh: where each shown line is, and the meter choices brought up to date with the poems.
   private func keepUp(_ w: Worked, sameDoc: Bool) {
-    var anchors: [BeatLineID: BeatLineAnchor] = [:], changed = false
-    for (id, m) in w.lines {
-      if sameDoc, m.clear, m.now != m.stored, marks[m.now] == nil, let v = marks.removeValue(forKey: m.stored) {
-        marks[m.now] = v; anchors[id] = m.now; changed = true
-      } else {
-        anchors[id] = m.stored
-      }
-    }
-    lineAnchors = anchors
+    shownRefs = w.refs; shownAnchors = w.anchors; shownLayout = w.layoutKey
+    scannedMarkCount = w.pinCount; scannedVersion = w.version
     if sameDoc, let kept = w.kept {
-      if kept != choices { choices = kept; changed = true }
+      if kept != choices { choices = kept; scheduleSave() }
       layout = w.layout
     }
-    if changed { scheduleSave() }
   }
 }

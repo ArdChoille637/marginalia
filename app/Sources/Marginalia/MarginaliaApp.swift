@@ -5,6 +5,7 @@ import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
   var model: AppModel?
+  var beats: BeatModel?
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     NSWindow.allowsAutomaticWindowTabbing = false   // one writing window, no tabs
@@ -21,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   func applicationDidBecomeActive(_ notification: Notification) { removeWritingToolsMenu() }
 
   func applicationWillTerminate(_ notification: Notification) {
-    MainActor.assumeIsolated { model?.saveNow() }
+    MainActor.assumeIsolated { model?.saveNow(); beats?.flush() }
   }
 
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
@@ -70,7 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // (or hidden) plus the detail column's least width (PanelWidths). A width set here would override that and let
         // a wider binder push the beat panel off the window's edge.
         .frame(minHeight: 480)
-        .onAppear { delegate.model = m }
+        .onAppear { delegate.model = m; delegate.beats = beats }
     }
     .defaultSize(width: 1180, height: 780)
     .windowResizability(.contentMinSize)

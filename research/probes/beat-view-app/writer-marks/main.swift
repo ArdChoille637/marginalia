@@ -222,8 +222,7 @@ check(b.scans[0].writerMarks.isEmpty, "poem Two's copy, in another poem, shows n
 print("Review 3, finding 7: a click on a line that just changed isn't lost")
 b.selectionChanged(at("The woods"))
 await wait("stanza 1 again") { b.passage?.lines.first == "The woods are lovely, dark and deep," }
-app.text = app.text.replacingOccurrences(of: "dark and deep,", with: "dark and deep!")
-b.textChanged()
+pasteDiff(app.text.replacingOccurrences(of: "dark and deep,", with: "dark and deep!"))   // one edit, as the editor sends it
 b.changeMark(.stressed, line: 0, syllable: 0)   // on the panel still showing the old line
 check(marksIn("The woods are lovely, dark and deep,").isEmpty && marksIn("The woods are lovely, dark and deep!").isEmpty,
       "the click on the out-of-date line isn't taken (nothing stored under the old text)")
@@ -237,8 +236,7 @@ let woods = "Whose woods these are I think I know.", shall = "Shall I compare th
 await open("# Untitled\n\n\(woods)\n\n# Untitled\n\n\(shall)\n")
 b.selectionChanged(at(woods)); b.choose(.meter(Meter(.iambic, feet: 4)))
 b.selectionChanged(at(shall)); b.choose(.meter(Meter(.iambic, feet: 5)))
-app.text = "# Untitled\n\nA new poem goes here\n\n" + app.text
-b.textChanged()
+pasteDiff("# Untitled\n\nA new poem goes here\n\n" + app.text)
 b.selectionChanged(at(woods))
 await wait("woods after the new poem") { b.section?.key == "Untitled\u{1F}2" && b.scans.count == 1 }
 check(b.choice == .meter(Meter(.iambic, feet: 4)), "while typing: the woods poem, now the second Untitled, still has iambic 4")
@@ -293,7 +291,8 @@ render(VStack { BeatLineView(scan: wl, caret: true, metred: false, caption: nil,
   check(false, "the click never took: \(what)")
 }
 @MainActor func caretMarks() -> [Int]? { b.passage?.caretLine.flatMap { b.scans.indices.contains($0) ? b.scans[$0].writerMarks : nil } }
-@MainActor func typed(_ text: String) { app.text = text; b.textChanged() }
+/// The text as the writer leaves it: one edit over the part that changed, sent the way the editor sends it.
+@MainActor func typed(_ text: String) { pasteDiff(text) }
 @MainActor func anchorsOf(_ line: String) -> [BeatLineAnchor] { app.db!.stressMarks(doc: doc).keys.filter { $0.text == line }.sorted { $0.copy < $1.copy } }
 
 print("\nReview 4, A: each copy of a refrain keeps its own marks when a copy above is added, deleted or changed")
@@ -324,7 +323,7 @@ check(app.db!.stressMarks(doc: doc).values.flatMap { $0 }.map(\.stressed) == [fa
 let cAfter = await shownMarks(R)
 check(cAfter == [9], "(c) and the bottom copy still shows B (\(cAfter))")
 await villanelle()
-typed("\(R)\nA new line of verse is here;\n\n" + vil)
+edit(NSRange(location: 0, length: 0), "\(R)\nA new line of verse is here;\n\n")   // pasted at the very top (the smallest edit would put it under the top copy)
 let aNew = await shownMarks(R, occurrence: 0), aTop = await shownMarks(R, occurrence: 1), aBottom = await shownMarks(R, occurrence: 2)
 check(aNew == [] && aTop == [0] && aBottom == [9], "(a) a stanza starting with the refrain added above: new copy none, top A, bottom B (\(aNew), \(aTop), \(aBottom))")
 await open(app.text)
@@ -345,7 +344,7 @@ let nTop = await shownMarks(R, occurrence: 0), nBottom = await shownMarks(R, occ
 check(nTop == [0] && nBottom == [9], "the line under the top copy edited: each copy keeps its own (\(nTop), \(nBottom))")
 await wait("stored a second later") { anchorsOf(R).first?.below == rage }
 check(anchorsOf(R).map(\.below) == [rage, ""], "a second later the top copy's marks are stored with its new neighbour (\(anchorsOf(R).map(\.below)))")
-typed("\(R)\nA new line of verse is here;\n\n" + app.text)
+edit(NSRange(location: 0, length: 0), "\(R)\nA new line of verse is here;\n\n")   // pasted at the very top
 let n2 = [await shownMarks(R, occurrence: 0), await shownMarks(R, occurrence: 1), await shownMarks(R, occurrence: 2)]
 check(n2 == [[], [0], [9]], "then a stanza starting with the refrain added above: still each its own (\(n2))")
 await open(app.text)
@@ -425,6 +424,9 @@ b.choose(nil)
 await wait("no meter") { b.scans.isEmpty && b.choice == nil }
 check(b.keptMarkCount == 1 && b.hiddenMarksNote == nil, "no meter chosen: the mark is kept, and no note about a meter")
 b.clearShownMarks()
+b.shown = false
+b.shown = true
+await review5()
 b.shown = false
 print(failures == 0 ? "\nHARNESS PASS" : "\n\(failures) FAILED")
 exit(failures == 0 ? 0 : 1)

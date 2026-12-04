@@ -1,0 +1,52 @@
+Review-4 follow-up (2026-12-04): scanning without the writer's marks must be exactly as before.
+
+1. research/25 regression, this build against the last build (0afef49's marginalia-pronounce), via regression/run.sh:
+set a   baseline 94/100  now 94/100  right->wrong 0  wrong->right 0  ok
+set b   baseline 19/20  now 19/20  right->wrong 0  wrong->right 0  ok
+set c   baseline 84/100  now 84/100  right->wrong 0  wrong->right 0  ok
+set d   baseline 337/357  now 337/357  right->wrong 0  wrong->right 0  ok
+set e   baseline 38/54  now 38/54  right->wrong 0  wrong->right 0  ok
+set e2  baseline 2/4  now 2/4  right->wrong 0  wrong->right 0  ok
+named checks 14/14 ok
+same pass-andromeda-common.txt
+same pass-andromeda-meteranapestic4.txt
+same pass-andromeda-meterdactylic6.txt
+same pass-andromeda-meteriambic3.txt
+same pass-andromeda-meteriambic5.txt
+same pass-andromeda-metertrochaic4.txt
+same pass-andromeda-plain.txt
+same pass-whitman-common.txt
+same pass-whitman-meteranapestic4.txt
+same pass-whitman-meterdactylic6.txt
+same pass-whitman-meteriambic3.txt
+same pass-whitman-meteriambic5.txt
+same pass-whitman-metertrochaic4.txt
+same pass-whitman-plain.txt
+a-run.tsv identical (ms column aside)
+b-run.tsv identical (ms column aside)
+c-run.tsv identical (ms column aside)
+d-run.tsv identical (ms column aside)
+e-run.tsv identical (ms column aside)
+e2-run.tsv identical (ms column aside)
+named-run.tsv identical (ms column aside)
+
+2. score-regression.sh all <dir>, then compare frozen <dir> (research/25's frozen set):
+set a   baseline 94/100  now 94/100  right->wrong 0  wrong->right 0  ok
+set b   baseline 19/20  now 19/20  right->wrong 0  wrong->right 0  ok
+set c   baseline 84/100  now 84/100  right->wrong 0  wrong->right 0  ok
+set d   baseline 337/357  now 337/357  right->wrong 0  wrong->right 0  ok
+set e   baseline 38/54  now 38/54  right->wrong 0  wrong->right 0  ok
+set e2  baseline 2/4  now 2/4  right->wrong 0  wrong->right 0  ok
+named checks 14/14 ok
+
+   Columns of every batch-scan row against frozen, ms aside:
+   a: deviations
+   b: identical
+   c: deviations
+   d: deviations
+   e: identical
+   e2: deviations
+   named: deviations
+   The only column that differs is deviations (the plain-wording notes), which research/25a changed on purpose
+   (35eb9cd). The last build (0afef49) differs from frozen in exactly the same rows (part 1: identical), so nothing
+   here is new.
