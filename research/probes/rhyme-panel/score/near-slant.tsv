@@ -1,0 +1,81 @@
+query	word	hand_class	result	in_top15_near_or_slant	where_in_default_panel
+fire	tired	near	hit	yes	near#2
+fire	power	slant	miss	no	slant#19
+love	move	slant	hit	yes	slant#10
+love	prove	slant	hit	yes	slant#11
+light	life	near	miss	no	
+light	side	near	hit	yes	near#1
+time	mine	near	miss	no	near#17
+time	line	near	hit	yes	near#15
+heart	hard	near	hit	yes	near#4
+heart	dark	near	miss	no	
+day	made	near	hit	yes	near#1
+day	name	near	hit	yes	near#9
+night	ride	near	hit	yes	near#10
+night	late	slant	miss	no	
+sea	deep	near	hit	yes	near#13
+sea	dream	near	miss	no	
+stone	home	near	miss	no	
+stone	gone	slant	miss	no	slant#19
+rain	same	near	miss	no	
+rain	came	near	miss	no	
+home	alone	near	hit	yes	near#14
+home	come	slant	hit	yes	slant#6
+song	gone	near	miss	no	near#16
+song	young	slant	hit	yes	slant#1
+blue	moon	near	miss	no	near#18
+blue	soon	near	hit	yes	near#2
+cold	soul	near	hit	yes	near#2
+cold	wild	slant	hit	yes	slant#5
+dark	heart	near	miss	no	
+dark	start	near	miss	no	
+sweet	sleep	near	miss	no	
+sweet	need	near	hit	yes	near#2
+cry	time	near	hit	yes	near#1
+cry	night	near	hit	yes	near#8
+walk	rock	slant	miss	no	perfect#2
+walk	clock	slant	miss	no	perfect#6
+month	once	near	miss	no	
+month	tenth	slant	hit	yes	slant#1
+mother	lover	near	hit	yes	near#5
+mother	father	slant	hit	yes	slant#1
+river	silver	near	miss	no	
+river	forever	slant	miss	no	slant#17
+morning	dawning	near	miss	no	
+morning	boring	near	miss	no	
+garden	bargain	near	hit	yes	near#2
+garden	warden	slant	hit	yes	slant#1
+silver	river	near	hit	yes	near#6
+silver	shiver	near	hit	yes	near#13
+orange	porridge	near	hit	yes	near#11
+orange	storage	near	hit	yes	near#9
+purple	circle	near	hit	yes	near#1
+purple	turtle	near	hit	yes	near#4
+window	widow	near	miss	no	near#17
+window	pillow	near	miss	no	
+water	quarter	near	miss	no	
+water	matter	slant	hit	yes	slant#2
+summer	number	near	miss	no	
+summer	slumber	near	miss	no	
+shadow	shallow	near	hit	yes	near#2
+shadow	meadow	slant	hit	yes	slant#2
+golden	stolen	near	hit	yes	near#7
+golden	frozen	near	miss	no	
+believe	need	near	miss	no	
+believe	live	slant	hit	yes	slant#8
+forget	instead	near	hit	yes	near#3
+forget	said	near	hit	yes	near#1
+alone	home	near	miss	no	
+alone	gone	slant	miss	no	
+remember	tender	near	hit	yes	near#8
+remember	number	slant	hit	yes	slant#1
+tomorrow	follow	near	hit	yes	near#1
+tomorrow	narrow	slant	hit	yes	slant#1
+forgotten	bottom	near	hit	yes	near#8
+forgotten	written	slant	hit	yes	slant#2
+discover	other	near	hit	yes	near#1
+discover	over	slant	hit	yes	slant#1
+computer	future	near	miss	no	near#16
+computer	later	slant	hit	yes	slant#4
+umbrella	yellow	near	miss	no	near#17
+umbrella	vanilla	slant	hit	yes	slant#7

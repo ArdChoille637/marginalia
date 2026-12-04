@@ -1,0 +1,9 @@
+frozen commit   039540f2313b8194b73522ea637874d9af9329b9
+HEAD            039540f2313b8194b73522ea637874d9af9329b9
+app/ vs frozen  no changes (git diff 039540f2313b8194b73522ea637874d9af9329b9 -- app/ is empty; no untracked files under app/)
+binary          2026-12-03 18:07:28 /Volumes/ExtSSD/Claude/marginalia-build/rhyme-build/out/Products/Release/marginalia-pronounce
+newest source   2026-12-03 18:05:41 /Volumes/ExtSSD/Claude/marginalia-rhyme/app/Sources/MarginaliaKit/Pronounce.swift
+sources newer than the binary: 0
+index           cmudict sha256 81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22 (matches cmudict.dict)
+wordfreq        sha256 5098f601490c9b1df44e70411e6adfc310ded6b9cb6fbb0a4036cb6163cda873  /Volumes/ExtSSD/Claude/marginalia-build/data/wordfreq/wordfreq.tsv
+selftest        416 ok, 0 FAIL, last line: ALL PASS (exit ok)

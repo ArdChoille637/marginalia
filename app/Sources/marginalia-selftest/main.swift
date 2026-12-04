@@ -443,8 +443,8 @@ do {
   check(rc("daylight", "night") == .perfect, "perfect: daylight/night (tail starts at the secondary-stress vowel)")
   check(pd.rhyme("daylight", "night").tailA?.map(\.symbol) == ["AY2", "T"], "rhyme tail of daylight is AY2 T (stress digit ignored when compared)")
   check(rc("a", "duh") == .perfect, "no stressed vowel → tail from the last vowel (a AH0 / duh D AH1)")
-  check(rc("cereal", "serial") == .identical && rc("a", "uh") == .identical,
-        "homophones compare base phones, stress digits ignored (cereal IY0 / serial IY2; a AH0 / uh AH1)")
+  check(rc("cereal", "serial") == .identical && rc("a", "uh") == .perfect,
+        "homophones: same base phones and the main stress on the same vowels; 2 and 0 not told apart (cereal IY0 / serial IY2 identical; a AH0 / uh AH1 perfect, not identical)")
   check(rc("time", "mine") == .near && rc("free", "freed") == .near, "near: time/mine, free/freed")
   check(rc("love", "move") == .slant, "slant: love/move")
   check(rc("cat", "dog") == .none && rc("hmm", "cat") == .none, "none: cat/dog; a word with no vowel rhymes with nothing")
@@ -504,6 +504,691 @@ do {
         "estimate rules: a sounded final é / ë isn't a silent e (rosé, clichés, Brontë, sautéed: 2)")
 }
 
+
+print("\nRhyme panel (Phase D, research/24)")
+do {
+  // A small CMUdict in cmudict.dict format, so these checks never need ExtSSD. Entries as in cmudict.dict, plus
+  // two made-up words (smight, nite's count) to exercise the table rules.
+  let fixture = """
+  night N AY1 T
+  knight N AY1 T
+  nite N AY1 T
+  light L AY1 T
+  delight D IH0 L AY1 T
+  bright B R AY1 T
+  bright's B R AY1 T S
+  sight S AY1 T
+  fight F AY1 T
+  wright R AY1 T
+  wight W AY1 T
+  smight S M AY1 T
+  ride R AY1 D
+  rice R AY1 S
+  mine M AY1 N
+  time T AY1 M
+  find F AY1 N D
+  tie T AY1
+  sky S K AY1
+  i AY1
+  dr D R AY1 V
+  fbi EH2 F B IY2 AY1
+  'bout B AW1 T
+  'em AH0 M
+  hmm HH M
+  shh SH
+  the DH AH0
+  the(2) DH AH1
+  the(3) DH IY0
+  see S IY1
+  sea S IY1
+  c S IY1
+  vi V IY1
+  tree T R IY1
+  company K AH1 M P AH0 N IY2
+  go G OW1
+  billow B IH1 L OW0
+  below B IH0 L OW1
+  insight IH1 N S AY2 T
+  incite IH2 N S AY1 T
+  pair P EH1 R
+  pear P EH1 R
+  us AH1 S
+  us(2) Y UW2 EH1 S
+  yes Y EH1 S
+  it's IH1 T S
+  de D EY1
+  mon M AA1 N
+  el EH1 L
+  """
+  let pd = try PronouncingDictionary(dictText: fixture)
+  func rc(_ a: String, _ b: String) -> RhymeClass { pd.rhymeClass(a, b) }
+  func pr(_ s: String) -> Pronunciation { Pronunciation(s)! }
+
+  // Fixes 1–2: slant needs a coda; identical needs the main stress in the same place.
+  check(rc("tree", "go") == .none, "slant needs a non-empty coda: tree / go is none (got \(rc("tree", "go")))")
+  check(rc("night", "'bout") == .slant, "slant with a coda still works: night / 'bout (AY T / AW T)")
+  check(rc("billow", "below") == .none, "billow / below (1 0 / 0 1) isn't identical; its tails differ, so none (got \(rc("billow", "below")))")
+  check(rc("insight", "incite") == .perfect, "insight / incite (1 2 / 2 1) isn't identical: perfect by its tails AY T (got \(rc("insight", "incite")))")
+  check(rc("pair", "pear") == .identical && rc("night", "knight") == .identical && rc("see", "sea") == .identical,
+        "true homophones are still identical (pair / pear, night / knight, see / sea)")
+
+  // Coda distance (fix 5).
+  func cd(_ a: String, _ b: String) -> Double? { pr(a).codaDistance(to: pr(b)) }
+  func near(_ x: Double?, _ y: Double) -> Bool { x.map { abs($0 - y) < 1e-9 } ?? false }
+  check(near(cd("N AY1 T", "R AY1 D"), 0.5) && near(cd("N AY1 T", "R AY1 S"), 0.65) && near(cd("N AY1 T", "M AY1 N"), 0.9),
+        "coda distance: T–D voicing 0.25, T–S manner 0.40, T–N manner + voicing 0.65; each + 0.25 for a different final phone")
+  check(near(cd("T AY1 M", "M AY1 N"), 0.6) && near(cd("F R IY1", "F R IY1 D"), 1.25) && near(cd("L AH1 V", "IH0 N AH1 F"), 0.5),
+        "coda distance: time / mine 0.60, free / freed 1.25, love / enough 0.50")
+  check(near(cd("N AY1 T", "F AY1 N D"), 1.5) && near(cd("N AY1 T", "L AY1 T"), 0) && cd("HH M", "N AY1 T") == nil,
+        "coda distance: night / find 1.5 (N added, T–D), the same coda 0, no vowel → nil")
+  check(cd("N AY1 T", "F AY1 N D") == cd("F AY1 N D", "N AY1 T") && cd("N AY1 T", "M AY1 N") == cd("M AY1 N", "N AY1 T"),
+        "coda distance is symmetric")
+  check(RhymePanelModel.codaTier(0.25) == 1 && RhymePanelModel.codaTier(0.5) == 1 && RhymePanelModel.codaTier(0.6) == 2
+        && RhymePanelModel.codaTier(0.75) == 2 && RhymePanelModel.codaTier(0.9) == 3 && RhymePanelModel.codaTier(1.25) == 3
+        && RhymePanelModel.codaTier(1.5) == 4 && RhymePanelModel.codaTier(2) == 4 && RhymePanelModel.codaTier(2.5) == 5,
+        "near tiers: ≤0.5 1, ≤0.75 2, ≤1.25 3, ≤2 4, else 5")
+
+  // Fix 7: a no-vowel entry is flagged, not counted as 0 syllables.
+  let hmm = pd.lookupWord("Hmm!")
+  check(hmm.status == .noVowel && hmm.syllables == nil && hmm.syllableCount == nil && hmm.word == "hmm" && pd.hasNoVowel("shh"),
+        "lookup flags hmm / shh as no-vowel entries (no syllable count, not 0): \(hmm.status.rawValue)")
+  let ln = pd.lookupWord("Night,"), lz = pd.lookupWord("zorbleflax"), l0 = pd.lookupWord("1984")
+  check(ln.status == .dictionary && ln.syllables == 1 && ln.syllableCount == .dictionary(1)
+        && lz.status == .estimate && lz.syllableCount == .estimate(3) && l0.status == .unknown && l0.syllableCount == .unknown,
+        "lookup: dictionary (night 1), estimate (zorbleflax 3, labelled), unknown (1984)")
+  check(pd.syllables("hmm") == .dictionary(0) && !pd.hasNoVowel("night") && !pd.hasNoVowel("zorbleflax"),
+        "syllables(_:) unchanged for older callers (hmm 0); hasNoVowel false for words with a vowel and unknown words")
+
+  // Fix 4: the junk rules, one check per filter.
+  func junk(_ w: String, _ ps: [String]) -> HiddenReason? { RhymePanelModel.junkReason(w, pronunciations: ps.map(pr)) }
+  check(junk("dr", ["D R AY1 V"]) == .abbreviation && junk("a.m.", ["EY2 EH1 M"]) == .abbreviation,
+        "junk: abbreviations (dr: no vowel letter; a.m.: dots)")
+  check(junk("'bout", ["B AW1 T"]) == .clitic && junk("'em", ["AH0 M"]) == .clitic, "junk: leading-apostrophe clitics ('bout, 'em)")
+  check(junk("bright's", ["B R AY1 T S"]) == .possessive && junk("dogs'", ["D AO1 G Z"]) == .possessive
+        && junk("it's", ["IH1 T S"]) == nil && junk("let's", ["L EH1 T S"]) == nil,
+        "junk: possessives (bright's, dogs'); contractions kept (it's, let's)")
+  check(junk("hmm", ["HH M"]) == .noVowel && junk("shh", ["SH"]) == .noVowel, "junk: entries with no vowel (hmm, shh)")
+  check(junk("fbi", ["EH2 F B IY2 AY1"]) == .abbreviation && junk("us", ["AH1 S", "Y UW2 EH1 S"]) == nil,
+        "junk: only a spelled-out reading (fbi EH F B IY AY) is an abbreviation; us keeps its word reading")
+  check(junk("c", ["S IY1"]) == .letter && junk("el", ["EH1 L"]) == .letter && junk("i", ["AY1"]) == nil,
+        "junk: single letters and letter names (c, el); I kept")
+  check(junk("vi", ["V IY1"]) == .abbreviation && RhymePanelModel.romanNumeral("xv") && RhymePanelModel.romanNumeral("lxx")
+        && !RhymePanelModel.romanNumeral("mix") && !RhymePanelModel.romanNumeral("did") && !RhymePanelModel.romanNumeral("iiii")
+        && !RhymePanelModel.romanNumeral("dim"), "junk: Roman numerals (vi, xv, lxx); mix, did, dim, iiii aren't")
+  check(junk("de", ["D EY1"]) == .foreign && junk("mon", ["M AA1 N"]) == .foreign && junk("night", ["N AY1 T"]) == nil,
+        "junk: non-English function words (de, mon); night is fine")
+
+  // The common-word table (fix 3): tokens 1,000,000, so a count is also per million.
+  let tsv = """
+  # source\tfixture for the self-tests
+  # tokens\t1000000
+  # books\t100
+  # sample\tfixture
+  # columns\tword count books mid midcap lead dict
+  time\t9000\t100\t8800\t40\t0\tL
+  bright\t500\t60\t480\t5\t0\tL
+  company\t900\t80\t850\t3\t0\tL
+  delight\t1500\t90\t1400\t10\t0\tL
+  downe\t60\t15\t55\t2\t0\t-
+  fight\t50\t20\t45\t0\t0\tL
+  find\t3000\t99\t2900\t10\t0\tL
+  glow\t200\t50\t190\t0\t0\tL
+  glowed\t45\t25\t40\t0\t0\t-
+  i\t20000\t100\t15000\t15000\t0\tL
+  incite\t60\t30\t55\t0\t0\tL
+  insight\t120\t50\t110\t2\t0\tL
+  it's\t800\t70\t750\t10\t0\t-
+  knight\t300\t40\t280\t60\t0\tL
+  knowed\t500\t100\t450\t0\t0\t-
+  light\t2000\t95\t1900\t20\t0\tL
+  mine\t1200\t90\t1100\t5\t0\tL
+  nite\t3\t2\t3\t0\t0\t-
+  rice\t100\t30\t90\t2\t0\tL
+  ride\t400\t70\t380\t4\t0\tL
+  sea\t2500\t95\t2400\t30\t0\tL
+  see\t5000\t99\t4800\t20\t0\tL
+  sight\t400\t80\t380\t3\t0\tL
+  sky\t700\t85\t650\t5\t0\tL
+  tie\t150\t50\t140\t1\t0\tL
+  tis\t100\t40\t20\t2\t95\t-
+  tree\t300\t60\t280\t2\t0\tL
+  us\t3000\t90\t2900\t5\t0\tL
+  wight\t300\t30\t280\t275\t0\tL
+  wright\t80\t20\t75\t75\t0\tC
+  yes\t2000\t90\t1900\t10\t0\tL
+  """
+  let table = try WordFrequencyTable(tsv: Data(tsv.utf8))
+  check(table.tokens == 1_000_000 && table.books == 100 && table.rowCount == 31 && table.sample == "fixture",
+        "table: metadata and 31 rows read (\(table.rowCount))")
+  check(table.entry("time")?.count == 9000 && table.entry("wight")?.dict == .lowercase && table.entry("wright")?.dict == .capitalOnly
+        && table.entry("downe")?.dict == .absent && table.entry("zorbleflax") == nil,
+        "table: unsorted rows sorted, then found by binary search (time, the first row, found)")
+  check(near(table.entry("wight")?.nameRatio, 275.0 / 280) && near(table.entry("tis")?.leadRatio, 0.95) && table.entry("fight")?.nameRatio == 0,
+        "table: name ratio (mid-sentence capitals / mid-sentence uses) and lead ratio (after an elision apostrophe)")
+  check(table.band(count: 0) == 0 && table.band(count: 1) == 4 && table.band(count: 31) == 6 && table.band(count: 32) == 7
+        && table.band(count: 1000) == 10 && table.band(count: 900_000) == 10,
+        "bands: log-scaled half-decades per million (0 unseen; 1/M → 4; 31 → 6, 32 → 7; ≥1000 → 10)")
+  let tinyTable = try WordFrequencyTable(tsv: Data("# tokens\t100000000\nx\t1\t1\t1\t0\t0\tL\n".utf8))
+  check(tinyTable.band(count: 1) == 1 && WordFrequencyTable.bandLabel(10) == "very common" && WordFrequencyTable.bandLabel(7) == "common"
+        && WordFrequencyTable.bandLabel(5) == "familiar" && WordFrequencyTable.bandLabel(3) == "uncommon"
+        && WordFrequencyTable.bandLabel(1) == "rare" && WordFrequencyTable.bandLabel(0) == "unseen",
+        "bands: never below 1 when seen (0.01 per million → 1); plain labels")
+  do { _ = try WordFrequencyTable(tsv: Data("# tokens\t10\nnight\t3\t1\n".utf8)); check(false, "table: short line refused") }
+  catch { check(error as? WordFrequencyTable.TableError == .badLine(2, "night\t3\t1"), "table: a short line is refused with its line number") }
+  do { _ = try WordFrequencyTable(tsv: Data("# tokens\t10\nnight\t3\t1\t3\t4\t0\tL\n".utf8)); check(false, "table: midcap > mid refused") }
+  catch { check(error as? WordFrequencyTable.TableError == .badLine(2, "night\t3\t1\t3\t4\t0\tL"), "table: midcap above mid is refused") }
+  do { _ = try WordFrequencyTable(tsv: Data("night\t3\t1\t3\t0\t0\tL\n".utf8)); check(false, "table: no tokens refused") }
+  catch { check(error as? WordFrequencyTable.TableError == .noTokens, "table: no \"# tokens\" line is refused") }
+
+  // Dispersion and the dispersion-weighted count (usage) the panel ranks by: books used in, over the books a word
+  // with that count would reach at random, B(1 − e^(−count/B)), with B = 100 here.
+  let bright = table.entry("bright")!, sightE = table.entry("sight")!, timeE = table.entry("time")!
+  let brightD = 60 / (100 * (1 - exp(-5.0)))
+  check(near(table.dispersion(bright), brightD) && near(table.usage(bright), 500 * brightD) && near(table.dispersion(timeE), 1),
+        String(format: "dispersion: bright 60 books of %.1f expected → %.3f, usage %.0f; time (all 100 books) 1", 100 * (1 - exp(-5.0)), table.dispersion(bright), table.usage(bright)))
+  check(table.band(count: 500) == 9 && table.band(bright) == 8 && table.band(sightE) == 9 && table.usage(sightE) > table.usage(bright),
+        "usage band: bright (500 in 60 books) drops to 8; sight (400 in 80 books) keeps 9 and outranks it")
+
+  // The table's verdicts: names, clitics, attestation.
+  func verdict(_ w: String) -> HiddenReason? { RhymePanelModel.tableReason(w, table: table) }
+  check(verdict("wright") == .name && verdict("wight") == .name && verdict("knight") == nil && verdict("i") == nil
+        && RhymePanelModel.isName(table.entry("i")!),
+        "names: listed only capitalised (wright), or nearly always capitalised mid-sentence (wight 98%); knight (21%) is a word; I looks like a name to the table (100%), so the table's verdict exempts it")
+  check(verdict("tis") == .clitic, "clitic: a bare word the sample mostly writes after an apostrophe (tis, 95%)")
+  check(verdict("smight") == .unattested && verdict("nite") == .unattested && verdict("knowed") == .unattested
+        && verdict("downe") == .unattested && verdict("glowed") == nil && verdict("it's") == nil && verdict("fight") == nil,
+        "unattested: not in the table (smight), too rare (nite), a dialect past (knowed), not a word-list word nor an inflection (downe); glowed (glow + ed), it's (70 books), fight (20 books) are attested")
+  // More rules, on a table of 300 books (so a third of them, 100, is above the 70-book floor).
+  let t3 = try WordFrequencyTable(tsv: Data("""
+  # tokens\t1000000
+  # books\t300
+  box\t1000\t200\t950\t10\t0\t-
+  co\t700\t90\t600\t200\t0\t-
+  dat\t900\t80\t850\t5\t0\t-
+  gen\t1200\t60\t1100\t1020\t0\tL
+  goin\t300\t80\t290\t0\t0\t-
+  going\t5000\t290\t4900\t10\t0\tL
+  jack\t3000\t250\t2800\t2600\t0\tL
+  mile\t800\t150\t780\t10\t0\tL
+  miles\t2500\t200\t2400\t60\t0\tC
+  nat\t1500\t20\t1300\t1000\t0\tL
+  rome\t500\t60\t450\t440\t0\tC
+  rud\t106\t13\t20\t5\t1\tL
+  state\t5000\t250\t4800\t1400\t0\tL
+  states\t3000\t200\t2900\t2100\t0\t-
+  """.utf8))
+  func v3(_ w: String) -> HiddenReason? { RhymePanelModel.tableReason(w, table: t3) }
+  check(v3("rome") == .name && v3("miles") == nil && v3("states") == nil,
+        "capital-only in the word list: a name when mostly capitalised (rome); used in lower case, judged as a word (miles 2%: mile + s); an inflection is a name only at 90% (states 72%)")
+  check(v3("gen") == .name && v3("nat") == .name && v3("jack") == nil,
+        String(format: "names, for words seen 1,000 times or more: gen (93%%, only 80 lower-case uses), nat (77%%, dispersion %.2f: a character in a few books); jack (93%%, 200 lower-case uses, spread out) is a word", t3.dispersion(t3.entry("nat")!)))
+  check(v3("goin") == .unattested && v3("co") == .unattested && v3("dat") == .unattested && v3("box") == nil && v3("rud") == .unattested,
+        "unattested: a dropped g (goin), mixed case off the word list (co 33%), a short form in under a third of the books (dat 80 of 300), a word-list word in under 20 books (rud); box (200 of 300) is a word")
+  check(RhymePanelModel.regularInflection("glowed", isWord: { $0 == "glow" }) && RhymePanelModel.regularInflection("cried", isWord: { $0 == "cry" })
+        && RhymePanelModel.regularInflection("stopping", isWord: { $0 == "stop" }) && RhymePanelModel.regularInflection("brightness", isWord: { $0 == "bright" })
+        && !RhymePanelModel.regularInflection("downe", isWord: { $0 == "down" }), "regular inflections: glowed, cried, stopping, brightness; downe isn't")
+
+  // The panel, ranked.
+  let model = RhymePanelModel(dictionary: pd, table: table)
+  let p = model.panel(for: "Night")
+  check(p.state == .found && p.word == "night" && p.ranked && p.note.isEmpty && p.groups.map(\.kind) == [.perfect, .near, .slant, .identical],
+        "panel: found, ranked, four groups (perfect, near, slant, identical)")
+  let perfect = p.group(.perfect)!
+  check(perfect.entries.map(\.word) == ["light", "delight", "sight", "bright", "incite", "fight", "insight"],
+        "ranking: usage band first (light, delight 10; sight 9; bright 8; incite 7; fight 6), then syllable closeness (light before delight), then usage: \(perfect.entries.map(\.word))")
+  check(perfect.total == 7 && perfect.hidden == [.name: 2, .unattested: 1] && perfect.hiddenTotal == 3,
+        "perfect: names hidden (wright, wight) and an unattested word (smight), and counted: \(perfect.hidden)")
+  let ins = perfect.entries.first { $0.word == "insight" }!, inc = perfect.entries.first { $0.word == "incite" }!
+  check(ins.tailText == "AY2 T" && ins.queryTailText == "AY1 T" && ins.band == 7 && inc.band == 7 && (ins.usage ?? 0) > (inc.usage ?? 0),
+        "a match only through a secondary-stress tail (insight AY2 T for night AY1 T; from its main stress, IH1 N S AY2 T, it doesn't rhyme) is weak and sorts last: insight (band 7, more used than incite) after fight (6)")
+  check(ins.weak && !inc.weak && perfect.entries.filter(\.weak).map(\.word) == ["insight"] && !perfect.entries.contains { $0.bridged },
+        "weak: only insight is marked weak; nothing here needs the AA/AO bridge")
+  check(perfect.entries.allSatisfy { $0.tailText.hasPrefix("AY") && $0.queryTailText == "AY1 T" && $0.pronunciation.rhymeTail?.map(\.symbol).joined(separator: " ") == $0.tailText },
+        "every entry carries its tail and the query's (ARPAbet)")
+  let light = perfect.entries[0]
+  check(light.syllables == 1 && light.count == 2000 && light.band == 10 && light.bandLabel == "very common" && light.hidden == nil
+        && light.codaDistance == nil && perfect.entries[1].syllables == 2,
+        "entry: syllables, count, band and label (light 1, 2000, 10, very common); delight 2")
+  let nearG = p.group(.near)!
+  check(nearG.entries.map(\.word) == ["ride", "rice", "mine", "I", "time", "sky", "tie", "find"],
+        "near: by coda tier, then band, syllables, coda distance, count; I shown capitalised: \(nearG.entries.map(\.word))")
+  check(nearG.entries.map { $0.codaTier ?? 0 } == [1, 2, 3, 3, 3, 3, 3, 4] && near(nearG.entries[0].codaDistance, 0.5)
+        && near(nearG.entries[1].codaDistance, 0.65) && near(nearG.entries[2].codaDistance, 0.9),
+        "near: tiers 1 2 3 3 3 3 3 4 (ride 0.5, rice 0.65, mine 0.9; I, time, sky, tie 1.25; find 1.5)")
+  check(nearG.total == 8 && nearG.hidden == [.possessive: 1, .abbreviation: 2], "near: bright's (possessive), dr and fbi (abbreviations) hidden and counted: \(nearG.hidden)")
+  check(nearG.entries.first { $0.word == "I" }?.dictionaryWord == "i", "display: I capitalised, dictionary word kept")
+  let slantG = p.group(.slant)!
+  check(slantG.entries.isEmpty && slantG.total == 0 && slantG.hidden == [.clitic: 1], "slant: 'bout hidden as a clitic")
+  let idG = p.group(.identical)!
+  check(idG.entries.map(\.word) == ["knight"] && idG.hidden == [.unattested: 1], "identical: knight; nite hidden (too rare)")
+  check(!(p.groups.flatMap(\.entries)).contains { $0.dictionaryWord == "night" }, "the panel never lists the word itself")
+
+  // Caps, and the full list.
+  let capped = model.panel(for: "night", options: RhymePanelOptions(caps: [.near: 3], showHidden: false))
+  check(capped.group(.near)!.entries.map(\.word) == ["ride", "rice", "mine"] && capped.group(.near)!.total == 8
+        && capped.group(.perfect)!.entries.count == 7, "cap: near capped at 3 shown of 8, total reported; uncapped groups whole")
+  check(RhymePanelOptions.standard.caps == [.perfect: 30, .near: 20, .slant: 20, .identical: 10] && !RhymePanelOptions.standard.showHidden,
+        "default caps: perfect 30, near 20, slant 20, identical 10; hidden entries not listed")
+  let full = model.panel(for: "night", options: .all)
+  let fullPerfect = full.group(.perfect)!.entries
+  check(fullPerfect.map(\.word) == ["light", "delight", "sight", "bright", "incite", "fight", "insight", "wight", "wright", "smight"]
+        && fullPerfect.suffix(3).map { $0.hidden } == [.name, .name, .unattested] && full.group(.perfect)!.total == 7,
+        "--all: hidden entries listed after the shown ones, with their reasons: \(fullPerfect.map(\.word))")
+  check(full.group(.near)!.entries.filter { $0.hidden != nil }.map { "\($0.word):\($0.hidden!.rawValue)" }.sorted() == ["bright's:possessive", "dr:abbreviation", "fbi:abbreviation"],
+        "--all: near's hidden entries with their reasons")
+
+  // Weak forms and spelled-out readings, and the secondary-stress demotion.
+  let see = model.panel(for: "see")
+  check(see.group(.perfect)!.entries.map(\.word) == ["tree", "company"],
+        "company (only its final IY2 matches see's IY1) is weak and ranks below tree, though more common: \(see.group(.perfect)!.entries.map(\.word))")
+  check(see.group(.perfect)!.entries.map(\.weak) == [false, true], "company is marked weak, tree isn't")
+  check(see.group(.perfect)!.hidden == [.unstressed: 1, .abbreviation: 1], "the (only its weak form DH IY0 matches) hidden as unstressed; vi as an abbreviation: \(see.group(.perfect)!.hidden)")
+  check(see.group(.identical)!.entries.map(\.word) == ["sea"] && see.group(.identical)!.hidden == [.letter: 1], "identical: sea; c hidden as a letter")
+  let yes = model.panel(for: "yes")
+  check(!yes.group(.perfect)!.entries.contains { $0.word == "us" } && yes.group(.slant)!.entries.first { $0.word == "us" }?.tailText == "AH1 S",
+        "a spelled-out reading (us(2) Y UW EH S) never makes a rhyme: us is slant to yes by AH1 S")
+
+  // Unknown and no-vowel words.
+  let unk = model.panel(for: "zorbleflax")
+  check(unk.state == .unknown && unk.groups.isEmpty && unk.pronunciations.isEmpty && unk.note.contains("aren't guessed"),
+        "unknown word: state unknown, no groups, never guessed")
+  let nv = model.panel(for: "hmm")
+  check(nv.state == .noVowel && nv.groups.isEmpty && nv.pronunciations.map(\.description) == ["HH M"] && nv.note.contains("no vowel"),
+        "no-vowel entry: flagged, no groups")
+
+  // Without the table: still works, unranked; names can't be told apart.
+  let bare = RhymePanelModel(dictionary: pd, table: nil).panel(for: "night")
+  check(!bare.ranked && bare.note.contains("Unranked") && bare.group(.perfect)!.entries.map(\.word)
+        == ["bright", "fight", "light", "sight", "smight", "wight", "wright", "delight", "incite", "insight"]
+        && bare.group(.perfect)!.entries.allSatisfy { $0.count == nil && $0.band == nil && $0.bandLabel == "unranked" },
+        "no table: unranked (closest syllables, A–Z, weak tail last), no counts: \(bare.group(.perfect)!.entries.map(\.word))")
+  check(bare.group(.near)!.hidden == [.possessive: 1, .abbreviation: 2] && bare.group(.slant)!.hidden == [.clitic: 1],
+        "no table: the spelling filters still apply")
+  let missing = RhymePanelModel(dictionary: pd, frequencyPath: tmp.appendingPathComponent("no-such-table.tsv").path)
+  check(!missing.panel(for: "night").ranked && missing.frequencyStatus.hasPrefix("unranked") && missing.load().table == nil,
+        "a missing table file leaves the panel unranked: \(missing.frequencyStatus)")
+  // Lazy: the file is read on the first panel, not when the model is made.
+  let lazyURL = tmp.appendingPathComponent("lazy-wordfreq.tsv")
+  let lazy = RhymePanelModel(dictionary: pd, frequencyPath: lazyURL.path)
+  try Data(tsv.utf8).write(to: lazyURL)
+  check(lazy.panel(for: "night").ranked && lazy.load().table?.rowCount == 31, "the table loads lazily, on the first panel")
+
+  // Fix 8: the estimator's y + vowel hiatus rules are reachable; and estimates that hang on hyphenation, pinned.
+  let rules = PronouncingDictionary.estimateSyllablesByRules
+  check(rules("cryoprotectant") == 5 && rules("cryogenic") == 4 && rules("embryo") == 3 && rules("hyena") == 3
+        && rules("myopia") == 4 && rules("polyester") == 4,
+        "y before a vowel after a consonant is a vowel: cryoprotectant 5 (\(rules("cryoprotectant") ?? -1)), cryogenic 4, embryo 3, hyena 3, myopia 4, polyester 4")
+  check(rules("flyer") == 2 && rules("buyer") == 2 && rules("player") == 2 && rules("rye") == 1 && rules("dyes") == 1 && rules("dyed") == 1,
+        "y + e: flyer 2, buyer 2, player 2; final -ye, -yes, -yed one syllable (rye, dyes, dyed 1)")
+  check(rules("lawyer") == 2 && rules("canyon") == 2 && rules("lanyard") == 2 && rules("halyard") == 2,
+        "y stays a glide after vowel + w (lawyer 2), after n (canyon 2) and where hyphenation breaks before it (lanyard, halyard 2)")
+  let os = ProcessInfo.processInfo.operatingSystemVersionString
+  let hy = PronouncingDictionary.hyphenationPieces
+  check(hy("cryoprotectant") == ["cry", "opro", "tec", "tant"] && hy("halyard") == ["hal", "yard"] && hy("created") == ["cre", "at", "ed"]
+        && hy("reality") == ["re", "al", "i", "ty"] && hy("museum") == ["mu", "se", "um"] && hy("poetry") == ["po", "et", "ry"],
+        "macOS hyphenation (en_US) pinned on \(os): \(["cryoprotectant", "halyard", "created", "reality", "museum", "poetry"].map { hy($0).joined(separator: "-") })")
+  check(rules("created") == 3 && rules("reality") == 4 && rules("museum") == 3 && rules("poetry") == 3,
+        "estimates that hang on hyphenation (a break between two vowel letters), pinned on \(os): created 3, reality 4, museum 3, poetry 3")
+}
+
+print("\nRhyme panel: fixes from the review (before research/24's check)")
+do {
+  // CMUdict's own entries for these words; the table rows below are made up to exercise the rules.
+  let fixture = """
+  star S T AA1 R
+  part P AA1 R T
+  stars S T AA1 R Z
+  starch S T AA1 R CH
+  doll D AA1 L
+  call K AO1 L
+  fire F AY1 ER0
+  fire(2) F AY1 R
+  tired T AY1 ER0 D
+  i AY1
+  borrow B AA1 R OW2
+  sorrow S AA1 R OW0
+  so S OW1
+  willow W IH1 L OW2
+  pillow P IH1 L OW0
+  dog D AO1 G
+  frog F R AA1 G
+  log L AO1 G
+  alone AH0 L OW1 N
+  don't D OW1 N T
+  don't(2) D OW1 N
+  own OW1 N
+  calm K AA1 M
+  calm(2) K AA1 L M
+  moon M UW1 N
+  soon S UW1 N
+  coon K UW1 N
+  gnome N OW1 M
+  home HH OW1 M
+  mama M AA1 M AH0
+  drama D R AA1 M AH0
+  llama L AA1 M AH0
+  daisy D EY1 Z IY0
+  lazy L EY1 Z IY0
+  may M EY1
+  say S EY1
+  march M AA1 R CH
+  polish P AA1 L IH0 SH
+  polish(2) P OW1 L IH0 SH
+  abolish AH0 B AA1 L IH0 SH
+  i'd AY1 D
+  side S AY1 D
+  possum P AA1 S AH0 M
+  blossom B L AA1 S AH0 M
+  phoned F OW1 N D
+  owned OW1 N D
+  kiss K IH1 S
+  miss M IH1 S
+  criss K R IH1 S
+  dis D IH1 S
+  vis V IH1 S
+  wis W IH1 S
+  door D AO1 R
+  d'or D AO1 R
+  on AA1 N
+  bonne B AA1 N
+  un AH1 N
+  sun S AH1 N
+  terrace T EH1 R AH0 S
+  ferris F EH1 R IH0 S
+  ma M AA1
+  gras G R AE1 S
+  gras(2) G R AA1
+  deleted D IH0 L IY1 T IH0 D
+  heated HH IY1 T IH0 D
+  """
+  let pd = try PronouncingDictionary(dictText: fixture)
+  func pr(_ s: String) -> Pronunciation { Pronunciation(s)! }
+  func near(_ x: Double?, _ y: Double) -> Bool { x.map { abs($0 - y) < 1e-9 } ?? false }
+
+  // The table, with the six context columns (13 columns): 300 books, 1,000,000 tokens.
+  // word count books mid midcap lead dict hyph ital foreign abbr plainbooks lowbooks
+  let rows = """
+  star 3000 90 2900 30 0 L 10 0 0 0 90 88
+  part 400 80 380 4 0 L 0 0 0 0 80 79
+  stars 1500 80 1450 20 0 - 0 0 0 0 80 78
+  starch 100 30 95 1 0 L 0 0 0 0 30 29
+  doll 6000 95 5800 40 0 L 0 0 0 0 95 94
+  call 5000 99 4900 50 0 L 0 0 0 0 99 99
+  march 2000 90 1900 950 0 L 0 0 0 0 90 85
+  fire 3000 95 2900 30 0 L 0 0 0 0 95 94
+  tired 1000 90 950 5 0 L 0 0 0 0 90 89
+  i 20000 100 15000 15000 0 L 0 0 0 0 100 0
+  borrow 300 60 290 2 0 L 0 0 0 0 60 59
+  sorrow 800 80 780 5 0 L 0 0 0 0 80 79
+  so 20000 100 19000 50 0 L 0 0 0 0 100 100
+  willow 200 50 190 2 0 L 0 0 0 0 50 49
+  pillow 300 60 290 1 0 L 0 0 0 0 60 59
+  dog 2000 90 1900 20 0 L 0 0 0 0 90 89
+  frog 300 50 290 2 0 L 0 0 0 0 50 49
+  log 500 60 480 3 0 L 0 0 0 0 60 59
+  alone 2000 95 1900 5 0 L 0 0 0 0 95 95
+  don't 5000 99 4500 100 0 - 0 0 0 0 99 98
+  own 6000 99 5800 20 0 L 0 0 0 0 99 99
+  calm 1000 90 950 5 0 L 0 0 0 0 90 89
+  moon 1000 90 950 20 0 L 0 0 0 0 90 88
+  soon 4000 99 3900 10 0 L 0 0 0 0 99 99
+  coon 50 25 45 2 0 L 0 0 0 0 25 24
+  gnome 35 29 30 5 0 L 10 0 0 0 20 16
+  home 9000 100 8800 30 0 L 0 0 0 0 100 100
+  mama 400 60 300 250 0 L 0 0 0 0 60 20
+  drama 300 60 290 5 0 L 0 0 0 0 60 59
+  llama 31 22 30 5 0 L 0 0 1 0 22 17
+  daisy 400 70 380 340 0 L 0 0 0 0 70 60
+  lazy 600 80 580 3 0 L 0 0 0 0 80 79
+  may 30000 100 28000 1700 0 L 0 0 0 0 100 100
+  say 20000 100 19000 50 0 L 0 0 0 0 100 100
+  polish 300 60 290 30 0 L 0 0 0 0 60 58
+  abolish 100 40 95 0 0 L 0 0 0 0 40 40
+  i'd 2000 90 1800 1700 0 - 0 0 0 0 90 10
+  side 3000 95 2900 10 0 L 0 0 0 0 95 95
+  possum 110 42 100 15 58 L 5 0 12 3 34 29
+  blossom 300 60 290 2 0 L 0 0 0 0 60 59
+  phone 200 50 190 5 0 L 0 0 0 0 50 49
+  phoned 56 29 50 0 36 - 0 0 0 0 29 29
+  owned 800 90 780 2 0 - 0 0 0 0 90 89
+  tis 100 40 20 2 95 - 0 0 0 0 40 30
+  kiss 1000 90 950 5 0 L 0 0 0 0 90 89
+  miss 3000 99 2000 600 0 L 0 0 0 0 99 99
+  criss 59 45 50 0 0 L 54 0 0 0 3 0
+  dis 500 40 480 20 0 L 0 0 0 0 40 38
+  vis 303 44 280 20 0 L 58 4 91 12 44 40
+  wis 159 69 150 85 0 L 5 2 5 64 45 18
+  door 3000 99 2900 10 0 L 0 0 0 0 99 99
+  d'or 277 70 260 3 0 - 30 25 39 6 50 49
+  on 50000 100 48000 100 0 L 0 0 0 0 100 100
+  bonne 156 44 150 10 0 L 3 12 77 0 44 27
+  un 2672 250 2500 230 134 L 320 30 1188 0 240 200
+  vie 499 200 480 20 0 L 5 0 200 0 193 175
+  sun 5000 100 4900 100 0 L 0 0 0 0 100 100
+  fig 15572 280 15000 11250 0 L 156 0 0 14638 228 184
+  figs 1141 212 1000 410 0 - 0 0 0 696 178 157
+  lat 663 95 600 160 0 L 7 0 33 305 44 23
+  morrow 10301 280 10000 50 0 L 8653 0 0 0 280 270
+  terrace 300 60 290 5 0 L 0 0 0 0 60 59
+  ferri 95 11 90 86 0 L 0 2 2 0 9 2
+  ferris 60 25 50 44 0 - 0 0 0 0 25 5
+  ma 3000 90 2900 2000 0 L 0 0 0 0 90 50
+  gra 64 18 60 20 0 L 11 31 0 1 10 7
+  gras 82 49 70 31 0 - 3 10 18 0 24 13
+  delete 23 6 22 1 0 L 0 0 0 0 6 5
+  deleted 60 25 55 0 0 - 0 0 0 0 25 24
+  heated 300 60 290 1 0 - 0 0 0 0 60 59
+  heat 900 90 880 5 0 L 0 0 0 0 90 89
+  dey 1846 103 1800 90 0 L 0 0 50 0 102 82
+  han 727 97 700 462 0 L 58 7 15 0 86 51
+  """
+  let tsv13 = "# tokens\t1000000\n# books\t300\n# columns\tword count books mid midcap lead dict hyph ital foreign abbr plainbooks lowbooks\n"
+    + rows.split(separator: "\n").map { $0.split(separator: " ").joined(separator: "\t") }.joined(separator: "\n") + "\n"
+  let table = try WordFrequencyTable(tsv: Data(tsv13.utf8))
+  let rowCount = rows.split(separator: "\n").count
+  check(table.hasContext && table.rowCount == rowCount, "13-column table: context columns read (\(table.rowCount) rows)")
+  let vis = table.entry("vis")!
+  check(vis.hasContext && vis.hyph == 58 && vis.ital == 4 && vis.foreign == 91 && vis.abbr == 12 && vis.plainBooks == 44
+        && vis.lowBooks == 40 && vis.plain == 303 - 58 - 4 - 91 - 12,
+        "13-column entry: hyph, ital, foreign, abbr, plainbooks, lowbooks; plain = count − the four context counts (\(vis.plain))")
+  let seven = try WordFrequencyTable(tsv: Data("# tokens\t10\nnight\t3\t1\t3\t0\t0\tL\n".utf8))
+  check(!seven.hasContext && seven.entry("night")!.plain == 3 && !seven.entry("night")!.hasContext,
+        "7-column table: no context; plain = count")
+  for (bad, why) in [("night\t3\t1\t3\t0\t0\tL\t2\t2\t0\t0\t1\t1", "context counts above the count"),
+                     ("night\t3\t2\t3\t0\t0\tL\t0\t0\t0\t0\t1\t2", "lowbooks above plainbooks"),
+                     ("night\t3\t1\t3\t0\t0\tL\t0\t0\t0\t0\t2\t1", "plainbooks above books")] {
+    do { _ = try WordFrequencyTable(tsv: Data("# tokens\t10\n\(bad)\n".utf8)); check(false, "13-column table: \(why) refused") }
+    catch { check(error as? WordFrequencyTable.TableError == .badLine(2, bad), "13-column table: \(why) refused with its line number") }
+  }
+  do {
+    _ = try WordFrequencyTable(tsv: Data("# tokens\t10\nlight\t3\t1\t3\t0\t0\tL\t0\t0\t0\t0\t1\t1\nnight\t3\t1\t3\t0\t0\tL\n".utf8))
+    check(false, "a 7-column row in a 13-column table refused")
+  } catch { check(error as? WordFrequencyTable.TableError == .badLine(3, "night\t3\t1\t3\t0\t0\tL"), "a 7-column row after 13-column rows is refused") }
+
+  // Finding 1: junk from the context columns, the dialect list and spelling.
+  func ctx(_ w: String) -> HiddenReason? { RhymePanelModel.contextReason(table.entry(w)!) }
+  check(ctx("bonne") == .foreign && ctx("vis") == .foreign && ctx("un") == .foreign && ctx("vie") == nil,
+        "context: foreign (bonne 53%, vis 31%, un 45% and only 42% plain); vie (40%) stays: 175 books use it in plain lower case, 59% plain")
+  check(ctx("lat") == .abbreviation && ctx("wis") == .abbreviation && ctx("fig") == nil,
+        "context: abbreviations (lat. 46%, wis. 40%); fig (94% Fig.) stays: a fruit in 184 books")
+  check(ctx("criss") == .fragment && ctx("morrow") == nil && ctx("star") == nil,
+        "context: hyphen halves (criss 92%, plain 8%); morrow (84% to-morrow) stays: 270 books in plain lower case")
+  check(RhymePanelModel.contextReason(seven.entry("night")!) == nil, "context: a 7-column table gives no context verdicts")
+  func v(_ w: String) -> HiddenReason? { RhymePanelModel.tableReason(w, table: table) }
+  check(v("dis") == .unattested && v("dey") == .unattested && v("han") == .unattested && RhymePanelModel.dialectSpellings.contains("tew"),
+        "dialect spellings are unattested (dis, dey, han, tew), however many books have them")
+  func junk(_ w: String, _ ps: [String]) -> HiddenReason? { RhymePanelModel.junkReason(w, pronunciations: ps.map(pr)) }
+  check(junk("d'or", ["D AO1 R"]) == .foreign && junk("l'homme", ["L AO1 M"]) == .foreign && junk("qu'il", ["K IY1 L"]) == .foreign
+        && junk("d'you", ["D Y UW1"]) == nil && junk("o'er", ["AO1 R"]) == nil && junk("c'mon", ["K M AA1 N"]) == nil,
+        "French elisions are foreign (d'or, l'homme, qu'il); English ones aren't (d'you, o'er, c'mon)")
+  check(junk("ing", ["IH1 NG"]) == .fragment && junk("ly", ["L IY1"]) == .fragment && junk("nu", ["N UW1"]) == .letter
+        && junk("rho", ["R OW1"]) == .letter && junk("alpha", ["AE1 L F AH0"]) == nil,
+        "suffixes written alone are fragments (ing, ly); Greek letter names are letters (nu, rho); alpha is a word")
+
+  // Finding 2: a regular inflection needs a stem in real use.
+  let stem = { (s: String) in RhymePanelModel.stemIsWord(s, table: table) }
+  check(!stem("ferri") && !stem("gra") && stem("delete") && stem("fig") && stem("phone") && !stem("dey"),
+        "stems: ferri (a name) and gra (33% plain, 7 books) aren't words; delete (5 books, all plain), fig (184 books) and phone are; dey (dialect) isn't")
+  check(RhymePanelModel.regularInflection("ferris", isWord: { table.entry($0)?.dict == .lowercase })
+        && !RhymePanelModel.regularInflection("ferris", isWord: stem) && !RhymePanelModel.regularInflection("gras", isWord: stem),
+        "ferris looked like ferri + s to a bare word-list check; not with a stem in real use (nor gras)")
+  check(v("ferris") == .name && v("gras") == .unattested && v("deleted") == nil && v("figs") == nil,
+        "ferris is a name (88%), gras unattested; deleted (delete + d) and figs (fig + s) are attested inflections")
+
+  // Finding 8 and 15: ordinary words that were hidden.
+  check(v("gnome") == nil && v("llama") == nil, "gnome (plain 25 in 20 books) and llama (30 in 22) are attested with the context columns")
+  let gnome7 = try WordFrequencyTable(tsv: Data("# tokens\t1000000\n# books\t300\ngnome\t35\t29\t30\t5\t0\tL\n".utf8))
+  check(RhymePanelModel.tableReason("gnome", table: gnome7) == .unattested, "without the context columns gnome (35 uses) stays under the 40-use floor")
+  check(v("mama") == nil && RhymePanelModel.isName(table.entry("mama")!) && v("ma") == nil,
+        "address words are never names (mama 83% capitalised, ma)")
+  check(v("daisy") == nil && !RhymePanelModel.isName(table.entry("daisy")!) && v("i'd") == nil,
+        "a word 60 books use in plain lower case isn't a name, however often capitalised (daisy 89%)")
+  check(v("christmas") == nil && v("bible") == nil && v("easter") == nil && RhymePanelModel.properWords.isSuperset(of: ["christian", "christians", "americans"]),
+        "holidays and religions are proper words, never hidden (Christmas, Bible, Easter, Christians)")
+  check(v("possum") == nil && v("phoned") == nil && v("tis") == .clitic,
+        "clitics need 65% of uses after an apostrophe: possum (53%) and phoned (64%) are words; tis (95%) is a clitic")
+
+  // Finding 11: slurs.
+  check(junk("coon", ["K UW1 N"]) == .offensive && junk("chink", ["CH IH1 NG K"]) == nil && junk("moon", ["M UW1 N"]) == nil,
+        "slurs are hidden as offensive (coon); chink (a chink of light) isn't listed")
+
+  // Finding 7: reduced variants.
+  check(RhymePanelModel.reducedVariants([pr("D OW1 N T"), pr("D OW1 N")]) == [false, true]
+        && RhymePanelModel.reducedVariants([pr("K AA1 M"), pr("K AA1 L M")]) == [false, false]
+        && RhymePanelModel.reducedVariants([pr("K AH0 N T R AE1 S T S"), pr("K AH0 N T R AE1 S S"), pr("K AH0 N T R AE1 S")]) == [false, true, true],
+        "reduced variants: don't(2) D OW1 N drops the T; calm(2) adds an L, so neither is reduced; contrasts(2, 3)")
+
+  // Findings 3–5: panel classes.
+  let pc = { (a: String, b: String) in RhymePanelModel.panelClass(pr(a), pr(b)) }
+  let bs = pc("B AA1 R OW2", "S AA1 R OW0"), bso = pc("B AA1 R OW2", "S OW1")
+  check(bs.0 == .perfect && !bs.weak && bso.0 == .perfect && bso.weak && pd.rhymeClass("borrow", "sorrow") == .none,
+        "main stress: borrow / sorrow perfect (AA R OW), borrow / so perfect but weak; research/21's pair class unchanged (borrow / sorrow none)")
+  check(pc("W IH1 L OW2", "P IH1 L OW0").0 == .perfect && pc("M EH1 D OW2", "SH AE1 D OW2").0 == .slant,
+        "main stress both ways: willow / pillow perfect; meadow / shadow slant (EH D OW / AE D OW)")
+  let df = pc("D AO1 G", "F R AA1 G"), dc = pc("D AA1 L", "K AO1 L")
+  check(df.0 == .perfect && df.bridged && dc.0 == .slant && !dc.bridged && pd.rhymeClass("dog", "frog") == .slant,
+        "AA/AO bridge before cloth consonants: dog / frog perfect (bridged); doll / call stays slant; research/21's pair class unchanged")
+  func cd(_ a: String, _ b: String) -> Double? { pr(a).codaDistance(to: pr(b)) }
+  check(near(cd("S T AA1 R", "P AA1 R T"), 0.5) && near(cd("S T AA1 R", "S T AA1 R Z"), 0.5) && near(cd("F AY1 ER0", "T AY1 ER0 D"), 0.5)
+        && near(cd("S T AA1 R", "D AA1 L"), 0.6) && near(cd("S T AA1 R", "P AA1 R T S"), 1.0),
+        "coda: a kept coda plus a consonant 0.5 (star / part, stars; fire / tired), a changed one 0.6 (star / doll), two added 1.0")
+  check(near(cd("L AO1", "S T AO1 R"), 1.25) && near(cd("F R IY1", "F R IY1 D"), 1.25) && near(cd("D AO1 G", "S AO1"), 1.25),
+        "coda: an empty coda keeps nothing (law / star, free / freed, dog / saw 1.25)")
+
+  let model = RhymePanelModel(dictionary: pd, table: table)
+  func words(_ w: String, _ k: RhymeGroupKind) -> [String] { model.panel(for: w).group(k)!.entries.map(\.word) }
+  let starNear = model.panel(for: "star").group(.near)!.entries
+  let partE = starNear.first { $0.word == "part" }, dollE = starNear.first { $0.word == "doll" }
+  check(partE?.codaTier == 1 && dollE?.codaTier == 2 && (dollE?.band ?? 0) > (partE?.band ?? 0)
+        && starNear.firstIndex { $0.word == "part" }! < starNear.firstIndex { $0.word == "doll" }!,
+        "near: star / part (tier 1) ranks above star / doll (tier 2), though doll is commoner: \(starNear.map(\.word))")
+  check(model.panel(for: "fire").group(.near)!.entries.first?.word == "tired", "near: fire / tired first (kept ER plus D)")
+  let borrow = model.panel(for: "borrow").group(.perfect)!.entries
+  check(borrow.map(\.word) == ["sorrow", "so", "willow"] && borrow.map(\.weak) == [false, true, true] && borrow[0].tailText == "AA1 R OW0"
+        && borrow[0].queryTailText == "AA1 R OW2" && borrow[1].tailText == "OW1" && borrow[1].queryTailText == "OW2",
+        "borrow: sorrow (from the main stress) before so and willow (weak, through OW2), though so is far commoner; tails as compared")
+  check(model.panel(for: "willow").group(.perfect)!.entries.filter { !$0.weak }.map(\.word) == ["pillow"] && words("pillow", .perfect) == ["willow"], "willow / pillow both ways")
+  let dog = model.panel(for: "dog").group(.perfect)!.entries
+  check(Set(dog.map(\.word)) == ["frog", "log"] && dog.first { $0.word == "frog" }!.bridged && !dog.first { $0.word == "log" }!.bridged,
+        "dog: frog (bridged) and log perfect")
+  let alone = model.panel(for: "alone")
+  check(alone.group(.perfect)!.entries.map(\.word) == ["own"] && alone.group(.near)!.entries.first?.word == "don't",
+        "alone: own perfect; don't only near (D OW1 N T), never perfect through don't(2)")
+  let dont = model.panel(for: "don't")
+  check(dont.usedVariants == [0] && !dont.group(.perfect)!.entries.contains { $0.word == "alone" || $0.word == "own" },
+        "the query's own reduced variant isn't used: don't rhymes from D OW1 N T only")
+  let moonAll = model.panel(for: "moon", options: .all).group(.perfect)!
+  check(moonAll.shown.map(\.word) == ["soon"] && moonAll.hidden == [.offensive: 1] && moonAll.entries.last?.hidden == .offensive,
+        "moon: soon; coon hidden as offensive")
+  check(words("kiss", .perfect) == ["miss"], "kiss: miss; criss (fragment), dis (dialect), vis (foreign), wis (abbreviation) hidden")
+  check(Set(model.panel(for: "kiss").group(.perfect)!.hidden.keys) == [.fragment, .unattested, .foreign, .abbreviation],
+        "kiss: the hidden reasons are fragment, unattested, foreign, abbreviation")
+  check(words("door", .identical).isEmpty && model.panel(for: "door").group(.identical)!.hidden == [.foreign: 1], "door: d'or hidden as foreign")
+  check(words("on", .perfect).isEmpty && words("sun", .perfect).isEmpty, "on: bonne hidden (foreign); sun: un hidden (foreign)")
+  check(words("terrace", .near).isEmpty && words("ma", .perfect).isEmpty && words("heated", .perfect) == ["deleted"],
+        "terrace: ferris hidden (a name); ma: gras hidden (unattested); heated: deleted shown")
+  check(words("home", .perfect) == ["gnome"] && Set(words("drama", .perfect)) == ["llama", "mama"] && words("lazy", .perfect) == ["daisy"],
+        "home: gnome; drama: llama, mama; lazy: daisy — no longer hidden")
+  check(words("blossom", .perfect) == ["possum"] && words("owned", .perfect) == ["phoned"], "blossom: possum; owned: phoned")
+
+  // Findings 9 and 12: display.
+  check(RhymePanelModel.display("may", nameRatio: 0.06) == "may" && RhymePanelModel.display("march", nameRatio: 0.5) == "march"
+        && RhymePanelModel.display("august", nameRatio: 0.92) == "August" && RhymePanelModel.display("may") == "may"
+        && RhymePanelModel.display("june") == "June" && RhymePanelModel.display("christmas") == "Christmas",
+        "display: may, march lower case (name ratios 0.06, 0.50); August (0.92); no table: may lower case; June, Christmas always")
+  check(RhymePanelModel.display("polish", pronunciation: pr("P OW1 L IH0 SH")) == "Polish"
+        && RhymePanelModel.display("polish", pronunciation: pr("P AA1 L IH0 SH")) == "polish" && RhymePanelModel.display("polish") == "polish",
+        "display: Polish by its sound (P OW1 L IH0 SH), polish otherwise")
+  check(RhymePanelModel.display("i'd") == "I'd" && RhymePanelModel.display("i'm") == "I'm" && RhymePanelModel.display("i") == "I"
+        && RhymePanelModel.display("mama") == "mama", "display: I and its contractions capitalised (I'd, I'm); mama lower case")
+  check(words("say", .perfect) == ["may"] && words("abolish", .perfect) == ["polish"] && words("side", .perfect) == ["I'd"]
+        && model.panel(for: "starch").group(.perfect)!.entries.map(\.word) == ["march"],
+        "panel display: may, polish, march lower case; I'd")
+
+  // Finding 13: showHidden drops the caps, so a negative cap can't crash; the default panel clamps one to 0.
+  let star = model.panel(for: "star", options: .all).group(.near)!
+  let negAll = model.panel(for: "star", options: RhymePanelOptions(caps: [.near: -5, .perfect: -1], showHidden: true)).group(.near)!
+  let neg = model.panel(for: "star", options: RhymePanelOptions(caps: [.near: -5], showHidden: false)).group(.near)!
+  check(negAll.entries.map(\.word) == star.entries.map(\.word) && neg.entries.isEmpty && neg.total == star.total,
+        "negative caps: no crash; --all lists everything (\(negAll.entries.count)); the default panel shows none, total kept")
+
+  // Finding 14: the estimator's y + vowel words.
+  let rules = PronouncingDictionary.estimateSyllablesByRules
+  let yWords: [(String, Int)] = [("byelaw", 2), ("byeline", 2), ("byeways", 2), ("ryegrass", 2), ("ryegrasses", 3), ("dyeable", 3),
+                                 ("thankyous", 2), ("midyears", 2), ("halfyearly", 3), ("everyones", 3), ("dyeing", 2),
+                                 ("goodyear", 2), ("midyear", 2), ("everyone", 3), ("anyone", 3), ("everybody", 4)]
+  let yBad = yWords.filter { rules($0.0) != $0.1 }.map { "\($0.0) \(rules($0.0) ?? -1)≠\($0.1)" }
+  check(yBad.isEmpty, "estimate rules: bye-/dye-/rye- compounds, -year/-you compounds, every-/any-one: \(yBad.isEmpty ? "all \(yWords.count) right" : yBad.joined(separator: ", "))")
+  check(rules("cryoprotectant") == 5 && rules("hyena") == 3 && rules("flyer") == 2 && rules("dyer") == 2 && rules("lawyer") == 2
+        && rules("canyon") == 2 && rules("rye") == 1 && rules("dyes") == 1, "estimate rules: the earlier y + vowel words unchanged")
+}
+
+// The real CMUdict index and common-word table, when ExtSSD is mounted (skipped otherwise).
+let realIndex = "/Volumes/ExtSSD/Claude/marginalia-build/data/cmudict/cmudict.idx"
+if FileManager.default.fileExists(atPath: realIndex) && FileManager.default.fileExists(atPath: WordFrequencyTable.defaultPath) {
+  print("\nRhyme panel on the real data")
+  let real = try PronouncingDictionary(indexURL: URL(fileURLWithPath: realIndex))
+  let model = RhymePanelModel(dictionary: real)
+  let t0 = Date()
+  let first = model.panel(for: "deep")
+  let firstMs = Date().timeIntervalSince(t0) * 1000
+  var times: [Double] = []
+  for w in ["deep", "candle", "harbor", "station", "wonder"] {
+    let t = Date(); _ = model.panel(for: w); times.append(Date().timeIntervalSince(t) * 1000)
+  }
+  times.sort()
+  let table = model.load().table
+  check(first.ranked && (table?.rowCount ?? 0) > 100_000 && (table?.tokens ?? 0) > 10_000_000,
+        "real table loads: \(table?.rowCount ?? 0) words, \(table?.tokens ?? 0) tokens, \(table?.books ?? 0) books")
+  let top = first.group(.perfect)!.entries.prefix(5).map(\.word)
+  check(top.contains("keep") && top.contains("sleep") && first.group(.perfect)!.entries.allSatisfy { ($0.band ?? 0) >= 1 },
+        String(format: "deep: keep and sleep in the top 5 %@; first panel (with the table load) %.0f ms, then median %.1f ms", "\(top)", firstMs, times[2]))
+  check(times[2] < 50, String(format: "a panel takes under 50 ms once the table is loaded (median %.1f ms, slowest %.1f ms)", times[2], times[4]))
+  // The review's cases, on the real data.
+  check(table?.hasContext == true && table?.entry("pglaf") == nil && table?.entry("etext") == nil && table?.entry("merchantability") == nil,
+        "real table: context columns present; licence-only words (pglaf, etext, merchantability) aren't counted")
+  func shown(_ w: String, _ k: RhymeGroupKind) -> [String] { model.panel(for: w).group(k)!.entries.map(\.word) }
+  let kiss = shown("kiss", .perfect)
+  check(kiss.contains("miss") && kiss.contains("bliss") && Set(kiss).isDisjoint(with: ["dis", "vis", "wis", "bis", "lis", "criss"]),
+        "kiss: miss, bliss; no dis, vis, wis, bis, lis, criss: \(kiss)")
+  let john = shown("john", .perfect)
+  check(john.contains("on") && Set(john).isDisjoint(with: ["non", "bonne"]), "john: on; no non, bonne")
+  let starNear = shown("star", .near)
+  check(starNear.contains("part") && starNear.contains("heart") && starNear.contains("hard") && Set(starNear).isDisjoint(with: ["fall", "pall", "doll", "law"]),
+        "star near: part, heart, hard first (kept R plus a consonant); not fall, pall, doll, law: \(starNear.prefix(8))")
+  let borrowP = model.panel(for: "borrow").group(.perfect)!.entries
+  let firstWeak = borrowP.firstIndex { $0.weak } ?? borrowP.count
+  check((borrowP.firstIndex { $0.word == "sorrow" } ?? Int.max) < firstWeak && (borrowP.firstIndex { $0.word == "morrow" } ?? Int.max) < firstWeak
+        && borrowP.first { $0.word == "so" }?.weak == true,
+        "borrow: sorrow and morrow ahead of the weak so: \(borrowP.prefix(6).map(\.word))")
+  check(shown("dog", .perfect).prefix(6).contains("frog") && shown("dog", .perfect).contains("hog"), "dog: frog and hog perfect")
+  check(!shown("alone", .perfect).contains("don't") && !model.panel(for: "moon", options: .all).group(.perfect)!.shown.contains { $0.word == "coon" },
+        "alone: don't isn't perfect; moon: coon never shown")
+  check(shown("home", .perfect).contains("gnome") && shown("say", .perfect).contains("may") && shown("lazy", .perfect).contains("daisy")
+        && shown("side", .perfect).contains("I'd"), "home: gnome; say: may (lower case); lazy: daisy; side: I'd")
+} else {
+  print("\nRhyme panel on the real data: skipped (ExtSSD data not found)")
+}
 
 print("\nScansion (Phase C, research/22)")
 do {
