@@ -25,6 +25,7 @@ public final class AppDatabase: @unchecked Sendable {
       CREATE TABLE IF NOT EXISTS muted(type TEXT PRIMARY KEY, ts REAL NOT NULL);
       CREATE TABLE IF NOT EXISTS metrics(id INTEGER PRIMARY KEY, ts REAL NOT NULL, doc TEXT, name TEXT NOT NULL, value REAL, detail TEXT);
       CREATE TABLE IF NOT EXISTS embeddings(key TEXT PRIMARY KEY, vec BLOB NOT NULL);
+      CREATE TABLE IF NOT EXISTS beat_choice(doc TEXT NOT NULL, section TEXT NOT NULL, choice TEXT NOT NULL, ts REAL NOT NULL, PRIMARY KEY(doc, section));
       INSERT OR IGNORE INTO meta VALUES('schema', '1');
       """)
   }
@@ -54,12 +55,36 @@ public final class AppDatabase: @unchecked Sendable {
              [doc, clean, Date().timeIntervalSince1970])
   }
 
-  /// Keeps thesis, dismissals and cached reviews with a file when it is renamed.
+  /// Keeps thesis, dismissals, cached reviews and beat-view meter choices with a file when it is renamed.
   public func renameDoc(from old: String, to new: String) {
-    for t in ["thesis", "review_cache", "dismissals", "rejections", "metrics"] {
+    for t in ["thesis", "review_cache", "dismissals", "rejections", "metrics", "beat_choice"] {
       try? run("UPDATE OR REPLACE \(t) SET doc=? WHERE doc=?", [new, old])
     }
   }
+
+  // MARK: Beat view meter choices (Phase D: the writer picks the meter, per section of a document)
+
+  /// The writer's meter choices for a document, by section (a heading's text, or "" for a document with none),
+  /// as `BeatChoice.storageKey` strings.
+  public func beatChoices(doc: String) -> [String: String] {
+    var out: [String: String] = [:]
+    for row in (try? query("SELECT section, choice FROM beat_choice WHERE doc=?", [doc])) ?? [] {
+      if let s = row[0] as? String, let c = row[1] as? String { out[s] = c }
+    }
+    return out
+  }
+
+  /// Stores (or, with nil, forgets) the choice for one section of a document.
+  public func setBeatChoice(_ choice: String?, doc: String, section: String) {
+    if let choice {
+      try? run("INSERT OR REPLACE INTO beat_choice VALUES(?,?,?,?)", [doc, section, choice, Date().timeIntervalSince1970])
+    } else {
+      try? run("DELETE FROM beat_choice WHERE doc=? AND section=?", [doc, section])
+    }
+  }
+
+  /// Forgets every choice for a document path (a new file there must start with none).
+  public func clearBeatChoices(doc: String) { try? run("DELETE FROM beat_choice WHERE doc=?", [doc]) }
 
   // MARK: Review cache (only changed paragraphs are read again)
 

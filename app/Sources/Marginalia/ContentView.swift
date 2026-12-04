@@ -4,6 +4,7 @@ import SwiftUI
 struct ContentView: View {
   @ObservedObject var m: AppModel
   @ObservedObject var r: ReviewModel
+  @ObservedObject var beats: BeatModel
   @AppStorage(Pref.theme) private var themeID = "linen"
   @AppStorage(Pref.font) private var fontName = "Georgia"
   @AppStorage(Pref.size) private var fontSize = 18.0
@@ -38,6 +39,7 @@ struct ContentView: View {
       .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
         m.saveNow()
       }
+      .onChange(of: m.loadToken) { _, _ in beats.documentLoaded() }
   }
 
   private func commitRename() {
@@ -66,10 +68,14 @@ struct ContentView: View {
   private var detail: some View {
     VStack(spacing: 0) {
       HStack(spacing: 0) {
-        editor
+        editor.frame(minWidth: 280)   // side panels never squeeze the writing to nothing; the window grows instead
         if r.reviewing && m.selected != nil {
           Rectangle().fill(Color(hex: theme.rule)).frame(width: 0.5)
           MarginView(r: r, theme: theme).frame(width: 340)
+        }
+        if beats.shown && m.selected != nil {
+          Rectangle().fill(Color(hex: theme.rule)).frame(width: 0.5)
+          BeatView(b: beats, theme: theme, style: style).frame(width: 360)
         }
       }
       if r.showDropped && r.reviewing { droppedPanel }
@@ -94,6 +100,9 @@ struct ContentView: View {
         .help("New document (⌘N)")
       Toggle(isOn: $focus) { Label("Focus", systemImage: "text.aligncenter") }
         .help("Focus mode: dim everything except the paragraph you're in (⇧⌘F)")
+      Toggle(isOn: $beats.shown) { Label("Beats", systemImage: "metronome") }
+        .disabled(m.selected == nil)
+        .help("Beats: a mark over each syllable, in the meter you choose (⌥⌘B)")
     }
   }
 
@@ -178,8 +187,9 @@ struct ContentView: View {
                  highlights: r.reviewing ? r.highlightRanges : [],
                  selectedHighlight: r.reviewing ? r.selectedRange : nil,
                  revealToken: r.revealToken,
-                 onChange: { m.textChanged($0) },
-                 onCaret: { r.caretMoved(to: $0) })
+                 onChange: { m.textChanged($0); beats.textChanged() },
+                 onCaret: { r.caretMoved(to: $0) },
+                 onSelection: { beats.selectionChanged($0) })
     } else {
       VStack(spacing: 10) {
         Text(m.hasFolder ? "Choose a document on the left, or make a new one." : "Open a folder to start writing.")

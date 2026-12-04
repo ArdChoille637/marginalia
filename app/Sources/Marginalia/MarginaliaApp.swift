@@ -46,6 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
   @StateObject private var m: AppModel
   @StateObject private var r: ReviewModel
+  @StateObject private var beats: BeatModel
   @AppStorage(Pref.theme) private var themeID = "linen"
   @AppStorage(Pref.size) private var fontSize = 18.0
   @AppStorage(Pref.focus) private var focus = false
@@ -59,15 +60,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
     _m = StateObject(wrappedValue: model)
     _r = StateObject(wrappedValue: ReviewModel(app: model))
+    _beats = StateObject(wrappedValue: BeatModel(app: model))
   }
 
   var body: some Scene {
     Window("Marginalia", id: "main") {
-      ContentView(m: m, r: r)
-        .frame(minWidth: 760, minHeight: 480)
+      ContentView(m: m, r: r, beats: beats)
+        // Room for the binder, the writing (at least 280 pt) and whichever side panels are open.
+        .frame(minWidth: max(760, 230 + 280 + (r.reviewing && m.selected != nil ? 340.5 : 0) + (beats.shown && m.selected != nil ? 360.5 : 0)),
+               minHeight: 480)
         .onAppear { delegate.model = m }
     }
     .defaultSize(width: 1180, height: 780)
+    .windowResizability(.contentMinSize)
     .commands {
       CommandGroup(replacing: .newItem) {
         Button("New Document") { m.newDocument() }.keyboardShortcut("n")
@@ -112,6 +117,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       CommandGroup(after: .toolbar) {
         Toggle("Focus Mode", isOn: $focus).keyboardShortcut("f", modifiers: [.command, .shift])
         Toggle("Typewriter Scrolling", isOn: $typewriter).keyboardShortcut("t", modifiers: [.command, .shift])
+        Toggle("Beats", isOn: $beats.shown).keyboardShortcut("b", modifiers: [.command, .option])
+          .disabled(m.selected == nil)
         Picker("Theme", selection: $themeID) {
           ForEach(ThemeSpec.all) { Text($0.label).tag($0.id) }
         }

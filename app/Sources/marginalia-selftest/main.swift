@@ -23,6 +23,8 @@ try put(".hidden.md", "hidden")
 try put(".obsidian/workspace.md", "settings")
 try Data([0xFF, 0xFE, 0x00, 0xD8]).write(to: tmp.appendingPathComponent("broken.md"))
 
+beatPassageChecks()
+
 print("Workspace")
 let ws = Workspace(root: tmp)
 var files = try ws.list()

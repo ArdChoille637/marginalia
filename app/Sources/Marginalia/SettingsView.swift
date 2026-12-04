@@ -117,6 +117,13 @@ struct DataSettings: View {
         Text("Marginalia keeps your thesis, cached reviews, what the checks dropped, dismissals and metrics in a hidden .marginalia folder inside your writing folder. Nothing leaves this Mac. Metrics are never shown while you write; they're for the monthly recap later (Phase 2).")
           .font(.callout).foregroundStyle(.secondary)
       }
+      Section("Pronunciations") {
+        Text("The beat view uses the CMU Pronouncing Dictionary, copyright 1993–2015 Carnegie Mellon University, under its licence.")
+          .font(.callout).foregroundStyle(.secondary)
+        if let licence = Bundle.main.url(forResource: "CMUdict-LICENSE", withExtension: "txt") {
+          Button("Show the Licence") { NSWorkspace.shared.open(licence) }
+        }
+      }
       if let db = m.db {
         LabeledContent("Database") { Text(db.url.path).font(.caption).textSelection(.enabled).lineLimit(2) }
         HStack {

@@ -14,6 +14,8 @@ struct EditorView: NSViewRepresentable {
   var revealToken = 0
   let onChange: (String) -> Void
   var onCaret: (Int) -> Void = { _ in }
+  /// The whole selection (location and length), for the beat view.
+  var onSelection: (NSRange) -> Void = { _ in }
 
   func makeCoordinator() -> Coordinator { Coordinator(onChange: onChange) }
 
@@ -61,6 +63,7 @@ struct EditorView: NSViewRepresentable {
     let c = context.coordinator
     c.onChange = onChange
     c.onCaret = onCaret
+    c.onSelection = onSelection
     let styleChanged = c.style != style
     let loaded = c.loadToken != loadToken
     c.style = style
@@ -91,6 +94,7 @@ struct EditorView: NSViewRepresentable {
   @MainActor final class Coordinator: NSObject, NSTextViewDelegate {
     var onChange: (String) -> Void
     var onCaret: (Int) -> Void = { _ in }
+    var onSelection: (NSRange) -> Void = { _ in }
     var loadToken: UUID?
     var revealToken = 0
     private var shownHighlights: [NSRange] = []
@@ -211,8 +215,8 @@ struct EditorView: NSViewRepresentable {
     func textViewDidChangeSelection(_ n: Notification) {
       guard let tv = n.object as? NSTextView else { return }
       updateFocus(tv)
-      let loc = tv.selectedRange().location
-      DispatchQueue.main.async { [weak self] in self?.onCaret(loc) }   // never publish during a view update
+      let sel = tv.selectedRange(), loc = sel.location
+      DispatchQueue.main.async { [weak self] in self?.onCaret(loc); self?.onSelection(sel) }   // never publish during a view update
       if style?.typewriter == true { centerCaret(tv) }
     }
   }

@@ -12,6 +12,10 @@ cp "$BIN/Marginalia" "$APP/Contents/MacOS/"
 MB="$APP/Contents/Resources/mlx-swift_Cmlx.bundle/Contents/Resources"; mkdir -p "$MB"
 cp /Volumes/ExtSSD/Claude/marginalia-build/mlx.metallib "$MB/default.metallib"
 for b in "$BIN"/*.bundle(N); do cp -R "$b" "$APP/Contents/Resources/"; done   # SwiftPM resources (Bundle.module checks Contents/Resources first; nothing in the bundle root, or signing fails)
+# Pronouncing dictionary for the beat view (CMUdict, BSD-style licence: its notice ships with the app).
+CMU=/Volumes/ExtSSD/Claude/marginalia-build/data/cmudict
+cp "$CMU/cmudict.idx" "$APP/Contents/Resources/cmudict.idx"
+cp "$CMU/LICENSE" "$APP/Contents/Resources/CMUdict-LICENSE.txt"
 cat > "$APP/Contents/Info.plist" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

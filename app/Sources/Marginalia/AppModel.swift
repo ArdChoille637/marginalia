@@ -133,6 +133,7 @@ import SwiftUI
     do {
       let sub = selected?.folder ?? ""
       let f = try ws.create(in: sub)
+      db?.clearBeatChoices(doc: f.relativePath)   // a new file never inherits a meter chosen for an old one at this path
       reloadList()
       select(f)
     } catch { show(error) }
