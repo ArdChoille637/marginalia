@@ -233,6 +233,39 @@ Common metre covers single (4 lines) and double (8 lines) stanzas and loose ball
 - **"Sure" is the app's decision, not the truth.** A passage named correctly can still have individual lines scanned wrong. The scans' own evidence stays research/23's 91/100 and research/25's regression check.
 - `Pronounce.swift` belongs to the rhyme work and may change after a rhyme merge. Any such merge before the freeze needs research/25's regression re-run and a re-check that the sure rule's development numbers haven't moved.
 
+## Gold fingerprint (committed before the freeze, 2026-12-04)
+The test set is labelled and reconciled. The passages and labels stay in `r27-gold/` until the scored run. This section holds counts and fingerprints only.
+
+**Final test set: 120 passages.**
+
+| Label | Passages |
+|---|---|
+| iambic | 18 |
+| trochaic | 21 |
+| anapestic | 19 |
+| dactylic | 21 |
+| common metre | 21 |
+| **metrical, total** | **100** |
+| **free verse** | **20** |
+
+**Agreement before reconciliation** (labellers A and B, on the first 120 passages):
+- family and beats per line: **114 of 120 (95.0%)**;
+- family alone: **114 of 120 (95.0%)**;
+- the whole label, alternate included: 109 of 120 (90.8%).
+
+**Replaced: 5 passages.** 3 metrical passages were labelled mixed or couldn't be agreed. 2 free-verse stanzas were ones both labellers, on their own, said keep one regular meter, and the reconciler agreed. On the way, 10 more stanzas were tried as replacements and ruled out by the same rules.
+- **Two departures from the plan, stated plainly.** A and B couldn't be asked to accept or reject the reconciled labels. So a reconciled label counted as agreed only if **both** had already written it down, as their label or their alternate. The reconciler labelled the 5 replacements alone; there was no second labeller.
+- Every decision and every stanza tried is logged off-repo (`r27-gold/reconcile-log.md`, `r27-gold/reconcile/`). The new passages passed the overlap check: 0 whole-line hits.
+
+**Fingerprints (SHA-256):**
+
+| File in `r27-gold/` | SHA-256 |
+|---|---|
+| `passages.tsv` (final 120) | `df394f136b241b1e4f6df5c60b1dce9fb5fe62cc2e0eca5eeed950c714799283` |
+| `gold.tsv` (id, kind, beats, alternate, reason; 120 rows) | `a103dff4d06562a4aa86edf637b7cc9c2a802fb3cd93b095b86d6901fec44dbb` |
+
+The code freeze must come after this commit, and this commit must be its ancestor in git.
+
 ---
 
 ## Results
