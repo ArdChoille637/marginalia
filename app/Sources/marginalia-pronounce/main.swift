@@ -13,7 +13,9 @@
 //   batch-syllables <in.tsv>      word (first column) → word\tsource\tcount\tfirst_pron\tall_variant_counts
 //   check-estimates <dev.tsv>     word\tcount[\twhy] → the estimator against hand counts (exact and within ±1)
 //   info                          the index's counts and source hash, and whether it matches cmudict.dict
-//   scan [--meter family:feet] "<line>"   beat pattern (research/22); with no meter: detected family, or plain beats
+//   scan [--meter family:feet] [--pin 3/,5x] "<line>"   beat pattern (research/22); with no meter: detected family, or
+//                                 plain beats. --pin: the writer's marks (DECISIONS 2026-12-04), syllable numbers from 1
+//                                 as the scan without them gives them, each / or x; with no meter, plain beats
 //   scan-passage --meter <family:feet> | --common | --plain <file>   (alias: passage) the beat view's call
 //                                 (MeterScanner.scanPassage, research/25 fix 9): each line with its marks under
 //                                 its syllables and the deviations in plain words; blank lines end stanzas
@@ -57,7 +59,7 @@ usage: marginalia-pronounce [--index <path>] [--wordfreq <path>|none] <command> 
   batch-syllables <in.tsv>     (word in the first column; header skipped if it is "word")
   check-estimates <dev.tsv>    (word\\tcount[\\twhy])
   info
-  scan [--meter family:feet] "<line>"
+  scan [--meter family:feet] [--pin 3/,5x] "<line>"
   scan-passage --meter <family:feet> | --common | --plain <file>   (alias: passage; blank lines end stanzas)
   detect "<line>"
   batch-scan <in.tsv>          (header row starting "id"; columns id, meter_given (or meter), line, window found by name)
@@ -343,23 +345,38 @@ case "check-estimates":
                inDict > 0 ? " — \(inDict) word(s) are in CMUdict" : ""))
 
 case "scan":
-  guard rest.count == 1 else { fail(usage, code: 2) }
+  // --pin 3/,5x: the writer's marks on syllables 3 and 5 (numbered from 1).
+  var opts = rest
+  var pins: [Int: WriterStress] = [:]
+  if let i = opts.firstIndex(of: "--pin") {
+    guard i + 1 < opts.count else { fail(usage, code: 2) }
+    for item in opts[i + 1].split(separator: ",") {
+      guard let m = item.last, let n = Int(item.dropLast()), n >= 1, let w = WriterStress(mark: m) else {
+        fail("--pin: give syllable numbers from 1, each followed by / or x, e.g. 3/,5x", code: 2)
+      }
+      pins[n - 1] = w
+    }
+    opts.removeSubrange(i...(i + 1))
+  }
+  guard opts.count == 1 else { fail(usage, code: 2) }
   let sc = makeScanner()
   let t = Date()
   let result: LineScan
   var call: FamilyCall?
-  if let m = meterArg { result = sc.scan(rest[0], meter: m) } else { (result, call) = sc.scanDetected(rest[0]) }
+  if !pins.isEmpty { result = meterArg.map { sc.scan(opts[0], meter: $0, pinned: pins) } ?? sc.plainBeats(opts[0], pinned: pins) }
+  else if let m = meterArg { result = sc.scan(opts[0], meter: m) } else { (result, call) = sc.scanDetected(opts[0]) }
   let took = ms(t)
-  print(rest[0])
+  print(opts[0])
   print(result.scan)
   if let m = result.meter { print("meter   \(m.family.rawValue), \(result.feet ?? 0) feet\(call != nil ? " (detected)" : "")  cost \(String(format: "%.2f", result.cost))") }
   else { print("meter   none (plain beats: lexical stress only)\(call.map { "; family \($0.label)" } ?? "")") }
-  print("words   " + result.words.map { "\($0.text)[\($0.marks)]\($0.unknown ? "?" : "")\($0.isBuilt ? "+" : "")" }.joined(separator: " "))
+  print("words   " + result.words.map { "\($0.text)[\($0.marks)]\($0.unknown ? "?" : "")\($0.isBuilt ? "+" : "")\($0.writerMarked ? "*" : "")" }.joined(separator: " "))
   for w in result.words { if let b = w.built { print("built   \(b)") } }
   if result.meter != nil {
     print("beats   " + result.syllables.map { s in "\(s.beat == true ? "S" : "w")\(s.foot ?? 0)" }.joined(separator: " "))
   }
   for d in result.deviations { print("  - \(d)") }
+  for d in result.deviationDetails where d.kind == .writerMark { print("  > \(d.plain)") }
   if result.flagged { print("FLAGGED: unknown word(s) \(result.unknownWords.joined(separator: ", ")); their stress is not guessed") }
   note("scanned in \(took)")
 

@@ -6,6 +6,9 @@ import SwiftUI
 /// or the whole document when it has none); the app then marks each syllable of the stanza at the cursor, or of the
 /// selected lines, in that meter. It never names a meter on its own and never touches the text: it reads the document
 /// and the cursor, nothing else.
+/// The writer can also set a syllable's stress themselves (DECISIONS 2026-12-04, "This line only"): their marks are
+/// kept per line in the folder's database (never in the file), the beats are fitted around them, and a line whose
+/// text changes loses them.
 @MainActor final class BeatModel: ObservableObject {
   enum DictionaryState: Equatable { case notLoaded, loading, ready, missing(String) }
 
@@ -33,13 +36,17 @@ import SwiftUI
   private var scanner: MeterScanner?
   private var pending: Task<Void, Never>?
   private var generation = 0
+  /// The writer's stress marks in this document, by line (its exact text) and syllable index; kept in the folder's
+  /// database (`AppDatabase.stressMarks`).
+  private var marks: [String: [Int: WriterStress]] = [:]
   /// The last scan's input, so moving the cursor inside the same stanza doesn't scan it again.
-  private var lastKey: (lines: [String], choice: BeatChoice)?
+  private var lastKey: (lines: [String], choice: BeatChoice, pins: [Int: [Int: WriterStress]])?
 
   init(app: AppModel) {
     self.app = app
     shown = UserDefaults.standard.bool(forKey: Pref.beats)
     choices = loadChoices()
+    marks = loadMarks()
     if shown { loadDictionary() }
   }
 
@@ -47,6 +54,7 @@ import SwiftUI
 
   func documentLoaded() {
     choices = loadChoices()
+    marks = loadMarks()
     selection = NSRange(location: 0, length: 0)
     lastKey = nil
     if shown { refresh(now: true) }
@@ -107,6 +115,66 @@ import SwiftUI
     return db.beatChoices(doc: f.relativePath).compactMapValues { BeatChoice(storageKey: $0) }
   }
 
+  // MARK: The writer's stress marks
+
+  /// What a click or a menu item does to a syllable's mark.
+  enum MarkChange { case cycle, stressed, light, dictionary }
+
+  /// Sets the writer's mark on syllable `syllable` of shown line `line` (an index into `passage.lines` and `scans`).
+  /// `.cycle` goes the dictionary's reading → stressed → light → the dictionary's reading. Kept in the folder's database
+  /// for this line's text; the passage is scanned again at once, the beats fitted around the marks.
+  func changeMark(_ change: MarkChange, line: Int, syllable: Int) {
+    guard let p = passage, p.lines.indices.contains(line), scans.indices.contains(line),
+          scans[line].syllables.indices.contains(syllable) else { return }
+    let s = scans[line], text = p.lines[line]
+    let word = s.syllables[syllable].word, part = s.part(ofSyllable: syllable)
+    let current: Bool? = s.syllables[syllable].writerMark ? s.syllables[syllable].mark == "/" : nil
+    let next: Bool?
+    switch change {
+    case .cycle: next = current == nil ? true : (current == true ? false : nil)
+    case .stressed: next = true
+    case .light: next = false
+    case .dictionary: next = nil
+    }
+    // Any mark kept for this syllable (under this index, or for this syllable of this word) is replaced.
+    var lineMarks = (marks[text] ?? [:]).filter { k, m in k != syllable && !(m.word == word && m.part == part) }
+    if let next { lineMarks[syllable] = WriterStress(stressed: next, word: word, part: part) }
+    marks[text] = lineMarks.isEmpty ? nil : lineMarks
+    if let app, let f = app.selected, let db = app.db {
+      db.setStressMark(next, doc: f.relativePath, line: text, syllable: syllable, word: word, part: part)
+      // Note which file the marks belong to (as a meter choice does), so they follow it if it's renamed elsewhere.
+      if next != nil, let created = app.workspace?.created(f) {
+        db.recordBeatFile(doc: f.relativePath, created: created.timeIntervalSince1970, opening: BeatDocument(app.text).opening)
+      }
+    }
+    refresh(now: true)
+  }
+
+  /// How many of the shown syllables carry the writer's mark.
+  var shownMarkCount: Int { scans.reduce(0) { $0 + $1.writerMarks.count } }
+
+  /// Forgets the writer's marks on every shown line (the stanza at the cursor, or the selected lines).
+  func clearShownMarks() {
+    guard let p = passage else { return }
+    let lines = Set(p.lines.filter { !$0.isEmpty })
+    for l in lines { marks[l] = nil }
+    if let app, let f = app.selected, let db = app.db { db.clearStressMarks(doc: f.relativePath, lines: lines) }
+    refresh(now: true)
+  }
+
+  /// This document's marks. Marks kept for lines the document no longer has (changed or deleted) are forgotten.
+  private func loadMarks() -> [String: [Int: WriterStress]] {
+    guard let app, let f = app.selected, let db = app.db else { return [:] }
+    var all = db.stressMarks(doc: f.relativePath)
+    guard !all.isEmpty else { return [:] }
+    let keep = BeatDocument(app.text).verseLines
+    if all.keys.contains(where: { !keep.contains($0) }) {
+      db.pruneStressMarks(doc: f.relativePath, keep: keep)
+      all = all.filter { keep.contains($0.key) }
+    }
+    return all
+  }
+
   private func clear() {
     if passage != nil { passage = nil }
     if !scans.isEmpty { scans = [] }
@@ -139,28 +207,33 @@ import SwiftUI
   func refresh(now: Bool = false) {
     pending?.cancel()
     guard shown, let app, app.selected != nil else { clear(); return }
-    let text = app.text, sel = selection, choices = choices, scanner = scanner
+    let text = app.text, sel = selection, choices = choices, scanner = scanner, marks = marks
     generation += 1
     let g = generation, reuse = lastKey, reused = scans
     pending = Task { [weak self] in
       if !now { try? await Task.sleep(for: .milliseconds(150)) }
       if Task.isCancelled { return }
-      let work = Task.detached(priority: .userInitiated) { () -> (BeatSection, BeatChoice?, BeatPassage?, [LineScan]?, Bool) in
+      let work = Task.detached(priority: .userInitiated) { () -> (BeatSection, BeatChoice?, BeatPassage?, [LineScan]?, Bool, [Int: [Int: WriterStress]]) in
         let doc = BeatDocument(text)
         let section = doc.section(for: sel)
         let choice = choices[section.key]
         let p = doc.passage(selection: sel, commonMetre: choice == .commonMetre)
-        guard let p, let choice, let scanner else { return (section, choice, p, nil, false) }
-        if let reuse, reuse.lines == p.lines, reuse.choice == choice { return (section, choice, p, reused, false) }
-        return (section, choice, p, scanner.scanPassage(p.lines, choice: choice), true)
+        guard let p, let choice, let scanner else { return (section, choice, p, nil, false, [:]) }
+        // The writer's marks for each shown line (by its place in the passage).
+        var pins: [Int: [Int: WriterStress]] = [:]
+        for (k, l) in p.lines.enumerated() { if let m = marks[l] { pins[k] = m } }
+        if let reuse, reuse.lines == p.lines, reuse.choice == choice, reuse.pins == pins {
+          return (section, choice, p, reused, false, pins)
+        }
+        return (section, choice, p, scanner.scanPassage(p.lines, choice: choice, pinned: pins), true, pins)
       }
-      let (section, choice, p, s, fresh) = await work.value
+      let (section, choice, p, s, fresh, pins) = await work.value
       guard let self, g == self.generation, !Task.isCancelled else { return }
       if self.section != section { self.section = section }
       if self.choice != choice { self.choice = choice }
       if self.passage != p { self.passage = p }
       if let s { if fresh { self.scans = s } } else if !self.scans.isEmpty { self.scans = [] }   // a reused scan is already on show
-      if let p, let choice, s != nil { self.lastKey = (p.lines, choice) } else { self.lastKey = nil }
+      if let p, let choice, s != nil { self.lastKey = (p.lines, choice, pins) } else { self.lastKey = nil }
     }
   }
 }

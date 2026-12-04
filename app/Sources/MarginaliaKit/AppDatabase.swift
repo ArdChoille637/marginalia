@@ -4,7 +4,8 @@ import SQLite3
 
 /// `.marginalia/app.sqlite` beside your files (SPEC §5), through macOS's built-in SQLite (no dependency).
 /// Holds: thesis per document, cached review results, the rejection log, dismissals, muted kinds, metrics,
-/// and sentence vectors for the same-topic view (so each sentence is embedded once).
+/// sentence vectors for the same-topic view (so each sentence is embedded once), and the beat view's meter choices and
+/// the writer's stress marks.
 public final class AppDatabase: @unchecked Sendable {
   private var db: OpaquePointer?
   public let url: URL
@@ -27,6 +28,7 @@ public final class AppDatabase: @unchecked Sendable {
       CREATE TABLE IF NOT EXISTS embeddings(key TEXT PRIMARY KEY, vec BLOB NOT NULL);
       CREATE TABLE IF NOT EXISTS beat_choice(doc TEXT NOT NULL, section TEXT NOT NULL, choice TEXT NOT NULL, ts REAL NOT NULL, PRIMARY KEY(doc, section));
       CREATE TABLE IF NOT EXISTS beat_file(doc TEXT PRIMARY KEY, created REAL NOT NULL, opening TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS stress_mark(doc TEXT NOT NULL, line TEXT NOT NULL, syllable INTEGER NOT NULL, mark TEXT NOT NULL, word INTEGER, part INTEGER, ts REAL NOT NULL, PRIMARY KEY(doc, line, syllable));
       INSERT OR IGNORE INTO meta VALUES('schema', '1');
       """)
   }
@@ -56,9 +58,9 @@ public final class AppDatabase: @unchecked Sendable {
              [doc, clean, Date().timeIntervalSince1970])
   }
 
-  /// Keeps thesis, dismissals, cached reviews and beat-view meter choices with a file when it is renamed.
+  /// Keeps thesis, dismissals, cached reviews, beat-view meter choices and stress marks with a file when it is renamed.
   public func renameDoc(from old: String, to new: String) {
-    for t in ["thesis", "review_cache", "dismissals", "rejections", "metrics", "beat_choice", "beat_file"] {
+    for t in ["thesis", "review_cache", "dismissals", "rejections", "metrics", "beat_choice", "beat_file", "stress_mark"] {
       try? run("UPDATE OR REPLACE \(t) SET doc=? WHERE doc=?", [new, old])
     }
   }
@@ -84,16 +86,63 @@ public final class AppDatabase: @unchecked Sendable {
     }
   }
 
-  /// Forgets every choice for a document path (a new file there must start with none).
+  /// Forgets every meter choice and stress mark for a document path (a new file there must start with none).
   public func clearBeatChoices(doc: String) {
     try? run("DELETE FROM beat_choice WHERE doc=?", [doc])
     try? run("DELETE FROM beat_file WHERE doc=?", [doc])
+    clearStressMarks(doc: doc)
   }
 
   /// Forgets the choices for sections a document no longer has (a heading renamed or removed), so a later heading that
   /// happens to reuse the old name starts with none.
   public func pruneBeatChoices(doc: String, keep: Set<String>) {
     for s in beatChoices(doc: doc).keys where !keep.contains(s) { setBeatChoice(nil, doc: doc, section: s) }
+  }
+
+  // MARK: The writer's stress marks (DECISIONS 2026-12-04: "This line only")
+
+  /// Every mark the writer set in a document: by line (its exact text, as the beat view scans it), then by syllable
+  /// index (`WriterStress`, for `MeterScanner.scanPassage(_:choice:pinned:)`). A line whose text has changed has no
+  /// entry, so its marks are simply gone.
+  public func stressMarks(doc: String) -> [String: [Int: WriterStress]] {
+    var out: [String: [Int: WriterStress]] = [:]
+    for row in (try? query("SELECT line, syllable, mark, word, part FROM stress_mark WHERE doc=?", [doc])) ?? [] {
+      guard let line = row[0] as? String, let syl = row[1] as? Int, let m = (row[2] as? String)?.first,
+            let w = WriterStress(mark: m, word: row[3] as? Int, part: row[4] as? Int) else { continue }
+      out[line, default: [:]][syl] = w
+    }
+    return out
+  }
+
+  /// Sets (or, with nil, removes) the writer's mark on syllable `syllable` of `line` in `doc`. `word` and `part` say
+  /// which syllable of which word it is (`WriterStress`); any other mark stored for that same syllable of that word,
+  /// under another index (another meter read an earlier word shorter), is replaced.
+  public func setStressMark(_ stressed: Bool?, doc: String, line: String, syllable: Int, word: Int? = nil, part: Int? = nil) {
+    try? run("DELETE FROM stress_mark WHERE doc=? AND line=? AND syllable=?", [doc, line, syllable])
+    if let word, let part {
+      try? run("DELETE FROM stress_mark WHERE doc=? AND line=? AND word=? AND part=?", [doc, line, word, part])
+    }
+    guard let stressed else { return }
+    try? run("INSERT OR REPLACE INTO stress_mark VALUES(?,?,?,?,?,?,?)",
+             [doc, line, syllable, stressed ? "/" : "x", word, part, Date().timeIntervalSince1970])
+  }
+
+  /// Forgets the writer's marks in a document: on the lines given, or on every line (nil).
+  public func clearStressMarks(doc: String, lines: Set<String>? = nil) {
+    guard let lines else { try? run("DELETE FROM stress_mark WHERE doc=?", [doc]); return }
+    for l in lines { try? run("DELETE FROM stress_mark WHERE doc=? AND line=?", [doc, l]) }
+  }
+
+  /// Forgets the marks on lines a document no longer has (their text was changed or deleted).
+  public func pruneStressMarks(doc: String, keep: Set<String>) {
+    let gone = Set(stressMarks(doc: doc).keys).subtracting(keep)
+    if !gone.isEmpty { clearStressMarks(doc: doc, lines: gone) }
+  }
+
+  /// The document has a meter choice or a stress mark stored: something `reconcileBeatChoices` keeps with its file.
+  func hasBeatData(_ doc: String) -> Bool {
+    if !beatChoices(doc: doc).isEmpty { return true }
+    return ((try? query("SELECT 1 FROM stress_mark WHERE doc=? LIMIT 1", [doc])) ?? []).isEmpty == false
   }
 
   // MARK: Which file the choices belong to
@@ -129,7 +178,7 @@ public final class AppDatabase: @unchecked Sendable {
   }
 
   private func moveBeatChoices(from old: String, to new: String) {
-    for t in ["beat_choice", "beat_file"] { try? run("UPDATE OR REPLACE \(t) SET doc=? WHERE doc=?", [new, old]) }
+    for t in ["beat_choice", "beat_file", "stress_mark"] { try? run("UPDATE OR REPLACE \(t) SET doc=? WHERE doc=?", [new, old]) }
   }
 
   /// Choices are stored by path, so a file renamed, deleted or recreated in Finder or Obsidian could lose its choices
@@ -146,7 +195,7 @@ public final class AppDatabase: @unchecked Sendable {
                                    folder: () -> [String]) -> BeatFileCheck {
     func same(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 0.001 }
     var result = BeatFileCheck.none
-    if !beatChoices(doc: doc).isEmpty {
+    if hasBeatData(doc) {
       guard let stored = beatFile(doc: doc) else {
         // Stored before files were told apart: taken to be this file's from now on.
         recordBeatFile(doc: doc, created: created, opening: opening()); return .same
@@ -156,7 +205,7 @@ public final class AppDatabase: @unchecked Sendable {
         recordBeatFile(doc: doc, created: created, opening: opening()); return .sameText
       }
       if let other = folder().first(where: { $0 != doc && createdOf($0).map { same($0, stored.created) } == true
-                                             && beatChoices(doc: $0).isEmpty }) {
+                                             && !hasBeatData($0) }) {
         moveBeatChoices(from: doc, to: other); result = .movedTo(other)
       } else {
         clearBeatChoices(doc: doc); result = .dropped
@@ -168,7 +217,7 @@ public final class AppDatabase: @unchecked Sendable {
     for row in waiting {
       guard let old = row[0] as? String, let c = row[1] as? Double, same(c, created) else { continue }
       if let there = createdOf(old), same(there, created) { continue }   // that file is still there: a copy, not a rename
-      guard !beatChoices(doc: old).isEmpty else { continue }
+      guard hasBeatData(old) else { continue }
       moveBeatChoices(from: old, to: doc)
       recordBeatFile(doc: doc, created: created, opening: opening())
       return .adopted(from: old)

@@ -1,0 +1,27 @@
+Before any mark
+  ok   no writer marks to start with (x / x/ x / x /x /)
+  rendered 1-before.png
+Click com- (cycle): stressed
+  ok   click 1: com- is the writer's / (x x // x / x /x /)
+  ok   click 1: kept in the folder database under the line's text
+  ok   the piece over com- carries the writer flag (drawn underlined)
+  ok   VoiceOver: 'com: stressed, your mark'
+  ok   VoiceOver line summary includes the plain note: Shall I compare thee to a summer's day? The cursor's line. Beats on: I, pare, to, summ, day. Stressed off the beat: com. Light syllable on a beat: I. You marked com (in compare) as stressed; the dictionary reads it light. to takes a beat between two light syllables. compare is stressed on two syllables, but only one of them is on a beat (beat 2).
+  rendered 2-com-stressed.png
+Mark -pare light (menu)
+  ok   beats re-fit around the marks: com- now on the beat (x / x/ x / x /x / → / x /x x / x /x /)
+  rendered 3-com-stressed-pare-light.png
+  rendered 3b-dark-theme.png
+  rendered 4-panel-header-footer.png
+Other lines keep the dictionary's reading; plain stress keeps the marks
+  ok   the second line has no marks
+  ok   plain stress: the writer's marks shown (x x /x x x x /x /)
+  rendered 5-plain-stress.png
+Cycle back to the dictionary
+  ok   the third click forgets the mark in the database
+Clear my marks in this stanza; reload; a changed line
+  ok   Clear my marks in this stanza: none left in the database
+  ok   a fresh model (the document opened again) reads the marks back
+  ok   opening the document with that line changed forgets its marks
+
+HARNESS PASS

@@ -24,6 +24,7 @@ try put(".obsidian/workspace.md", "settings")
 try Data([0xFF, 0xFE, 0x00, 0xD8]).write(to: tmp.appendingPathComponent("broken.md"))
 
 beatPassageChecks()
+try writerMarkChecks()
 
 print("Workspace")
 let ws = Workspace(root: tmp)

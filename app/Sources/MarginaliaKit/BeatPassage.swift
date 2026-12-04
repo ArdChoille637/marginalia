@@ -127,6 +127,10 @@ public struct BeatDocument: Sendable {
     return keys
   }
 
+  /// Every verse line as the scanner sees it (`BeatPassage.lines`): the lines the writer's stress marks can belong to.
+  /// Marks kept for any other line belong to text that has been changed or deleted.
+  public var verseLines: Set<String> { Set(doc.kinds.indices.filter { doc.kinds[$0] == .verse }.map { doc.rowText[$0] }) }
+
   /// The document's first verse line, lower-cased, letters, digits and single spaces only (at most 80 characters).
   /// Kept with the writer's choices, to recognise the same poem after another program saves it as a new file.
   public var opening: String {
