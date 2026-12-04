@@ -10,7 +10,7 @@ After the beat view is merged into master:
 1. **Licence check: For Better For Verse** (University of Virginia; poems scanned by people). Read the licence page only. Downloading the scans needs Michael's OK. The aim is test labels that Claude didn't make.
 2. **Rhyme check 3 (research/28), on new words.**
    - Fold inflected forms (times, rhymes) under their base word.
-   - Rank near and slant rhymes by a count table of which ending sounds poets actually rhyme, taken from the local Gutenberg verse. It is a table of counts, like wordfreq.tsv, not a model. Michael's answer allows it under "no AI models".
+   - Rank near and slant rhymes by a count table of which ending sounds poets actually rhyme, taken from the local Gutenberg verse. It is a table of counts, like wordfreq.tsv, not a model. Michael agreed to the order, which includes this step; whether a count table fits "no AI models" is confirmed with him when the bars are set.
 3. **Beat description when the meter name isn't sure** (for example "4 beats a line, mixed"). It needs a probe on new passages; research/27's set is used up.
 4. **Sound patterns already in the poem:** rhyme-scheme letters, alliteration on stressed syllables, repeated stressed vowels, end-stopped versus run-on lines.
 5. **The prose ideas, in phase order:**
