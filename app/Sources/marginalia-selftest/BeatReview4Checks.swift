@@ -271,7 +271,7 @@ func beatReview4Checks() throws {
   check(cp.keys() == ["C\u{1F}2": "plain"], "B another poem of that name added on top: the choice moves down with its heading")
   cp = ChoicePad("x\n"); cp.choose(.plain, "")
   cp.edit(NSRange(location: 0, length: 2), "")
-  check(cp.keys() == ["": "plain"], "B a document with no headings keeps its choice while the writer clears the text to start again")
+  check(cp.keys().isEmpty, "B a document with no headings: the writer clears the text to start again: the choice goes (review 6: what is written next is a new poem)")
 
   // D. The footer's note on marks this reading leaves out.
   let iamb = BeatChoice.meter(Meter(.iambic, feet: 5))

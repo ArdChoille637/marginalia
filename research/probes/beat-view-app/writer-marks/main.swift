@@ -277,9 +277,19 @@ render(VStack { BeatLineView(scan: wl, caret: true, metred: false, caption: nil,
   }
 }
 /// The writer's marks shown on the `n`th line with text `s`.
+/// Review 6: the choice for the lines above the first heading now goes when an edit takes their first line (deletes,
+/// breaks or comments it out), or when it changed in another program. These checks are about marks, so the meter is
+/// chosen again (plain stress: a mark is kept by its word, so it falls on the same syllable), and a note says so.
+@MainActor func meterAgain() async {
+  guard b.passage != nil, b.choice == nil else { return }
+  print("  (the poem had lost its meter choice: chosen again)")
+  b.choose(.plain)
+  await wait("scanned again") { b.choice != nil && b.scans.count == b.passage?.lines.count }
+}
 @MainActor func shownMarks(_ s: String, occurrence n: Int = 0) async -> [Int] {
   await show(s, occurrence: n)
-  guard let p = b.passage, let k = p.caretLine else { return [-1] }
+  if b.choice == nil { await meterAgain() }
+  guard let p = b.passage, let k = p.caretLine, b.scans.indices.contains(k) else { return [-2] }
   return b.scans[k].writerMarks
 }
 /// A click on a syllable of the line at the cursor, made again if the panel was a moment behind (as the writer would).
@@ -428,6 +438,7 @@ b.shown = false
 b.shown = true
 await review5()
 await review6()
+await review7()
 b.shown = false
 print(failures == 0 ? "\nHARNESS PASS" : "\n\(failures) FAILED")
 exit(failures == 0 ? 0 : 1)

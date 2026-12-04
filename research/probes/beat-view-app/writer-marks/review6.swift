@@ -113,10 +113,13 @@ import MarginaliaKit
   /// line here can be inside an open comment, so `show` can't use it).
   func marksVia(_ v: String, _ s: String, occurrence n: Int) async -> [Int] {
     b.selectionChanged(at(v))
-    await wait("cursor on \(v)") { b.passage.map { p in p.caretLine.map { p.lines[$0] == v } == true } == true && b.scans.count == b.passage?.lines.count }
+    await wait("cursor on \(v)") { b.passage.map { p in p.caretLine.map { p.lines[$0] == v } == true } == true && (b.choice == nil || b.scans.count == b.passage?.lines.count) }
     b.selectionChanged(at(s, occurrence: n))
-    await wait("cursor on \(s) (\(n))") { b.passage.map { p in p.caretLine.map { p.lines[$0] == s } == true } == true && b.scans.count == b.passage?.lines.count }
-    guard let p = b.passage, let k = p.caretLine else { return [-1] }
+    await wait("cursor on \(s) (\(n))") {
+      b.passage.map { p in p.caretLine.map { p.lines[$0] == s } == true } == true && (b.choice == nil || b.scans.count == b.passage?.lines.count)
+    }
+    await meterAgain()
+    guard let p = b.passage, let k = p.caretLine, b.scans.indices.contains(k) else { return [-1] }
     return b.scans[k].writerMarks
   }
   let brText = "top\nT<br>T %% T\nend %% tail\n"

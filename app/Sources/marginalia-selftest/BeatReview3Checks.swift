@@ -96,9 +96,12 @@ func beatReview3Checks() throws {
         "R3-4: a poem whose first line was edited keeps its meter (by its place: no other poem of its name changed)")
   check(openedChoices("# Woods\n\n\(woods)\n\n# Untitled\n\n\(shall)\n", stored) == ["Untitled": "iambic 5"],
         "R3-4: a renamed heading doesn't carry its meter over (DECISIONS 2026-12-03); the other poem keeps its own")
-  check(openedChoices("\(woods)\n\n# Untitled\n\n\(shall)\n", ["": AppDatabase.BeatChoiceRow(choice: "plain"), "Gone": AppDatabase.BeatChoiceRow(choice: "common")])
+  let woodsTop = "\(woods)\n\n# Untitled\n\n\(shall)\n"
+  check(openedChoices(woodsTop, ["": AppDatabase.BeatChoiceRow(choice: "plain", opening: BeatDocument(woodsTop).opening), "Gone": AppDatabase.BeatChoiceRow(choice: "common")])
           == ["": "plain"],
-        "R3-4: the lines above the first heading keep theirs; a heading the document no longer has is dropped")
+        "R3-4: the lines above the first heading keep theirs (their first line is the one stored); a heading the document no longer has is dropped")
+  check(openedChoices(woodsTop, ["": AppDatabase.BeatChoiceRow(choice: "plain")]).isEmpty,
+        "R3-4 (review 6): a choice for the lines above the first heading stored with no first line is dropped (it can't be checked)")
 
   // The folder database: choices keep their poem's first line; an old marks table is replaced (review 4: no migration).
   let dir = FileManager.default.temporaryDirectory.appendingPathComponent("marginalia-r3-\(UUID().uuidString)")

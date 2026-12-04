@@ -1,15 +1,17 @@
 import Foundation
 
 // The writer's stress marks and meter choices while a document is open (DECISIONS 2026-12-04, "This line only";
-// review-4 follow-up and review 5, 2026-12-04). Both follow the editor's own edits, not a guess from the text. A line
-// the writer changes loses its marks at once, a line deleted takes its marks with it, a line added has none, and every
-// other line keeps its own marks however far the text around it moves. A meter choice stays with its poem's heading
-// line and first verse line: changing or deleting the heading line drops the choice; typing inside the first line
-// keeps it; any other edit to the first line drops it. If a poem is put in between the two, the choice follows the
-// first line, but only while that is still the first line of a poem whose heading has the same name. All of this
-// happens with the panel open or closed. Nothing is matched while the document is open. The database
-// side (how marks and choices are stored, and put back when the document is opened) is `BeatLineAnchor`,
-// `BeatDocument.placeStored` and `BeatChosenPoems(placing:in:)`.
+// reviews 4 to 6, 2026-12-04). Both follow the editor's own edits, not a guess from the text. A line the writer
+// changes loses its marks at once, a line deleted takes its marks with it, a line added has none, and every other line
+// keeps its own marks however far the text around it moves. A meter choice for a poem under a heading stays with the
+// heading line and the poem's first verse line: changing or deleting the heading line drops the choice; typing inside
+// the first line keeps it; any other edit to the first line drops it. If a poem is put in between the two, the choice
+// follows the first line, but only while that is still the first line of a poem whose heading has the same name. The
+// choice for the lines above the first heading (or a document with no headings) stays with their first verse line in
+// the same way (review 6). All of this happens with the panel open or closed. Nothing is matched while the document is
+// open. The database side (how marks and choices are stored, and put back when the document is opened, which is the
+// only time one can land where the writer didn't set it, as `BeatLineID` and `BeatChosenPoems(placing:in:)` say) is
+// `BeatLineAnchor`, `BeatDocument.placeStored` and `BeatChosenPoems(placing:in:)`.
 
 /// A line of the open document by its place in the text: where it starts and how long it is (UTF-16, without its line
 /// break, as `NSTextView` counts), and which part of it (0, or 1, 2… after a `<br>`).
@@ -209,18 +211,23 @@ public struct BeatMarkedLines: Sendable, Equatable {
 }
 
 /// The writer's meter choices for the open document (DECISIONS 2026-12-03: the writer picks the meter for each poem;
-/// review 5, 2026-12-04). The choice for the lines above the first heading (or for a document with no headings) is
-/// kept as it is. Each choice for a poem under a heading is kept with that heading's line, by its place in the text,
-/// and moved by the editor's edits (`edit`) whether the beat panel is open or not:
+/// reviews 5 and 6, 2026-12-04). Each choice is kept with lines of its poem, by their places in the text, and moved by
+/// the editor's edits (`edit`) whether the beat panel is open or not.
+/// A poem under a heading: its choice is kept with the heading's line and the poem's first verse line.
 /// - the heading line changed or deleted: the choice is dropped (a renamed heading doesn't carry its choice);
 /// - the poem's first verse line revised (typed in, words replaced): the choice stays, and is stored with the new line;
 /// - the poem's first verse line broken in two, joined to another line, or covered by an edit with other lines (a paste
 ///   over it, the line or its stanza deleted): the choice is dropped, since which poem it belongs to can't be told;
 /// - a poem of the same name added or removed anywhere: the choice stays on its own heading.
-/// The poem's first verse line is kept too, by its place. If an edit leaves it under another heading (a new heading
-/// typed between the two), the choice no longer shows, since which poem it belongs to can't be told; it shows again
-/// if that is undone. When a stanza is added above the poem's first line, the new first line is looked up a second
-/// after typing stops (`settle`).
+/// If an edit leaves the first line under another heading (a new heading typed between the two), the choice no longer
+/// shows, since which poem it belongs to can't be told; it shows again if that is undone. When a stanza is added above
+/// the poem's first line, the new first line is looked up a second after typing stops (`settle`).
+/// The lines above the first heading (or a document with no headings): the choice is kept with their first verse line
+/// (review 6; before, it stayed with whatever lines were above the first heading, so it could show on a new poem typed
+/// there). Revising that line keeps the choice; changing it any other way, or deleting it, drops it. While that line is
+/// not verse above the first heading (a heading typed above it, say), the choice doesn't show. A choice made for a
+/// document with no headings and no verse yet shows on the lines written in it next, while it has no headings.
+/// A choice is for a whole poem: lines added to it, or joined to it by deleting the heading below it, show it too.
 public struct BeatChosenPoems: Sendable, Equatable {
   /// A choice for a poem under a heading.
   public struct Poem: Sendable, Equatable {
@@ -234,6 +241,8 @@ public struct BeatChosenPoems: Sendable, Equatable {
   }
   /// The choice for the lines above the first heading, or the whole document when it has no headings.
   public private(set) var top: BeatChoice?
+  /// Their first verse line by its place (nil: there was none when this was last looked up).
+  public private(set) var topFirst: BeatLineRef?
   /// In the order of the text.
   public private(set) var poems: [Poem] = []
 
@@ -242,19 +251,36 @@ public struct BeatChosenPoems: Sendable, Equatable {
   public var isEmpty: Bool { top == nil && poems.isEmpty }
 
   /// The choices stored for a document (`AppDatabase.beatChoiceRows`: by the poems' section keys then, each with its
-  /// poem's first line and its `poemsKey`), put back on its poems as they are now (review 5). A choice for the lines
-  /// above the first heading stays while they are a poem (or the document has no headings). For a poem under a
-  /// heading, among the poems with its heading's name now:
-  /// - to the one whose first line is the one stored, if exactly one has it (a first line is stored only when no
-  ///   other poem of that name had it);
-  /// - else to the one at its old place, but only if the number of poems with that name is the same and none of the
-  ///   others' first lines changed (its own may have been revised);
+  /// poem's first line and its `poemsKey`), put back on its poems as they are now (reviews 5 and 6).
+  /// The choice for the lines above the first heading: only if their first verse line is the one stored (the same
+  /// words, ignoring case and punctuation: `BeatDocument.opening`).
+  /// A poem under a heading, among the poems with its heading's name now:
+  /// - to the one at its old place, if the number of poems with that name is the same, every other one of them reads
+  ///   exactly as before (all its verse lines, compared by a 64-bit hash), and this one kept either its first line or the
+  ///   rest of its lines;
+  /// - else to the one whose first line is the one stored, if exactly one has it (a first line is stored only when no
+  ///   other poem of that name had it) and no other poem of that name shares a verse line with it (a copy of the poem,
+  ///   even with its first line revised, makes it unclear which is the one chosen);
   /// - else it is dropped, as are two choices that would land on one poem.
+  /// What the file alone can't tell apart, and so where a choice can land on a poem the writer didn't make it for:
+  /// - the lines above the first heading whose first verse line has the stored words (ignoring case and punctuation),
+  ///   even if another program deleted the chosen lines and wrote that line again;
+  /// - the poem of the same heading name at the old place, when every other poem of that name reads exactly as before
+  ///   and this one kept its exact first line or all its other lines: so if another program replaced the poem with one
+  ///   that starts the same way or goes on the same way, or replaced the only line of a one-line poem, that poem gets
+  ///   the choice;
+  /// - the one poem of that name whose first line has the stored words and which shares no line with another poem of
+  ///   that name: a one-line poem copied in another program and the original's line revised gives the choice to the
+  ///   copy.
   public init(placing stored: [String: AppDatabase.BeatChoiceRow], in doc: BeatDocument) {
-    if let r = stored[""], let c = BeatChoice(storageKey: r.choice), doc.sectionCount == 1 || doc.sectionKeys.contains("") { top = c }
+    let openings = doc.sectionOpenings, firstRows = doc.sectionFirstRows
+    if let r = stored[""], let c = BeatChoice(storageKey: r.choice), r.opening == openings[0],
+       doc.sectionCount == 1 || doc.sectionKeys.contains("") {
+      top = c; topFirst = doc.openingRef(ofSection: 0, firstRows: firstRows)
+    }
     let named = stored.filter { !$0.key.isEmpty }
     guard !named.isEmpty else { return }
-    let openings = doc.sectionOpenings, firstRows = doc.sectionFirstRows
+    let hashes = doc.sectionHashes
     var byName: [String: [Int]] = [:]
     for si in 1..<doc.sectionCount { byName[doc.section(si).name, default: []].append(si) }
     var target: [Int: [BeatChoice]] = [:]
@@ -262,12 +288,23 @@ public struct BeatChosenPoems: Sendable, Equatable {
       guard let c = BeatChoice(storageKey: row.choice) else { continue }
       let (name, ordinal) = BeatDocument.split(key)
       guard let secs = byName[name] else { continue }
-      let same = row.opening.isEmpty ? [] : secs.filter { openings[$0] == row.opening }
-      if same.count == 1 {
-        target[same[0], default: []].append(c)
-      } else if !row.poems.isEmpty, secs.indices.contains(ordinal - 1), doc.poemsKey(ofSection: secs[ordinal - 1], openings: openings) == row.poems {
-        target[secs[ordinal - 1], default: []].append(c)
+      // By its place: the same poems of this name around it, and this one still partly as it was.
+      let was = row.poems.split(separator: ":", omittingEmptySubsequences: false)
+      if was.count == 4, secs.indices.contains(ordinal - 1) {
+        let si = secs[ordinal - 1]
+        let now = doc.poemsKey(ofSection: si, hashes: hashes).split(separator: ":", omittingEmptySubsequences: false)
+        if now[0] == was[0], now[1] == was[1], now[2] == was[2] || now[3] == was[3] {
+          target[si, default: []].append(c)
+          continue
+        }
       }
+      // By its first line: on exactly one poem of this name, and no other poem of this name shares a line with it.
+      guard !row.opening.isEmpty else { continue }
+      let same = secs.filter { openings[$0] == row.opening }
+      guard same.count == 1 else { continue }
+      let mine = doc.verseTexts(ofSection: same[0])
+      if secs.contains(where: { $0 != same[0] && !doc.verseTexts(ofSection: $0).isDisjoint(with: mine) }) { continue }
+      target[same[0], default: []].append(c)
     }
     for (si, cs) in target.sorted(by: { $0.key < $1.key }) where cs.count == 1 {
       poems.append(Poem(heading: doc.headingRef(ofSection: si)!, first: doc.openingRef(ofSection: si, firstRows: firstRows), name: doc.section(si).name, choice: cs[0]))
@@ -275,25 +312,27 @@ public struct BeatChosenPoems: Sendable, Equatable {
   }
 
   /// One edit made in the editor (as `BeatMarkedLines.edit`). A heading line the edit touched loses its choice. So
-  /// does a first line the edit touched, unless the edit was made inside it with no line break added or removed (a
-  /// revision: it is still the poem's first line). Returns false when the edit doesn't fit the text (then no poem's
-  /// choice is kept: the caller reads them again from the database).
+  /// does a first line the edit touched (a poem's, or that of the lines above the first heading), unless the edit was
+  /// made inside it with no line break added or removed (a revision: it is still that first line). Returns false when
+  /// the edit doesn't fit the text (then no choice is kept: the caller reads them again from the database).
   @discardableResult
   public mutating func edit(in text: NSString, editedRange: NSRange, changeInLength delta: Int) -> Bool {
-    guard let e = BeatEdit(text, editedRange: editedRange, changeInLength: delta) else { poems = []; return false }
+    guard let e = BeatEdit(text, editedRange: editedRange, changeInLength: delta) else { poems = []; top = nil; topFirst = nil; return false }
+    func follow(_ f: BeatLineRef) -> BeatLineRef? {
+      if e.withinLine(start: f.start, length: f.length) { return BeatLineRef(start: f.start, length: f.length + delta) }
+      return e.moved(start: f.start, length: f.length).map { BeatLineRef(start: $0, length: f.length) }
+    }
+    if top != nil, let f = topFirst {
+      if let g = follow(f) { topFirst = g } else { top = nil; topFirst = nil }
+    }
     guard !poems.isEmpty else { return true }
     var out: [Poem] = []
     for var p in poems {
       guard let h = e.moved(start: p.heading.start, length: p.heading.length) else { continue }
       p.heading = BeatLineRef(start: h, length: p.heading.length)
       if let f = p.first {
-        if e.withinLine(start: f.start, length: f.length) {
-          p.first = BeatLineRef(start: f.start, length: f.length + delta)
-        } else if let s = e.moved(start: f.start, length: f.length) {
-          p.first = BeatLineRef(start: s, length: f.length)
-        } else {
-          continue
-        }
+        guard let g = follow(f) else { continue }
+        p.first = g
       }
       out.append(p)
     }
@@ -302,14 +341,21 @@ public struct BeatChosenPoems: Sendable, Equatable {
   }
 
   /// Each choice on the poem it belongs to in `doc` (the text these choices were kept for): by section index, with
-  /// its place in `poems` (nil for `top`). A poem's choice goes to the section its heading line heads, if its first
-  /// line is still in that section. If a poem was put in between the two (so the heading now heads the new poem),
-  /// the choice follows the first line instead, but only when that line is still the first verse line of a poem and
-  /// that poem's heading has the same name. Otherwise the choice is left out, and so are two choices that would land
-  /// on one poem.
+  /// its place in `poems` (nil for `top`). The top choice goes to section 0 while its first line is verse there (or,
+  /// if it was made for a document with no verse, while the document has no headings). A poem's choice goes to the
+  /// section its heading line heads, if its first line is still in that section. If a poem was put in between the two
+  /// (so the heading now heads the new poem), the choice follows the first line instead, but only when that line is still the
+  /// first verse line of a poem and that poem's heading has the same name. Otherwise the choice is left out, and so are
+  /// two choices that would land on one poem.
   func placed(in doc: BeatDocument) -> [(section: Int, choice: BeatChoice, poem: Int?)] {
     var out: [(section: Int, choice: BeatChoice, poem: Int?)] = []
-    if let top, doc.sectionCount == 1 || doc.sectionKeys.contains("") { out.append((0, top, nil)) }
+    if let top {
+      if let f = topFirst {
+        if doc.isVerse(at: f, inSection: 0) { out.append((0, top, nil)) }
+      } else if doc.sectionCount == 1 {
+        out.append((0, top, nil))
+      }
+    }
     var firstRows: [Int?]? = nil
     var found: [(section: Int, choice: BeatChoice, poem: Int?)] = []
     for (i, p) in poems.enumerated() {
@@ -337,29 +383,33 @@ public struct BeatChosenPoems: Sendable, Equatable {
   }
 
   /// What the database keeps for them (`AppDatabase.replaceBeatChoices`): by the section key of each poem in `doc`,
-  /// with its first line (only when no other poem of its name has that first line) and its `poemsKey`.
+  /// with its first line (for a poem under a heading, only when no other poem of its name has that first line) and,
+  /// for a poem under a heading, its `poemsKey`.
   public func rows(in doc: BeatDocument) -> [String: AppDatabase.BeatChoiceRow] {
     let placed = placed(in: doc)
     guard !placed.isEmpty else { return [:] }
     let openings = doc.sectionOpenings
+    var hashes: BeatDocument.SectionHashes?
     var out: [String: AppDatabase.BeatChoiceRow] = [:]
     for p in placed {
       let s = doc.section(p.section)
       if p.section == 0 { out[""] = AppDatabase.BeatChoiceRow(choice: p.choice.storageKey, opening: openings[0]); continue }
       let o = openings[p.section]
       let unique = !o.isEmpty && (1..<doc.sectionCount).filter { doc.section($0).name == s.name && openings[$0] == o }.count == 1
+      if hashes == nil { hashes = doc.sectionHashes }
       out[s.key] = AppDatabase.BeatChoiceRow(choice: p.choice.storageKey, opening: unique ? o : "",
-                                             poems: doc.poemsKey(ofSection: p.section, openings: openings))
+                                             poems: doc.poemsKey(ofSection: p.section, hashes: hashes!))
     }
     return out
   }
 
   /// Looks up each poem's heading and first verse line again in `doc` (the text these choices were kept for): a choice
-  /// that followed its first line (`placed`) now keeps the heading of the poem it is on.
+  /// that followed its first line (`placed`) now keeps the heading of the poem it is on; the top choice keeps the first
+  /// verse line above the first heading now.
   public mutating func settle(in doc: BeatDocument) {
     let firstRows = doc.sectionFirstRows
     for p in placed(in: doc) {
-      guard let i = p.poem else { continue }
+      guard let i = p.poem else { topFirst = doc.openingRef(ofSection: 0, firstRows: firstRows); continue }
       poems[i].heading = doc.headingRef(ofSection: p.section)!
       poems[i].first = doc.openingRef(ofSection: p.section, firstRows: firstRows)
       poems[i].name = doc.section(p.section).name
@@ -369,7 +419,7 @@ public struct BeatChosenPoems: Sendable, Equatable {
   /// Sets (or, with nil, forgets) the choice for `section` of `doc` (the text these choices were kept for).
   public mutating func set(_ c: BeatChoice?, for section: BeatSection, in doc: BeatDocument) {
     guard let si = doc.sectionIndex(key: section.key), si > 0, let h = doc.headingRef(ofSection: si) else {
-      if section.key.isEmpty { top = c }
+      if section.key.isEmpty { top = c; topFirst = c == nil ? nil : doc.openingRef(ofSection: 0, firstRows: doc.sectionFirstRows) }
       return
     }
     settle(in: doc)   // a choice that followed its first line under this heading's poem is this poem's choice

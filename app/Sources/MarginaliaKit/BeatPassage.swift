@@ -81,33 +81,34 @@ public struct BeatPassage: Sendable, Equatable {
 /// refrain) are different lines. The number holds only for this text: adding, deleting or changing a copy above a line
 /// changes it.
 ///
-/// How the writer's stress marks keep to their line (review 5, 2026-12-04). The rule: a mark may be lost, but it must
-/// never show on a line the writer did not set it on.
+/// How the writer's stress marks keep to their line (reviews 5 and 6, 2026-12-04). The rule: a mark may be lost, but it
+/// must never show on a line the writer did not set it on.
 /// - While the document is open, marks follow the editor's own edits, never a match of the text (`BeatMarkedLines`).
 ///   A line whose characters an edit touches loses its marks; a line deleted takes its marks with it; a line added has
 ///   none; every other line keeps its marks at its new place. A mark shows only while its line reads as it did when it
 ///   was set, starting in the same comment (`BeatDocument.key(at:)`): a comment opened above can hide marks, and they
-///   show again when it is closed.
+///   show again when it is closed. So while the document is open, a mark never shows on another line. (If an edit
+///   ever reaches the marks without its report, or with one that doesn't fit the text, they are read again from the
+///   database, as when the document is opened.)
 /// - In the database, each marked line is stored with its text, the verse line above and below it, its copy number,
 ///   the layout of the document then (`BeatDocument.layoutKey`) and how many lines had its text then
-///   (`AppDatabase.StressLine`). When the document is opened, `BeatDocument.placeStored` puts them back, text by text:
-///   by copy number when the verse lines are exactly as stored; otherwise only when the number of lines with that text
-///   is unchanged, and, for a text on several lines, only when every stored copy fits exactly one line by both its
-///   neighbours.
+///   (`AppDatabase.StressLine`). When the document is opened, `BeatDocument.placeStored` puts each back only on a line
+///   with the same text, the same verse lines just above and below it, and the same copy number; and, unless the verse
+///   lines are exactly as stored, only if the number of lines with that text is unchanged and no other line with that
+///   text has those neighbours.
 /// What can be lost:
 /// - marks on a line an edit touches, even when it is typed back as it was, or brought back by undo;
 /// - marks on lines a multi-line paste, Replace All or a cut covers;
 /// - marks on a line hidden by a comment when the document is closed;
-/// - after the text changed in another program (or the app stopped before it stored the marks' lines): every mark on a
-///   text whose number of lines changed (a chorus added or removed anywhere, a third copy beside a pair), and every
-///   mark on a text on several lines when any stored copy's neighbours changed or two copies have the same neighbours.
-/// What a mark can land on, after a change in another program: only a line with the same text. A text on one line
-/// before and after keeps its marks wherever that line now is, even if the other program deleted it and the same
-/// words were typed elsewhere. A stored copy of a repeated line goes to the copy with its old neighbours, even if the
-/// other program moved the copies around with their neighbours.
-/// "Exactly as stored" is judged by a 64-bit hash of the verse lines (`layoutKey`). Two different texts can share a
-/// hash: that does not happen by chance, but it can be made to happen on purpose. Then a mark still goes only to a
-/// line with its text and both its neighbours.
+/// - after the text changed in another program (or in the second before the app was stopped without quitting, before
+///   it stored the marks' lines): every mark on a line whose verse line above or below changed, or that moved among the
+///   lines with its words; and every mark on a text whose number of lines changed (a chorus added or removed anywhere,
+///   a third copy beside a pair), or with two lines that have the same words and the same neighbours.
+/// Where a mark can land that the writer didn't set it on: only when the marks are read from the database, and only
+/// on a line with the same words, the same verse lines just above and below it, and the same place among the lines
+/// with its words, as the marked line had when its marks were stored. That happens when the marked line was deleted
+/// (in another program, or just before the app was stopped) and the same words were written again in its place. The
+/// file alone can't tell that line from the one marked.
 public struct BeatLineID: Sendable, Hashable {
   public let text: String
   public let copy: Int
@@ -265,10 +266,10 @@ public struct BeatDocument: Sendable {
   func line(at ref: BeatLineRef) -> Int? {
     guard ref.start >= 0, !doc.starts.isEmpty else { return nil }
     let l = doc.lineIndex(ofOffset: ref.start)
-    return doc.starts[l] == ref.start && doc.lines[l].utf16.count == ref.length ? l : nil
+    return doc.starts[l] == ref.start && doc.lengths[l] == ref.length ? l : nil
   }
 
-  func ref(ofLine l: Int) -> BeatLineRef { BeatLineRef(start: doc.starts[l], length: doc.lines[l].utf16.count) }
+  func ref(ofLine l: Int) -> BeatLineRef { BeatLineRef(start: doc.starts[l], length: doc.lengths[l]) }
 
   /// Where section `si`'s heading is in the text (the title line of an underlined heading); nil for section 0.
   func headingRef(ofSection si: Int) -> BeatLineRef? { si > 0 ? ref(ofLine: doc.headingLine[si]) : nil }
@@ -282,22 +283,55 @@ public struct BeatDocument: Sendable {
   /// The section the line at `ref` is in.
   func section(ofLineAt ref: BeatLineRef) -> Int? { line(at: ref).map { doc.rowSection[doc.firstRow[$0]] } }
 
+  /// The line at `ref` is in section `si` and holds verse.
+  func isVerse(at ref: BeatLineRef, inSection si: Int) -> Bool {
+    guard let l = line(at: ref), doc.rowSection[doc.firstRow[l]] == si else { return false }
+    return (doc.firstRow[l]...doc.lastRow(ofLine: l)).contains { doc.kinds[$0] == .verse }
+  }
+
   /// Where section `si`'s first verse line is in the text (nil: none yet).
   func openingRef(ofSection si: Int, firstRows: [Int?]) -> BeatLineRef? { firstRows[si].map { ref(ofLine: doc.rowLine[$0]) } }
 
-  /// The poems named like section `si`, as stored with its meter choice: how many there are, and a hash (64-bit
-  /// FNV-1a) of the other ones' first lines in order (its own left out, so its own first line can be revised). The
-  /// same key when the document is opened again means no poem of that name was added, removed or had its first line
-  /// changed, apart from this one.
-  func poemsKey(ofSection si: Int, openings: [String]) -> String {
+  /// Per section: a 64-bit FNV-1a hash of all its verse lines in order (as the scanner sees them), of its first verse
+  /// line alone, and of the verse lines after it. Kept with a meter choice (`poemsKey`).
+  struct SectionHashes { var all: [UInt64], first: [UInt64], rest: [UInt64] }
+
+  var sectionHashes: SectionHashes {
+    let basis: UInt64 = 0xcbf2_9ce4_8422_2325
+    func fold(_ h: inout UInt64, _ s: String) {
+      for byte in s.utf8 { h = (h ^ UInt64(byte)) &* 0x100_0000_01b3 }
+      h = (h ^ 0x1E) &* 0x100_0000_01b3
+    }
+    let n = doc.sections.count
+    var out = SectionHashes(all: [UInt64](repeating: basis, count: n), first: [UInt64](repeating: basis, count: n),
+                            rest: [UInt64](repeating: basis, count: n))
+    var seen = [Bool](repeating: false, count: n)
+    for r in doc.kinds.indices where doc.kinds[r] == .verse {
+      let s = doc.rowSection[r]
+      fold(&out.all[s], doc.rowText[r])
+      if seen[s] { fold(&out.rest[s], doc.rowText[r]) } else { fold(&out.first[s], doc.rowText[r]); seen[s] = true }
+    }
+    return out
+  }
+
+  /// The poems named like section `si`, as stored with its meter choice (review 6): how many there are; a hash of the
+  /// other ones' verse, whole, in order (its own left out, so it can be revised); and hashes of its own first line and
+  /// of its other lines. "n:others:first:rest". The same count and others' hash when the document is opened again
+  /// means no poem of that name was added, removed, moved or changed in any line, apart from this one.
+  func poemsKey(ofSection si: Int, hashes: SectionHashes) -> String {
     let name = doc.sections[si].name
     var h: UInt64 = 0xcbf2_9ce4_8422_2325, n = 0
     for i in doc.sections.indices.dropFirst() where doc.sections[i].name == name {
-      if i != si { for byte in openings[i].utf8 { h = (h ^ UInt64(byte)) &* 0x100_0000_01b3 } }
+      if i != si { for k in 0..<8 { h = (h ^ ((hashes.all[i] >> (8 * UInt64(k))) & 0xFF)) &* 0x100_0000_01b3 } }
       h = (h ^ 0x1E) &* 0x100_0000_01b3
       n += 1
     }
-    return "\(n):" + String(h, radix: 16)
+    return "\(n):" + String(h, radix: 16) + ":" + String(hashes.first[si], radix: 16) + ":" + String(hashes.rest[si], radix: 16)
+  }
+
+  /// Section `si`'s verse lines (as the scanner sees them).
+  func verseTexts(ofSection si: Int) -> Set<String> {
+    Set(doc.kinds.indices.filter { doc.kinds[$0] == .verse && doc.rowSection[$0] == si }.map { doc.rowText[$0] })
   }
 
   // MARK: The writer's stress marks
@@ -352,15 +386,22 @@ public struct BeatDocument: Sendable {
 
   /// The writer's stored lines (`AppDatabase.stressLines`: each `BeatLineAnchor` with the `layoutKey` it was stored
   /// with and how many lines had its text then) put back on this document's verse lines when it is opened. Gives the
-  /// row each one goes to; the rest are dropped, never guessed (review 5). The stored lines are taken text by text:
-  /// - stored with this document's layout (nothing changed since): each goes to the line with its text and copy number;
+  /// row each one goes to; the rest are dropped, never guessed (review 5, made stricter in review 6). The stored lines
+  /// are taken text by text:
+  /// - stored with this document's layout (nothing changed since): each goes to the line with its text and copy number,
+  ///   if that line still has both its neighbours;
   /// - some stored with this layout and some not: only the first kind is placed;
   /// - otherwise (the text changed in another program, or after the marks were last stored), all must have been stored
-  ///   in one layout, and the number of lines with this text must be what it was then. Then a text on one line goes to
-  ///   that line. A text on several lines: each stored line must have exactly one line now with its text and both its
-  ///   neighbours (no line above or below, at the top or bottom of the document, counts as a neighbour), and no two may
-  ///   want the same line. If any of that fails, every stored line with this text is dropped: losing a mark is better
-  ///   than showing it on a line the writer didn't mark.
+  ///   in one layout, and the number of lines with this text must be what it was then. Each stored line then goes to
+  ///   the line with its text that has the same copy number (its place among the lines with this text, from the top)
+  ///   and both its old neighbours (no line above or below, at the top or bottom of the document, counts as a
+  ///   neighbour); that must be the only line with this text and these neighbours, and no two may want the same line.
+  ///   This holds for a text on one line too (review 6: "a text on one line keeps its marks" let a mark land on another
+  ///   line with the same words, such as an old version uncommented in another program).
+  ///   If any of that fails, every stored line with this text is dropped: losing a mark is better than showing it on a
+  ///   line the writer didn't mark.
+  /// What this can't tell apart: a line deleted in another program and the same words written again in the same place,
+  /// with the same lines just above and below it. Then the new line gets the old one's marks.
   public func placeStored(_ stored: [BeatLineAnchor: AppDatabase.StressLine]) -> [BeatLineAnchor: Int] {
     guard !stored.isEmpty else { return [:] }
     let key = layoutKey
@@ -384,14 +425,10 @@ public struct BeatDocument: Sendable {
       }
       let layouts = Set(group.map(\.line.layout)), counts = Set(group.map(\.line.copies))
       guard layouts.count == 1, layouts.first?.isEmpty == false, counts == [now.count], !now.isEmpty else { continue }
-      if now.count == 1 {
-        if group.count == 1 { out[group[0].anchor] = now[0] }
-        continue
-      }
       var placed: [BeatLineAnchor: Int] = [:], used = Set<Int>(), sure = true
       for (a, _) in group {
         let fits = now.filter { doc.rowAbove[$0] == a.above && doc.rowBelow[$0] == a.below }
-        guard fits.count == 1, used.insert(fits[0]).inserted else { sure = false; break }
+        guard fits.count == 1, now.indices.contains(a.copy), now[a.copy] == fits[0], used.insert(fits[0]).inserted else { sure = false; break }
         placed[a] = fits[0]
       }
       if sure { for (a, r) in placed { out[a] = r } }
@@ -402,14 +439,14 @@ public struct BeatDocument: Sendable {
   /// Where row `r`'s line is in the text, and which part of it `r` is (`BeatLineRef`).
   func ref(ofRow r: Int) -> BeatLineRef {
     let l = doc.rowLine[r]
-    return BeatLineRef(start: doc.starts[l], length: doc.lines[l].utf16.count, part: r - doc.firstRow[l])
+    return BeatLineRef(start: doc.starts[l], length: doc.lengths[l], part: r - doc.firstRow[l])
   }
 
   /// Where entry `k` of a passage of this document is in the text (`BeatLineRef`); nil for a stanza break.
   public func ref(of p: BeatPassage, entry k: Int) -> BeatLineRef? {
     guard p.lines.indices.contains(k), !p.lines[k].isEmpty, p.lineNumbers[k] < doc.starts.count else { return nil }
     let l = p.lineNumbers[k]
-    return BeatLineRef(start: doc.starts[l], length: doc.lines[l].utf16.count, part: p.parts.indices.contains(k) ? p.parts[k] : 0)
+    return BeatLineRef(start: doc.starts[l], length: doc.lengths[l], part: p.parts.indices.contains(k) ? p.parts[k] : 0)
   }
 
   /// The verse row `ref` names in this document: its line must start there and have that length, and that part of it
@@ -417,7 +454,7 @@ public struct BeatDocument: Sendable {
   func row(of ref: BeatLineRef) -> Int? {
     guard ref.start >= 0, !doc.starts.isEmpty else { return nil }
     let l = doc.lineIndex(ofOffset: ref.start)
-    guard doc.starts[l] == ref.start, doc.lines[l].utf16.count == ref.length else { return nil }
+    guard doc.starts[l] == ref.start, doc.lengths[l] == ref.length else { return nil }
     let r = doc.firstRow[l] + ref.part
     guard ref.part >= 0, r <= doc.lastRow(ofLine: l), doc.kinds[r] == .verse else { return nil }
     return r
@@ -524,8 +561,9 @@ struct DocumentLines: Sendable {
 
   /// Each line's text without its line ending.
   let lines: [String]
-  /// UTF-16 offset where each line starts.
+  /// UTF-16 offset where each line starts, and its length without its line break (UTF-16, as `NSTextView` counts).
   let starts: [Int]
+  let lengths: [Int]
   /// Per row: its kind, the line it comes from, its text as the scanner should see it ("" unless verse), its section
   /// (an index into `sections`).
   let kinds: [Kind]
@@ -550,21 +588,7 @@ struct DocumentLines: Sendable {
   let textCounts: [String: Int]
 
   init(_ text: String) {
-    let ns = text as NSString
-    var lines: [String] = [], starts: [Int] = []
-    var at = 0
-    while at < ns.length {
-      var lineEnd = 0, contentsEnd = 0
-      ns.getLineStart(nil, end: &lineEnd, contentsEnd: &contentsEnd, for: NSRange(location: at, length: 0))
-      lines.append(ns.substring(with: NSRange(location: at, length: contentsEnd - at)))
-      starts.append(at)
-      at = lineEnd
-    }
-    // A text that ends with a line break has one more (empty) line, where the cursor can sit. NSString also ends lines
-    // at U+2028, U+2029 and U+0085 (the editor inserts U+2028 for Control-Return).
-    if ns.length == 0 || [0x0A, 0x0D, 0x2028, 0x2029, 0x85].contains(ns.character(at: ns.length - 1)) {
-      lines.append(""); starts.append(ns.length)
-    }
+    let (lines, starts, lengths) = Self.splitLines(text)
     let n = lines.count
     var kinds = [Kind](repeating: .verse, count: n)
     var headings = [String?](repeating: nil, count: n)
@@ -658,7 +682,7 @@ struct DocumentLines: Sendable {
         rk.append(kinds[k] == .verse ? .break : kinds[k]); rl.append(k); rt.append(""); rs.append(lineSection[k])
       }
     }
-    self.lines = lines; self.starts = starts
+    self.lines = lines; self.starts = starts; self.lengths = lengths
     var counts: [String: Int] = [:], copies = [Int](repeating: 0, count: rk.count)
     for r in rk.indices where rk[r] == .verse { copies[r] = counts[rt[r], default: 0]; counts[rt[r], default: 0] += 1 }
     self.rowCopy = copies
@@ -672,6 +696,45 @@ struct DocumentLines: Sendable {
     self.rowAbove = above; self.rowBelow = below
     self.kinds = rk; self.rowLine = rl; self.rowText = rt; self.rowSection = rs; self.firstRow = first
     self.sections = sections
+  }
+
+  /// The text cut into lines as `NSString.getLineStart` cuts it: at LF, CR, CR LF, U+0085, U+2028 and U+2029 (the editor
+  /// inserts U+2028 for Control-Return). A text that ends with a line break (or is empty) has one more, empty line,
+  /// where the cursor can sit. Each line's start and length are counted in UTF-16, as the editor counts.
+  /// Speed (review 6): the text is read once as UTF-8 and each line is made from its bytes, so every line is a plain
+  /// Swift string. Cutting it through NSString made every line a bridged string as soon as the text held one character
+  /// outside ASCII (’ — é), and everything after that ran about three times slower.
+  static func splitLines(_ text: String) -> (lines: [String], starts: [Int], lengths: [Int]) {
+    var text = text
+    var lines: [String] = [], starts: [Int] = [], lengths: [Int] = []
+    text.withUTF8 { b in
+      let n = b.count
+      var i = 0, u16 = 0, lineStart = 0, lineU16 = 0
+      func endLine(at end: Int) {
+        lines.append(String(decoding: UnsafeBufferPointer(rebasing: b[lineStart..<end]), as: UTF8.self))
+        starts.append(lineU16); lengths.append(u16 - lineU16)
+      }
+      while i < n {
+        let c = b[i]
+        var brk = 0, brk16 = 1   // the line break's length in bytes and in UTF-16
+        if c == 0x0A { brk = 1 }
+        else if c == 0x0D { if i + 1 < n && b[i + 1] == 0x0A { brk = 2; brk16 = 2 } else { brk = 1 } }
+        else if c == 0xC2 { if i + 1 < n && b[i + 1] == 0x85 { brk = 2 } }
+        else if c == 0xE2 { if i + 2 < n && b[i + 1] == 0x80 && (b[i + 2] == 0xA8 || b[i + 2] == 0xA9) { brk = 3 } }
+        if brk > 0 {
+          endLine(at: i)
+          i += brk; u16 += brk16
+          lineStart = i; lineU16 = u16
+          continue
+        }
+        // UTF-16 units: one per character, two for one outside the Basic Multilingual Plane (a 4-byte UTF-8 sequence).
+        if c < 0x80 || c >= 0xC0 { u16 += c >= 0xF0 ? 2 : 1 }
+        i += 1
+      }
+      // The last line; or, after a final line break (or in an empty text), the empty line after it.
+      endLine(at: n)
+    }
+    return (lines, starts, lengths)
   }
 
   /// The line holding UTF-16 offset `offset` (past the end: the last line).
@@ -742,7 +805,10 @@ struct DocumentLines: Sendable {
     while s.first == " " || s.first == "\t" { s = s.dropFirst() }
     while s.first == ">" { s = s.dropFirst(); while s.first == " " { s = s.dropFirst() } }
     guard s.utf8.contains(0x3C), s.contains("<") else { return [cleanInline(String(s))] }
-    let pieces = String(s).replacingOccurrences(of: #"<br\s*/?>"#, with: "\u{0}", options: [.regularExpression, .caseInsensitive])
+    // The patterns are made once (review 6): making one for every line was most of the time a heavily marked-up
+    // poem took to read.
+    let joined = String(s), ns = joined as NSString
+    let pieces = brPattern.stringByReplacingMatches(in: joined, range: NSRange(location: 0, length: ns.length), withTemplate: "\u{0}")
     return pieces.split(separator: "\u{0}", omittingEmptySubsequences: false).map { cleanInline(String($0)) }
   }
 
@@ -763,7 +829,7 @@ struct DocumentLines: Sendable {
       last = c
     }
     if hasMarkup {
-      for rule in inlineRules where t.contains(rule.needs) {
+      for rule in inlineRules where hasBytes(t, rule.needs) {
         let ns = t as NSString
         t = rule.regex.stringByReplacingMatches(in: t, range: NSRange(location: 0, length: ns.length), withTemplate: rule.template)
       }
@@ -774,8 +840,8 @@ struct DocumentLines: Sendable {
       for s in t.unicodeScalars where !invisible.contains(s.value) { u.append(otherSpaces.contains(s.value) ? " " : s) }
       t = String(u)
     }
-    if (twoSpaces || hasTab || hasMarkup || hasAmp || hasWide) && (t.contains("  ") || t.contains("\t")) {   // what was taken out leaves one space
-      t = t.replacingOccurrences(of: #"[ \t]{2,}"#, with: " ", options: .regularExpression)
+    if (twoSpaces || hasTab || hasMarkup || hasAmp || hasWide) && (hasBytes(t, "  ") || hasBytes(t, "\t")) {   // what was taken out leaves one space
+      t = spacesPattern.stringByReplacingMatches(in: t, range: NSRange(location: 0, length: (t as NSString).length), withTemplate: " ")
     }
     var out = Substring(t)
     while let c = out.last, c == " " || c == "\t" { out = out.dropLast() }
@@ -784,6 +850,10 @@ struct DocumentLines: Sendable {
     while out.first == " " || out.first == "\t" { out = out.dropFirst() }
     return String(out)
   }
+
+  /// A `<br>` (any case, with or without a slash or spaces), and a run of two or more spaces or tabs.
+  static let brPattern = try! NSRegularExpression(pattern: #"<br\s*/?>"#, options: [.caseInsensitive])
+  static let spacesPattern = try! NSRegularExpression(pattern: #"[ \t]{2,}"#)
 
   /// Inline markup, in the order it is taken off; `needs` is text the line must hold for the rule to be tried.
   static let inlineRules: [(regex: NSRegularExpression, template: String, needs: String)] = [
@@ -805,7 +875,7 @@ struct DocumentLines: Sendable {
 
   /// `&name;`, `&#N;` and `&#xH;` turned into their characters. An unknown name stays as written.
   static func decodeEntities(_ s: String) -> String {
-    guard s.contains("&") else { return s }
+    guard hasBytes(s, "&") else { return s }
     let ns = s as NSString
     var out = "", last = 0
     for m in entityPattern.matches(in: s, range: NSRange(location: 0, length: ns.length)) {
@@ -826,6 +896,28 @@ struct DocumentLines: Sendable {
   }
 
   static let entityPattern = try! NSRegularExpression(pattern: "&(#[0-9]{1,7}|#[xX][0-9A-Fa-f]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});")
+
+  /// Whether `s` holds the bytes of `needle` (ASCII), one after another. Used only to skip a pattern that needs
+  /// those characters, literally, to match: so it gives the same result as trying the pattern (review 6: Foundation's
+  /// `contains` took a third of the time a heavily marked-up poem took to read).
+  static func hasBytes(_ s: String, _ needle: String) -> Bool {
+    let n = Array(needle.utf8)
+    guard let first = n.first else { return true }
+    var s = s
+    return s.withUTF8 { b in
+      guard b.count >= n.count else { return false }
+      var i = 0
+      while i <= b.count - n.count {
+        if b[i] == first {
+          var k = 1
+          while k < n.count && b[i + k] == n[k] { k += 1 }
+          if k == n.count { return true }
+        }
+        i += 1
+      }
+      return false
+    }
+  }
 
   /// HTML's named references for Latin-1 and common punctuation (the ones a poem is likely to hold).
   static let namedEntities: [String: String] = {

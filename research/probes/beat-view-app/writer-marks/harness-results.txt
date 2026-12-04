@@ -62,6 +62,7 @@ Review 4, A: each copy of a refrain keeps its own marks when a copy above is add
   ok   (c) and the bottom copy still shows B ([9])
   ok   (a) a stanza starting with the refrain added above: new copy none, top A, bottom B ([], [0], [9])
   ok   (a) and the same after opening the file again ([], [0], [9])
+  (the poem had lost its meter choice: chosen again)
   ok   (b) the first stanza deleted: the copy left shows its own B ([9])
   ok   (b) opened again: B kept, A forgotten
 Review 4, A: a refrain whose neighbour is edited too
@@ -93,16 +94,20 @@ Review-4 follow-up, A1: a refrain at the end of the poem (a chorus couplet)
   ok   A1 set up: tag 1 on the top C2, tag 2 on the bottom C2 ([[0], [2]])
   ok   A1 (c) top C2 edited: the bottom C2 keeps its own tag 2 ([2]); the edited line has none ([])
   ok   A1 (c) after reopening: still ([2], [])
+  (the poem had lost its meter choice: chosen again)
   ok   A1 (b) the first stanza deleted: the C2 left shows its own tag 2 ([2])
   ok   A1 (b) after reopening: still tag 2 ([2])
   ok   A1 (a) a stanza 'new verse / C1 / C2' added above: new none, old top tag 1, old bottom tag 2 ([[], [0], [2]])
   ok   A1 (a) after reopening: still ([[], [0], [2]])
   ok   A1 (c) made in another program, then opened: [[]] (want [[]])
+  (the poem had lost its meter choice: chosen again)
   ok   A1 (b) made in another program, then opened: [[]] (want [[]])
+  (the poem had lost its meter choice: chosen again)
   ok   A1 (a) made in another program, then opened: [[], [], []] (want [[], [], []])
 Review-4 follow-up, A2: marks of an edited or deleted copy never come back on another line
   ok   A2 (1) top R edited, then a third stanza pasted at the end: the new R has none ([[2], [], []])
   ok   A2 (1) after reopening: still ([[2], [], []])
+  (the poem had lost its meter choice: chosen again)
   ok   A2 (2) first stanza deleted, a new stanza with R typed at the end: the new R has none ([[2], []])
   ok   A2 (2) after reopening: still ([[2], []])
   ok   A2 (3) villanelle: an A2 inserted under stanza 2's A1, then stanza 3's A2 deleted: the inserted line has none ([[0], []])
@@ -151,10 +156,27 @@ Review 5, item 1: marks after a change made in another program
   ok   control: a line next to no copy changed in another program: each copy keeps its own ([[0], [1], [2]])
 Review 5, item 3: a line broken with <br>, and a comment opened above it
   ok   set up: the mark on the first T of 'T<br>T %% T'
+  (the poem had lost its meter choice: chosen again)
   ok   '%%' typed on a new line at the top: the line's other part now shows (the third T), with no mark ([])
   ok   the comment taken out again: the mark is back on the first T ([0])
   ok   '%%' typed again and the file opened again: still no mark on the third T ([])
   ok   and nothing stored under another line ([])
 
+Review 6, finding 1: the choice for the lines above the first heading follows edits too
+  ok   T1 a heading typed above the chosen lines, then a new poem above it: the new poem never shows the choice, and nothing is stored ([":none", "Poem:none"], [:])
+  ok   T1b the intro deleted and a new one typed: the new one has no choice (:none, [:])
+  ok   T1b after reopening: still none (:none)
+  ok   T1c the same change in another program: dropped ([":none", "Poem:none"], [:])
+  ok   the top first line revised with the panel closed: the choice stays, stored with the new line
+  ok   and opened again: still there (:iambic 4)
+
+Review 6, finding 2: same-named poems with the same first line, swapped in another program
+  ok   T2 the drafts swapped: draft two never shows draft one's choice (["Untitled:none", "Untitled#2:none"])
+  ok   T2 and swapped back: the choice was dropped, not kept somewhere to come back (Untitled:none)
+
+Review 6, finding 3: marks after a change in another program
+  ok   T6 the marked version commented out and the old one uncommented: the old line shows no mark ([])
+  ok   K1 the two verses' first lines swapped: neither chorus shows the mark ([[], []])
+  ok   (control) a stanza added far below: the mark is back on its own chorus ([[0], []])
+
 HARNESS PASS
-renders: /private/tmp/claude-501/s/175570654364/scratchpad/r6/harness/renders

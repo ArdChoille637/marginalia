@@ -11,9 +11,15 @@ import SwiftUI
 /// text changes loses them.
 /// While the document is open, the marks and the meter choices follow the editor's own edits (`textEdited`), whether
 /// the panel is open or not, never a guess from the text: a mark stays with its line, a choice with its poem's heading
-/// line (review 5). When the document is opened they are put back only where certain (`BeatMarkedLines(placing:in:)`,
-/// `BeatChosenPoems(placing:in:)`). A mark or a choice may be lost, but never shown on a line or a poem the writer did
-/// not set it for.
+/// line and first verse line (reviews 5 and 6; for the lines above the first heading, their first verse line). So
+/// while it is open a mark never shows on another line, nor a choice on another poem (a poem is all the lines under
+/// its heading, lines added to it or joined to it included), unless an edit ever comes without its report: then they
+/// are read again as when the document is opened. When the document is opened, they are put back by what the file
+/// shows (`BeatMarkedLines(placing:in:)`, `BeatChosenPoems(placing:in:)`), and what doesn't fit is dropped. That can
+/// still put one where the writer didn't set it, in the few cases the file alone can't tell apart, and only those: a
+/// line deleted and the same words written again in its place, between the same lines; a poem replaced in another
+/// program by one with the same heading and the same first line; and the like. `BeatLineID` and
+/// `BeatChosenPoems(placing:in:)` list them exactly.
 @MainActor final class BeatModel: ObservableObject {
   enum DictionaryState: Equatable { case notLoaded, loading, ready, missing(String) }
 
@@ -177,7 +183,8 @@ import SwiftUI
   // MARK: Reading, keeping up to date and storing the choices and marks
 
   /// This document's choices and marks, read from the folder's database and put back on its poems and lines as they
-  /// are now (only where certain: `BeatChosenPoems(placing:in:)`, `BeatMarkedLines(placing:in:)`), then stored again as
+  /// are now (by what the text shows, anything that doesn't fit dropped: `BeatChosenPoems(placing:in:)`,
+  /// `BeatMarkedLines(placing:in:)`), then stored again as
   /// placed. The text is read once, and only if there is something to place. `reconcile`: first make sure they are
   /// this file's (a file renamed, deleted or made again in Finder or Obsidian keeps or loses them as it should:
   /// `AppDatabase.reconcileBeatChoices`).
@@ -218,8 +225,8 @@ import SwiftUI
   }
 
   /// After a text change: the marks and choices moved with the editor's edit (`textEdited`) are now in this text. If
-  /// no edit came, or it didn't fit, they lost track of their lines, and are read again from the database (placed only
-  /// where certain).
+  /// no edit came, or it didn't fit, they lost track of their lines, and are read again from the database (placed as
+  /// when the document is opened).
   private func syncTracked() {
     guard let app else { return }
     let edited = editLength, lost = lostTrack

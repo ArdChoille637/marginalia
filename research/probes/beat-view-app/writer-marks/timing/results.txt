@@ -12,3 +12,20 @@ BeatModel.documentLoaded (panel closed) on 2000-line poem, 200 marks + 1 choice:
 marks in db after: 200
 leaving the big doc within 1 s of an edit (settle + save): median 14.5 ms
 choice in db after: ["Untitled": "iambic 5"]
+
+Review 6 (2026-12-04, same Mac and build). The checkers found review 5's numbers held only for plain ASCII. At 105a5e8
+(review 5), with their probes: plain 13.1 open / 14.0 leave; one ’ in the poem 52.2 / 47.5; a ’ and a — in every stanza
+54.8 / 49.6; every line marked up about 57 (their number). After review 6, two runs of this probe (main.swift now runs
+all five texts):
+plain ASCII: open median 6.3 ms (slowest 6.7); leave within 1 s of an edit median 7.8 ms; marks kept 198, choice ["Untitled": "iambic 5"]
+one ’ in the poem: open median 6.3 ms (slowest 6.5); leave within 1 s of an edit median 7.7 ms; marks kept 198, choice ["Untitled": "iambic 5"]
+a ’ and a — in every stanza: open median 8.0 ms (slowest 8.4); leave within 1 s of an edit median 9.1 ms; marks kept 198, choice ["Untitled": "iambic 5"]
+every line marked up: open median 34.1 ms (slowest 34.9); leave within 1 s of an edit median 34.7 ms; marks kept 198, choice ["Untitled": "iambic 5"]
+a ’ and a — in every stanza, as an NSString: open median 9.4 ms (slowest 9.7); leave within 1 s of an edit median 9.0 ms; marks kept 198, choice ["Untitled": "iambic 5"]
+plain ASCII: open median 6.2 ms (slowest 7.4); leave within 1 s of an edit median 7.4 ms; marks kept 198, choice ["Untitled": "iambic 5"]
+one ’ in the poem: open median 6.1 ms (slowest 6.3); leave within 1 s of an edit median 7.4 ms; marks kept 198, choice ["Untitled": "iambic 5"]
+a ’ and a — in every stanza: open median 7.8 ms (slowest 8.0); leave within 1 s of an edit median 8.7 ms; marks kept 198, choice ["Untitled": "iambic 5"]
+every line marked up: open median 33.0 ms (slowest 33.3); leave within 1 s of an edit median 33.5 ms; marks kept 198, choice ["Untitled": "iambic 5"]
+a ’ and a — in every stanza, as an NSString: open median 9.1 ms (slowest 9.3); leave within 1 s of an edit median 8.7 ms; marks kept 198, choice ["Untitled": "iambic 5"]
+(198 marks kept, not 200: the edit typed in the first verse line drops its marks, and the line below it now has a
+different neighbour above when the original text is opened again, so review 6's stricter rule drops that one too.)

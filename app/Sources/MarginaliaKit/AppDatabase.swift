@@ -105,8 +105,9 @@ public final class AppDatabase: @unchecked Sendable {
 
   /// One stored meter choice; the first verse line of its poem when it was stored (`BeatDocument.opening(ofSection:)`;
   /// "" if not known, or another poem of its name had the same first line); and how the poems of its name were laid out
-  /// then (`BeatDocument.poemsKey`; "" if not known). `BeatChosenPoems(placing:in:)` uses them to put it back on its
-  /// poem when the document is opened.
+  /// then (`BeatDocument.poemsKey`; "" if not known; a key in review 5's shorter form is never matched, so that choice
+  /// goes by its first line or is dropped). `BeatChosenPoems(placing:in:)` uses them to put it back on its poem when
+  /// the document is opened.
   public struct BeatChoiceRow: Sendable, Hashable {
     public let choice: String
     public let opening: String

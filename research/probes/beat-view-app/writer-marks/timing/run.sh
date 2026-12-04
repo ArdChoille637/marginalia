@@ -1,5 +1,6 @@
 #!/bin/sh
-# Review 5, item 5: main-thread time to open, and to leave after an edit, a 2,000-line poem with 200 marks.
+# Reviews 5 and 6: main-thread time to open, and to leave after an edit, a 2,000-line poem with 200 marks (plain
+# ASCII, with ’ and —, marked up on every line, and handed over as an NSString).
 #   sh research/probes/beat-view-app/writer-marks/timing/run.sh [work-folder]
 # Build MarginaliaKit first (as for ../run.sh). The program is named beat-time-r5 so its preferences domain
 # (BeatModel saves whether the panel is open) is its own; it is deleted afterwards.

@@ -52,7 +52,7 @@ func beatReview5Checks() throws {
   let o7 = reopened("only line\n", [0: 2], "only line\n\nonly line\n")
   check(o7.isEmpty, "R5-1 O7: a line that was on its own copied in another program: dropped (\(o7))")
   let o8 = reopened("a\nb\nR\n", [2: 1], "z\nb\nR\n\na\nb\nQ\n")
-  check(o8 == [2: 1], "R5-1 O8: a line still on its own, whatever changed around it: keeps its mark (the rule for a text on one line) (\(o8))")
+  check(o8.isEmpty, "R5-1 O8 (review 6): a line on its own whose neighbour below changed: dropped (the old a-b-R stanza now ends in Q; the R on show may be a new line) (\(o8))")
   // What is still put back.
   let R = "Do not go gentle into that good night,", A2 = "Rage, rage against the dying of the light."
   let vil = "\(R)\nOld age should burn and rave at close of day;\n\(A2)\n\nGood men, the last wave by, crying how bright\nTheir frail deeds might have danced in a green bay,\n\(R)\n\nWild men who caught and sang the sun in flight,\nAnd learn, too late, they grieved it on its way,\n\(A2)\n"
@@ -136,7 +136,7 @@ func beatReview5Checks() throws {
                       storedChoices(copied, ["Untitled\u{1F}3": "anapestic 4"])) == ["Untitled\u{1F}3": "anapestic 4"],
         "R5-4 B-P6 the revision made in another program after the copy was stored: the first line was shared, so the choice goes by its place (no other poem changed)")
   check(openedChoices(pasted, storedChoices(u0, ["Untitled\u{1F}2": "anapestic 4"])) == ["Untitled\u{1F}2": "anapestic 4"],
-        "R5-4 B-P6 the copy and the revision both made in another program: the stored first line is on exactly one poem, so the choice goes to that poem (the stated rule; documented)")
+        "R5-4 B-P6 the copy and the revision both made in another program, one-line poems: the stored first line is on exactly one poem and they share no line, so the choice goes to that poem, the copy (the stated limit, documented; review 6 drops it when the poems share a line)")
   let three = "# U\n\nalpha\n\n# U\n\nbeta\n\n# U\n\ngamma\n"
   check(openedChoices("# U\n\nalpha\n\n# U\n\ngamma\n\n# U\n\ndelta\n", storedChoices(three, ["U\u{1F}2": "plain"])).isEmpty,
         "R5-4 in another program the chosen poem deleted and another added (same number of poems): dropped, never on the poem now in its place")

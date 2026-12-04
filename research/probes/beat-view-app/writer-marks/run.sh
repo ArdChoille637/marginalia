@@ -19,7 +19,7 @@ kit=/Volumes/ExtSSD/Claude/marginalia-build/beats-build/release
 work=${1:-$(mktemp -d)}
 mkdir -p "$work/renders"
 DEVELOPER_DIR=/Library/Developer/CommandLineTools swiftc -O -swift-version 5 -I "$kit" \
-  "$here/main.swift" "$here/AppModelStub.swift" "$here/review5.swift" "$here/review6.swift" "$src/BeatView.swift" "$src/BeatModel.swift" "$src/Style.swift" \
+  "$here/main.swift" "$here/AppModelStub.swift" "$here/review5.swift" "$here/review6.swift" "$here/review7.swift" "$src/BeatView.swift" "$src/BeatModel.swift" "$src/Style.swift" \
   "$kit/MarginaliaKit.o" -lsqlite3 -o "$work/beat-harness"
 status=0
 "$work/beat-harness" "$work/renders" || status=$?
