@@ -2,6 +2,26 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-12-04 (evening): Order of the next work, from the linguistics review (Michael)
+
+**Michael, 2026-12-04:** "Yes, that order". He was answering my plan for the 13 ideas in his doc *Marginalia: improvements from linguistics and writing research* (https://claude.ai/artifact/QEagGWpwY36j5YkzsxhSLm). Every idea gets a probe with its bars written first; the papers weren't read in full, so they are reasons to test, not proof.
+
+After the beat view is merged into master:
+1. **Licence check: For Better For Verse** (University of Virginia; poems scanned by people). Read the licence page only. Downloading the scans needs Michael's OK. The aim is test labels that Claude didn't make.
+2. **Rhyme check 3 (research/28), on new words.**
+   - Fold inflected forms (times, rhymes) under their base word.
+   - Rank near and slant rhymes by a count table of which ending sounds poets actually rhyme, taken from the local Gutenberg verse. It is a table of counts, like wordfreq.tsv, not a model. Michael's answer allows it under "no AI models".
+3. **Beat description when the meter name isn't sure** (for example "4 beats a line, mixed"). It needs a probe on new passages; research/27's set is used up.
+4. **Sound patterns already in the poem:** rhyme-scheme letters, alliteration on stressed syllables, repeated stressed vowels, end-stopped versus run-on lines.
+5. **The prose ideas, in phase order:**
+   - line-editing rules (known before new; stacked negatives; sharper H1 and H2; rule versions of H14–H16);
+   - fiction pacing from verb forms, and pronoun tracking;
+   - essay stance from word lists.
+
+   The rule versions also serve phase M (removing the models).
+
+**Later:** an accent setting, by rewrite rules over CMUdict.
+
 ## 2026-12-04 (later): Folder encryption deferred; code stays ready for it (Michael)
 
 Michael: "Skip the encryption steps now but make sure that code moving forward is compatible with the eventual encryption sweep."
