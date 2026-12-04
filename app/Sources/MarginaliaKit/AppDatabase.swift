@@ -29,7 +29,29 @@ public final class AppDatabase: @unchecked Sendable {
       """)
   }
 
-  deinit { sqlite3_close(db) }
+  deinit { if db != nil { sqlite3_close(db) } }
+
+  /// Closes the database properly before a locked folder's image closes (docs/FOLDER-LOCK.md §5.2): merges the
+  /// WAL file back in, then closes SQLite. Later calls do nothing.
+  public func close() {
+    guard db != nil else { return }
+    try? exec("PRAGMA wal_checkpoint(TRUNCATE)")
+    sqlite3_close(db)
+    db = nil
+  }
+
+  public var isClosed: Bool { db == nil }
+
+  // MARK: Meta (small settings kept inside the folder, e.g. the last file of a locked folder, §9.3)
+
+  public func metaValue(_ key: String) -> String? {
+    (try? query("SELECT value FROM meta WHERE key=?", [key]))?.first?[0] as? String
+  }
+
+  public func setMeta(_ key: String, _ value: String?) {
+    if let value { try? run("INSERT OR REPLACE INTO meta VALUES(?,?)", [key, value]) }
+    else { try? run("DELETE FROM meta WHERE key=?", [key]) }
+  }
 
   public enum DBError: Error, LocalizedError {
     case open(String), sql(String)
