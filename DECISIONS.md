@@ -2,6 +2,13 @@
 
 Newest first. Each entry gives the date, the decision, and the reason.
 
+## 2026-12-03: After research/23 and research/24: the writer picks the meter; rhyme panel waits for near and slant (Michael)
+
+research/23 (second scansion probe) failed, with 1 of 5 bars met: beat agreement **with the meter given** was 91/100 (bar 90, passed by one line), but naming the meter on its own failed all four of its bars, and a verifier found that a detected meter forces false beats onto free verse. research/24 (rhyme panel check) passed perfect rhymes (89/96), speed and regression, but failed near/slant ranking (47/80, bar 64) and listed junk (1, *holden*, a labelling error). Asked in one batch, Michael chose:
+
+- **"You pick the meter."** The beat view shows beats only after the writer chooses a meter for the passage (iambic, trochaic, anapestic, dactylic, with a foot count, or common metre). **The app never names a meter on its own**: family detection stays in the command-line tool for research and is not in the app. This ships on the research/23 evidence (meter given, frozen `16d130d`). The word bugs the verifiers found are fixed first (auxiliaries *have/doth/did* taken for content words, hard-coded *one* and *where*, particles left to the tagger, spaced contractions such as *'T is*, *sombre* not folded to *somber*, a merged *-ing* demoted against rule 2), and every spent and development line is re-run to show nothing that was right goes wrong. Those re-runs are regression checks on seen lines, not new evidence. Free verse keeps the plain-stress display (decision 5, 2026-12-02).
+- **"Fix first, then build."** No rhyme panel window until near and slant rhymes pass a second check (research/26) on **40 new query words**, labelled by **two blind labellers** and reconciled, with the bars set first. research/24's 40 words are spent and become development words. Perfect rhymes passed and stay as they are unless a near/slant fix touches them, in which case the regression covers them.
+
 ## 2026-12-03: After the scansion FAIL: fix and re-test; inversions shown; built words marked (Michael)
 
 research/22 failed: beat agreement 77/100 against a bar of 90, plus 4 wrong single-line families and 93/100 windows. Asked in one batch, Michael chose all three recommendations:
