@@ -120,6 +120,34 @@ public enum RhymeClass: String, Sendable, Hashable, CaseIterable {
   }
 }
 
+/// The costs of the rhyme panel's near distance (`Rhyme.nearDistance`, research/26 attempt). The defaults were set on
+/// research/24's development words; `RhymePanelSettings` carries them, and the CLI can override them for calibration.
+public struct NearCosts: Sendable, Hashable {
+  /// A consonant added or dropped; next to a consonant made at the same place; an R right after the tail vowel.
+  public var consonantIndel = 0.6, homorganicIndel = 0.35, rAfterVowel = 0.35
+  /// Those two discounted cases in the final cluster, with no vowel after them.
+  public var finalClusterDiscounted = 0.6
+  /// An R right after the tail vowel changed into another consonant (*star* / *fall*, *star* / *god*): the r colours
+  /// the vowel, so the vowel and the coda both change. At least this much.
+  public var rChanged = 1.0
+  /// A vowel (a syllable) added or dropped inside the coda.
+  public var vowelIndel = 1.5
+  /// Per consonant added to a coda kept whole (*star* / *part*).
+  public var keptAdded = 0.5
+  /// An open vowel against a closed one: the first added phone (a nasal or liquid, another voiced consonant, a
+  /// voiceless one, R, a vowel), then each further phone.
+  public var openSonorant = 0.9, openVoiced = 1.0, openVoiceless = 1.1, openR = 1.6, openVowel = 1.3, openMore = 0.5
+  /// Added when the codas end in different phones; when the two last phones differ only in voicing.
+  public var finalDiffers = 0.25, voicingOnlyFinal = 0.0
+  /// The tail vowel r-coloured in one word only (IH, IY, EH, EY, UH or UW before an R that ends its syllable: *care*
+  /// / *said*, *fear* / *still*, *sure* / *should*). CMUdict writes the NEAR, SQUARE and CURE vowels with the label of
+  /// a plain vowel, so the label matches while the vowel doesn't. The whole distance; above the panel's 3.0, so such
+  /// a word is hidden as distant (fix of the review's finding 8).
+  public var rColourMismatch = 3.5
+  public init() {}
+  public static let standard = NearCosts()
+}
+
 enum Rhyme {
   /// Index of the rhyme tail's first phone: the last vowel with stress 1 or 2, else the last vowel. Nil with no vowel.
   static func tailStart(_ p: UnsafeBufferPointer<UInt8>) -> Int? {
@@ -173,16 +201,20 @@ enum Rhyme {
   /// words between the two vowels unevenly, and CMUdict follows the split word by word, so rhyming families come
   /// apart (*dog*, *log*: AO; *frog*, *hog*, *jog*: AA). Before other consonants, and at the end of a word, AA and
   /// AO stay apart (*cot* / *caught*, *doll* / *call*, *car* / *core*). `bridged` says the bridge was used.
+  /// `bridgeR` (the panel only): IH and IY, EH and EY, UH and UW count as one vowel when both are followed by an R
+  /// that ends the syllable (`rPair`: *here* HH IY1 R / *near* N IH1 R, *poor* P UW1 R / *sure* SH UH1 R).
   static func classifyTails(_ a: UnsafeBufferPointer<UInt8>, _ sa: Int, _ b: UnsafeBufferPointer<UInt8>, _ sb: Int,
-                            bridgeCloth: Bool) -> (RhymeClass, codaDistance: Double, bridged: Bool) {
+                            bridgeCloth: Bool, codaDistances: Bool = true, bridgeR: Bool = false)
+    -> (RhymeClass, codaDistance: Double, bridged: Bool) {
     let la = a.count - sa, lb = b.count - sb
     var sameVowel = a[sa] >> 2 == b[sb] >> 2
     var bridged = false
     if !sameVowel && bridgeCloth && clothPair(a, sa, b, sb) { sameVowel = true; bridged = true }
+    if !sameVowel && bridgeR && rPair(a, sa, b, sb) { sameVowel = true; bridged = true }
     var sameRest = la == lb
     if sameRest { var k = 1; while k < la { if a[sa + k] >> 2 != b[sb + k] >> 2 { sameRest = false; break }; k += 1 } }
     if sameVowel && sameRest { return (.perfect, 0, bridged) }
-    if sameVowel { return (.near, codaDistance(a, sa + 1, b, sb + 1), bridged) }
+    if sameVowel { return (.near, codaDistances ? codaDistance(a, sa + 1, b, sb + 1) : 0, bridged) }
     if sameRest && la > 1 { return (.slant, 0, false) }
     return (.none, 0, false)
   }
@@ -195,6 +227,48 @@ enum Rhyme {
     guard (va == aa && vb == ao) || (va == ao && vb == aa), sa + 1 < a.count, sb + 1 < b.count else { return false }
     return clothConsonants.contains(a[sa + 1] >> 2) && clothConsonants.contains(b[sb + 1] >> 2)
   }
+
+  /// The vowels whose CMUdict label doesn't carry the colour an R after them gives (the NEAR, SQUARE and CURE vowels,
+  /// written IH or IY, EH or EY, UH or UW + R): each base vowel's partner, 255 for the others.
+  static let rPartner: [UInt8] = {
+    var m = [UInt8](repeating: 255, count: Phone.bases.count)
+    for (x, y) in [("IH", "IY"), ("EH", "EY"), ("UH", "UW")] {
+      let i = UInt8(Phone.bases.firstIndex(of: x)!), j = UInt8(Phone.bases.firstIndex(of: y)!)
+      m[Int(i)] = j; m[Int(j)] = i
+    }
+    return m
+  }()
+  /// Is the vowel at `v` followed by an R that ends its syllable (the end of the word or a consonant after it)?
+  static func rColoured(_ p: UnsafeBufferPointer<UInt8>, _ v: Int) -> Bool {
+    guard v + 1 < p.count, p[v + 1] >> 2 == r else { return false }
+    return v + 2 == p.count || p[v + 2] & 3 == 3
+  }
+  /// IH / IY, EH / EY or UH / UW, both r-coloured (`classifyTails`' `bridgeR`).
+  static func rPair(_ a: UnsafeBufferPointer<UInt8>, _ sa: Int, _ b: UnsafeBufferPointer<UInt8>, _ sb: Int) -> Bool {
+    let partner = rPartner[Int(a[sa] >> 2)]
+    guard partner != 255, partner == b[sb] >> 2 else { return false }
+    return rColoured(a, sa) && rColoured(b, sb)
+  }
+
+  /// A pronunciation as the panel compares it: an ER0 right after AY or AW becomes R (*fire* F AY1 ER0 → F AY1 R,
+  /// *power* P AW1 ER0 → P AW1 R). CMUdict writes the same -ire and -our sound both ways (*fire* has both; *admire*
+  /// AY1 R, *desire* AY1 ER0), and the two forms must rhyme (review finding 2). Same length, so every index into the
+  /// pronunciation stays valid; syllables are counted on the original.
+  static func panelPhones(_ p: [UInt8]) -> [UInt8] {
+    var q = p
+    normalizeForPanel(&q, 0, q.count)
+    return q
+  }
+  /// `panelPhones` in place, on q[from..<to].
+  static func normalizeForPanel(_ q: inout [UInt8], _ from: Int, _ to: Int) {
+    guard to - from >= 2 else { return }
+    for k in (from + 1)..<to where q[k] == er0 {
+      let v = q[k - 1]
+      if v & 3 != 3 && (v >> 2 == ay || v >> 2 == aw) { q[k] = r << 2 | 3 }
+    }
+  }
+  static let er0 = UInt8(Phone.bases.firstIndex(of: "ER")!) << 2
+  static let ay = UInt8(Phone.bases.firstIndex(of: "AY")!), aw = UInt8(Phone.bases.firstIndex(of: "AW")!)
 
   /// The panel's main-stress tail (research/24, the panel only): when a pronunciation's rhyme tail starts on a
   /// stress-2 vowel with a stress-1 vowel before it, the index of the last stress-1 vowel; else nil. That 2 is often
@@ -210,9 +284,17 @@ enum Rhyme {
     return nil
   }
 
-  /// One pair as the rhyme panel classes it (research/24): identical as `classify`; otherwise the main-stress
-  /// tails first (`mainTailStart`, else the rhyme tail), with the AA/AO cloth bridge; if that finds no class and
-  /// either side has a main-stress tail, the rhyme tails (research/21's), marked `weak`.
+  /// One pair as the rhyme panel classes it (research/24, research/26 attempt): identical as `classify`; otherwise
+  /// the main-stress tails first (`mainTailStart`, else the rhyme tail), with the AA/AO cloth bridge; the rhyme tails
+  /// (research/21's), marked `weak`, when the main-stress tails find no class, or when they find a closer class and
+  /// either every side's stress-2 vowel is a real secondary stress (`realA` / `realB`: a compound such as *daylight*,
+  /// or a 1-0-2 word such as *holiday*; the panel works that out from the spelling, `RhymePanelModel`) or the
+  /// main-stress tails were near, the rhyme tails perfect, and every stress-2 vowel the same vowel as its word's main
+  /// stress (the same vowel twice: *twilight* T W AY1 L AY2 T / *night*, *lifetime* / *time*). Research/21's pair
+  /// class calls those perfect, and so does the panel now. A stress-2 vowel that is only CMUdict's mark on a final
+  /// syllable never overrides the main stress: *meadow* / *shadow* stay slant, and *tobacco* / *shadow*
+  /// (AE1 K OW2 / AE1 D OW2), *domino* / *tomorrow* stay near (review finding 3). The distance is `nearDistance`
+  /// for near (the panel's coda distance) and `vowelSteps` for slant.
   static func classifyForPanel(_ a: UnsafeBufferPointer<UInt8>, _ b: UnsafeBufferPointer<UInt8>)
     -> (RhymeClass, codaDistance: Double, weak: Bool, bridged: Bool) {
     guard let ta = tailStart(a), let tb = tailStart(b) else {
@@ -222,15 +304,203 @@ enum Rhyme {
   }
 
   /// The same, with each side's `tailStart` and `mainTailStart` worked out already (the panel keeps them per
-  /// pronunciation).
+  /// pronunciation). `realA` / `realB`: whether that side's stress-2 rhyme tail is a real secondary stress.
   static func classifyForPanel(_ a: UnsafeBufferPointer<UInt8>, _ ta: Int, _ ma: Int?, _ b: UnsafeBufferPointer<UInt8>,
-                               _ tb: Int, _ mb: Int?) -> (RhymeClass, codaDistance: Double, weak: Bool, bridged: Bool) {
+                               _ tb: Int, _ mb: Int?, realA: Bool = false, realB: Bool = false,
+                               costs: NearCosts = .standard)
+    -> (RhymeClass, codaDistance: Double, weak: Bool, bridged: Bool) {
     if identical(a, b) { return (.identical, 0, false, false) }
-    let m = classifyTails(a, ma ?? ta, b, mb ?? tb, bridgeCloth: true)
-    if m.0 != .none || (ma == nil && mb == nil) { return (m.0, m.codaDistance, false, m.bridged) }
-    let t = classifyTails(a, ta, b, tb, bridgeCloth: true)
-    return (t.0, t.codaDistance, t.0 != .none, t.bridged)
+    let m = panelTails(a, ma ?? ta, b, mb ?? tb, costs: costs)
+    if ma == nil && mb == nil { return (m.0, m.distance, false, m.bridged) }
+    if m.0 == .none {
+      let t = panelTails(a, ta, b, tb, costs: costs)
+      return (t.0, t.distance, t.0 != .none, t.bridged)
+    }
+    let real = (ma == nil || realA) && (mb == nil || realB)
+    if real || (m.0 == .near && sameVowelTwice(a, ta, ma) && sameVowelTwice(b, tb, mb)) {
+      let t = panelTails(a, ta, b, tb, costs: costs)
+      if t.0 != .none && t.0.closeness < m.0.closeness && (real || t.0 == .perfect) { return (t.0, t.distance, true, t.bridged) }
+    }
+    return (m.0, m.distance, false, m.bridged)
   }
+
+  /// No main-stress tail, or its stress-2 tail vowel the same vowel as its main stress (*twilight* AY1 … AY2).
+  static func sameVowelTwice(_ p: UnsafeBufferPointer<UInt8>, _ t: Int, _ m: Int?) -> Bool {
+    guard let m else { return true }
+    return p[t] >> 2 == p[m] >> 2
+  }
+
+  /// `classifyTails` with the cloth and R bridges, giving the panel's distances: `nearDistance` for near,
+  /// `vowelSteps` between the two tail vowels for slant.
+  static func panelTails(_ a: UnsafeBufferPointer<UInt8>, _ sa: Int, _ b: UnsafeBufferPointer<UInt8>, _ sb: Int,
+                         costs: NearCosts = .standard)
+    -> (RhymeClass, distance: Double, bridged: Bool) {
+    let r = classifyTails(a, sa, b, sb, bridgeCloth: true, codaDistances: false, bridgeR: true)
+    switch r.0 {
+    case .near: return (.near, nearDistance(a, sa + 1, b, sb + 1, costs: costs), r.bridged)
+    case .slant: return (.slant, Double(vowelSteps(a[sa] >> 2, b[sb] >> 2)), false)
+    default: return (r.0, 0, r.bridged)
+    }
+  }
+
+  // MARK: The panel's distances (research/26 attempt; research/21's lists keep `codaDistance`)
+
+  /// Vowel closeness for slant (`vowelSteps`): base vowels joined where they sit next to each other in the mouth, or
+  /// a diphthong and its start or end: IY–IH, IY–EY, IY–UW, IH–EH, IH–AH, EY–EH, EY–AY, EH–AE, EH–AH, AE–AA, AA–AO,
+  /// AA–AH, AA–AY, AA–AW, AO–OW, AO–AH, AO–OY, OW–UW, OW–UH, OW–AW, UH–UW, UH–AH, AH–ER, AY–OY.
+  static let vowelEdges = [("IY", "IH"), ("IY", "EY"), ("IY", "UW"), ("IH", "EH"), ("IH", "AH"), ("EY", "EH"), ("EY", "AY"),
+                           ("EH", "AE"), ("EH", "AH"), ("AE", "AA"), ("AA", "AO"), ("AA", "AH"), ("AA", "AY"), ("AA", "AW"),
+                           ("AO", "OW"), ("AO", "AH"), ("AO", "OY"), ("OW", "UW"), ("OW", "UH"), ("OW", "AW"), ("UH", "UW"),
+                           ("UH", "AH"), ("AH", "ER"), ("AY", "OY")]
+  /// Steps between two base vowels on `vowelEdges` (0 the same vowel), by breadth-first search; 9 for a consonant.
+  static let vowelStepTable: [[UInt8]] = {
+    let n = Phone.bases.count
+    var adj = [[Int]](repeating: [], count: n)
+    for (x, y) in vowelEdges {
+      let i = Phone.bases.firstIndex(of: x)!, j = Phone.bases.firstIndex(of: y)!
+      adj[i].append(j); adj[j].append(i)
+    }
+    var t = [[UInt8]](repeating: [UInt8](repeating: 9, count: n), count: n)
+    for s in 0..<n where Phone.vowelBases.contains(Phone.bases[s]) {
+      t[s][s] = 0
+      var queue = [s], k = 0
+      while k < queue.count {
+        let u = queue[k]; k += 1
+        for v in adj[u] where t[s][v] == 9 { t[s][v] = t[s][u] + 1; queue.append(v) }
+      }
+    }
+    return t
+  }()
+  static func vowelSteps(_ x: UInt8, _ y: UInt8) -> Int { Int(vowelStepTable[Int(x)][Int(y)]) }
+
+  /// The panel's substitution costs (`nearDistance`), symmetric, 0…1:
+  /// - two consonants: manner 0.25 when both are obstruents (stop, affricate, fricative) or both sonorants (nasal,
+  ///   liquid, glide), 0.45 across; + place 0.35; + voicing 0.25 (t/d 0.25, t/s 0.25, m/n 0.35, t/k 0.35,
+  ///   m/v 0.45, t/n 0.70, n/l 0.25);
+  /// - two vowels: 0.25 for AH / IH (CMUdict writes the same reduced vowel both ways), else 0.5;
+  /// - a vowel and a consonant: 1.
+  static let panelSubstitution: [[Double]] = {
+    let n = Phone.bases.count
+    let ah = Phone.bases.firstIndex(of: "AH")!, ih = Phone.bases.firstIndex(of: "IH")!
+    var m = [[Double]](repeating: [Double](repeating: 1, count: n), count: n)
+    for i in 0..<n {
+      for j in 0..<n {
+        if i == j { m[i][j] = 0; continue }
+        switch (features[i], features[j]) {
+        case let (x?, y?):
+          let sx = x.manner >= 3 && x.manner <= 5, sy = y.manner >= 3 && y.manner <= 5
+          let manner = x.manner == y.manner ? 0 : (sx == sy ? 0.25 : 0.45)
+          m[i][j] = manner + (x.place != y.place ? 0.35 : 0) + (x.voiced != y.voiced ? 0.25 : 0)
+        case (nil, nil):
+          m[i][j] = (i == ah && j == ih) || (i == ih && j == ah) ? 0.25 : 0.5
+        default:
+          m[i][j] = 1
+        }
+      }
+    }
+    return m
+  }()
+
+  /// The panel's coda distance for near rhymes (research/26 attempt), on base phones, a[fa...] against b[fb...], with
+  /// `NearCosts` (the defaults given here):
+  /// - a coda kept whole plus added consonants (*star* / *part*, *fire* / *tired*): 0.5 per added consonant, as
+  ///   `codaDistance`;
+  /// - otherwise a weighted edit distance: substitution `panelSubstitution`; a consonant added or dropped 0.6, or
+  ///   0.35 when it sits next to a consonant made at the same place (*summer* M / *number* M B, *window* N D /
+  ///   *widow* D, *golden* L D / *stolen* L: a consonant slipped in beside its twin is barely heard), or 0.35 for an R
+  ///   right after the tail vowel (*morning* / *dawning*, *water* / *quarter*: an r that colours the vowel, silent in
+  ///   much of English), but an R right after the tail vowel changed into another consonant at least 1.0 (*star* /
+  ///   *fall*: the r colours the vowel, so both change); a vowel (a syllable) added or dropped 1.5;
+  /// - an open vowel against a closed one (*day* / *made*) is the added phones: the first consonant 0.9 if a nasal or
+  ///   liquid, 1.0 if voiced, 1.1 if voiceless (a sonorant prolongs the open vowel, a voiceless stop cuts it), but R
+  ///   1.6 (*sea* / *here*: the r colours the vowel); a first vowel 1.3; each further phone 0.5;
+  /// - plus 0.25 when the two codas end in different phones, unless they differ only in voicing (*night* / *ride*,
+  ///   *forget* / *instead*: a final stop or fricative is partly devoiced, so t/d, s/z, f/v endings stay close).
+  /// Examples: *night* / *ride* 0.25; *summer* / *number* 0.35; *summer* / *cover* 0.45; *time* / *mine* 0.60;
+  /// *believe* / *need* 0.85; *day* / *made* 1.25; *star* / *fall* 1.25.
+  static func nearDistance(_ a: UnsafeBufferPointer<UInt8>, _ fa: Int, _ b: UnsafeBufferPointer<UInt8>, _ fb: Int,
+                           costs c: NearCosts = .standard) -> Double {
+    let n = a.count - fa, m = b.count - fb
+    // The tail vowel (the same base, or r-bridged partners, which are both r-coloured) r-coloured on one side only.
+    if fa >= 1 && fb >= 1 && rPartner[Int(a[fa - 1] >> 2)] != 255 && rColoured(a, fa - 1) != rColoured(b, fb - 1) {
+      return c.rColourMismatch
+    }
+    if n == 0 && m == 0 { return 0 }
+    if n == 0 || m == 0 {
+      let (l, fl, nl) = n == 0 ? (b, fb, m) : (a, fa, n)
+      var cost = 0.0
+      for k in 0..<nl {
+        let p = l[fl + k]
+        if k > 0 { cost += c.openMore; continue }
+        if p & 3 != 3 { cost += c.openVowel; continue }
+        let base = Int(p >> 2)
+        if base == r { cost += c.openR }
+        else if let f = features[base] { cost += f.manner == 3 || f.manner == 4 ? c.openSonorant : (f.voiced ? c.openVoiced : c.openVoiceless) }
+        else { cost += c.openVoiced }
+      }
+      return cost + c.finalDiffers
+    }
+    var kept: Double?
+    if n != m {
+      let (s, fs, ns, l, fl, nl) = n < m ? (a, fa, n, b, fb, m) : (b, fb, m, a, fa, n)
+      var ok = true
+      var k = 0
+      while k < ns { if s[fs + k] >> 2 != l[fl + k] >> 2 { ok = false; break }; k += 1 }
+      if ok { k = ns; while k < nl { if l[fl + k] & 3 != 3 { ok = false; break }; k += 1 } }
+      if ok { kept = c.keptAdded * Double(nl - ns) }
+    }
+    /// Cost of adding or dropping phone k of side x.
+    func indel(_ x: UnsafeBufferPointer<UInt8>, _ fx: Int, _ k: Int) -> Double {
+      let p = x[fx + k]
+      if p & 3 != 3 { return c.vowelIndel }
+      // In the final cluster (no vowel after it) the discounts are smaller: *find* N D / *night* T changes the ending.
+      var medial = false
+      for j in (fx + k + 1)..<x.count where x[j] & 3 != 3 { medial = true; break }
+      if k == 0 && p >> 2 == r { return medial ? c.rAfterVowel : c.finalClusterDiscounted }
+      guard let f = features[Int(p >> 2)] else { return c.consonantIndel }
+      for j in [k - 1, k + 1] where j >= 0 && fx + j < x.count {
+        let q = x[fx + j]
+        if q & 3 == 3, let g = features[Int(q >> 2)], g.place == f.place { return medial ? c.homorganicIndel : c.finalClusterDiscounted }
+      }
+      return c.consonantIndel
+    }
+    // The edit distance, on the stack (the panel runs this for thousands of words per query: review finding 11).
+    let edit: Double = withUnsafeTemporaryAllocation(of: Double.self, capacity: n + m + 2 * (m + 1)) { buf in
+      let ia = buf.baseAddress!, ib = ia + n
+      var prev = ib + m, cur = prev + (m + 1)
+      for k in 0..<n { ia[k] = indel(a, fa, k) }
+      for k in 0..<m { ib[k] = indel(b, fb, k) }
+      prev[0] = 0
+      for j in 1...m { prev[j] = prev[j - 1] + ib[j - 1] }
+      let rr = Int(r), nb = Phone.bases.count
+      panelSubstitutionFlat.withUnsafeBufferPointer { sub in
+        for i in 1...n {
+          let di = ia[i - 1]
+          cur[0] = prev[0] + di
+          let x = Int(a[fa + i - 1] >> 2)
+          for j in 1...m {
+            let y = Int(b[fb + j - 1] >> 2)
+            var cost = sub[x * nb + y]
+            if x != y && ((i == 1 && x == rr) || (j == 1 && y == rr)) { cost = max(cost, c.rChanged) }
+            cur[j] = min(prev[j] + di, cur[j - 1] + ib[j - 1], prev[j - 1] + cost)
+          }
+          swap(&prev, &cur)
+        }
+      }
+      return prev[m]
+    }
+    let la = Int(a[a.count - 1] >> 2), lb = Int(b[b.count - 1] >> 2)
+    var finalDiffers = 0.0
+    if la != lb {
+      if let x = features[la], let y = features[lb], x.manner == y.manner && x.place == y.place { finalDiffers = c.voicingOnlyFinal }
+      else { finalDiffers = c.finalDiffers }
+    }
+    let total = edit + finalDiffers
+    return kept.map { min($0, total) } ?? total
+  }
+  static let r = UInt8(Phone.bases.firstIndex(of: "R")!)
+  /// `panelSubstitution` in one array (row-major), for `nearDistance`'s inner loop.
+  static let panelSubstitutionFlat: [Double] = panelSubstitution.flatMap { $0 }
 
   // MARK: Coda distance (research/24 fix 5)
 
@@ -769,7 +1039,11 @@ public final class PronouncingDictionary: Sendable {
 
   /// Binary search for an exact (already normalised) key.
   func index(ofKey key: String) -> Int? {
-    let q = Array(key.utf8)
+    Array(key.utf8).withUnsafeBufferPointer { index(ofBytes: $0) }
+  }
+
+  /// The same, for a key given as UTF-8 bytes.
+  func index(ofBytes q: UnsafeBufferPointer<UInt8>) -> Int? {
     return wordBytes.withUnsafeBufferPointer { wb -> Int? in
       var lo = 0, hi = wordCount
       while lo < hi {

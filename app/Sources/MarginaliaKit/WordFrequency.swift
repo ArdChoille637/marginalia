@@ -238,6 +238,13 @@ public final class WordFrequencyTable: Sendable {
   /// The band of a word's usage (dispersion-weighted count).
   public func band(_ e: Entry) -> Int { band(usage: usage(e)) }
 
+  /// The band on a continuous scale, for the rhyme panel's score: 2 log10(per million) + 4, so band b covers
+  /// [b, b + 1); 0 unseen, and at least 0.5 when seen.
+  public func level(usage: Double) -> Double {
+    guard usage > 0 else { return 0 }
+    return max(0.5, 2 * log10(perMillion(usage)) + 4)
+  }
+
   /// A plain label for a band.
   public static func bandLabel(_ band: Int) -> String {
     switch band {

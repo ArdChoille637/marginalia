@@ -1,4 +1,5 @@
 import Foundation
+import NaturalLanguage
 
 // Phase D (research/24): the rhyme panel. A lookup the writer opens himself, for one word at a time. It is a
 // reference list: it never inserts text, never flags anything, and returns nothing meant for insertion.
@@ -28,6 +29,38 @@ import Foundation
 //    use keeps ordinary words that are also names (*daisy*, *jersey*). Slurs are never offered (`offensive`).
 // The table is loaded lazily, on the first panel. Without it the panel still works: unranked (closest syllable
 // count, then A–Z), still junk-filtered, but names can't be told apart and aren't hidden.
+//
+// The second attempt (research/24's "What the next attempt has to fix"; checked by research/26), as corrected by its
+// review. The order inside each group is one score, in band units, higher first, inside four tiers:
+//   tier 0  every match, except:
+//   tier 1  matches only through CMUdict's 2 on a final syllable (`SecondaryStress.final`: *borrow* / *so*);
+//   tier 2  rare words shown because the group has room (`rare`: *mozzarella*, *bummer*);
+//   tier 3  the query itself with a prefix in front, for a query of two or more syllables (`prefixed`: *unhappy* for
+//           *happy*, *rediscover* for *discover*): the same word again, so after everything else.
+// score = commonness (the band on a continuous scale, capped at 9: `WordFrequencyTable.level`; 0 without the table)
+// minus (`RhymePanelSettings`, which holds every weight):
+//   near   3.5 × the coda distance (`Rhyme.nearDistance`: a consonant slipped in beside its twin, *summer* / *number*
+//          0.35, costs less than a changed one, *time* / *mine* 0.6); 1.0 for an inflection of a perfect rhyme
+//          (*times*, *climbs* for *time*); 2.5 for a function word;
+//   slant  1.0 × the steps between the two vowels (`Rhyme.vowelSteps`: *night* / *late* 1, *fire* / *power* 2);
+//          2.5 for a function word (*for*, *or*, *are*, *that*, *it*);
+//   near and slant: 0.3 per syllable of difference from the query (at most 2);
+//   every group: a real secondary stress 0.8 (a compound, *daylight*, or a 1-0-2 word, *holiday*), 1.0 for
+//          the same vowel twice (*twilight*); 4.0 for a match only through another pronunciation, of the query
+//          (*walk(2)* W AA1 K: *rock* for *walk*) or of the listed word with a different main vowel (*get(2)* G IH1 T:
+//          *get* for *sit*; *job(2)*, the name, for *hope*), but 1.0 when the listed word is a two-sound word
+//          (`twoSoundWords`: *again(2)* for *rain*); 2.0 for a doubtful word (often capitalised and rare in lower
+//          case: *sark*).
+// A two-sound query (a heteronym such as *wind*, *read*, *tear*, or a word with two standard sounds, *again*) shows the
+// rhymes of each of its pronunciations in turn, each in its own order (*wind*: *find*, *grinned*, *mind*, *pinned*),
+// so neither sense is pushed out of the list by CMUdict's order (review finding 1).
+// Ties: closer syllable count, then usage, then A–Z. Without the table: tier, then the closest syllable count, then
+// the closest sound, then A–Z. Hidden: the query's own forms (*remembered* for *remember*, *men* for *man*: `ownForm`),
+// near words whose coda is more than 3.0 away or whose vowel is r-coloured on one side only (`distant`: *television* /
+// *bed*, *care* / *said*), and a compound ending in the query word itself (`containsQuery`: *farmhouse* for *house*,
+// *lifetime* for *time*). Fix 5's coda tiers (`Rhyme.codaDistance`) are kept in the entry (`codaTier`) for display.
+// The panel compares pronunciations after `Rhyme.panelPhones` (*fire* F AY1 ER0 is F AY1 R, as *admire* is), with
+// IH / IY, EH / EY and UH / UW joined before a syllable-final R (*here* / *near*: `Rhyme.rPair`).
 
 public enum RhymeGroupKind: String, CaseIterable, Sendable, Hashable {
   case perfect, near, slant, identical
@@ -85,6 +118,19 @@ public enum HiddenReason: String, CaseIterable, Sendable, Hashable, CustomString
   case fragment
   /// A slur (*coon*): never offered, whatever its sound.
   case offensive
+  /// One of the query's own forms, not a rhyme (*remembered*, *remembering* for *remember*; *gardens* for *garden*;
+  /// *colder* for *cold*): the same lemma (Apple's English lexicon, `EnglishLexicon`), or, for a word it doesn't
+  /// know, a regular inflection of the query.
+  case ownForm = "own-form"
+  /// Near only: the codas are more than 3.0 apart (`Rhyme.nearDistance`), so the words share little but the stressed
+  /// vowel (*television* / *bed*); or the vowel is r-coloured in one word only, so they share only CMUdict's label
+  /// (*care* / *said*, *fear* / *still*: `NearCosts.rColourMismatch`).
+  case distant
+  /// The query word itself at the end of a compound: its stressed vowel no longer the main stress (*farmhouse*,
+  /// *lighthouse* for *house*; *lifetime*, *meantime* for *time*; *townspeople* for *people*), or the part in front a
+  /// stressed word of its own (*boathouse*, *archangel*, *quicksilver*): the same word again, an identical rhyme, not
+  /// a rhyme (review finding 4). A bound or unstressed prefix (*unhappy*, *today*) is `RhymeEntry.prefixed` instead.
+  case containsQuery = "contains-query"
 
   public var description: String { rawValue }
   var code: UInt8 { UInt8(HiddenReason.allCases.firstIndex(of: self)! + 1) }
@@ -116,20 +162,68 @@ public struct RhymeEntry: Hashable, Sendable {
   public let count: Int?
   public let usage: Double?
   public let band: Int?
-  /// Near only: how far its coda is from the query's (`Rhyme.codaDistance`) and the tier it sorts in (1 closest).
+  /// Near only: how far its coda is from the query's (`Rhyme.nearDistance`) and a coarse tier of that (1 closest,
+  /// `RhymePanelModel.codaTier`), shown to the writer.
   public let codaDistance: Double?
   public let codaTier: Int?
-  /// Matched only through a final stress-2 vowel, not from the main stress (*so* for *borrow*, *company* for *sea*):
-  /// sorted after every other entry of its group.
+  /// Matched through a stress-2 rhyme tail (research/21's), not from the main stress (*so* for *borrow*, *midnight*
+  /// for *night*); `secondary` says what that 2 is.
   public let weak: Bool
-  /// Matched with AA and AO counted as one vowel before a "cloth" consonant (*frog* for *dog*).
+  /// Matched with two vowel labels counted as one: AA and AO before a "cloth" consonant (*frog* for *dog*), or IH / IY,
+  /// EH / EY, UH / UW before a syllable-final R (*near* for *here*: `Rhyme.rPair`).
   public let bridged: Bool
   /// Why it would be hidden; only set in a panel built with `showHidden`.
   public let hidden: HiddenReason?
+  /// The ranking score (`RhymePanelModel` header): commonness minus distance and penalties, in band units.
+  public let score: Double
+  /// The sort tier: 0 normal, 1 only through a final stress-2 vowel, 2 a rare word shown because the group had
+  /// room, 3 the query with a prefix in front (`prefixed`).
+  public let tier: Int
+  /// Matched only through a pronunciation other than the first (the query's `queryVariant`, or this word's
+  /// `variantIndex`): *walk(2)* W AA1 K makes *rock* perfect for *walk*; *job(2)*, the name, makes *job* near *hope*.
+  /// Ranked `RhymePanelSettings.variantPenalty` lower, unless a two-sound word's (`RhymePanelModel.twoSoundWords`).
+  public let variant: Bool
+  /// The query word itself with a prefix in front, the query keeping its stress (*unhappy* for *happy*, *endanger*
+  /// for *danger*): for a query of two or more syllables, sorted after everything else in the group (tier 3).
+  public let prefixed: Bool
+  /// Which of this word's CMUdict pronunciations matched (0 its first).
+  public let variantIndex: Int
+  /// For a weak entry: the kind of the stress-2 vowel it matched through.
+  public let secondary: SecondaryStress?
+  /// Near: an inflection of a perfect rhyme (*times* for *rhyme*), ranked 1.0 lower.
+  public let inflected: Bool
+  /// Near and slant: a function word (*for*, *or*, *it*), ranked 2.5 lower.
+  public let functionWord: Bool
+  /// A word too rare in the old-book sample to be shown as a standard word, but one Apple's English lexicon knows
+  /// (*mozzarella*, *bummer*, *commuter*): shown last, because the group had room.
+  public let rare: Bool
+  /// Slant: steps between the two tail vowels (`Rhyme.vowelSteps`).
+  public let vowelSteps: Int?
 
   public var tailText: String { tail.map(\.symbol).joined(separator: " ") }
   public var queryTailText: String { queryTail.map(\.symbol).joined(separator: " ") }
   public var bandLabel: String { band.map(WordFrequencyTable.bandLabel) ?? "unranked" }
+}
+
+/// What a stress-2 rhyme tail is (research/26 attempt; `RhymePanelModel.secondaryKind`).
+public enum SecondaryStress: String, Sendable, Hashable {
+  /// A compound of two words, the second starting the stressed syllable: *day|light*, *rain|bow*, *sun|shine*,
+  /// *birth|day*. A real stress, but not the main one: ranked 0.8 lower. (One whose second word is the
+  /// query itself, *mid|night* for *night*, is hidden: `HiddenReason.containsQuery`.)
+  case compound
+  /// An unstressed syllable between the main stress and the 2, and the 2 a full vowel that suffixes don't carry: not
+  /// IH, UH or ER (*-ing* IH2 NG, *-ive* IH2 V, *-ym* IH2 M, *-ure* UH2 R), and not IY at the end or before a final
+  /// S or Z (*company* … IY2, *companies* … IY2 Z): *hol-i-day*, *yes-ter-day*, *tel-e-vi-sion*. A real stress,
+  /// ranked 0.8 lower (review finding 7).
+  case pattern
+  /// The main-stress comparison found only near, but the research/21 tails (from the 2) are perfect, and the 2 is
+  /// the same vowel as the main stress (*twilight* / *night*, AY1 … AY2 T): research/21 says perfect, so the panel
+  /// does; ranked 1.0 lower. (*domino* / *tomorrow*, AA1 … OW2, stays near: review finding 3.)
+  case sameVowel = "same-vowel"
+  /// CMUdict's 2 on a final syllable right after the main stress, or on a suffix (*borrow* B AA1 R OW2, *company*
+  /// … IY2, *colouring* … IH2 NG): not a stress a reader hears, so these sort after every other entry of the group
+  /// (tier 1).
+  case final
 }
 
 /// One group of the panel.
@@ -142,6 +236,14 @@ public struct RhymeGroup: Sendable {
   /// How many were hidden, by reason.
   public let hidden: [HiddenReason: Int]
   public var hiddenTotal: Int { hidden.values.reduce(0, +) }
+  /// The hidden counts, most first; equal counts in `HiddenReason`'s declared order (a dictionary's own order changes
+  /// between runs, research/24's cosmetic finding).
+  public var hiddenByCount: [(reason: HiddenReason, count: Int)] {
+    let order = HiddenReason.allCases
+    return hidden.map { (reason: $0.key, count: $0.value) }.sorted {
+      $0.count != $1.count ? $0.count > $1.count : order.firstIndex(of: $0.reason)! < order.firstIndex(of: $1.reason)!
+    }
+  }
   /// Shown (not hidden) entries.
   public var shown: [RhymeEntry] { entries.filter { $0.hidden == nil } }
 }
@@ -187,23 +289,97 @@ public struct RhymePanelOptions: Sendable {
   public static let all = RhymePanelOptions(caps: [:], showHidden: true)
 }
 
+/// The weights of the panel's score (the header of this file; research/26 attempt). The defaults were set on research/24's
+/// 40 development words, research/21's lists and the panel's own self-test words; `applying` overrides them for
+/// calibration (the CLI's MARGINALIA_PANEL_SETTINGS), never in the app.
+public struct RhymePanelSettings: Sendable, Hashable {
+  /// Commonness is capped here (band 9: 320 per million), so the very commonest words tie and closeness decides.
+  public var commonnessCap = 9.0
+  /// Per unit of near distance (`Rhyme.nearDistance`), and per vowel step for slant (`Rhyme.vowelSteps`).
+  public var nearWeight = 3.5, slantWeight = 1.0
+  /// Near: an inflection of a perfect rhyme. Near and slant: a function word. Every group: a doubtful word.
+  public var inflectionPenalty = 1.0, functionPenalty = 2.5, doubtfulPenalty = 2.0
+  /// Per syllable of difference from the query (at most 2 counted).
+  public var syllablePenalty = 0.3
+  /// Pooled pronunciations (research/24 finding 4). A word's group is the closest class over every pair of
+  /// pronunciations (research/21), but a match only through one of the query's other forms (*walk(2)* W AA1 K:
+  /// *rock*, *clock* for *walk*; *get(2)* G IH1 T: *sit* for *get*), or only through another pronunciation of the
+  /// listed word with a different main vowel from its first (`RhymePanelModel.sameMainVowel`: *get(2)* for *sit*,
+  /// *our(3)* AA1 R for *car*, *fine(2)* F IH1 N AH0, the Italian word, for *minute*; *job(2)* JH OW1 B, the name, for
+  /// *hope*), ranks this much lower: below the common true rhymes, above the rare ones (review findings 1 and 5;
+  /// research/24 had the query's other forms in a tier of their own, after every rare rhyme of the first, and the
+  /// listed word's other vowel only 2.0 lower, above most true rhymes). Both are marked `variant`.
+  public var variantPenalty = 4.0
+  /// A two-sound word's other pronunciation (`RhymePanelModel.twoSoundWords`: *again(2)* AH0 G EY1 N for *rain*,
+  /// *read(2)* R IY1 D for *need*) is a real rhyme, so it ranks only this much lower. (A two-sound query instead shows
+  /// each pronunciation's rhymes in turn.)
+  public var twoSoundPenalty = 1.0
+  /// A weak entry's penalty by the kind of stress-2 vowel (`SecondaryStress`); `final` goes to tier 1 instead. A rhyme on
+  /// a secondary stress, a compound's second word (*backbone*, *telephone* for *alone*) or a 1-0-2 word (*holiday*),
+  /// ranks 0.8 below a main-stress rhyme as common, so it can't push one out of the list (review finding 4: *phone*
+  /// behind *undertone*, *backbone*, *limestone*); the same vowel twice 1.0.
+  public var compoundPenalty = 0.8, patternPenalty = 0.8, sameVowelPenalty = 1.0
+  /// Near words further than this are hidden as `distant`.
+  public var distantNear = 3.0
+  /// Perfect group, ranked panels only: a rhyme on a real secondary stress (`SecondaryStress` compound or pattern)
+  /// gains this much. 0: the research/26 attempt's 0.8 flooded the lists with compounds (*farmhouse*, *rainwater*,
+  /// *backbone* ahead of *spouse*, *granddaughter*, *phone*) and, without the table, filled them with surnames split
+  /// as compounds (review findings 4 and 10). Kept as a setting for calibration.
+  public var secondaryBonus = 0.0
+  /// The near distance's costs.
+  public var near = NearCosts.standard
+  public init() {}
+  public static let standard = RhymePanelSettings()
+
+  public func weakPenalty(_ s: SecondaryStress) -> Double {
+    switch s { case .compound: compoundPenalty; case .pattern: patternPenalty; case .sameVowel: sameVowelPenalty; case .final: 0 }
+  }
+
+  static let names: [String: WritableKeyPath<RhymePanelSettings, Double>] = [
+    "commonnessCap": \.commonnessCap, "nearWeight": \.nearWeight, "slantWeight": \.slantWeight,
+    "inflectionPenalty": \.inflectionPenalty, "functionPenalty": \.functionPenalty, "doubtfulPenalty": \.doubtfulPenalty, "syllablePenalty": \.syllablePenalty,
+    "variantPenalty": \.variantPenalty, "twoSoundPenalty": \.twoSoundPenalty, "compoundPenalty": \.compoundPenalty, "patternPenalty": \.patternPenalty,
+    "sameVowelPenalty": \.sameVowelPenalty, "distantNear": \.distantNear, "secondaryBonus": \.secondaryBonus,
+    "consonantIndel": \.near.consonantIndel, "homorganicIndel": \.near.homorganicIndel, "rAfterVowel": \.near.rAfterVowel, "rChanged": \.near.rChanged,
+    "vowelIndel": \.near.vowelIndel, "finalClusterDiscounted": \.near.finalClusterDiscounted, "keptAdded": \.near.keptAdded, "openSonorant": \.near.openSonorant,
+    "openVoiced": \.near.openVoiced, "openVoiceless": \.near.openVoiceless, "openR": \.near.openR,
+    "openVowel": \.near.openVowel, "openMore": \.near.openMore, "finalDiffers": \.near.finalDiffers,
+    "voicingOnlyFinal": \.near.voicingOnlyFinal, "rColourMismatch": \.near.rColourMismatch,
+  ]
+  /// These settings with "name=value;…" applied, and the parts not understood.
+  public func applying(_ spec: String) -> (RhymePanelSettings, [String]) {
+    var s = self, bad: [String] = []
+    for part in spec.split(separator: ";") {
+      let kv = part.split(separator: "=", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+      guard kv.count == 2, let path = RhymePanelSettings.names[kv[0]], let v = Double(kv[1]) else { bad.append(String(part)); continue }
+      s[keyPath: path] = v
+    }
+    return (s, bad)
+  }
+}
+
 public final class RhymePanelModel: @unchecked Sendable {
   public let dictionary: PronouncingDictionary
   /// Where the table is read from (nil: no table).
   public let frequencyPath: String?
+  /// The score's weights.
+  public let settings: RhymePanelSettings
   private let injected: WordFrequencyTable?
   private let useInjected: Bool
   private let lock = NSLock()
   private var prepared: Prepared?
 
   /// Reads the table from `frequencyPath` on the first panel; a missing or unreadable table leaves the panel unranked.
-  public init(dictionary: PronouncingDictionary, frequencyPath: String? = WordFrequencyTable.defaultPath) {
+  public init(dictionary: PronouncingDictionary, frequencyPath: String? = WordFrequencyTable.defaultPath,
+              settings: RhymePanelSettings = .standard) {
     self.dictionary = dictionary; self.frequencyPath = frequencyPath; injected = nil; useInjected = false
+    self.settings = settings
   }
 
   /// With a table already in memory (or nil for none).
-  public init(dictionary: PronouncingDictionary, table: WordFrequencyTable?) {
+  public init(dictionary: PronouncingDictionary, table: WordFrequencyTable?, settings: RhymePanelSettings = .standard) {
     self.dictionary = dictionary; frequencyPath = nil; injected = table; useInjected = true
+    self.settings = settings
   }
 
   /// Per-word and per-pronunciation facts the panel needs, worked out once.
@@ -223,6 +399,14 @@ public final class RhymePanelModel: @unchecked Sendable {
     var usage: [Float] = []         // per word: dispersion-weighted count (WordFrequencyTable.usage), 0 unseen
     var nameRatio: [Float] = []     // per word: the table's name ratio, -1 unknown (for `display`)
     var tableReason: [UInt8] = []   // per word: clitic, name, unattested, foreign, abbreviation, fragment (from the table)
+    var level: [Float] = []         // per word: commonness, `WordFrequencyTable.level` (0 unseen; capped when scored)
+    var doubtful: [Bool] = []       // per word: `RhymePanelModel.doubtful`
+    var rareOnly: [Bool] = []       // per word: unattested only for rarity (`RhymePanelModel.rareOnly`)
+    var secondary: [UInt8] = []     // per pronunciation with a main-stress tail: `SecondaryCode`
+    var compoundOfShown: [Bool] = [] // per word: a compound (`SecondaryStress.compound`) of two shown words
+    var phones: [UInt8] = []        // the dictionary's phone bytes after `Rhyme.panelPhones` (same offsets)
+    var twoSound: [Bool] = []       // per word: in `twoSoundWords`
+    var lemmaBase: [Int32] = []     // per word: the base of its irregular family (`irregularForms`), else itself
   }
 
   /// Loads the table (once) and works out the per-word facts. Returns the table, or nil and the reason.
@@ -254,6 +438,16 @@ public final class RhymePanelModel: @unchecked Sendable {
     p.tail = [Int16](repeating: -1, count: d.pronunciationCount)
     p.mainTail = [Int16](repeating: -1, count: d.pronunciationCount)
     p.junk = [UInt8](repeating: 0, count: d.wordCount)
+    // The panel's phones: fire F AY1 ER0 compared as F AY1 R (`Rhyme.panelPhones`); the tails are found on these.
+    p.phones = d.phoneBytes
+    for pr in 0..<d.pronunciationCount { Rhyme.normalizeForPanel(&p.phones, d.phoneStart[pr], d.phoneStart[pr + 1]) }
+    p.phones.withUnsafeBufferPointer { nb in
+      for pr in 0..<d.pronunciationCount {
+        let ph = UnsafeBufferPointer(rebasing: nb[d.phoneStart[pr]..<d.phoneStart[pr + 1]])
+        p.tail[pr] = Int16(Rhyme.tailStart(ph) ?? -1)
+        p.mainTail[pr] = Int16(Rhyme.mainTailStart(ph) ?? -1)
+      }
+    }
     d.phoneBytes.withUnsafeBufferPointer { pb in
       d.wordBytes.withUnsafeBufferPointer { wb in
         for i in 0..<d.wordCount {
@@ -271,8 +465,6 @@ public final class RhymePanelModel: @unchecked Sendable {
             p.spelled[pr] = spelled
             if !spelled { allSpelled = false }
             p.usable[pr] = stressed && !spelled
-            p.tail[pr] = Int16(Rhyme.tailStart(ph) ?? -1)
-            p.mainTail[pr] = Int16(Rhyme.mainTailStart(ph) ?? -1)
             if pr > first {
               for j in first..<pr where RhymePanelModel.reduces(ph, UnsafeBufferPointer(rebasing: pb[d.phoneStart[j]..<d.phoneStart[j + 1]])) {
                 p.reduced[pr] = true; break
@@ -298,23 +490,119 @@ public final class RhymePanelModel: @unchecked Sendable {
     p.usage = [Float](repeating: 0, count: d.wordCount)
     p.nameRatio = [Float](repeating: -1, count: d.wordCount)
     p.tableReason = [UInt8](repeating: 0, count: d.wordCount)
+    p.level = [Float](repeating: 0, count: d.wordCount)
+    p.doubtful = [Bool](repeating: false, count: d.wordCount)
+    p.rareOnly = [Bool](repeating: false, count: d.wordCount)
     if let t = table {
       let rows = t.rows(alignedTo: d)
       for i in 0..<d.wordCount {
         let r = Int(rows[i])
         let e = r >= 0 ? t.entry(at: r) : nil
+        let w = d.word(at: i)
         if let e {
           p.count[i] = Int32(min(e.count, Int(Int32.max)))
-          p.usage[i] = Float(t.usage(e))
+          let u = t.usage(e)
+          p.usage[i] = Float(u)
           p.band[i] = UInt8(t.band(e))
+          p.level[i] = Float(t.level(usage: u))
           p.nameRatio[i] = e.nameRatio.map(Float.init) ?? -1
+          p.doubtful[i] = RhymePanelModel.doubtful(w, e)
         }
-        p.tableReason[i] = RhymePanelModel.tableReason(d.word(at: i), e, table: t)?.code ?? 0
+        let reason = RhymePanelModel.tableReason(w, e, table: t)
+        p.tableReason[i] = reason?.code ?? 0
+        if reason == .unattested && p.junk[i] == 0 { p.rareOnly[i] = RhymePanelModel.rareOnly(w, e, table: t) }
       }
     }
+    // Real secondary stresses (needs the junk and table verdicts of a compound's parts).
+    p.secondary = [UInt8](repeating: 0, count: d.pronunciationCount)
+    p.compoundOfShown = [Bool](repeating: false, count: d.wordCount)
+    p.phones.withUnsafeBufferPointer { pb in
+      d.wordBytes.withUnsafeBufferPointer { wb in
+        for i in 0..<d.wordCount {
+          for pr in d.pronFirst[i]..<d.pronFirst[i + 1] where p.mainTail[pr] >= 0 {
+            let ph = UnsafeBufferPointer(rebasing: pb[d.phoneStart[pr]..<d.phoneStart[pr + 1]])
+            let w = UnsafeBufferPointer(rebasing: wb[d.wordStart[i]..<d.wordStart[i + 1]])
+            let s = secondaryKind(w, ph, tail: Int(p.tail[pr]), main: Int(p.mainTail[pr]), p)
+            p.secondary[pr] = s.code.rawValue
+            if let (a, b) = s.parts, p.tableReason[a] == 0 && p.tableReason[b] == 0 && table != nil { p.compoundOfShown[i] = true }
+          }
+        }
+      }
+    }
+    // Word lists, as dictionary indexes.
+    p.twoSound = [Bool](repeating: false, count: d.wordCount)
+    for w in RhymePanelModel.twoSoundWords { if let i = d.index(ofKey: w) { p.twoSound[i] = true } }
+    p.lemmaBase = (0..<d.wordCount).map { Int32($0) }
+    for (form, base) in RhymePanelModel.irregularForms {
+      if let i = d.index(ofKey: form), let b = d.index(ofKey: base) { p.lemmaBase[i] = Int32(b) }
+    }
+    // NLTagger's first question pays its start-up; the table's checks pay it here, and without the table the first
+    // panel would (review finding 11).
+    _ = EnglishLexicon.shared.lemma("rhymes")
     p.tableMs = Date().timeIntervalSince(t0) * 1000
     prepared = p
     return p
+  }
+
+  /// Codes for `Prepared.secondary`.
+  enum SecondaryCode: UInt8 { case none = 0, compound = 1, pattern = 2, final = 3 }
+
+  /// What the stress-2 vowel starting a pronunciation's rhyme tail is, when a stress-1 vowel comes before it
+  /// (`SecondaryStress`): a compound when the spelling splits into two dictionary words (the first at least 2
+  /// letters, the second at least 3, neither junk nor hidden by the table as a name, foreign, abbreviation, fragment
+  /// or clitic) whose pronunciations are the two halves of this one, the second starting at the consonants before
+  /// the 2 (*day|light* D EY1 | L AY2 T; *rain|bow* via *bow(2)* B OW1); a pattern when an unstressed vowel stands
+  /// between the last 1 and the 2 and the 2 is a full vowel no suffix carries (`strongSecondary`: *holiday*
+  /// AA1 L AH0 D EY2; not *company* … IY2, *companies* … IY2 Z, *colouring* … IH2 NG); otherwise final. On the panel's
+  /// phones (`Prepared.phones`).
+  func secondaryKind(_ w: UnsafeBufferPointer<UInt8>, _ ph: UnsafeBufferPointer<UInt8>, tail: Int, main: Int, _ p: Prepared)
+    -> (code: SecondaryCode, parts: (Int, Int)?) {
+    let d = dictionary
+    func usableWord(_ i: Int) -> Bool {
+      if p.junk[i] != 0 { return false }
+      guard let r = HiddenReason(code: p.tableReason[i]) else { return true }
+      return r == .unattested
+    }
+    func same(_ x: UnsafeBufferPointer<UInt8>, _ y: ArraySlice<UInt8>) -> Bool {
+      guard x.count == y.count else { return false }
+      var k = 0, j = y.startIndex
+      while k < x.count { if x[k] >> 2 != y[j] >> 2 { return false }; k += 1; j += 1 }
+      return true
+    }
+    let n = w.count
+    if n >= 5 && w.allSatisfy({ $0 >= 97 && $0 <= 122 }) {
+      for cut in 2...(n - 3) {
+        guard let si = d.index(ofBytes: UnsafeBufferPointer(rebasing: w[cut..<n])), usableWord(si) else { continue }
+        for sp in d.pronFirst[si]..<d.pronFirst[si + 1] {
+          let sPh = p.phones[d.phoneStart[sp]..<d.phoneStart[sp + 1]]
+          let k = ph.count - sPh.count
+          guard k >= 1 && k <= tail, same(UnsafeBufferPointer(rebasing: ph[k...]), sPh) else { continue }
+          var onset = true
+          for j in k..<tail where ph[j] & 3 != 3 { onset = false; break }
+          guard onset, let pi = d.index(ofBytes: UnsafeBufferPointer(rebasing: w[0..<cut])), usableWord(pi) else { continue }
+          for pp in d.pronFirst[pi]..<d.pronFirst[pi + 1]
+          where same(UnsafeBufferPointer(rebasing: ph[0..<k]), p.phones[d.phoneStart[pp]..<d.phoneStart[pp + 1]]) {
+            return (.compound, (pi, si))
+          }
+        }
+      }
+    }
+    var unstressedBetween = false
+    for j in (main + 1)..<tail where ph[j] & 3 == 0 { unstressedBetween = true; break }
+    return (unstressedBetween && RhymePanelModel.strongSecondary(ph, tail) ? .pattern : .final, nil)
+  }
+  static let iy = UInt8(Phone.bases.firstIndex(of: "IY")!)
+  static let weakSecondaryVowels: Set<UInt8> = Set(["IH", "UH", "ER"].map { UInt8(Phone.bases.firstIndex(of: $0)!) })
+  static let sz: Set<UInt8> = Set(["S", "Z"].map { UInt8(Phone.bases.firstIndex(of: $0)!) })
+  /// Is the stress-2 vowel at `t` one a reader hears as a stress after an unstressed syllable (`SecondaryStress.
+  /// pattern`)? Not IH, UH or ER, which CMUdict marks 2 on suffixes (*-ing* IH2 NG, *-ive* IH2 V, *-ism*, *-ym*,
+  /// *-ure* UH2 R), and not an IY ending the word or followed only by S or Z (*-y* IY2, *-ies* IY2 Z). Review
+  /// finding 7: *companies* for *freeze*, *corroborative* for *give*, *synonym* for *swim* were ranked as real rhymes.
+  static func strongSecondary(_ ph: UnsafeBufferPointer<UInt8>, _ t: Int) -> Bool {
+    let v = ph[t] >> 2
+    if weakSecondaryVowels.contains(v) { return false }
+    if v == iy && (t == ph.count - 1 || (t == ph.count - 2 && sz.contains(ph[t + 1] >> 2))) { return false }
+    return true
   }
 
   // MARK: The rules (public for the self-tests)
@@ -361,6 +649,133 @@ public final class RhymePanelModel: @unchecked Sendable {
   public static let dialectSpellings: Set<String> = ["dis", "dat", "dem", "dese", "dey", "dere", "dar", "wid", "wif",
                                                      "pon", "gwine", "sez", "wuz", "ez", "ter", "fer", "nuff", "jes", "heah",
                                                      "tew", "mun", "wi", "na", "yo", "han", "sich"]
+
+  /// Informal and phonetic spellings of standard words (*nite*, *luv*, *thru*, *gonna*): Apple's English lexicon
+  /// knows many of them, so they are named here to keep them hidden as unattested and never shown as rare words.
+  /// (Informal words that are words, not respellings, aren't here: *yeah*, *nope*, *fella*, *gal*.)
+  public static let nonstandardSpellings: Set<String> = [
+    "nite", "nites", "tonite", "lite", "luv", "luvs", "thru", "tho", "altho", "gonna", "wanna", "gotta", "dunno", "kinda",
+    "sorta", "outta", "lotta", "lemme", "gimme", "ya", "yah", "yep", "yup", "naw", "cuz", "coz", "oughta", "musta",
+    "coulda", "shoulda", "woulda", "betcha", "whatcha", "gotcha", "dontcha", "wassup", "nuthin", "nothin", "somethin",
+    "anythin", "everythin", "goin", "comin", "doin", "lovin", "thang", "hafta", "hadda", "useta", "supposta", "probly",
+    "prolly",
+  ]
+
+  /// Function words: articles, pronouns, the commonest prepositions and conjunctions, auxiliaries and modals,
+  /// determiners, wh-words, *not*, and their contractions. They are real rhymes, but in near and slant they would
+  /// fill the top by frequency alone (*for*, *or*, *are*, *that*, *it*); there they rank 2.5 lower. Content-like
+  /// prepositions and adverbs (*over*, *under*, *above*, *near*, *down*, *never*, *ever*) aren't here, nor *mine*,
+  /// which is also a noun (*time* / *mine*).
+  public static let functionWords: Set<String> = [
+    "a", "an", "the", "i", "me", "my", "you", "your", "yours", "he", "him", "his", "she", "her", "hers", "it", "its",
+    "we", "us", "our", "ours", "they", "them", "their", "theirs", "myself", "yourself", "himself", "herself", "itself",
+    "ourselves", "themselves", "thee", "thou", "thy", "thine", "ye",
+    "this", "that", "these", "those", "who", "whom", "whose", "which", "what", "some", "any", "each", "such", "no", "all",
+    "of", "in", "on", "at", "by", "for", "from", "to", "with", "into", "onto", "upon", "unto", "till", "until", "as", "than",
+    "via", "per", "and", "or", "nor", "but", "if", "so", "yet", "though", "although", "because", "while", "whether",
+    "am", "is", "are", "was", "were", "be", "been", "being", "have", "has", "had", "do", "does", "did", "will", "would",
+    "shall", "should", "can", "could", "may", "might", "must", "not", "there", "then", "when", "where",
+    "it's", "that's", "i'm", "i'd", "i'll", "i've", "he's", "she's", "we're", "we'd", "we'll", "we've", "they're",
+    "they'd", "they'll", "they've", "you're", "you'd", "you'll", "you've", "he'd", "he'll", "she'd", "she'll",
+    "isn't", "aren't", "wasn't", "weren't", "don't", "doesn't", "didn't", "won't", "wouldn't", "can't", "couldn't",
+    "shouldn't", "hasn't", "haven't", "hadn't", "there's", "what's", "let's", "who's", "where's", "here's",
+  ]
+
+  /// Two-sound words: CMUdict lists two pronunciations and both are standard. Heteronyms, two words spelled alike
+  /// (*wind* air / *wind* a clock, *read* now / *read* then, *tear* rip / *tear* drop, *wound*, *lead*, *live*, *bow*,
+  /// *close*, *use*, *minute*, *present*, *record* …), and words with two sounds standard in a major accent and long
+  /// used in verse (*again* and *against* with the vowel of *rain*; *either*, *neither*, *route*, *data* …). CMUdict's
+  /// order of the two is not how common each is: real CMUdict lists *wind* the verb (W AY1 N D) first and *read* the
+  /// past (R EH1 D) first. A two-sound query shows each pronunciation's rhymes in turn; another word's second sound
+  /// ranks only `RhymePanelSettings.twoSoundPenalty` lower. Every other word's other pronunciations are accents or
+  /// dialect (*walk(2)* W AA1 K, *get(2)* G IH1 T, *when(3)* W IH1 N, *our(3)* AA1 R) or another word (*fine(2)* the
+  /// Italian, *job(2)* the name), and rank `variantPenalty` lower. Only words CMUdict lists with two forms are here.
+  public static let twoSoundWords: Set<String> = [
+    "wind", "winds", "wound", "read", "lead", "live", "lives", "tear", "tears", "bow", "bows", "sow", "bass", "close",
+    "use", "uses", "excuse", "excuses", "abuse", "abuses", "refuse", "dove", "minute", "desert", "deserts", "present",
+    "presents", "record", "records", "object", "objects", "subject", "subjects", "project", "projects", "content",
+    "contents", "contract", "contracts", "conduct", "convert", "convict", "permit", "permits", "produce", "progress",
+    "protest", "protests", "rebel", "rebels", "insult", "insults", "increase", "increases", "decrease", "conflict",
+    "conflicts", "console", "invalid", "polish", "separate", "graduate", "estimate", "alternate", "appropriate",
+    "associate", "perfect", "suspect", "suspects", "upset", "survey", "torment", "transport", "transfer", "compound",
+    "digest", "extract", "frequent", "intimate", "moderate", "deliberate", "advocate", "approximate", "delegate",
+    "duplicate", "elaborate", "learned", "aged", "beloved", "buffet",
+    "again", "against", "either", "neither", "route", "aunt", "often", "leisure", "tomato", "vase", "data",
+  ]
+
+  /// Irregular forms and their base (form, base): verbs that change their vowel or ending (*sang*, *sung* → *sing*;
+  /// *bent* → *bend*; *taught* → *teach*) and irregular plurals (*men* → *man*, *wives* → *wife*). Apple's lexicon
+  /// misses some (*hung*, *bent*, *drunk*, *broke*: it gives the word itself) and maps *people* to *person*; this list
+  /// decides own forms for these instead (`ownForm`, review finding 6). A form in two families keeps the first
+  /// (*found* → *find*, *wound* → *wind*, *bore* → *bear*); *lay* (also its own verb) isn't mapped to *lie*.
+  public static let irregularForms: [(String, String)] = {
+    let families = """
+    arise arose arisen|awake awoke awoken|bear bore borne born|beat beaten|become became|begin began begun|bend bent|\
+    bid bade bidden|bind bound|bite bit bitten|bleed bled|blow blew blown|break broke broken|breed bred|\
+    bring brought|build built|burn burnt|buy bought|catch caught|choose chose chosen|cling clung|come came|\
+    creep crept|deal dealt|dig dug|dive dove|do did done|draw drew drawn|dream dreamt|drink drank drunk|\
+    drive drove driven|dwell dwelt|eat ate eaten|fall fell fallen|feed fed|feel felt|fight fought|find found|\
+    flee fled|fling flung|fly flew flown|forbid forbade forbidden|forget forgot forgotten|forgive forgave forgiven|\
+    forsake forsook forsaken|freeze froze frozen|get got gotten|give gave given|go went gone|grind ground|\
+    grow grew grown|hang hung|have has had|hear heard|hide hid hidden|hold held|keep kept|kneel knelt|\
+    know knew known|lay laid|lead led|lean leant|leap leapt|learn learnt|leave left|lend lent|lie lain|light lit|\
+    lose lost|make made|mean meant|meet met|pay paid|rend rent|ride rode ridden|ring rang rung|rise rose risen|\
+    run ran|say said says|see saw seen|seek sought|sell sold|send sent|sew sewn|shake shook shaken|shine shone|\
+    shoot shot|show shown|shrink shrank shrunk|sing sang sung|sink sank sunk|sit sat|slay slew slain|sleep slept|\
+    slide slid|sling slung|slink slunk|smell smelt|smite smote smitten|sow sown|speak spoke spoken|speed sped|\
+    spell spelt|spend spent|spill spilt|spin spun|spit spat|spoil spoilt|spring sprang sprung|stand stood|\
+    steal stole stolen|stick stuck|sting stung|stink stank stunk|stride strode stridden|strike struck stricken|\
+    string strung|strive strove striven|swear swore sworn|sweep swept|swell swollen|swim swam swum|swing swung|\
+    take took taken|teach taught|tear tore torn|tell told|think thought|throw threw thrown|tread trod trodden|\
+    understand understood|wake woke woken|wear wore worn|weave wove woven|weep wept|win won|wind wound|\
+    withdraw withdrew withdrawn|wring wrung|write wrote written|\
+    man men|woman women|child children|foot feet|tooth teeth|goose geese|mouse mice|louse lice|ox oxen|\
+    wife wives|life lives|knife knives|leaf leaves|wolf wolves|half halves|self selves|shelf shelves|\
+    thief thieves|calf calves|loaf loaves|elf elves|sheaf sheaves
+    """
+    var out: [(String, String)] = [], seen: Set<String> = []
+    for fam in families.split(separator: "|") {
+      let ws = fam.split(separator: " ").map(String.init)
+      for f in ws.dropFirst() where !seen.contains(f) { seen.insert(f); out.append((f, ws[0])) }
+    }
+    return out
+  }()
+
+  /// Two main vowels a word's pronunciations may differ in without counting as a variant (`RhymePanelSettings.
+  /// variantPenalty`): the same vowel, or AA and AO, CMUdict's split of the same words by accent (*chalk* CH AA1 K,
+  /// *chalk(2)* CH AO1 K).
+  static func sameMainVowel(_ x: UInt8, _ y: UInt8) -> Bool {
+    x == y || (x == Rhyme.aa && y == Rhyme.ao) || (x == Rhyme.ao && y == Rhyme.aa)
+  }
+
+  /// Doubtful: with the context columns, capitalised in at least a quarter of its mid-sentence uses (3 or more) and
+  /// in plain lower-case use in under 20 books (*sark* 30%, 14 books): probably more often a name than a word, though
+  /// not clearly enough to hide. Ranked `RhymePanelSettings.doubtfulPenalty` (2.0) lower: *sark* for *dark* falls from
+  /// 15th (research/24) to the last of the attested words.
+  public static func doubtful(_ e: WordFrequencyTable.Entry) -> Bool {
+    e.hasContext && e.mid >= 3 && (e.nameRatio ?? 0) >= 0.25 && e.lowBooks < 20
+  }
+
+  /// `doubtful`, for a word: never *I* and its contractions (*I'd* is always capitalised), the proper words or the
+  /// address words, which the table's verdict exempts too (`tableReason`).
+  public static func doubtful(_ w: String, _ e: WordFrequencyTable.Entry) -> Bool {
+    if w == "i" || w.hasPrefix("i'") || properWords.contains(w) || addressWords.contains(w) { return false }
+    return doubtful(e)
+  }
+
+  /// Unattested only for rarity: a word of at least 4 letters (a–z only) that `tableReason` calls unattested because
+  /// it is absent from the sample or under the floors of `isAttested`, and not for being a dialect or nonstandard
+  /// spelling, a dialect past, a dropped g, or capitalised in a quarter or more of its mid-sentence uses (3 or more). The panel
+  /// may show such a word last, as `rare`, when Apple's English lexicon knows it (`EnglishLexicon.knowsAsWritten`)
+  /// and the group has room (*bummer* 13 uses, *commuter* 15, *fella* 22 books, *mozzarella* absent).
+  public static func rareOnly(_ w: String, _ e: WordFrequencyTable.Entry?, table t: WordFrequencyTable) -> Bool {
+    guard w.utf8.count >= 4, w.utf8.allSatisfy({ $0 >= 97 && $0 <= 122 }) else { return false }
+    if dialectSpellings.contains(w) || nonstandardSpellings.contains(w) || dialectPast(w) { return false }
+    guard let e else { return true }
+    if e.mid >= 3 && (e.nameRatio ?? 0) >= 0.25 { return false }
+    if droppedG(w, e, table: t) { return false }
+    return true
+  }
 
   /// Slurs: never offered as rhymes, whatever their sound (*coon* for *moon*). *chink* (mostly "a chink of light")
   /// isn't listed.
@@ -413,26 +828,36 @@ public final class RhymePanelModel: @unchecked Sendable {
   /// - `foreign`: at least 30% of its uses are in foreign stretches, counting a short italic run as half
   ///   ((foreign + ital/2) / count ≥ 0.3: *bonne* 0.53, *quod* 0.58, *si* 0.60, *vis*, *bis*), unless it is in plain
   ///   lower-case English use in at least 150 books and over half its uses are plain (*vie* 175 books, 58% plain);
+  ///   or, given the word, at least 12% foreign that way, in plain lower-case use in under 50 books, and unknown to
+  ///   Apple's English lexicon (`EnglishLexicon`: *carte* 0.23 in 30 books, as in *carte blanche*; not *tot* 0.25,
+  ///   52 books, nor *ad*, *lo*, used in plain English in hundreds of books);
   /// - `abbreviation`: at least 35% of its uses are followed by a full stop that doesn't end a sentence, and it is in
   ///   plain lower-case use in under 60 books (*lat.* 46%, *wis.* 40%, *os* 35%; not *fig* 184 books, *cent* 599);
   /// - `fragment`: at least half its uses are joined to another word by a hyphen, and under 20% are plain or it is in
   ///   plain lower-case use in under 25 books, and in under 150 (*criss*, *semi*, *demi*, *non*, *sub*, *lis*, *nu*;
-  ///   not *morrow* 591 books, *boo* 49%).
+  ///   not *morrow* 591 books, *boo* 49%). Given the word, the under-25-books clause spares a word the lexicon knows
+  ///   (*shooter*, 61% in *sharp-shooter*, 38% plain, 24 books): a real word that is often half a compound.
   /// A table without context columns gives nil.
-  public static func contextReason(_ e: WordFrequencyTable.Entry) -> HiddenReason? {
+  public static func contextReason(_ e: WordFrequencyTable.Entry, word: String? = nil) -> HiddenReason? {
     guard e.hasContext, e.count >= 10 else { return nil }
     let c = Double(e.count)
     let plainShare = Double(e.plain) / c
-    if (Double(e.foreign) + 0.5 * Double(e.ital)) / c >= 0.3 - 1e-9 && (e.lowBooks < 150 || plainShare < 0.5) { return .foreign }
+    let foreignShare = (Double(e.foreign) + 0.5 * Double(e.ital)) / c
+    if foreignShare >= 0.3 - 1e-9 && (e.lowBooks < 150 || plainShare < 0.5) { return .foreign }
+    if let w = word, foreignShare >= 0.12 - 1e-9 && e.lowBooks < 50 && EnglishLexicon.shared.lemma(w) == nil { return .foreign }
     guard e.lowBooks < 150 else { return nil }
     if Double(e.abbr) / c >= 0.35 - 1e-9 && e.lowBooks < 60 { return .abbreviation }
-    if Double(e.hyph) / c >= 0.5 - 1e-9 && (plainShare < 0.2 || e.lowBooks < 25) { return .fragment }
+    if Double(e.hyph) / c >= 0.5 - 1e-9 {
+      if plainShare < 0.2 { return .fragment }
+      if e.lowBooks < 25 && !(word.map(EnglishLexicon.shared.knows) ?? false) { return .fragment }
+    }
     return nil
   }
 
   /// The table's verdict on a word not already hidden by its spelling: an elided form (`clitic`), `foreign`,
   /// `abbreviation` or `fragment` (`contextReason`), a `name`, `unattested`, or nil (shown). *I* and its contractions,
-  /// the proper words and the address words are never hidden here. A word missing from the table is unattested.
+  /// the proper words and the address words are never hidden here. A word missing from the table is unattested, and so
+  /// is a dialect or nonstandard spelling (`dialectSpellings`, `nonstandardSpellings`).
   public static func tableReason(_ w: String, table t: WordFrequencyTable) -> HiddenReason? {
     tableReason(w, t.entry(w), table: t)
   }
@@ -440,10 +865,10 @@ public final class RhymePanelModel: @unchecked Sendable {
   static func tableReason(_ w: String, _ e: WordFrequencyTable.Entry?, table t: WordFrequencyTable) -> HiddenReason? {
     if w == "i" || w.hasPrefix("i'") { return nil }   // I, I'll, I'm, I'd: always capitalised, never names
     if properWords.contains(w) || addressWords.contains(w) { return nil }
-    if dialectSpellings.contains(w) { return .unattested }
+    if dialectSpellings.contains(w) || nonstandardSpellings.contains(w) { return .unattested }
     guard let e else { return .unattested }
     if e.count >= 10 && e.leadRatio >= 0.65 { return .clitic }   // mong ('mong), tis ('tis), em ('em); not possum 0.53
-    if let r = contextReason(e) { return r }
+    if let r = contextReason(e, word: w) { return r }
     let inflection = e.dict != .lowercase && !w.contains("'") && regularInflection(w, isWord: { stemIsWord($0, table: t) })
     if isName(e, dispersion: t.dispersion(e), inflection: inflection) { return .name }
     return isAttested(w, e, table: t, inflection: inflection) ? nil : .unattested
@@ -710,16 +1135,20 @@ public final class RhymePanelModel: @unchecked Sendable {
     }
   }
 
-  /// Two pronunciations as the panel classes them (`Rhyme.classifyForPanel`): from the main stress, with the AA/AO
-  /// cloth bridge; `weak` when only the research/21 tails (a final stress-2 vowel) match.
+  /// Two pronunciations as the panel classes them (`Rhyme.classifyForPanel`, with the standard `NearCosts`, on
+  /// `Rhyme.panelPhones`): from the main stress, with the AA/AO cloth bridge and the R bridge; `weak` when only the
+  /// research/21 tails match. `codaDistance` is `Rhyme.nearDistance` for near and `Rhyme.vowelSteps` for slant (0
+  /// otherwise). Compound and 1-0-2 words aren't told apart here (no spelling): only the panel does that.
   public static func panelClass(_ a: Pronunciation, _ b: Pronunciation) -> (RhymeClass, codaDistance: Double, weak: Bool, bridged: Bool) {
-    a.codes.withUnsafeBufferPointer { pa in b.codes.withUnsafeBufferPointer { pb in Rhyme.classifyForPanel(pa, pb) } }
+    let x = Rhyme.panelPhones(a.codes), y = Rhyme.panelPhones(b.codes)
+    return x.withUnsafeBufferPointer { pa in y.withUnsafeBufferPointer { pb in Rhyme.classifyForPanel(pa, pb) } }
   }
 
-  /// Near tiers by coda distance (`Rhyme.codaDistance`): 1 up to 0.5 (a kept coda plus one consonant, *star* /
-  /// *part*, *fire* / *tired*; one phone changed in voicing only, *love* / *enough*; a reduced vowel, *paris* /
-  /// *terrace*), 2 up to 0.75 (one phone changed in place or manner, *time* / *mine*, *night* / *nice*), 3 up to 1.25
-  /// (two added consonants, or a phone changed in more features), 4 up to 2, 5 beyond.
+  /// Near tiers by coda distance (`Rhyme.nearDistance`), for display only (the order is the score's): 1 up to 0.5
+  /// (one phone changed in voicing or manner, *night* / *ride* 0.25, *night* / *nice*; a consonant slipped in beside
+  /// its twin, *summer* / *number* 0.35; a kept coda plus one consonant, *star* / *part*, *fire* / *tired*; a reduced
+  /// vowel, *paris* / *terrace*), 2 up to 0.75 (a changed place, *time* / *mine* 0.6), 3 up to 1.25 (an open syllable
+  /// against a closed one, *day* / *made*), 4 up to 2, 5 beyond.
   public static func codaTier(_ d: Double) -> Int {
     d <= 0.5 + 1e-9 ? 1 : d <= 0.75 + 1e-9 ? 2 : d <= 1.25 + 1e-9 ? 3 : d <= 2 + 1e-9 ? 4 : 5
   }
@@ -747,7 +1176,7 @@ public final class RhymePanelModel: @unchecked Sendable {
     let p = prepare()
     let d = dictionary
     let ranked = p.table != nil
-    let unrankedNote = ranked ? "" : "Unranked (\(p.tableError ?? "no common-word table")): closest syllable count first, then A–Z; names aren't hidden."
+    let unrankedNote = ranked ? "" : "Unranked (\(p.tableError ?? "no common-word table")): closest syllable count first, then the closest sound, then A–Z; names aren't hidden."
     guard let hit = d.resolve(raw) else {
       let w = PronouncingDictionary.normalize(raw)
       return RhymePanel(query: raw, word: w, state: .unknown, pronunciations: [], usedVariants: [], groups: [], ranked: ranked,
@@ -759,7 +1188,8 @@ public final class RhymePanelModel: @unchecked Sendable {
                         note: "\(hit.word) has no vowel sound in CMUdict (\(all.map(\.description).joined(separator: " | "))), so it has no syllable and no rhyme tail.")
     }
     // The query's forms: those with a stressed vowel that aren't spelled out or reduced; failing that, those with a
-    // stressed vowel that aren't spelled out; failing that, every form with a vowel.
+    // stressed vowel that aren't spelled out; failing that, every form with a vowel. Forms the panel compares the same
+    // (`Rhyme.panelPhones`: *fire* F AY1 ER0 and *fire(2)* F AY1 R) count once.
     let qLetters = Array(hit.word.utf8).withUnsafeBufferPointer(RhymePanelModel.spellableLetters)
     let reducedQ = RhymePanelModel.reducedVariants(all)
     var used = all.indices.filter { k in
@@ -767,77 +1197,317 @@ public final class RhymePanelModel: @unchecked Sendable {
     }
     if used.contains(where: { !reducedQ[$0] }) { used = used.filter { !reducedQ[$0] } }
     if used.isEmpty { used = all.indices.filter { all[$0].hasVowel } }
-    let qs = used.map { all[$0].codes }
+    var seenForms: [[UInt8]] = []
+    used = used.filter { k in
+      let n = Rhyme.panelPhones(all[k].codes)
+      if seenForms.contains(n) { return false }
+      seenForms.append(n)
+      return true
+    }
+    let qs = used.map { Rhyme.panelPhones(all[$0].codes) }
     let qSyl = used.map { all[$0].syllableCount }
     let qTail = qs.map { q in q.withUnsafeBufferPointer { Rhyme.tailStart($0) ?? 0 } }
     let qMain = qs.map { q in q.withUnsafeBufferPointer { Rhyme.mainTailStart($0) } }
+    // What each query form's stress-2 rhyme tail is, from its spelling (`secondaryKind`).
+    let qBytes = Array(hit.word.utf8)
+    let qSecondary: [SecondaryCode] = qs.indices.map { k in
+      guard let m = qMain[k] else { return .none }
+      return qBytes.withUnsafeBufferPointer { w in qs[k].withUnsafeBufferPointer { secondaryKind(w, $0, tail: qTail[k], main: m, p).code } }
+    }
+    let qReal = qSecondary.map { $0 == .compound || $0 == .pattern }
+    // The query forms in one array, so the main loop takes their buffers once.
+    var qStart = [0]
+    for q in qs { qStart.append(qStart.last! + q.count) }
+    let qFlat = qs.flatMap { $0 }
+    let lexicon = EnglishLexicon.shared
+    let st = settings
+    let kN = st.nearWeight, kS = st.slantWeight
+    // A two-sound query (`twoSoundWords`: *wind*, *read*, *again*) shows each pronunciation's rhymes in turn; any other
+    // query's other forms rank `variantPenalty` lower (*walk(2)*: *rock* for *walk*).
+    let twoSound = p.twoSound[hit.index] && qs.count > 1
+    let queryVariantPenalty = twoSound ? 0 : st.variantPenalty
 
-    /// `weak`: matched only through the research/21 tails, a final stress-2 vowel (`Rhyme.classifyForPanel`).
-    struct Hit { let i: Int32; let pron: Int32; let qv: Int8; let coda: Double; let reason: UInt8; let weak: Bool; let bridged: Bool }
-    struct Match { let c: RhymeClass; let coda: Double; let pron: Int; let qv: Int; let weak: Bool; let bridged: Bool }
-    /// Non-weak before weak, then the closer class, then the closer coda.
+    struct Match {
+      let c: RhymeClass; let dist: Double; let pron: Int; let qv: Int; let weak: Bool; let sec: SecondaryStress?
+      let bridged: Bool
+      /// Through another of this word's pronunciations, with a different main vowel (`variantPenalty`, or
+      /// `twoSoundPenalty` for a two-sound word); 0 otherwise.
+      let cvar: Double
+      var final: Bool { sec == .final }
+      /// Weak, variant and distance penalties (`RhymePanelSettings`), to choose between pairs.
+      let penalty: Double
+    }
+    /// Not through CMUdict's 2 on a final syllable (tier 1); then the closer class (research/21: the closest class
+    /// over every pair of pronunciations); then through the query's first form; then the smaller penalty.
     func better(_ r: Match, than b: Match?) -> Bool {
       guard let b else { return true }
-      if r.weak != b.weak { return !r.weak }
+      if r.final != b.final { return !r.final }
       if r.c != b.c { return r.c.closeness < b.c.closeness }
-      return r.coda < b.coda
+      if (r.qv == 0) != (b.qv == 0) { return r.qv == 0 }
+      return r.penalty < b.penalty
+    }
+    struct Hit {
+      let i: Int32; let pron: Int32; let qv: Int8; let cls: RhymeClass; let dist: Double; var reason: UInt8
+      let weak: Bool; let sec: SecondaryStress?; let bridged: Bool; let variant: Bool; let cvar: Double
+      var tier: UInt8 = 0; var score: Double = 0; var inflected = false; var fn = false; var rare = false
+      var prefixed = false
+      /// A two-sound query: the place among the shown entries of its own tier matched through the same query form.
+      var senseRank: Int32 = 0
     }
     var hits: [[Hit]] = [[], [], [], []]   // RhymeGroupKind.allCases order
     func kindIndex(_ c: RhymeClass) -> Int? {
       switch c { case .perfect: 0; case .near: 1; case .slant: 2; case .identical: 3; default: nil }
     }
-    d.phoneBytes.withUnsafeBufferPointer { pb in
-      for i in 0..<d.wordCount where i != hit.index {
-        var best: Match?
-        var fallback: Match?   // through a pronunciation with no stressed vowel, or a spelled-out one
-        for pr in d.pronFirst[i]..<d.pronFirst[i + 1] {
-          if p.reduced[pr] { continue }
-          let ct = Int(p.tail[pr])
-          if ct < 0 { continue }
-          let cm: Int? = p.mainTail[pr] >= 0 ? Int(p.mainTail[pr]) : nil
-          let cand = UnsafeBufferPointer(rebasing: pb[d.phoneStart[pr]..<d.phoneStart[pr + 1]])
-          for (qv, q) in qs.enumerated() {
-            let r = q.withUnsafeBufferPointer { Rhyme.classifyForPanel($0, qTail[qv], qMain[qv], cand, ct, cm) }
-            if r.0 == .none { continue }
-            let m = Match(c: r.0, coda: r.codaDistance, pron: pr, qv: qv, weak: r.weak, bridged: r.bridged)
-            if p.usable[pr] { if better(m, than: best) { best = m } }
-            else if better(m, than: fallback) { fallback = m }
+    p.phones.withUnsafeBufferPointer { pb in
+      qFlat.withUnsafeBufferPointer { qb in
+        for i in 0..<d.wordCount where i != hit.index {
+          var best: Match?
+          var fallback: Match?   // through a pronunciation with no stressed vowel, or a spelled-out one
+          var firstUsable = -1, firstVowel: UInt8 = 255
+          for pr in d.pronFirst[i]..<d.pronFirst[i + 1] {
+            if p.reduced[pr] { continue }
+            let ct = Int(p.tail[pr])
+            if ct < 0 { continue }
+            let cm: Int? = p.mainTail[pr] >= 0 ? Int(p.mainTail[pr]) : nil
+            let cSec = SecondaryCode(rawValue: p.secondary[pr]) ?? .none
+            let cReal = cSec == .compound || cSec == .pattern
+            let cand = UnsafeBufferPointer(rebasing: pb[d.phoneStart[pr]..<d.phoneStart[pr + 1]])
+            let vowel = cand[cm ?? ct] >> 2
+            if firstUsable < 0 && p.usable[pr] { firstUsable = pr; firstVowel = vowel }
+            let cvar = pr == firstUsable || firstUsable < 0 || RhymePanelModel.sameMainVowel(vowel, firstVowel) ? 0
+              : (p.twoSound[i] ? st.twoSoundPenalty : st.variantPenalty)
+            for qv in 0..<qs.count {
+              let q = UnsafeBufferPointer(rebasing: qb[qStart[qv]..<qStart[qv + 1]])
+              let r = Rhyme.classifyForPanel(q, qTail[qv], qMain[qv], cand, ct, cm, realA: qReal[qv], realB: cReal, costs: st.near)
+              if r.0 == .none { continue }
+              var sec: SecondaryStress?
+              if r.weak {
+                let real = (qMain[qv] == nil || qReal[qv]) && (cm == nil || cReal)
+                if real {
+                  sec = qSecondary[qv] == .pattern || cSec == .pattern ? .pattern : .compound
+                } else {
+                  // Weak and not real: through the same vowel twice when the main-stress tails had a class
+                  // (`Rhyme.classifyForPanel` allows that only then) and the 2 is a full vowel (`strongSecondary`:
+                  // *twilight* / *night*; not *synonym* / *swim*, IH2 M, a suffix: review finding 7), else through
+                  // a final 2.
+                  let main = Rhyme.panelTails(q, qMain[qv] ?? qTail[qv], cand, cm ?? ct, costs: st.near).0
+                  let full = (cm == nil || RhymePanelModel.strongSecondary(cand, ct))
+                    && (qMain[qv] == nil || RhymePanelModel.strongSecondary(q, qTail[qv]))
+                  sec = main == .none || !full ? .final : .sameVowel
+                }
+              }
+              let pen = (sec.map(st.weakPenalty) ?? 0) + cvar + (qv == 0 ? 0 : queryVariantPenalty)
+                + (r.0 == .near ? kN * r.codaDistance : r.0 == .slant ? kS * r.codaDistance : 0)
+              let m = Match(c: r.0, dist: r.codaDistance, pron: pr, qv: qv, weak: r.weak, sec: sec, bridged: r.bridged, cvar: cvar, penalty: pen)
+              if p.usable[pr] { if better(m, than: best) { best = m } }
+              else if better(m, than: fallback) { fallback = m }
+            }
           }
+          var reason = p.junk[i]
+          var chosen = best
+          if chosen == nil, let w = fallback {
+            chosen = w
+            if reason == 0 { reason = (p.spelled[w.pron] ? HiddenReason.abbreviation : .unstressed).code }
+          }
+          guard let c = chosen, let k = kindIndex(c.c) else { continue }
+          if reason == 0 && ranked {
+            reason = p.tableReason[i]
+          }
+          // A variant match: not through the query's first form and this word's first usable pronunciation.
+          let variant = !(c.qv == 0 && c.pron == firstUsable)
+          hits[k].append(Hit(i: Int32(i), pron: Int32(c.pron), qv: Int8(c.qv), cls: c.c, dist: c.dist, reason: reason,
+                             weak: c.weak, sec: c.sec, bridged: c.bridged, variant: variant, cvar: c.cvar))
         }
-        var reason = p.junk[i]
-        var chosen = best
-        if chosen == nil, let w = fallback {
-          chosen = w
-          if reason == 0 { reason = (p.spelled[w.pron] ? HiddenReason.abbreviation : .unstressed).code }
-        }
-        guard let c = chosen, let k = kindIndex(c.c) else { continue }
-        if reason == 0 && ranked {
-          reason = p.tableReason[i]
-        }
-        hits[k].append(Hit(i: Int32(i), pron: Int32(c.pron), qv: Int8(c.qv), coda: c.coda, reason: reason, weak: c.weak, bridged: c.bridged))
       }
     }
 
-    // Ranking.
+    // The query's own forms (`HiddenReason.ownForm`): the same irregular family (`irregularForms`: *men* for *man*,
+    // *sang* and *sung* for *sing*, *bent* for *bend*), or a regular inflection either way (*remembered*, *peoples*),
+    // unless Apple's lexicon gives the two different lemmas (*cared* is *care*, not *car*). Only words whose spelling
+    // starts like the query's are looked at, and the lexicon only for those the rules accept, so the check costs
+    // little (review findings 6 and 11: the research/26 attempt asked the lexicon about every word sharing the
+    // query's first two letters, and missed irregular forms).
+    let qBase = p.lemmaBase[hit.index]
+    let qBaseWord = d.word(at: Int(qBase))
+    func ownForm(_ i: Int) -> Bool {
+      if p.lemmaBase[i] == qBase { return true }
+      let ws = d.wordStart[i], n = d.wordStart[i + 1] - ws, qn = qBytes.count
+      var cp = 0
+      while cp < n && cp < qn && d.wordBytes[ws + cp] == qBytes[cp] { cp += 1 }
+      guard cp >= 1 && cp >= min(n, qn) - 3 && abs(n - qn) <= 7 else { return false }
+      let w = d.word(at: i)
+      let wBaseWord = p.lemmaBase[i] == Int32(i) ? w : d.word(at: Int(p.lemmaBase[i]))
+      guard RhymePanelModel.regularInflection(w, isWord: { $0 == hit.word || $0 == qBaseWord })
+              || RhymePanelModel.regularInflection(hit.word, isWord: { $0 == w || $0 == wBaseWord }) else { return false }
+      if let lw = lexicon.lemma(w)?.lowercased(), let lq = lexicon.lemma(hit.word)?.lowercased(),
+         lw != lq && lw != hit.word && lq != w && lw != qBaseWord { return false }
+      return true
+    }
+    // The query word itself with something in front: the candidate spelled as the query with letters before it, and
+    // the pronunciation that matched one of the query's forms with phones and a vowel before it. 1 a compound, the
+    // part in front a word of two or more letters (not junk, a name or foreign) and either the query's main stress gone
+    // (*farmhouse* … AW2 S, *lifetime*, *midnight*, *townspeople*) or the part in front stressed (*boathouse* B OW1 T
+    // HH AW1 S, *archangel* AA2 R K EY1 …, *overshadow*, *quicksilver*); 2 a prefixed form, the query keeping its
+    // stress after an unstressed or bound prefix (*unhappy*, *endanger*, *rediscover*; *today*, *delight*, *below*);
+    // 0 neither, the query's letters only an ending (*colouring* for *ring*, *holiday* for *day*).
+    func queryInside(_ h: Hit) -> Int {
+      let i = Int(h.i)
+      let ws = d.wordStart[i], n = d.wordStart[i + 1] - ws, qn = qBytes.count
+      guard n > qn else { return 0 }
+      for k in 0..<qn where d.wordBytes[ws + n - qn + k] != qBytes[k] { return 0 }
+      let pr = Int(h.pron), cs = d.phoneStart[pr], cl = d.phoneStart[pr + 1] - cs
+      func frontIsWord() -> Bool {
+        // A hyphen between the two counts as nothing (*all-time*, *part-time* for *time*).
+        let end = ws + n - qn - (d.wordBytes[ws + n - qn - 1] == 45 ? 1 : 0)
+        guard end - ws >= 2 else { return false }
+        let pi = d.wordBytes.withUnsafeBufferPointer { d.index(ofBytes: UnsafeBufferPointer(rebasing: $0[ws..<end])) }
+        guard let pi else { return false }
+        return p.junk[pi] == 0 && (p.tableReason[pi] == 0 || p.tableReason[pi] == HiddenReason.unattested.code)   // as `secondaryKind`
+      }
+      // Any of the query's forms (*misremember* M IH0 S R IY0 M … ends in *remember(2)* R IY0 M …, though it
+      // matched through *remember* R IH0 M …).
+      formLoop: for q in qs {
+        let off = cl - q.count
+        guard off >= 1 else { continue }
+        var vowelBefore = false, stressedBefore = false
+        for k in 0..<off where p.phones[cs + k] & 3 != 3 {
+          vowelBefore = true
+          if p.phones[cs + k] & 3 != 0 { stressedBefore = true }
+        }
+        guard vowelBefore else { continue }
+        for k in 0..<q.count where p.phones[cs + off + k] >> 2 != q[k] >> 2 { continue formLoop }
+        let demoted = q.firstIndex(where: { $0 & 3 == 1 }).map { p.phones[cs + off + $0] & 3 != 1 } ?? true
+        if demoted { return frontIsWord() ? 1 : 0 }
+        return stressedBefore && frontIsWord() ? 1 : 2
+      }
+      return 0
+    }
+    // A near word that sounds like a perfect rhyme plus -s, -z, -t, -d, -es, -ed (bases), spelled with a final s or
+    // d, whose regular stem is in CMUdict and a perfect rhyme of the query (*times* for *mine*); not a word Apple's
+    // lexicon takes for its own lemma (*tired* for *fire*: an adjective). The lexicon is asked only once the rest holds.
+    let suffixes: Set<[UInt8]> = Set([["S"], ["Z"], ["T"], ["D"], ["AH", "Z"], ["IH", "Z"], ["AH", "D"], ["IH", "D"]].map {
+      $0.map { UInt8(Phone.bases.firstIndex(of: $0)!) }
+    })
+    func inflectionOfPerfect(_ h: Hit) -> Bool {
+      let i = Int(h.i), pr = Int(h.pron), qv = Int(h.qv)
+      let q = qs[qv]
+      let qStart = h.weak ? qTail[qv] : (qMain[qv] ?? qTail[qv])
+      let ct = Int(p.tail[pr]), cm = Int(p.mainTail[pr])
+      let cStart = h.weak || cm < 0 ? ct : cm
+      let c0 = d.phoneStart[pr] + cStart, cl = d.phoneStart[pr + 1] - c0
+      let ql = q.count - qStart
+      guard cl > ql && cl - ql <= 2 else { return false }
+      for k in 0..<ql where p.phones[c0 + k] >> 2 != q[qStart + k] >> 2 { return false }
+      guard suffixes.contains((ql..<cl).map { p.phones[c0 + $0] >> 2 }) else { return false }
+      let ws = d.wordStart[i], we = d.wordStart[i + 1]
+      guard we - ws >= 3 else { return false }
+      for k in ws..<we where d.wordBytes[k] < 97 || d.wordBytes[k] > 122 { return false }
+      let last = d.wordBytes[we - 1]
+      guard last == 115 || last == 100 else { return false }
+      let w = d.word(at: i)
+      let cs = Array(w), n = cs.count
+      func cut(_ k: Int, _ add: String = "") -> String { String(cs[0..<(n - k)]) + add }
+      var stems: [String] = []
+      if w.hasSuffix("ies") || w.hasSuffix("ied") { stems.append(cut(3, "y")) }
+      if w.hasSuffix("es") || w.hasSuffix("ed") { stems.append(cut(2)) }
+      stems.append(cut(1))
+      if n >= 5 && w.hasSuffix("ed") && cs[n - 3] == cs[n - 4] { stems.append(cut(3)) }
+      var found = false
+      stemLoop: for s in stems where s != hit.word {
+        guard let si = d.index(ofKey: s) else { continue }
+        for sp in d.pronFirst[si]..<d.pronFirst[si + 1] where p.usable[sp] && p.tail[sp] >= 0 {
+          let sm: Int? = p.mainTail[sp] >= 0 ? Int(p.mainTail[sp]) : nil
+          let cls = p.phones[d.phoneStart[sp]..<d.phoneStart[sp + 1]].withUnsafeBufferPointer { sb in
+            q.withUnsafeBufferPointer { Rhyme.classifyForPanel($0, qTail[qv], qMain[qv], sb, Int(p.tail[sp]), sm, costs: st.near).0 }
+          }
+          if cls == .perfect || cls == .identical { found = true; break stemLoop }
+        }
+      }
+      guard found else { return false }
+      if let l = lexicon.lemma(w), l == w { return false }
+      return true
+    }
+
+    let unattested = HiddenReason.unattested.code, ownCode = HiddenReason.ownForm.code, distantCode = HiddenReason.distant.code
+    let insideCode = HiddenReason.containsQuery.code
+    let standardCaps = RhymePanelOptions.standard.caps
+    for (k, kind) in RhymeGroupKind.allCases.enumerated() {
+      for j in hits[k].indices {
+        var h = hits[k][j]
+        let i = Int(h.i)
+        let rareCandidate = h.reason == unattested && p.rareOnly[i]
+        if h.reason == 0 || rareCandidate {
+          let inside = queryInside(h)
+          if kind == .near && h.dist > st.distantNear + 1e-9 { h.reason = distantCode }
+          else if ownForm(i) { h.reason = ownCode }
+          else if inside == 1 { h.reason = insideCode }
+          else {
+            if inside == 2 && qSyl[0] >= 2 { h.prefixed = true }
+            // A compound of two shown words, too rare to be attested but known to the lexicon, is shown in its place
+            // in the perfect group.
+            if rareCandidate && kind == .perfect && p.compoundOfShown[i] && lexicon.knowsAsWritten(d.word(at: i)) { h.reason = 0 }
+          }
+        }
+        var s = ranked ? min(st.commonnessCap, Double(p.level[i])) : 0
+        if kind == .near || kind == .slant {
+          s -= st.syllablePenalty * Double(min(2, abs(Int(p.syllables[Int(h.pron)]) - qSyl[Int(h.qv)])))
+        }
+        if kind == .near { s -= kN * h.dist }
+        if kind == .slant { s -= kS * h.dist }
+        if let sec = h.sec {
+          s -= st.weakPenalty(sec)
+          if ranked && kind == .perfect && (sec == .compound || sec == .pattern) { s += st.secondaryBonus }
+        }
+        s -= h.cvar
+        if h.qv != 0 { s -= queryVariantPenalty }
+        if kind == .near || kind == .slant, RhymePanelModel.functionWords.contains(d.word(at: i)) {
+          h.fn = true; s -= st.functionPenalty
+        }
+        if kind == .near && h.reason == 0 && inflectionOfPerfect(h) { h.inflected = true; s -= st.inflectionPenalty }
+        if ranked && p.doubtful[i] { s -= st.doubtfulPenalty }
+        h.score = s
+        h.tier = h.prefixed ? 3 : (h.sec == .final ? 1 : 0)
+        hits[k][j] = h
+      }
+      // Rare words, when the group has room under the standard cap.
+      let shownCount = hits[k].reduce(0) { $0 + ($1.reason == 0 ? 1 : 0) }
+      if ranked && shownCount < (standardCaps[kind] ?? Int.max) {
+        for j in hits[k].indices where hits[k][j].reason == unattested && p.rareOnly[Int(hits[k][j].i)] {
+          if lexicon.knowsAsWritten(d.word(at: Int(hits[k][j].i))) {
+            hits[k][j].reason = 0; hits[k][j].rare = true; hits[k][j].tier = hits[k][j].prefixed ? 3 : 2
+          }
+        }
+      }
+    }
+
+    // Ranking: tier; for a two-sound query, the place within its own form's list; then score (higher first),
+    // syllable closeness, usage, A–Z. Without the table (every score's commonness 0): tier, syllable closeness first,
+    // then the score (the closest sound), then A–Z, as the unranked note says (review finding 10).
     func wordLess(_ a: Int, _ b: Int) -> Bool {
       d.wordBytes[d.wordStart[a]..<d.wordStart[a + 1]].lexicographicallyPrecedes(d.wordBytes[d.wordStart[b]..<d.wordStart[b + 1]])
     }
     func sylGap(_ h: Hit) -> Int { abs(Int(p.syllables[Int(h.pron)]) - qSyl[Int(h.qv)]) }
-    func less(_ kind: RhymeGroupKind) -> (Hit, Hit) -> Bool {
-      return { a, b in
-        if a.weak != b.weak { return !a.weak }
-        if kind == .near {
-          let ta = RhymePanelModel.codaTier(a.coda), tb = RhymePanelModel.codaTier(b.coda)
-          if ta != tb { return ta < tb }
+    func less(_ a: Hit, _ b: Hit) -> Bool {
+      if a.tier != b.tier { return a.tier < b.tier }
+      if a.senseRank != b.senseRank { return a.senseRank < b.senseRank }
+      if twoSound && a.qv != b.qv { return a.qv < b.qv }
+      if !ranked { let ga = sylGap(a), gb = sylGap(b); if ga != gb { return ga < gb } }
+      if abs(a.score - b.score) > 1e-9 { return a.score > b.score }
+      let ga = sylGap(a), gb = sylGap(b); if ga != gb { return ga < gb }
+      if ranked { let ua = p.usage[Int(a.i)], ub = p.usage[Int(b.i)]; if ua != ub { return ua > ub } }
+      return wordLess(Int(a.i), Int(b.i))
+    }
+    if twoSound {
+      // Each form's shown entries ranked on their own, tier by tier; the lists then alternate (*wind*: *find*,
+      // *grinned*, *mind*, *pinned* …).
+      for k in hits.indices {
+        var buckets: [Int: [Int]] = [:]
+        for j in hits[k].indices where hits[k][j].reason == 0 {
+          buckets[Int(hits[k][j].tier) * 64 + Int(hits[k][j].qv), default: []].append(j)
         }
-        if ranked {
-          let ba = p.band[Int(a.i)], bb = p.band[Int(b.i)]
-          if ba != bb { return ba > bb }
+        for (_, idx) in buckets {
+          for (r, j) in idx.sorted(by: { less(hits[k][$0], hits[k][$1]) }).enumerated() { hits[k][j].senseRank = Int32(r) }
         }
-        if kind != .identical { let ga = sylGap(a), gb = sylGap(b); if ga != gb { return ga < gb } }
-        if kind == .near && a.coda != b.coda { return a.coda < b.coda }
-        if ranked { let ua = p.usage[Int(a.i)], ub = p.usage[Int(b.i)]; if ua != ub { return ua > ub } }
-        return wordLess(Int(a.i), Int(b.i))
       }
     }
     func entry(_ h: Hit, _ kind: RhymeGroupKind) -> RhymeEntry {
@@ -846,7 +1516,8 @@ public final class RhymePanelModel: @unchecked Sendable {
       let pron = Pronunciation(valid: Array(d.phoneBytes[d.phoneStart[pr]..<d.phoneStart[pr + 1]]))
       let qv = Int(h.qv)
       let q = all[used[qv]]
-      // The tails compared: from the main stress, or the research/21 tails for a weak entry.
+      // The tails compared: from the main stress, or the research/21 tails for a weak entry (shown as CMUdict
+      // writes them; the panel compared them after `Rhyme.panelPhones`, which keeps every index).
       let ct = Int(p.tail[pr]), cm = Int(p.mainTail[pr])
       let start = h.weak || cm < 0 ? ct : cm
       let qStart = h.weak ? qTail[qv] : (qMain[qv] ?? qTail[qv])
@@ -857,27 +1528,68 @@ public final class RhymePanelModel: @unchecked Sendable {
                         queryVariant: used[qv], queryTail: q.codes[qStart...].map(Phone.init(valid:)),
                         count: ranked ? Int(max(0, p.count[i])) : nil, usage: ranked ? Double(p.usage[i]) : nil,
                         band: ranked ? Int(p.band[i]) : nil,
-                        codaDistance: kind == .near ? h.coda : nil, codaTier: kind == .near ? RhymePanelModel.codaTier(h.coda) : nil,
-                        weak: h.weak, bridged: h.bridged, hidden: HiddenReason(code: h.reason))
+                        codaDistance: kind == .near ? h.dist : nil, codaTier: kind == .near ? RhymePanelModel.codaTier(h.dist) : nil,
+                        weak: h.weak, bridged: h.bridged, hidden: HiddenReason(code: h.reason),
+                        score: h.score, tier: Int(h.tier), variant: h.variant, prefixed: h.prefixed, variantIndex: pr - d.pronFirst[i],
+                        secondary: h.sec, inflected: h.inflected, functionWord: h.fn, rare: h.rare,
+                        vowelSteps: kind == .slant ? Int(h.dist) : nil)
     }
     var groups: [RhymeGroup] = []
     for (k, kind) in RhymeGroupKind.allCases.enumerated() {
       let shown = hits[k].filter { $0.reason == 0 }
       var hidden: [HiddenReason: Int] = [:]
       for h in hits[k] where h.reason != 0 { if let r = HiddenReason(code: h.reason) { hidden[r, default: 0] += 1 } }
-      let cmp = less(kind)
       var list: [RhymeEntry]
       if options.showHidden {
         // Every entry, caps dropped: the shown ones, then the hidden ones with their reasons.
-        list = shown.sorted(by: cmp).map { entry($0, kind) }
-        list += hits[k].filter { $0.reason != 0 }.sorted(by: cmp).map { entry($0, kind) }
+        list = shown.sorted(by: less).map { entry($0, kind) }
+        list += hits[k].filter { $0.reason != 0 }.sorted(by: less).map { entry($0, kind) }
       } else {
         let cap = max(0, options.caps[kind] ?? Int.max)
-        list = shown.sorted(by: cmp).prefix(cap).map { entry($0, kind) }
+        list = shown.sorted(by: less).prefix(cap).map { entry($0, kind) }
       }
       groups.append(RhymeGroup(kind: kind, entries: list, total: shown.count, hidden: hidden))
     }
     return RhymePanel(query: raw, word: hit.word, state: .found, pronunciations: all, usedVariants: used, groups: groups,
                       ranked: ranked, note: unrankedNote)
+  }
+}
+
+/// Apple's English lexicon, read through NLTagger's lemma scheme (part of macOS: no model is downloaded or run by
+/// Marginalia), for the rhyme panel's word checks. A word is tagged alone, with the language set to English (left to
+/// guess, NLTagger reads single words as Italian or French: *fella*, *della*). The lemma it gives:
+/// - lower case: an English word it knows (*mozzarella*, *bummer*, *shooter*; *lights* → *light*, *colder* → *cold*);
+/// - capitalised: a name it knows (*Stella*, *Holden*);
+/// - none: a word it doesn't know (*carte*, *forsooth*, *lo*).
+/// Answers are cached. NLTagger isn't thread-safe, so one lock guards the tagger and the cache.
+public final class EnglishLexicon: @unchecked Sendable {
+  public static let shared = EnglishLexicon()
+  private let tagger = NLTagger(tagSchemes: [.lemma])
+  private let lock = NSLock()
+  private var cache: [String: String] = [:]   // "" = no lemma
+
+  /// The lemma of `w` alone, or nil when the lexicon doesn't know it.
+  public func lemma(_ w: String) -> String? {
+    lock.lock(); defer { lock.unlock() }
+    if let c = cache[w] { return c.isEmpty ? nil : c }
+    tagger.string = w
+    tagger.setLanguage(.english, range: w.startIndex..<w.endIndex)
+    let tag = tagger.tag(at: w.startIndex, unit: .word, scheme: .lemma).0?.rawValue ?? ""
+    cache[w] = tag
+    return tag.isEmpty ? nil : tag
+  }
+
+  /// Known as a lower-case English word (a lower-case lemma).
+  public func knows(_ w: String) -> Bool {
+    guard let l = lemma(w), let f = l.unicodeScalars.first else { return false }
+    return CharacterSet.lowercaseLetters.contains(f)
+  }
+
+  /// Known as written: a lower-case lemma that is the word itself or the word's own stem (*mozzarellas* →
+  /// *mozzarella*, *studied* → *study*), not a respelling it normalises (*nuthin* → *nothing*, *goin* → *go*).
+  public func knowsAsWritten(_ w: String) -> Bool {
+    guard knows(w), let l = lemma(w) else { return false }
+    if l == w { return true }
+    return l.count >= 3 && w.hasPrefix(String(l.prefix(l.count - 1)))
   }
 }

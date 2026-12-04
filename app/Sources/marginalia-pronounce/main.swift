@@ -25,7 +25,8 @@
 //                                 lines, never inside the row's own line (a slash in the verse itself stays whole).
 // Options: --index <path> (default /Volumes/ExtSSD/Claude/marginalia-build/data/cmudict/cmudict.idx),
 //          --wordfreq <path> (default /Volumes/ExtSSD/Claude/marginalia-build/data/wordfreq/wordfreq.tsv; "none" for no table).
-// Environment: MARGINALIA_SCAN_SETTINGS="name=value;…" overrides scan settings (calibration on development lines only).
+// Environment: MARGINALIA_SCAN_SETTINGS="name=value;…" overrides scan settings (calibration on development lines only);
+//              MARGINALIA_PANEL_SETTINGS="name=value;…" the rhyme panel's weights (RhymePanelSettings; development words only).
 import Foundation
 import MarginaliaKit
 
@@ -104,6 +105,14 @@ func makeScanner() -> MeterScanner {
     if !bad.isEmpty { fail("MARGINALIA_SCAN_SETTINGS: not understood: \(bad.joined(separator: ", "))", code: 2) }
   }
   return MeterScanner(dictionary: loadIndex(), settings: settings)
+}
+/// The rhyme panel's weights, with MARGINALIA_PANEL_SETTINGS="name=value;…" applied if set (calibration on
+/// development words only; the app always uses the defaults).
+func panelSettings() -> RhymePanelSettings {
+  guard let spec = ProcessInfo.processInfo.environment["MARGINALIA_PANEL_SETTINGS"], !spec.isEmpty else { return .standard }
+  let (s, bad) = RhymePanelSettings.standard.applying(spec)
+  if !bad.isEmpty { fail("MARGINALIA_PANEL_SETTINGS: not understood: \(bad.joined(separator: ", "))", code: 2) }
+  return s
 }
 func phones(_ p: [Phone]?) -> String { p.map { $0.map(\.symbol).joined(separator: " ") } ?? "" }
 
@@ -224,7 +233,7 @@ case "hyphenate":
 case "panel":
   guard rest.count == 1 else { fail(usage, code: 2) }
   let d = loadIndex()
-  let model = RhymePanelModel(dictionary: d, frequencyPath: wordfreqPath)
+  let model = RhymePanelModel(dictionary: d, frequencyPath: wordfreqPath, settings: panelSettings())
   let tl = model.load()
   note(tl.table != nil ? String(format: "common-word table loaded in %.1f ms", tl.milliseconds) : "no common-word table: \(tl.error ?? "")")
   let t = Date()
@@ -241,16 +250,29 @@ case "panel":
     if !panel.note.isEmpty { print(panel.note) }
     print("A reference list: nothing is inserted.")
     for g in panel.groups {
-      let hidden = g.hidden.sorted { $0.value > $1.value }.map { "\($0.value) \($0.key.rawValue)" }.joined(separator: ", ")
+      let hidden = g.hiddenByCount.map { "\($0.count) \($0.reason.rawValue)" }.joined(separator: ", ")   // most first, ties in a fixed order
       let shown = g.shown.count
       print("\n\(g.kind.title): \(g.total)\(g.total > shown ? " (first \(shown) shown)" : "")\(hidden.isEmpty ? "" : "; hidden: \(hidden)")")
       for (k, e) in g.entries.enumerated() {
         let rank = e.hidden == nil ? String(format: "%3d.", k + 1) : "   -"
         let near = e.codaDistance.map { String(format: "  coda %.2f (tier %d)", $0, e.codaTier ?? 0) } ?? ""
+        let vowel = e.vowelSteps.map { "  vowel steps \($0)" } ?? ""
         let freq = e.count.map { c in "  \(e.bandLabel) (\(c); weighted \(Int((e.usage ?? 0).rounded())))" } ?? ""
+        let score = String(format: "  score %.2f%@", e.score, e.tier > 0 ? " (tier \(e.tier))" : "")
         let hid = e.hidden.map { "  [hidden: \($0.rawValue)]" } ?? ""
-        let marks = (e.weak ? "  [weak: final stress-2 vowel only]" : "") + (e.bridged ? "  [AA/AO bridged]" : "")
-        print("  \(rank) \(e.word.padding(toLength: 18, withPad: " ", startingAt: 0)) \(e.syllables) syl  tail \(e.tailText)\(e.queryVariant != panel.usedVariants.first || e.weak ? " (vs \(e.queryTailText))" : "")\(near)\(freq)\(marks)\(hid)")
+        var marks = ""
+        if e.weak { marks += "  [stress-2 tail: \(e.secondary?.rawValue ?? "final")]" }
+        if e.bridged { marks += Set([e.tail.first?.base, e.queryTail.first?.base]) == Set(["AA", "AO"]) ? "  [AA/AO bridged]" : "  [bridged before R]" }
+        if e.variant {
+          let qv = e.queryVariant, first = panel.usedVariants.first ?? 0
+          if qv != first { marks += "  [variant: \(panel.word)(\(qv + 1)) \(panel.pronunciations[qv])]" }
+          if e.variantIndex > 0 { marks += "  [variant: \(e.dictionaryWord)(\(e.variantIndex + 1)) \(e.pronunciation)]" }
+        }
+        if e.inflected { marks += "  [inflection of a perfect rhyme]" }
+        if e.functionWord { marks += "  [function word]" }
+        if e.prefixed { marks += "  [the query with a prefix: after the rhymes]" }
+        if e.rare { marks += "  [rare: shown because the list has room]" }
+        print("  \(rank) \(e.word.padding(toLength: 18, withPad: " ", startingAt: 0)) \(e.syllables) syl  tail \(e.tailText)\(e.queryVariant != panel.usedVariants.first || e.weak ? " (vs \(e.queryTailText))" : "")\(near)\(vowel)\(freq)\(score)\(marks)\(hid)")
       }
     }
   }
@@ -263,7 +285,7 @@ case "batch-panel":
   let tIndex = Date()
   let d = loadIndex()
   let indexMs = Date().timeIntervalSince(tIndex) * 1000
-  let model = RhymePanelModel(dictionary: d, frequencyPath: wordfreqPath)
+  let model = RhymePanelModel(dictionary: d, frequencyPath: wordfreqPath, settings: panelSettings())
   let tl = model.load()
   note(tl.table != nil ? String(format: "common-word table loaded (and per-word facts worked out) in %.1f ms", tl.milliseconds)
                        : "no common-word table: \(tl.error ?? "") — lists are unranked")

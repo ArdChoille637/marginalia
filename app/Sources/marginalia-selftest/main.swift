@@ -280,11 +280,11 @@ do {
   able EY1 B AH0 L
   cat K AE1 T
   dog D AO1 G
-  read(2) R EH1 D
-  read R IY1 D
+  read(2) R IY1 D
+  read R EH1 D
   red R EH1 D
-  wind W IH1 N D
-  wind(2) W AY1 N D
+  wind W AY1 N D
+  wind(2) W IH1 N D
   find F AY1 N D
   pinned P IH1 N D
   'tis T IH1 Z
@@ -320,7 +320,7 @@ do {
   let byWord = Dictionary(uniqueKeysWithValues: entries.map { ($0.word, $0.pronunciations) })
   check(entries.count == 46, "parse: 46 words (variants folded in, ;;; line skipped, repeat line dropped): \(entries.count)")
   check(entries.map(\.word) == entries.map(\.word).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }, "parse: words sorted bytewise")
-  check(byWord["read"]?.map(\.description) == ["R IY1 D", "R EH1 D"], "parse: variants kept in number order (read, read(2))")
+  check(byWord["read"]?.map(\.description) == ["R EH1 D", "R IY1 D"], "parse: variants kept in number order (read, read(2)), as in CMUdict (R EH1 D first)")
   check(byWord["nite"]?.map(\.description) == ["N AY1 T"], "parse: # comment stripped, exact repeat dropped")
   check(byWord["'tis"] != nil && byWord["o'clock"] != nil && byWord["a.m."] != nil, "parse: apostrophes and periods kept in words")
   for bad in ["night N AY1 TX", "night", "night(x) N AY1 T", "night N AY T"] {
@@ -450,8 +450,8 @@ do {
   check(rc("cat", "dog") == .none && rc("hmm", "cat") == .none, "none: cat/dog; a word with no vowel rhymes with nothing")
   check(rc("night", "knight") == .identical && rc("night", "nite") == .identical, "homophones are identical (night/knight/nite)")
   check(rc("night", "night") == .identical && rc("Night,", "‘night’") == .identical, "the same word is identical, after normalising")
-  check(rc("read", "red") == .identical, "several pronunciations: read(2) = red → identical")
-  check(rc("wind", "find") == .perfect && rc("wind", "pinned") == .perfect, "several pronunciations: wind rhymes with find (wind 2) and pinned (wind 1)")
+  check(rc("read", "red") == .identical, "several pronunciations: read (R EH1 D) = red → identical")
+  check(rc("wind", "find") == .perfect && rc("wind", "pinned") == .perfect, "several pronunciations: wind rhymes with find (wind 1, W AY1 N D, as in CMUdict) and pinned (wind 2)")
   check(pd.rhyme("wind", "find").pronunciationA?.description == "W AY1 N D", "the deciding pronunciation is reported (W AY1 N D)")
   check(rc("night", "zorbleflax") == .unknown && rc("zorbleflax", "zorbleflax") == .unknown, "unknown word → unknown, never guessed")
 
@@ -734,8 +734,12 @@ do {
   check(p.state == .found && p.word == "night" && p.ranked && p.note.isEmpty && p.groups.map(\.kind) == [.perfect, .near, .slant, .identical],
         "panel: found, ranked, four groups (perfect, near, slant, identical)")
   let perfect = p.group(.perfect)!
-  check(perfect.entries.map(\.word) == ["light", "delight", "sight", "bright", "incite", "fight", "insight"],
-        "ranking: usage band first (light, delight 10; sight 9; bright 8; incite 7; fight 6), then syllable closeness (light before delight), then usage: \(perfect.entries.map(\.word))")
+  func about(_ x: Double?, _ y: Double) -> Bool { x.map { abs($0 - y) < 0.005 } ?? false }
+  // research/26 attempt: one score per entry (the RhymePanel.swift header), not band-then-syllables.
+  check(perfect.entries.map(\.word) == ["light", "sight", "delight", "bright", "incite", "fight", "insight"]
+        && perfect.entries.prefix(3).allSatisfy { about($0.score, 9) } && about(perfect.entries[3].score, 8.96)
+        && about(perfect.entries[4].score, 7.20) && about(perfect.entries[5].score, 6.81) && perfect.entries[6].tier == 1,
+        "ranking: one score, commonness capped at 9 (light, sight, delight tie there; bright 8.96, incite 7.20, fight 6.81), ties by the closer syllable count (light, sight before delight), then usage; insight, matched only through a final stress-2 vowel, in tier 1, last: \(perfect.entries.map(\.word))")
   check(perfect.total == 7 && perfect.hidden == [.name: 2, .unattested: 1] && perfect.hiddenTotal == 3,
         "perfect: names hidden (wright, wight) and an unattested word (smight), and counted: \(perfect.hidden)")
   let ins = perfect.entries.first { $0.word == "insight" }!, inc = perfect.entries.first { $0.word == "incite" }!
@@ -747,14 +751,19 @@ do {
         "every entry carries its tail and the query's (ARPAbet)")
   let light = perfect.entries[0]
   check(light.syllables == 1 && light.count == 2000 && light.band == 10 && light.bandLabel == "very common" && light.hidden == nil
-        && light.codaDistance == nil && perfect.entries[1].syllables == 2,
+        && light.codaDistance == nil && perfect.entries[2].syllables == 2,
         "entry: syllables, count, band and label (light 1, 2000, 10, very common); delight 2")
   let nearG = p.group(.near)!
-  check(nearG.entries.map(\.word) == ["ride", "rice", "mine", "I", "time", "sky", "tie", "find"],
-        "near: by coda tier, then band, syllables, coda distance, count; I shown capitalised: \(nearG.entries.map(\.word))")
-  check(nearG.entries.map { $0.codaTier ?? 0 } == [1, 2, 3, 3, 3, 3, 3, 4] && near(nearG.entries[0].codaDistance, 0.5)
-        && near(nearG.entries[1].codaDistance, 0.65) && near(nearG.entries[2].codaDistance, 0.9),
-        "near: tiers 1 2 3 3 3 3 3 4 (ride 0.5, rice 0.65, mine 0.9; I, time, sky, tie 1.25; find 1.5)")
+  check(nearG.entries.map(\.word) == ["ride", "find", "mine", "rice", "time", "sky", "tie", "I"],
+        "near: one score, commonness less 3.5 × the coda distance (find and mine, at the cap, ahead of the rarer but closer rice); I, a function word, 2.5 lower; I shown capitalised: \(nearG.entries.map(\.word))")
+  let nd = nearG.entries.map { $0.codaDistance ?? -1 }
+  check(nd.count == 8 && zip(nd, [0.25, 0.85, 0.95, 0.5, 1.3, 1.35, 1.35, 1.35]).allSatisfy { abs($0 - $1) < 1e-9 }
+        && nearG.entries.map { $0.codaTier ?? 0 } == [1, 3, 3, 1, 4, 4, 4, 4],
+        "near distances (Rhyme.nearDistance): ride 0.25 (t/d, voicing only), find 0.85 (t/d, and an n slipped in beside the d, 0.6 in the final cluster), mine 0.95 (t/n 0.7, a different ending 0.25), rice 0.5, time 1.3, sky, tie, I 1.35 (an open vowel against t, 1.1, + 0.25); tiers 1 3 3 1 4 4 4 4: \(nd)")
+  let lvl = { (w: String) in min(9, table.level(usage: table.usage(table.entry(w)!))) }
+  check(about(nearG.entries[0].score, lvl("ride") - 3.5 * 0.25) && about(nearG.entries[3].score, lvl("rice") - 3.5 * 0.5)
+        && about(nearG.entries[7].score, lvl("i") - 3.5 * 1.35 - 2.5) && nearG.entries[7].functionWord && !nearG.entries[0].functionWord,
+        "near score = commonness (capped at 9) − 3.5 × distance (ride, rice); I also 2.5 lower, marked as a function word")
   check(nearG.total == 8 && nearG.hidden == [.possessive: 1, .abbreviation: 2], "near: bright's (possessive), dr and fbi (abbreviations) hidden and counted: \(nearG.hidden)")
   check(nearG.entries.first { $0.word == "I" }?.dictionaryWord == "i", "display: I capitalised, dictionary word kept")
   let slantG = p.group(.slant)!
@@ -765,13 +774,13 @@ do {
 
   // Caps, and the full list.
   let capped = model.panel(for: "night", options: RhymePanelOptions(caps: [.near: 3], showHidden: false))
-  check(capped.group(.near)!.entries.map(\.word) == ["ride", "rice", "mine"] && capped.group(.near)!.total == 8
+  check(capped.group(.near)!.entries.map(\.word) == ["ride", "find", "mine"] && capped.group(.near)!.total == 8
         && capped.group(.perfect)!.entries.count == 7, "cap: near capped at 3 shown of 8, total reported; uncapped groups whole")
   check(RhymePanelOptions.standard.caps == [.perfect: 30, .near: 20, .slant: 20, .identical: 10] && !RhymePanelOptions.standard.showHidden,
         "default caps: perfect 30, near 20, slant 20, identical 10; hidden entries not listed")
   let full = model.panel(for: "night", options: .all)
   let fullPerfect = full.group(.perfect)!.entries
-  check(fullPerfect.map(\.word) == ["light", "delight", "sight", "bright", "incite", "fight", "insight", "wight", "wright", "smight"]
+  check(fullPerfect.map(\.word) == ["light", "sight", "delight", "bright", "incite", "fight", "insight", "wight", "wright", "smight"]
         && fullPerfect.suffix(3).map { $0.hidden } == [.name, .name, .unattested] && full.group(.perfect)!.total == 7,
         "--all: hidden entries listed after the shown ones, with their reasons: \(fullPerfect.map(\.word))")
   check(full.group(.near)!.entries.filter { $0.hidden != nil }.map { "\($0.word):\($0.hidden!.rawValue)" }.sorted() == ["bright's:possessive", "dr:abbreviation", "fbi:abbreviation"],
@@ -1032,8 +1041,8 @@ do {
   check(RhymePanelModel.regularInflection("ferris", isWord: { table.entry($0)?.dict == .lowercase })
         && !RhymePanelModel.regularInflection("ferris", isWord: stem) && !RhymePanelModel.regularInflection("gras", isWord: stem),
         "ferris looked like ferri + s to a bare word-list check; not with a stem in real use (nor gras)")
-  check(v("ferris") == .name && v("gras") == .unattested && v("deleted") == nil && v("figs") == nil,
-        "ferris is a name (88%), gras unattested; deleted (delete + d) and figs (fig + s) are attested inflections")
+  check(v("ferris") == .name && v("gras") == .foreign && v("deleted") == nil && v("figs") == nil,
+        "ferris is a name (88%); gras is foreign now (research/26 attempt: 28% foreign or italic, plain lower case in 13 books, unknown to Apple's English lexicon, like carte; it was unattested); deleted (delete + d) and figs (fig + s) are attested inflections")
 
   // Finding 8 and 15: ordinary words that were hidden.
   check(v("gnome") == nil && v("llama") == nil, "gnome (plain 25 in 20 books) and llama (30 in 22) are attested with the context columns")
@@ -1079,9 +1088,11 @@ do {
   func words(_ w: String, _ k: RhymeGroupKind) -> [String] { model.panel(for: w).group(k)!.entries.map(\.word) }
   let starNear = model.panel(for: "star").group(.near)!.entries
   let partE = starNear.first { $0.word == "part" }, dollE = starNear.first { $0.word == "doll" }
-  check(partE?.codaTier == 1 && dollE?.codaTier == 2 && (dollE?.band ?? 0) > (partE?.band ?? 0)
+  check(partE?.codaTier == 1 && near(partE?.codaDistance, 0.5) && near(dollE?.codaDistance, 1.25) && (dollE?.band ?? 0) > (partE?.band ?? 0)
         && starNear.firstIndex { $0.word == "part" }! < starNear.firstIndex { $0.word == "doll" }!,
-        "near: star / part (tier 1) ranks above star / doll (tier 2), though doll is commoner: \(starNear.map(\.word))")
+        "near: star / part (a kept R plus t, 0.5) ranks above star / doll (the r changed into l, 1.0 + 0.25), though doll is commoner: \(starNear.map(\.word))")
+  check(starNear.prefix(2).map(\.word) == ["march", "part"] && starNear.first?.score ?? 0 > starNear[1].score,
+        "near: march and part are both 0.5 away; march, at the cap, before the rarer part")
   check(model.panel(for: "fire").group(.near)!.entries.first?.word == "tired", "near: fire / tired first (kept ER plus D)")
   let borrow = model.panel(for: "borrow").group(.perfect)!.entries
   check(borrow.map(\.word) == ["sorrow", "so", "willow"] && borrow.map(\.weak) == [false, true, true] && borrow[0].tailText == "AA1 R OW0"
@@ -1092,8 +1103,9 @@ do {
   check(Set(dog.map(\.word)) == ["frog", "log"] && dog.first { $0.word == "frog" }!.bridged && !dog.first { $0.word == "log" }!.bridged,
         "dog: frog (bridged) and log perfect")
   let alone = model.panel(for: "alone")
-  check(alone.group(.perfect)!.entries.map(\.word) == ["own"] && alone.group(.near)!.entries.first?.word == "don't",
-        "alone: own perfect; don't only near (D OW1 N T), never perfect through don't(2)")
+  check(alone.group(.perfect)!.entries.map(\.word) == ["own"] && Array(alone.group(.near)!.entries.map(\.word).prefix(5)) == ["home", "owned", "phoned", "gnome", "don't"]
+        && alone.group(.near)!.entries.first { $0.word == "don't" }?.functionWord == true && alone.group(.near)!.entries.first { $0.word == "owned" }?.inflected == true,
+        "alone: own perfect; don't only near (D OW1 N T), never perfect through don't(2), and 2.5 lower as a function word; owned, an inflection of the perfect own, 1.0 lower: \(alone.group(.near)!.entries.map(\.word))")
   let dont = model.panel(for: "don't")
   check(dont.usedVariants == [0] && !dont.group(.perfect)!.entries.contains { $0.word == "alone" || $0.word == "own" },
         "the query's own reduced variant isn't used: don't rhymes from D OW1 N T only")
@@ -1103,10 +1115,12 @@ do {
   check(words("kiss", .perfect) == ["miss"], "kiss: miss; criss (fragment), dis (dialect), vis (foreign), wis (abbreviation) hidden")
   check(Set(model.panel(for: "kiss").group(.perfect)!.hidden.keys) == [.fragment, .unattested, .foreign, .abbreviation],
         "kiss: the hidden reasons are fragment, unattested, foreign, abbreviation")
+  check(model.panel(for: "kiss").group(.perfect)!.hiddenByCount.map(\.reason) == [.abbreviation, .foreign, .unattested, .fragment],
+        "kiss: equal hidden counts in HiddenReason's fixed order (abbreviation, foreign, unattested, fragment), the same every run")
   check(words("door", .identical).isEmpty && model.panel(for: "door").group(.identical)!.hidden == [.foreign: 1], "door: d'or hidden as foreign")
   check(words("on", .perfect).isEmpty && words("sun", .perfect).isEmpty, "on: bonne hidden (foreign); sun: un hidden (foreign)")
   check(words("terrace", .near).isEmpty && words("ma", .perfect).isEmpty && words("heated", .perfect) == ["deleted"],
-        "terrace: ferris hidden (a name); ma: gras hidden (unattested); heated: deleted shown")
+        "terrace: ferris hidden (a name); ma: gras hidden (foreign); heated: deleted shown")
   check(words("home", .perfect) == ["gnome"] && Set(words("drama", .perfect)) == ["llama", "mama"] && words("lazy", .perfect) == ["daisy"],
         "home: gnome; drama: llama, mama; lazy: daisy — no longer hidden")
   check(words("blossom", .perfect) == ["possum"] && words("owned", .perfect) == ["phoned"], "blossom: possum; owned: phoned")
@@ -1143,6 +1157,405 @@ do {
         && rules("canyon") == 2 && rules("rye") == 1 && rules("dyes") == 1, "estimate rules: the earlier y + vowel words unchanged")
 }
 
+print("\nRhyme panel: near and slant ranking, compounds, variants, junk (research/26 attempt)")
+do {
+  // CMUdict's own entries for these words (research/24's development words and the fix list's examples); the table
+  // rows are made up, except the four junk-rule pins at the end, which are the real table's rows.
+  let fixture = """
+  night N AY1 T
+  light L AY1 T
+  daylight D EY1 L AY2 T
+  day D EY1
+  midnight M IH1 D N AY2 T
+  mid M IH1 D
+  twilight T W AY1 L AY2 T
+  sight S AY1 T
+  insight IH1 N S AY2 T
+  in IH0 N
+  in(2) IH1 N
+  nightingale N AY1 T IH0 NG G EY2 L
+  birthday B ER1 TH D EY2
+  birth B ER1 TH
+  holiday HH AA1 L AH0 D EY2
+  holiday(2) HH AA1 L IH0 D EY2
+  say S EY1
+  may M EY1
+  borrow B AA1 R OW2
+  so S OW1
+  late L EY1 T
+  it IH1 T
+  it(2) IH0 T
+  that DH AE1 T
+  that(2) DH AH0 T
+  remember R IH0 M EH1 M B ER0
+  remember(2) R IY0 M EH1 M B ER0
+  remembered R IH0 M EH1 M B ER0 D
+  remembered(2) R IY0 M EH1 M B ER0 D
+  member M EH1 M B ER0
+  members M EH1 M B ER0 Z
+  walk W AO1 K
+  walk(2) W AA1 K
+  chalk CH AA1 K
+  chalk(2) CH AO1 K
+  talk T AO1 K
+  rock R AA1 K
+  hope HH OW1 P
+  rope R OW1 P
+  job JH AA1 B
+  job(2) JH OW1 B
+  summer S AH1 M ER0
+  number N AH1 M B ER0
+  drummer D R AH1 M ER0
+  bummer B AH1 M ER0
+  brummer B R AH1 M ER0
+  """
+  let pd = try PronouncingDictionary(dictText: fixture)
+  func pr(_ s: String) -> Pronunciation { Pronunciation(s)! }
+  func about(_ x: Double?, _ y: Double) -> Bool { x.map { abs($0 - y) < 0.005 } ?? false }
+  // word count books mid midcap lead dict hyph ital foreign abbr plainbooks lowbooks; 300 books, 1,000,000 tokens.
+  let rows = """
+  night 3000 280 2900 20 0 L 0 0 0 0 280 278
+  light 4000 290 3900 30 0 L 0 0 0 0 290 288
+  daylight 100 60 95 2 0 L 0 0 0 0 60 59
+  day 8000 300 7800 50 0 L 0 0 0 0 300 299
+  midnight 150 80 140 3 0 L 0 0 0 0 80 79
+  mid 200 70 190 5 0 L 0 0 0 0 70 69
+  twilight 120 70 115 3 0 L 0 0 0 0 70 69
+  sight 400 80 380 3 0 L 0 0 0 0 80 79
+  insight 60 40 55 1 0 L 0 0 0 0 40 39
+  in 50000 300 48000 500 0 L 0 0 0 0 300 300
+  nightingale 60 40 55 2 0 L 0 0 0 0 40 39
+  birthday 40 30 38 2 0 L 0 0 0 0 30 29
+  birth 500 150 480 5 0 L 0 0 0 0 150 149
+  holiday 80 50 75 5 0 L 0 0 0 0 50 49
+  say 9000 300 8800 20 0 L 0 0 0 0 300 300
+  may 9000 300 8800 300 0 L 0 0 0 0 300 300
+  borrow 200 80 195 1 0 L 0 0 0 0 80 79
+  so 20000 300 19000 100 0 L 0 0 0 0 300 300
+  late 1500 250 1450 10 0 L 0 0 0 0 250 249
+  it 30000 300 25000 100 0 L 0 0 0 0 300 300
+  that 30000 300 29000 100 0 L 0 0 0 0 300 300
+  remember 1500 260 1480 10 0 L 0 0 0 0 260 259
+  remembered 600 200 590 1 0 - 0 0 0 0 200 199
+  member 500 150 480 20 0 L 0 0 0 0 150 148
+  members 700 160 690 15 0 - 0 0 0 0 160 158
+  walk 1000 230 980 15 0 L 0 0 0 0 230 229
+  chalk 100 50 95 10 0 L 0 0 0 0 50 49
+  talk 1500 250 1480 5 0 L 0 0 0 0 250 249
+  rock 800 200 760 100 0 L 0 0 0 0 200 190
+  hope 2000 290 1970 60 0 L 0 0 0 0 290 288
+  rope 300 120 295 1 0 L 0 0 0 0 120 119
+  job 400 140 380 60 0 L 0 0 0 0 140 120
+  summer 1000 250 960 40 0 L 0 0 0 0 250 248
+  number 2000 280 1950 30 0 L 0 0 0 0 280 279
+  drummer 30 20 28 2 0 L 0 0 0 0 20 19
+  carte 163 91 139 18 1 L 22 40 17 1 43 30
+  tot 244 81 193 72 2 L 4 8 57 2 64 52
+  shooter 168 60 163 1 0 L 103 1 0 0 29 24
+  sark 56 23 46 14 0 L 3 0 0 0 23 14
+  """
+  let tsv13 = "# tokens\t1000000\n# books\t300\n# columns\tword count books mid midcap lead dict hyph ital foreign abbr plainbooks lowbooks\n"
+    + rows.split(separator: "\n").map { $0.split(separator: " ").joined(separator: "\t") }.joined(separator: "\n") + "\n"
+  let table = try WordFrequencyTable(tsv: Data(tsv13.utf8))
+  let model = RhymePanelModel(dictionary: pd, table: table)
+  let lvl = { (w: String) in min(9, table.level(usage: table.usage(table.entry(w)!))) }
+  func entries(_ w: String, _ k: RhymeGroupKind, all: Bool = false) -> [RhymeEntry] { model.panel(for: w, options: all ? .all : .standard).group(k)!.entries }
+  func entry(_ w: String, _ k: RhymeGroupKind, _ e: String) -> RhymeEntry? { entries(w, k, all: true).first { $0.word == e } }
+
+  // Near distance (Rhyme.nearDistance, through panelClass) and slant vowel steps (Rhyme.vowelSteps).
+  let pc = { (a: String, b: String) in RhymePanelModel.panelClass(pr(a), pr(b)) }
+  let nearPairs: [(String, String, String, Double)] = [
+    ("summer", "S AH1 M ER0", "N AH1 M B ER0", 0.35), ("water", "W AO1 T ER0", "K W AO1 R T ER0", 0.35),
+    ("night", "N AY1 T", "R AY1 D", 0.25), ("time", "T AY1 M", "M AY1 N", 0.6), ("summer", "S AH1 M ER0", "K AH1 V ER0", 0.45),
+    ("believe", "B IH0 L IY1 V", "N IY1 D", 0.85), ("day", "D EY1", "M EY1 D", 1.25), ("star", "S T AA1 R", "F AA1 L", 1.25),
+    ("star", "S T AA1 R", "P AA1 R T", 0.5)]
+  let nearBad = nearPairs.filter { let r = pc($0.1, $0.2); return r.0 != .near || abs(r.codaDistance - $0.3) > 1e-9 }
+    .map { "\($0.0) \($0.2) \(pc($0.1, $0.2))" }
+  check(nearBad.isEmpty, "near distance: summer / number, water / quarter 0.35 (a consonant slipped in beside its twin; an r after the vowel); night / ride 0.25 (voicing only); time / mine 0.6 (a changed place: worse than a slipped-in consonant); summer / cover 0.45; believe / need 0.85; day / made 1.25 (open against closed); star / fall(2) 1.25 (the r changed); star / part 0.5 \(nearBad)")
+  let slantPairs: [(String, String, Double)] = [("N AY1 T", "L EY1 T", 1), ("F AY1 ER0", "P AW1 ER0", 2), ("S T OW1 N", "G AO1 N", 1),
+                                                 ("R IH1 V ER0", "F ER0 EH1 V ER0", 1), ("N AY1 T", "IH1 T", 3)]
+  let slantBad = slantPairs.filter { let r = pc($0.0, $0.1); return r.0 != .slant || r.codaDistance != $0.2 }.map { "\($0.0) / \($0.1) \(pc($0.0, $0.1))" }
+  check(slantBad.isEmpty, "slant vowel steps: night / late 1 (AY–EY), fire / power 2 (AY–AA–AW), stone / gone 1 (OW–AO), river / forever 1 (IH–EH), night / it 3 \(slantBad)")
+
+  // Slant: closeness, then function words 2.5 lower.
+  let slant = entries("night", .slant)
+  check(slant.map(\.word) == ["late", "that", "it"] && slant.map { $0.vowelSteps ?? -1 } == [1, 2, 3] && slant.map(\.functionWord) == [false, true, true]
+        && about(slant[0].score, lvl("late") - 1) && about(slant[1].score, lvl("that") - 2 - 2.5),
+        "slant: night / late (1 step) first; that and it, far commoner, are function words 2.5 lower: \(slant.map { "\($0.word) \(String(format: "%.2f", $0.score))" })")
+
+  // Compounds and 1-0-2 words (real secondary stresses) against final 2s.
+  let nightP = entries("night", .perfect)
+  let kinds = Dictionary(uniqueKeysWithValues: nightP.map { ($0.word, $0.secondary) })
+  check(kinds["daylight"] == .compound && kinds["insight"] == .compound && kinds["twilight"] == .sameVowel && kinds["midnight"] == nil
+        && kinds["light"] == .some(nil) && nightP.allSatisfy { $0.tier == 0 } && nightP.filter(\.weak).count == 3
+        && entry("night", .perfect, "midnight")?.hidden == .containsQuery && entry("night", .perfect, "midnight")?.secondary == .compound,
+        "night: daylight, insight (in + sight) are compounds; twilight has the same vowel twice; all three weak, in tier 0; midnight (mid + night) is the query again, hidden as contains-query (review finding 4): \(nightP.map(\.word))")
+  check(pd.rhymeClass("twilight", "night") == .perfect && about(nightP.first { $0.word == "twilight" }?.score, lvl("twilight") - 1)
+        && about(nightP.first { $0.word == "daylight" }?.score, lvl("daylight") - 0.8) && about(nightP.first { $0.word == "insight" }?.score, lvl("insight") - 0.8),
+        "night: twilight perfect, as in research/21's pair class, 1.0 lower; daylight and insight, on a secondary stress, 0.8 lower (review finding 4: no bonus)")
+  let dayP = entries("day", .perfect)
+  check(dayP.map(\.word) == ["may", "say", "holiday"] && dayP.first { $0.word == "holiday" }?.secondary == .pattern
+        && about(dayP[2].score, lvl("holiday") - 0.8) && entry("day", .perfect, "birthday")?.hidden == .containsQuery,
+        "day: holiday (1-0-2, holi isn't a word: 0.8 lower) after may and say; birthday (birth + day) hidden as contains-query: \(dayP.map { "\($0.word) \(String(format: "%.2f", $0.score))" })")
+  let borrowSo = entry("borrow", .perfect, "so")
+  check(borrowSo?.secondary == .final && borrowSo?.tier == 1, "borrow / so: only through CMUdict's 2 on a final syllable: final, tier 1")
+  check(entry("night", .near, "nightingale")?.hidden == .distant && (entry("night", .near, "nightingale")?.codaDistance ?? 0) > 3,
+        "night / nightingale: near only by the stressed vowel, its coda more than 3.0 away: hidden as distant")
+
+  // The query's own forms; inflections of perfect rhymes.
+  check(entry("remember", .near, "remembered")?.hidden == .ownForm && entries("remember", .perfect).map(\.word) == ["member"],
+        "remember: remembered hidden as its own form (Apple's lexicon: lemma remember); member perfect")
+  let membersE = entry("remember", .near, "members")
+  check(membersE?.hidden == nil && membersE?.inflected == true && about(membersE?.score, lvl("members") - 3.5 * 0.5 - 1 - 0.3),
+        "remember: members, an inflection of the perfect member, near at 0.5, 1.0 lower (and 0.3 for a syllable fewer)")
+
+  // Pooled pronunciations: a match only through the query's other forms, or the listed word's other main vowel, 4.0
+  // lower (review findings 1 and 5: no tier of its own, which buried a heteronym's commoner sense).
+  let walkP = entries("walk", .perfect)
+  check(walkP.map(\.word) == ["talk", "chalk", "rock"] && walkP.map(\.tier) == [0, 0, 0] && walkP[2].variant && walkP[2].queryVariant == 1
+        && about(walkP[2].score, lvl("rock") - 4) && walkP[1].variant && walkP[1].variantIndex == 1 && about(walkP[1].score, lvl("chalk")),
+        "walk: talk, then chalk (through chalk(2) CH AO1 K: AA and AO are one vowel by accent, no penalty), then rock only through walk(2) W AA1 K: 4.0 lower, marked variant")
+  let jobE = entry("hope", .near, "job")
+  check(jobE?.variant == true && jobE?.variantIndex == 1 && about(jobE?.score, lvl("job") - 3.5 * 0.25 - 4) && entries("hope", .perfect).map(\.word) == ["rope"],
+        "hope: job near only through job(2) JH OW1 B, the name (main vowel AA in job): marked variant, 4.0 lower")
+
+  // Rare words: shown last when the group has room and Apple's lexicon knows them.
+  let summerP = entries("summer", .perfect)
+  check(summerP.map(\.word) == ["drummer", "bummer"] && summerP.map(\.rare) == [false, true] && summerP.map(\.tier) == [0, 2]
+        && entry("summer", .perfect, "brummer")?.hidden == .unattested && RhymePanelModel.rareOnly("bummer", nil, table: table),
+        "summer: bummer (not in this table) shown last as rare; brummer stays unattested (Apple's lexicon doesn't know it)")
+  check(entries("summer", .near).first?.word == "number" && about(entries("summer", .near).first?.score, lvl("number") - 3.5 * 0.35),
+        "summer: number near at 0.35")
+  check(EnglishLexicon.shared.lemma("mozzarella") == "mozzarella" && EnglishLexicon.shared.lemma("carte") == nil
+        && EnglishLexicon.shared.lemma("stella") == "Stella" && !EnglishLexicon.shared.knows("stella") && EnglishLexicon.shared.knowsAsWritten("bummer")
+        && EnglishLexicon.shared.lemma("remembered") == "remember" && !EnglishLexicon.shared.knowsAsWritten("brummer"),
+        "Apple's English lexicon pinned on \(ProcessInfo.processInfo.operatingSystemVersionString): mozzarella known, carte unknown, Stella a name, remembered → remember")
+
+  // Junk rules, on the real table's rows.
+  let carteE = table.entry("carte")!, totE = table.entry("tot")!, shooterE = table.entry("shooter")!, sarkE = table.entry("sark")!
+  check(RhymePanelModel.contextReason(carteE, word: "carte") == .foreign && RhymePanelModel.contextReason(carteE) == nil
+        && RhymePanelModel.contextReason(totE, word: "tot") == nil,
+        "carte (23% foreign or italic, 30 books, unknown to the lexicon) is foreign; without the word it passed (research/24); tot (25%, but 52 books) stays")
+  check(RhymePanelModel.contextReason(shooterE) == .fragment && RhymePanelModel.contextReason(shooterE, word: "shooter") == nil,
+        "shooter (61% in sharp-shooter, 24 books): a fragment by the counts alone; not, given the word, since the lexicon knows it")
+  check(RhymePanelModel.doubtful(sarkE) && RhymePanelModel.doubtful("sark", sarkE) && !RhymePanelModel.doubtful("i'd", sarkE)
+        && RhymePanelSettings.standard.doubtfulPenalty == 2,
+        "sark (30% capitalised, 14 books) is doubtful, 2.0 lower; I'd never is")
+
+  // The settings.
+  let (tuned, bad) = RhymePanelSettings.standard.applying("nearWeight=2;secondaryBonus=0.8;bogus=1;slantWeight=x")
+  check(tuned.nearWeight == 2 && tuned.secondaryBonus == 0.8 && tuned.slantWeight == 1 && bad == ["bogus=1", "slantWeight=x"]
+        && RhymePanelSettings.standard.nearWeight == 3.5 && RhymePanelSettings.standard.secondaryBonus == 0
+        && RhymePanelSettings.standard.compoundPenalty == 0.8 && RhymePanelSettings.standard.patternPenalty == 0.8
+        && RhymePanelSettings.standard.variantPenalty == 4 && RhymePanelSettings.standard.twoSoundPenalty == 1,
+        "settings: applying sets known weights and returns the rest (\(bad)); the standard is untouched (secondaryBonus 0, compound and pattern 0.8, variant 4.0, two-sound 1.0)")
+  let tunedNight = RhymePanelModel(dictionary: pd, table: table, settings: tuned).panel(for: "night").group(.perfect)!.entries
+  check(about(tunedNight.first { $0.word == "daylight" }?.score, lvl("daylight")), "settings: a model built with secondaryBonus 0.8 gives daylight it back (0.8 − 0.8)")
+}
+
+print("\nRhyme panel: the research/26 attempt's review (findings 1–11)")
+do {
+  // CMUdict's own entries, in CMUdict's order (wind, again, get, fire: the first form as CMUdict has it); the table
+  // rows are made up.
+  let fixture = """
+  wind W AY1 N D
+  wind(2) W IH1 N D
+  find F AY1 N D
+  mind M AY1 N D
+  kind K AY1 N D
+  grinned G R IH1 N D
+  pinned P IH1 N D
+  skinned S K IH1 N D
+  again AH0 G EH1 N
+  again(2) AH0 G EY1 N
+  rain R EY1 N
+  plain P L EY1 N
+  sit S IH1 T
+  get G EH1 T
+  get(2) G IH1 T
+  hit HH IH1 T
+  fire F AY1 ER0
+  fire(2) F AY1 R
+  admire AE0 D M AY1 R
+  desire D IH0 Z AY1 ER0
+  higher HH AY1 ER0
+  inquire IH2 N K W AY1 R
+  inquired IH2 N K W AY1 ER0 D
+  shadow SH AE1 D OW2
+  tobacco T AH0 B AE1 K OW2
+  shallow SH AE1 L OW0
+  tomorrow T AH0 M AA1 R OW2
+  tomorrow(2) T UW0 M AA1 R OW2
+  sorrow S AA1 R OW0
+  domino D AA1 M AH0 N OW2
+  domino(2) D AA1 M IH0 N OW2
+  house HH AW1 S
+  mouse M AW1 S
+  farmhouse F AA1 R M HH AW2 S
+  farm F AA1 R M
+  boathouse B OW1 T HH AW1 S
+  boat B OW1 T
+  happy HH AE1 P IY0
+  unhappy AH0 N HH AE1 P IY0
+  snappy S N AE1 P IY0
+  alone AH0 L OW1 N
+  phone F OW1 N
+  backbone B AE1 K B OW2 N
+  back B AE1 K
+  bone B OW1 N
+  man M AE1 N
+  men M EH1 N
+  ten T EH1 N
+  sink S IH1 NG K
+  sank S AE1 NG K
+  sunk S AH1 NG K
+  bend B EH1 N D
+  bent B EH1 N T
+  send S EH1 N D
+  people P IY1 P AH0 L
+  peoples P IY1 P AH0 L Z
+  steeple S T IY1 P AH0 L
+  freeze F R IY1 Z
+  breeze B R IY1 Z
+  companies K AH1 M P AH0 N IY2 Z
+  company K AH1 M P AH0 N IY2
+  swim S W IH1 M
+  him HH IH1 M
+  him(2) IH0 M
+  synonym S IH1 N AH0 N IH2 M
+  care K EH1 R
+  said S EH1 D
+  stairs S T EH1 R Z
+  stair S T EH1 R
+  year Y IH1 R
+  still S T IH1 L
+  weird W IH1 R D
+  here HH IY1 R
+  near N IH1 R
+  dear D IH1 R
+  heat HH IY1 T
+  night N AY1 T
+  light L AY1 T
+  delight D IH0 L AY1 T
+  daylight D EY1 L AY2 T
+  day D EY1
+  midnight M IH1 D N AY2 T
+  mid M IH1 D
+  """
+  let pd = try PronouncingDictionary(dictText: fixture)
+  func pr(_ s: String) -> Pronunciation { Pronunciation(s)! }
+  func about(_ x: Double?, _ y: Double) -> Bool { x.map { abs($0 - y) < 0.005 } ?? false }
+  let counts: [(String, Int)] = [
+    ("wind", 2000), ("find", 20000), ("mind", 15000), ("kind", 12000), ("grinned", 900), ("pinned", 600), ("skinned", 300),
+    ("again", 20000), ("rain", 5000), ("plain", 4000), ("sit", 3000), ("get", 30000), ("hit", 2000),
+    ("fire", 8000), ("admire", 1500), ("desire", 6000), ("higher", 7000), ("inquire", 800), ("inquired", 2000),
+    ("shadow", 3000), ("tobacco", 1000), ("shallow", 900), ("tomorrow", 4000), ("sorrow", 2500), ("domino", 100),
+    ("house", 15000), ("mouse", 600), ("farmhouse", 300), ("farm", 2000), ("boathouse", 100), ("boat", 4000),
+    ("happy", 6000), ("unhappy", 1200), ("snappy", 150), ("alone", 7000), ("phone", 300), ("backbone", 400), ("back", 20000),
+    ("bone", 1500), ("man", 25000), ("men", 20000), ("ten", 6000), ("sink", 1500), ("sank", 1800), ("sunk", 1200),
+    ("bend", 1000), ("bent", 3000), ("send", 5000), ("people", 20000), ("peoples", 600), ("steeple", 300),
+    ("freeze", 500), ("breeze", 1500), ("companies", 1500), ("company", 6000), ("swim", 800), ("him", 30000), ("synonym", 100),
+    ("care", 9000), ("said", 50000), ("stairs", 2500), ("stair", 800), ("year", 10000), ("still", 25000), ("weird", 600),
+    ("here", 30000), ("near", 9000), ("dear", 8000), ("heat", 3000), ("night", 10000), ("light", 12000), ("delight", 2500),
+    ("daylight", 1300), ("day", 20000), ("midnight", 1500), ("mid", 500)]
+  let tsv = "# tokens\t1000000\n# books\t300\n# columns\tword count books mid midcap lead dict hyph ital foreign abbr plainbooks lowbooks\n"
+    + counts.map { "\($0.0)\t\($0.1)\t250\t\($0.1 - $0.1 / 50)\t\($0.1 / 100)\t0\tL\t0\t0\t0\t0\t250\t249" }.joined(separator: "\n") + "\n"
+  let table = try WordFrequencyTable(tsv: Data(tsv.utf8))
+  let model = RhymePanelModel(dictionary: pd, table: table)
+  let lvl = { (w: String) in min(9, table.level(usage: table.usage(table.entry(w)!))) }
+  func entries(_ w: String, _ k: RhymeGroupKind) -> [RhymeEntry] { model.panel(for: w).group(k)!.entries }
+  func entry(_ w: String, _ k: RhymeGroupKind, _ e: String) -> RhymeEntry? {
+    model.panel(for: w, options: .all).group(k)!.entries.first { $0.word == e }
+  }
+  func anywhere(_ w: String, _ e: String) -> RhymeEntry? {
+    model.panel(for: w, options: .all).groups.lazy.compactMap { $0.entries.first { $0.word == e } }.first
+  }
+
+  // 1. A two-sound query shows each pronunciation's rhymes in turn; CMUdict's first form doesn't push out the other.
+  let windP = entries("wind", .perfect)
+  check(windP.map(\.word) == ["find", "grinned", "mind", "pinned", "kind", "skinned"] && windP.allSatisfy { $0.tier == 0 }
+        && RhymePanelModel.twoSoundWords.isSuperset(of: ["wind", "read", "tear", "wound", "again", "live", "lead"]),
+        "1 wind (W AY1 N D first, as in CMUdict): find, grinned, mind, pinned …, the two senses in turn, each in its own order: \(windP.map(\.word))")
+  let againP = entries("again", .perfect)
+  check(againP.map(\.word) == ["men", "rain", "ten", "plain"] && againP.filter(\.variant).map(\.word) == ["rain", "plain"]
+        && about(againP[1].score, lvl("rain")),
+        "1 again (AH0 G EH1 N first): men, rain, ten, plain; the second sense's rhymes marked variant but not lowered: \(againP.map(\.word))")
+  let againR = entry("rain", .perfect, "again")
+  check(againR?.variant == true && againR?.variantIndex == 1 && about(againR?.score, lvl("again") - 1),
+        "1 rain / again: through again(2) AH0 G EY1 N, a two-sound word's other sound, only 1.0 lower")
+
+  // 2. AY1 ER0 and AY1 R are one sound in the panel: fire's two forms are one; desire and admire rhyme.
+  check(RhymePanelModel.panelClass(pr("F AY1 ER0"), pr("AE0 D M AY1 R")).0 == .perfect
+        && RhymePanelModel.panelClass(pr("D IH0 Z AY1 ER0"), pr("AE0 D M AY1 R")).0 == .perfect
+        && RhymePanelModel.panelClass(pr("P AW1 ER0"), pr("AW1 R")).0 == .perfect,
+        "2 fire / admire, desire / admire, power / our perfect (ER0 after AY or AW is R)")
+  let fireAdmire = entry("fire", .perfect, "admire"), fireInquire = entry("fire", .perfect, "inquire")
+  check(fireAdmire?.variant == false && fireAdmire?.tier == 0 && fireInquire?.variant == false && entry("desire", .perfect, "admire") != nil
+        && entry("fire", .near, "inquired")?.inflected == true && entry("fire", .near, "inquired")?.hidden == nil,
+        "2 fire: admire and inquire perfect, not variants; desire / admire perfect; inquired near, marked as an inflection of a perfect rhyme")
+
+  // 3. A final-syllable 2 never makes near perfect, unless the 2 is the main vowel again (twilight / night).
+  check(entry("shadow", .perfect, "tobacco") == nil && entry("shadow", .near, "tobacco") != nil && entry("shadow", .near, "shallow") != nil
+        && entry("tomorrow", .perfect, "sorrow") != nil && entry("tomorrow", .perfect, "domino") == nil,
+        "3 shadow / tobacco near (as shadow / shallow), not perfect; tomorrow / sorrow perfect, tomorrow / domino not")
+
+  // 4. The query again with a word in front is hidden; a prefixed form goes last; compounds 0.8 lower.
+  check(entry("house", .perfect, "farmhouse")?.hidden == .containsQuery && entry("house", .perfect, "boathouse")?.hidden == .containsQuery
+        && entries("house", .perfect).map(\.word) == ["mouse"] && entry("night", .perfect, "midnight")?.hidden == .containsQuery,
+        "4 house: farmhouse (farm + house, AW2) and boathouse (boat + house, both stressed) hidden as contains-query; mouse shown; night: midnight hidden")
+  let happyP = entries("happy", .perfect)
+  check(happyP.map(\.word) == ["snappy", "unhappy"] && happyP[1].prefixed && happyP[1].tier == 3 && !happyP[0].prefixed,
+        "4 happy: unhappy (an unstressed prefix, happy keeps its stress) after snappy, in tier 3: \(happyP.map(\.word))")
+  let aloneP = entries("alone", .perfect)
+  let phoneI = aloneP.firstIndex { $0.word == "phone" }, backboneI = aloneP.firstIndex { $0.word == "backbone" }
+  check(lvl("backbone") > lvl("phone") && phoneI != nil && backboneI != nil && phoneI! < backboneI!
+        && aloneP[backboneI!].secondary == .compound && about(aloneP[backboneI!].score, lvl("backbone") - 0.8),
+        "4 alone: phone ahead of the commoner backbone (back + bone, a secondary stress, 0.8 lower): \(aloneP.map(\.word))")
+
+  // 5. A match only through another vowel of the listed word ranks 4.0 lower, below the true rhymes.
+  let sitP = entries("sit", .perfect)
+  check(sitP.map(\.word) == ["hit", "get"] && sitP[1].variant && sitP[1].variantIndex == 1 && about(sitP[1].score, lvl("get") - 4),
+        "5 sit: hit before get (only through get(2) G IH1 T: 4.0 lower): \(sitP.map { "\($0.word) \(String(format: "%.2f", $0.score))" })")
+
+  // 6. Irregular forms of the query are its own forms.
+  check(anywhere("man", "men")?.hidden == .ownForm && anywhere("man", "ten")?.hidden == nil
+        && anywhere("sink", "sank")?.hidden == .ownForm && anywhere("sink", "sunk")?.hidden == .ownForm
+        && anywhere("bend", "bent")?.hidden == .ownForm && anywhere("bend", "send")?.hidden == nil
+        && anywhere("people", "peoples")?.hidden == .ownForm && anywhere("people", "steeple")?.hidden == nil
+        && RhymePanelModel.irregularForms.contains { $0 == ("men", "man") } && RhymePanelModel.irregularForms.contains { $0 == ("sunk", "sink") },
+        "6 own forms hidden: man / men, sink / sank and sunk, bend / bent (irregularForms), people / peoples (people + s); ten, send, steeple shown")
+
+  // 7. CMUdict's 2 on a suffix (-ies IY2 Z, -ym IH2 M) is a final 2, not a real stress.
+  let companies = entry("freeze", .perfect, "companies"), synonym = entry("swim", .perfect, "synonym")
+  check(companies?.secondary == .final && companies?.tier == 1 && entries("freeze", .perfect).first?.word == "breeze"
+        && synonym?.secondary == .final && synonym?.tier == 1 && entries("swim", .perfect).first?.word == "him",
+        "7 freeze / companies and swim / synonym: final (tier 1), after breeze and him")
+
+  // 8. An r-coloured vowel against the same label without the r is distant (3.5), hidden.
+  let careSaid = RhymePanelModel.panelClass(pr("K EH1 R"), pr("S EH1 D"))
+  check(careSaid.0 == .near && abs(careSaid.codaDistance - 3.5) < 1e-9 && entry("care", .near, "said")?.hidden == .distant
+        && entry("year", .near, "still")?.hidden == .distant && entry("care", .near, "stairs")?.hidden == nil
+        && entry("year", .near, "weird")?.hidden == nil,
+        "8 care / said and year / still: 3.5 apart (NearCosts.rColourMismatch), hidden as distant; care / stairs and year / weird shown")
+
+  // 9. IH / IY (and EH / EY, UH / UW) before a syllable-final R are one vowel in the panel.
+  let hereNear = entry("here", .perfect, "near")
+  check(hereNear?.bridged == true && entry("here", .perfect, "dear")?.bridged == true && entry("year", .perfect, "here")?.bridged == true
+        && RhymePanelModel.panelClass(pr("HH IY1 T"), pr("HH IH1 T")).0 == .slant && pd.rhymeClass("here", "near") == .slant,
+        "9 here / near, dear; year / here perfect, bridged before R; heat / hit stay slant; research/21's pair class (rhyme here near) unchanged, slant")
+
+  // 10. Without the table: closest syllable count, then the closest sound, then A–Z.
+  let bare = RhymePanelModel(dictionary: pd, table: nil).panel(for: "night")
+  check(!bare.ranked && bare.group(.perfect)!.entries.map(\.word) == ["light", "delight", "daylight"]
+        && bare.note.contains("closest syllable count first, then the closest sound, then A–Z"),
+        "10 no table: light, then delight (a main-stress rhyme) before daylight (A–Z first, but a secondary stress): \(bare.group(.perfect)!.entries.map(\.word))")
+
+  // 11. The near distance (a flat DP; finding 11's speed) keeps its values.
+  let nd = [("N AY1 T", "R AY1 D", 0.25), ("T AY1 M", "M AY1 N", 0.6), ("S AH1 M ER0", "N AH1 M B ER0", 0.35), ("S T AA1 R", "P AA1 R T", 0.5)]
+    .filter { abs(RhymePanelModel.panelClass(pr($0.0), pr($0.1)).codaDistance - $0.2) > 1e-9 }
+  check(nd.isEmpty, "11 near distances unchanged by the faster DP: night / ride 0.25, time / mine 0.6, summer / number 0.35, star / part 0.5 \(nd.map(\.0))")
+}
+
 // The real CMUdict index and common-word table, when ExtSSD is mounted (skipped otherwise).
 let realIndex = "/Volumes/ExtSSD/Claude/marginalia-build/data/cmudict/cmudict.idx"
 if FileManager.default.fileExists(atPath: realIndex) && FileManager.default.fileExists(atPath: WordFrequencyTable.defaultPath) {
@@ -1161,8 +1574,8 @@ if FileManager.default.fileExists(atPath: realIndex) && FileManager.default.file
   check(first.ranked && (table?.rowCount ?? 0) > 100_000 && (table?.tokens ?? 0) > 10_000_000,
         "real table loads: \(table?.rowCount ?? 0) words, \(table?.tokens ?? 0) tokens, \(table?.books ?? 0) books")
   let top = first.group(.perfect)!.entries.prefix(5).map(\.word)
-  check(top.contains("keep") && top.contains("sleep") && first.group(.perfect)!.entries.allSatisfy { ($0.band ?? 0) >= 1 },
-        String(format: "deep: keep and sleep in the top 5 %@; first panel (with the table load) %.0f ms, then median %.1f ms", "\(top)", firstMs, times[2]))
+  check(top.contains("keep") && top.contains("sleep") && first.group(.perfect)!.entries.allSatisfy { ($0.band ?? 0) >= 1 || $0.rare },
+        String(format: "deep: keep and sleep in the top 5 %@; every entry seen in the sample, or marked rare; first panel (with the table load) %.0f ms, then median %.1f ms", "\(top)", firstMs, times[2]))
   check(times[2] < 50, String(format: "a panel takes under 50 ms once the table is loaded (median %.1f ms, slowest %.1f ms)", times[2], times[4]))
   // The review's cases, on the real data.
   check(table?.hasContext == true && table?.entry("pglaf") == nil && table?.entry("etext") == nil && table?.entry("merchantability") == nil,
@@ -1186,6 +1599,106 @@ if FileManager.default.fileExists(atPath: realIndex) && FileManager.default.file
         "alone: don't isn't perfect; moon: coon never shown")
   check(shown("home", .perfect).contains("gnome") && shown("say", .perfect).contains("may") && shown("lazy", .perfect).contains("daisy")
         && shown("side", .perfect).contains("I'd"), "home: gnome; say: may (lower case); lazy: daisy; side: I'd")
+
+  // research/26 attempt, on the real data: research/24's development words and the fix list's own examples.
+  func rank(_ q: String, _ k: RhymeGroupKind, _ w: String) -> Int? {
+    model.panel(for: q).group(k)!.entries.firstIndex { $0.word == w }.map { $0 + 1 }
+  }
+  func within(_ q: String, _ k: RhymeGroupKind, _ w: String, _ n: Int) -> Bool { (rank(q, k, w) ?? Int.max) <= n }
+  check(within("time", .near, "mine", 15) && within("rain", .near, "came", 15) && within("rain", .near, "same", 15) && within("stone", .near, "home", 15),
+        "near: time / mine, rain / came and same, stone / home in the top 15 (\(rank("time", .near, "mine") ?? 0), \(rank("rain", .near, "came") ?? 0), \(rank("rain", .near, "same") ?? 0), \(rank("stone", .near, "home") ?? 0)); inflections of perfect rhymes (times, stones) no longer crowd them out")
+  check(within("summer", .near, "number", 5) && within("water", .near, "quarter", 5),
+        "near: summer / number and water / quarter in the top 5 (a consonant slipped in costs less than a changed one)")
+  check(model.panel(for: "remember", options: .all).group(.near)!.entries.first { $0.word == "remembered" }?.hidden == .ownForm
+        && !shown("garden", .near).contains("gardens") && !shown("time", .near).contains("times"),
+        "the query's own forms are hidden: remembered, gardens, times")
+  let tvNear = model.panel(for: "television").group(.near)!.entries
+  check(!tvNear.isEmpty && tvNear.allSatisfy { ($0.codaDistance ?? 9) <= 3 } && tvNear.prefix(5).allSatisfy { ($0.codaDistance ?? 9) <= 0.5 },
+        "television: no near word shares only the stressed vowel (all within 3.0; the first five within 0.5: \(tvNear.prefix(5).map(\.word)))")
+  check(within("fire", .slant, "power", 3) && within("night", .slant, "late", 5) && within("stone", .slant, "gone", 5) && within("river", .slant, "forever", 15),
+        "slant: fire / power, night / late, stone / gone, river / forever near the top (\(rank("fire", .slant, "power") ?? 0), \(rank("night", .slant, "late") ?? 0), \(rank("stone", .slant, "gone") ?? 0), \(rank("river", .slant, "forever") ?? 0))")
+  let functionTop = ["fire", "night", "stone", "river", "heart", "kiss"].filter { q in
+    !Set(shown(q, .slant).prefix(5)).isDisjoint(with: ["for", "or", "are", "that", "it", "at", "in", "on"])
+  }
+  check(functionTop.isEmpty, "slant: no function word (for, or, are, that, it, at, in, on) in the top 5 of fire, night, stone, river, heart, kiss \(functionTop)")
+  let compounds: [(String, String)] = [("night", "daylight"), ("night", "moonlight"), ("day", "yesterday"), ("mine", "sunshine")]
+  let buried = compounds.filter { !within($0.0, .perfect, $0.1, 30) }.map { "\($0.0) / \($0.1) \(rank($0.0, .perfect, $0.1) ?? 0)" }
+  check(buried.isEmpty, "compound and 1-0-2 perfect rhymes inside the cap of 30: daylight, moonlight; yesterday; sunshine \(buried)")
+  func hiddenAs(_ q: String, _ w: String) -> HiddenReason? { model.panel(for: q, options: .all).group(.perfect)!.entries.first { $0.word == w }?.hidden }
+  let inside: [(String, String)] = [("night", "midnight"), ("day", "birthday"), ("time", "lifetime"), ("time", "meantime"), ("house", "farmhouse"),
+                                    ("house", "boathouse"), ("water", "rainwater"), ("book", "notebook"), ("people", "townspeople"),
+                                    ("angel", "archangel"), ("silver", "quicksilver"), ("shadow", "overshadow")]
+  let insideBad = inside.filter { hiddenAs($0.0, $0.1) != .containsQuery }.map { "\($0.0) / \($0.1) \(String(describing: hiddenAs($0.0, $0.1)))" }
+  check(insideBad.isEmpty, "4 the query again after a word is hidden as contains-query: midnight, birthday, lifetime, meantime, farmhouse, boathouse, rainwater, notebook, townspeople, archangel, quicksilver, overshadow \(insideBad)")
+  let lastOf: [(String, String)] = [("happy", "unhappy"), ("danger", "endanger"), ("discover", "rediscover"), ("remember", "misremember")]
+  let notLast = lastOf.filter { q in
+    let e = model.panel(for: q.0).group(.perfect)!.entries
+    return e.last?.word != q.1 || e.last?.prefixed != true || e.count < 2
+  }.map { "\($0.0) / \($0.1)" }
+  check(notLast.isEmpty, "4 prefixed forms listed last: unhappy, endanger, rediscover, misremember \(notLast)")
+  check(within("alone", .perfect, "phone", 30) && within("house", .perfect, "spouse", 5) && within("water", .perfect, "granddaughter", 5)
+        && within("time", .perfect, "rhyme", 8),
+        "4 alone / phone inside the cap (\(rank("alone", .perfect, "phone") ?? 0)); house / spouse, water / granddaughter in the top 5; time / rhyme in the top 8")
+  let twilightE = model.panel(for: "night", options: .all).group(.perfect)!.entries.first { $0.word == "twilight" }
+  check(real.rhymeClass("twilight", "night") == .perfect && twilightE?.hidden == nil && twilightE?.secondary == .sameVowel
+        && real.rhymeClass("lifetime", "time") == .perfect,
+        "twilight / night perfect in research/21's pair class and in the panel (same vowel twice); lifetime / time perfect in research/21's, hidden in the panel")
+  let walkReal = model.panel(for: "walk").group(.perfect)!.entries
+  let rockI = walkReal.firstIndex { $0.word == "rock" }, chalkI = walkReal.firstIndex { $0.word == "chalk" }
+  check(rockI != nil && chalkI != nil && chalkI! < rockI! && walkReal[rockI!].variant && walkReal[rockI!].queryVariant == 1
+        && walkReal[rockI!].score < walkReal[chalkI!].score,
+        "walk: rock only through walk(2) W AA1 K, marked variant, 4.0 lower, after chalk (chalk \(chalkI ?? -1), rock \(rockI ?? -1))")
+  // The research/26 attempt's review, on the real data.
+  func firstN(_ q: String, _ n: Int) -> [String] { Array(shown(q, .perfect).prefix(n)) }
+  check(Set(firstN("wind", 4)).isSuperset(of: ["find", "grinned"]) && Set(firstN("read", 4)).isSuperset(of: ["said", "indeed"])
+        && Set(firstN("tear", 4)).isSuperset(of: ["their", "here"]) && Set(firstN("wound", 4)).isSuperset(of: ["found", "tuned"])
+        && Set(firstN("again", 4)).isSuperset(of: ["when", "plain"]),
+        "1 heteronyms show both senses at the top: wind \(firstN("wind", 4)), read \(firstN("read", 4)), tear \(firstN("tear", 4)), wound \(firstN("wound", 4)), again \(firstN("again", 4))")
+  check(within("fire", .perfect, "inquire", 10) && within("fire", .perfect, "admire", 10) && within("desire", .perfect, "admire", 10)
+        && within("admire", .perfect, "desire", 5),
+        "2 fire / inquire, admire; desire / admire; admire / desire perfect near the top (\(rank("fire", .perfect, "admire") ?? 0), \(rank("desire", .perfect, "admire") ?? 0))")
+  check(rank("shadow", .perfect, "tobacco") == nil && rank("tomorrow", .perfect, "cargo") == nil && rank("meadow", .perfect, "elbow") == nil
+        && within("shadow", .near, "shallow", 5),
+        "3 shadow / tobacco, tomorrow / cargo, meadow / elbow aren't perfect; shadow / shallow near, in the top 5")
+  check(!within("sit", .perfect, "get", 10) && !within("car", .perfect, "our", 6) && !within("minute", .near, "fine", 20) && within("sit", .perfect, "hit", 6),
+        "5 variant-only matches below the true rhymes: sit / get \(rank("sit", .perfect, "get") ?? 0), car / our \(rank("car", .perfect, "our") ?? 0), minute / fine \(rank("minute", .near, "fine") ?? 0)")
+  func shownAnywhere(_ q: String, _ w: String) -> Bool { model.panel(for: q).groups.contains { $0.entries.contains { $0.word == w } } }
+  let ownShown = [("man", "men"), ("sink", "sank"), ("sink", "sunk"), ("sing", "sung"), ("sing", "sang"), ("hang", "hung"), ("ring", "rang"),
+                  ("people", "peoples"), ("people", "peopled"), ("bend", "bent")].filter { shownAnywhere($0.0, $0.1) }.map { "\($0.0) / \($0.1)" }
+  check(ownShown.isEmpty, "6 irregular own forms hidden: men, sank, sunk, sung, sang, hung, rang, peoples, peopled, bent \(ownShown)")
+  let suffix2 = [("freeze", "companies"), ("give", "corroborative"), ("sure", "miniature"), ("swim", "synonym"), ("ring", "staggering")]
+    .filter { q in model.panel(for: q.0, options: .all).group(.perfect)!.entries.first { $0.word == q.1 }.map { $0.secondary != .final || $0.tier != 1 } ?? false }
+    .map { "\($0.0) / \($0.1)" }
+  check(suffix2.isEmpty && within("give", .perfect, "outlive", 4), "7 a 2 on a suffix is final (tier 1): companies, corroborative, miniature, synonym, staggering \(suffix2)")
+  let careNear = Array(shown("care", .near).prefix(15)), yearNear = Array(shown("year", .near).prefix(15))
+  check(Set(careNear).isDisjoint(with: ["said", "well", "men", "head", "tell"]) && careNear.contains("stairs")
+        && Set(yearNear).isDisjoint(with: ["still", "give", "thing", "king"]) && yearNear.contains("weird"),
+        "8 care near: no said, well, men; stairs \(careNear.prefix(8)); year near: no still, give, thing; weird")
+  check(Set(firstN("here", 6)).isSuperset(of: ["near", "dear", "year"]) && within("fear", .perfect, "here", 5) && real.rhymeClass("fear", "hear") == .slant,
+        "9 here: near, dear, year at the top \(firstN("here", 6)); fear / here perfect; research/21's pair class unchanged (fear / hear slant)")
+  let bareReal = RhymePanelModel(dictionary: real, table: nil)
+  let oneSyl = ["night", "day", "time", "sea"].filter { q in !bareReal.panel(for: q).group(.perfect)!.entries.prefix(15).allSatisfy { $0.syllables == 1 } }
+  check(oneSyl.isEmpty, "10 no table: night, day, time and sea list one-syllable rhymes first \(oneSyl)")
+  var slow: [String] = []
+  for w in ["resenting", "presented", "prevented", "percentage", "sentimental", "representatives", "interesting"] {
+    let t = Date(); _ = model.panel(for: w); let ms = Date().timeIntervalSince(t) * 1000
+    if ms >= 50 { slow.append(String(format: "%@ %.1f ms", w, ms)) }
+  }
+  let tb = Date(); _ = bareReal.panel(for: "resenting"); let bareMs = Date().timeIntervalSince(tb) * 1000
+  check(slow.isEmpty && bareMs < 50, String(format: "11 the review's slowest words each under 50 ms (resenting unranked %.1f ms) %@", bareMs, "\(slow)"))
+  let jobReal = model.panel(for: "hope", options: .all).group(.near)!.entries.first { $0.word == "job" }
+  let hostileReal = model.panel(for: "smile").group(.perfect)!.entries.first { $0.word == "hostile" }
+  check(jobReal?.variant == true && jobReal?.variantIndex == 1 && hostileReal?.variant == true && hostileReal?.variantIndex == 1,
+        "variants marked: hope / job through job(2) JH OW1 B (the name); smile / hostile through hostile(2) … T AY1 L")
+  check((rank("dark", .perfect, "sark") ?? Int.max) > 20 && model.panel(for: "heart", options: .all).group(.perfect)!.entries.first { $0.word == "carte" }?.hidden == .foreign,
+        "junk: dark / sark below the top 20 (doubtful, 2.0 lower; was 15th); heart / carte hidden as foreign (was 13th)")
+  let summerReal = model.panel(for: "summer").group(.perfect)!.entries, computerReal = model.panel(for: "computer").group(.perfect)!.entries
+  check(summerReal.first { $0.word == "bummer" }?.rare == true && computerReal.first { $0.word == "commuter" }?.rare == true
+        && computerReal.contains { $0.word == "shooter" && !$0.rare }
+        && model.panel(for: "umbrella").group(.perfect)!.entries.contains { $0.word == "mozzarella" && $0.rare },
+        "rare words shown last, marked: summer / bummer, computer / commuter, umbrella / mozzarella; computer / shooter shown (not a fragment)")
+  check(model.panel(for: "alone", options: .all).group(.perfect)!.entries.first { $0.word == "phone" }?.hidden == nil,
+        "alone / phone is shown (uncommon in the old books, so ranked past 15: research/24's frequency limit)")
 } else {
   print("\nRhyme panel on the real data: skipped (ExtSSD data not found)")
 }
