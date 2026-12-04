@@ -235,7 +235,7 @@ Code:
 - **VoiceOver** reads each line, then where the beats fall, stresses off the beat, light syllables on a beat, and words not in the dictionary.
 
 **Tests:**
-- **Self-test:** 639/639 pass (stanza and selection windows, Markdown, code fences, front matter, CRLF and U+2028 line ends, non-ASCII offsets, the 40-line cut, the choice table, the 7 passage defects from the first review, and the second review's fixes).
+- **Self-test:** 651/651 pass (stanza and selection windows, Markdown, code fences, front matter, CRLF and U+2028 line ends, non-ASCII offsets, the 40-line cut, the choice table, the 7 passage defects from the first review, the second review's fixes, and research/25a's wording checks).
 - **First review** (workflow, 2 finders + skeptics): 19 confirmed findings, all fixed in `e0c5f39`.
 - **Second review** (2026-12-04): 13 open findings, all fixed in "Beat view: review-2 fixes". In plain words:
   - The panel now scrolls to the cursor's line in every poem, not only one at the very top of the file.
@@ -248,6 +248,7 @@ Code:
   - The footer gives real counts ("showing 39 of 41 lines"). The label says "the lines above the first heading" when that is what the choice covers, and heading markup (`*Sonnet* 18`, `[[Sonnet 18]]`) is taken off the name.
   - The window's least width follows the binder's real width (wider, narrower or hidden), so the beat panel never runs off the window's edge.
   - App-level checks (scrolling, files changed outside the app, window width) are in `research/probes/beat-view-app/` (`run.sh`; results before and after in `results.txt`).
+- **Plain wording under a line** (research/25a, 2026-12-04): the three gaps research/25's verifier found are fixed. A stressed syllable off the beat now gets a note when the beat beside it is stressed too ("Hangs is stressed but isn't on a beat; beat 1, Thrush, is stressed too."). A built word said in fewer syllables says so ("loveliest is said shorter, in 2 syllables."). "Shorter" is kept only for a word really said shorter than usual ("cheer'd is said in 1 syllable.", not "shorter"). No mark or beat changed on any scored line.
 - **Driven test in the app:** _pending (after research/25 freezes the scanner and the branch is merged)_.
 
 ## Defaults I'll use unless you say otherwise

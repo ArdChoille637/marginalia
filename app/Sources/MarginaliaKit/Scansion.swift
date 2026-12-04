@@ -244,18 +244,29 @@ enum PlainWords {
     }
   }
 
-  /// A word's reading note (elision and the like) in plain words.
-  static func note(_ note: String, word: String, syllables: Int, builtPlain: String? = nil) -> String {
+  /// A word's reading note (elision and the like) in plain words. `usual`: the fewest syllables the word is said in
+  /// without any shortening (`MeterScanner.usualSyllables`); nil when not known.
+  static func note(_ note: String, word: String, syllables: Int, usual: Int? = nil, builtPlain: String? = nil) -> String {
     if note.contains("joins the next word") || note.hasPrefix("synaloepha") {
       return "\(word) runs into the next word: the two share a syllable."
     }
     if note.contains("read as its own syllable") { return "\(word) is said as a syllable of its own, though printed short." }
     if note.hasPrefix("-ed sounded") { return "The -ed of \(word) is said as a syllable of its own." }
-    if note.hasPrefix("elision") {
-      return "\(word) is said shorter, in \(syllables) syllable\(syllables == 1 ? "" : "s")."
+    // research/25a: a built word's parts note can carry an elision after it ("loveliest: lovely + -est; elision: …").
+    // Its said length is reported like any other word's; its parts are the built mark's own note.
+    if note.hasPrefix("elision") || note.contains("; elision") {
+      return length(word: word, syllables: syllables, usual: usual)
     }
     // A note that only names the parts ("summer's: summer + 's"): the same words as the built mark, so a view shows it once.
     return builtPlain ?? "\(word) is read as \(note.components(separatedBy: ": ").dropFirst().joined(separator: ": "))."
+  }
+
+  /// How many syllables a word is said in (research/25a). "Shorter" only when that is below the word's usual length
+  /// (heav'n in 1, earliest in 2); an ordinary length is said plainly (cheer'd in 1, delay'd in 2, our in 1).
+  static func length(word: String, syllables: Int, usual: Int?) -> String {
+    let n = "\(syllables) syllable\(syllables == 1 ? "" : "s")"
+    if let usual, syllables < usual { return "\(word) is said shorter, in \(n)." }
+    return "\(word) is said in \(n)."
   }
 
   /// A built mark's reading ("whitebeam = white + beam (closed compound)": the part after " = ") with its rule named
@@ -3067,6 +3078,39 @@ public final class MeterScanner: Sendable {
     return secondary.subtracting(primary)
   }
 
+  /// research/25a: the fewest syllables a word is said in with nothing shortened, so its plain note can tell a
+  /// shortening (heav'n, earliest in 2, loveliest in 2) from an ordinary length (cheer'd in 1, delay'd in 2, our in 1).
+  /// The shortest of: the word's own readings that carry no elision and sound no -ed (a built word's parts give its
+  /// built length), and every CMUdict reading of the form it was read as, or of the full form an elision note names
+  /// (our's one-syllable reading counts; 'twere = it were is two). Nil when none is known. Wording only: no mark,
+  /// beat or cost reads it.
+  func usualSyllables(_ lex: WordLex, option o: WordOption) -> Int? {
+    var counts = lex.options.filter { op in
+      let n = op.note ?? ""
+      return !op.proclitic && !n.contains("elision") && !n.contains("-ed sounded")
+    }.map(\.specs.count).filter { $0 > 0 }
+    var forms = [o.reading]
+    if let note = o.note,
+       let seg = note.components(separatedBy: "; ").first(where: { $0.hasPrefix("elision: ") && $0.contains(" = ") }),
+       let eq = seg.range(of: " = ") {
+      var full = String(seg[eq.upperBound...])
+      for cut in [", ", " (", " less ", " + "] { if let c = full.range(of: cut) { full = String(full[..<c.lowerBound]) } }
+      forms.append(full)
+    }
+    for form in forms where !form.isEmpty && !form.contains("+") {
+      var total = 0, known = true
+      for w in form.split(separator: " ").map(String.init) {
+        let ps = dictionary.pronunciations(of: w) ?? []
+        let ns = ps.enumerated().filter { $0.offset == 0 || !Lexicon.spelledOut($0.element, word: w) }
+          .map(\.element.syllableCount).filter { $0 > 0 }
+        guard let m = ns.min() else { known = false; break }
+        total += m
+      }
+      if known { counts.append(total) }
+    }
+    return counts.min()
+  }
+
   func build(_ an: Analysed, fit: Fit?, meter: Meter?, extra: [Deviation] = []) -> LineScan {
     let syls: [Syl]
     var choices: [Choice]
@@ -3175,7 +3219,8 @@ public final class MeterScanner: Sendable {
       }
       if let note = o?.note {
         devs.append(Deviation(kind: o!.noteKind, text: note, syllables: sylsOf(i),
-                              plain: PlainWords.note(note, word: noteWord, syllables: sylsOf(i).count, builtPlain: builtPlain)))
+                              plain: PlainWords.note(note, word: noteWord, syllables: sylsOf(i).count,
+                                                     usual: usualSyllables(an.lexes[i], option: o!), builtPlain: builtPlain)))
       }
       words.append(ScannedWord(text: t.text, range: t.start..<t.end, reading: o?.reading ?? an.lexes[i].reading,
                                marks: groups[i], unknown: an.lexes[i].unknown, functionWord: an.function[i],
@@ -3203,7 +3248,31 @@ public final class MeterScanner: Sendable {
       for i in syls.indices where !fit.beats[i] && mk[i] == "/" {
         guard let ft = feetOf[i], !reported.contains(ft) else { continue }
         let inFoot = syls.indices.filter { feetOf[$0] == ft }
-        if let b = inFoot.first(where: { fit.beats[$0] }), mk[b] == "x" {
+        guard let b = inFoot.first(where: { fit.beats[$0] }) else { continue }
+        if mk[b] == "/" {
+          // research/25a: a stressed syllable off the beat whose beat is stressed too (HANGS a THRUSH, anapestic;
+          // MISSED, HOW you, dactylic) had no note. Marks and beats are unchanged; this only says what they show.
+          reported.insert(ft)
+          let off = inFoot.filter { !fit.beats[$0] && mk[$0] == "/" }
+          let bw = an.tokens[syls[b].word].text
+          var others: [String] = []
+          for k in off where syls[k].word != syls[b].word {
+            let w = an.tokens[syls[k].word].text
+            if !others.contains(w) { others.append(w) }
+          }
+          var plain: [String] = []
+          if !others.isEmpty {
+            let one = others.count == 1
+            plain.append("\(others.joined(separator: " and ")) \(one ? "is" : "are") stressed but \(one ? "isn't" : "aren't") on a beat; beat \(ft), \(bw), is stressed too.")
+          }
+          if off.contains(where: { syls[$0].word == syls[b].word }) {
+            plain.append("\(bw) is stressed on two syllables, but only one of them is on a beat (beat \(ft)).")
+          }
+          devs.append(Deviation(kind: .offBeatStress, text: "stress off the beat at foot \(ft), beside a stressed beat",
+                                syllables: (off + [b]).sorted(), plain: plain.joined(separator: " ")))
+          continue
+        }
+        if mk[b] == "x" {
           reported.insert(ft)
           let sw = an.tokens[syls[i].word].text, bw = an.tokens[syls[b].word].text
           if meter.family.binary {
