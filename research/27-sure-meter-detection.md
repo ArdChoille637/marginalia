@@ -443,3 +443,39 @@ In [probes/sure-meter/](probes/sure-meter/):
 - On the other 29 it says nothing and you pick, as now. Your own pick always wins.
 - **Limits still stand** (see Known limits): the labels are Claude's, 20 free-verse stanzas is a small set, and the
   pass on bar 2 had a margin of one passage.
+
+## Verification (independent, 2026-12-04)
+
+Two verifiers each rebuilt the frozen code (b7e63c4) on their own, re-ran it and scored it with their own awk scorer. **Every number above reproduces.** The verdict stands: PASS.
+- Free verse: 0 of 20 named.
+- Metrical passages: 71 of 100 named, 0 wrong.
+- Slowest passage: 92–104 ms in a fresh process.
+- The research/25 regression: 0 right→wrong.
+- The binary's fingerprint matches (da5d8017…).
+- No test line appears in the code or in the development data.
+
+**How narrow the pass is:**
+- The coverage bar passed by one passage. p017 counts as correct only through its declared alternate (iambic 3). That alternate was declared before the freeze, by blind labeller B as their main label and by labeller A as A's alternate.
+- At 95% confidence, coverage is between 61.5% and 79.0%. A fresh draw of passages could fall below 70.
+- Loosening each "sure" threshold by 10% still gives 0 wrong. Making the cost ceiling 10% stricter drops coverage to 65.
+- 16 of the 71 named passages come from works close to the development data (Longfellow, Tennyson, the Kalevala).
+- Where it holds back most: all 7 anapestic-6 passages from Sigurd, and 4 of 5 Horatius passages, got "not sure".
+
+**Process slips this note did not state (none changes a count):**
+1. **Labeller A was not blind.** A also picked the passages, so A had read the candidate list, the books and the planner's guessed meters. This was a fault in how the workflow was set up (Claude's), not in the labelling itself. The mitigation: every one of the 71 named calls matches blind labeller B's own reading. B did see the work names for p001–p005, and recognised many works from general knowledge.
+2. **The 5 replacement passages were labelled by the reconciler alone, who was not blind.** None of them was named.
+3. **The passage fingerprint was not committed before labelling,** although the plan said it would be. The hashes were logged off-repo, and they match passages-v1.*. passages.tsv was fingerprinted before the freeze.
+4. **The work counts drifted.** 25 metrical works were used, not 24. *The Lost Leader* and *Exile of Erin* gave 1 passage each, and *The Bothie* gave 8. The extraction log records this.
+5. **The reconciler alone dropped 9 free-verse replacement stanzas.** The plan's rule needs both labellers to agree on a drop. Both free-verse replacements that were used got "not sure".
+6. **The tercet count is wrong in the pre-run table.** It should read 238 of 394, not 238 of 344: the 50 common-metre tercets are labelled "x", and all of them got "not sure". The named share is 60%, not 69%.
+
+**The old detector, for comparison (approximate; 4158bed was not built).** On the same 120 passages, the old window detection named 3 of 20 free-verse passages and 87 of 100 metrical ones. Of those 87, 3 were outright wrong, and 15 more were common metre named as iambic 4. The "sure" rule's "not sure" answers are what remove those errors.
+
+**Calls on the 5 replaced passages (no bar):**
+- p077 was named iambic 3. That is A's alternate reading; B called it mixed.
+- p110 was named iambic 4. It is a free-verse-book stanza that both labellers heard as iambic 4. Kept as free verse, bar 1 would have been 1 of 20, which still passes.
+- p012, p070 and p090 got no meter.
+
+**Lesson for the next probe:** the agent that picks the passages must never also label them. Give each role its own agent, and write into its prompt the files it may open.
+
+Full reports: `marginalia-build/reviews/r27-result.json` (ExtSSD).
