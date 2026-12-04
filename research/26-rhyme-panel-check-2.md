@@ -184,6 +184,34 @@ Reconciled 2026-12-03, before the panel code freeze. The reconciler is a Claude 
 - **Junk dropped:** only *thai* (for *butterfly*). It passes the lower-case check, but the judge rules call nationalities and languages OK, so keeping it would repeat the *holden* error.
 - **Where the files are.** This section planned to keep the files outside the repo until the freeze. Instead the expected list, both label files, their logs and the reconcile log are committed in `research/probes/rhyme-panel2/` with this section. Keeping them out of development rests on the rule above: whoever changes the panel doesn't open the expected list or the labellers' files. At the freeze, `shasum -a 256` of `expected.tsv` must still give the hash above.
 
+## Blindness breach (found 2026-12-03, before the freeze)
+**What happened.**
+- The reconciler wrote "Gold fingerprint" above with test words in it, and committed it at `8104927` (20:30).
+- The panel changer is told to read this note. It ran `git show HEAD -- research/26-rhyme-panel-check-2.md` at 20:33, and `cat` of the note later. So it saw that section.
+
+**What it saw.**
+- **12 of the 40 query words:** *pilgrim, angel, warmth, beautiful, entrance, spirit, minute, wound, desert, lady, mystery, butterfly*.
+- **3 expected near items:** *wound / moon*, *desert / heard*, *desert / earth*.
+- That *thai* was dropped as junk for *butterfly*.
+- That 7 queries have no common perfect rhyme, and that *lady* and *mystery* have one each.
+
+**What it didn't see.** Its transcript was checked.
+- It never opened `expected.tsv`, `queries.tsv`, the label files, their logs or the reconcile log.
+- After the leak it ran no command that named any of those 12 words. It ran one CMUdict heteronym lookup that included *wound*, as it had before the leak.
+- That lowers the risk but doesn't remove it: it had the words in front of it while tuning.
+
+**What changes (set now, before the freeze and before any result exists).**
+- Every bar except Regression and Speed is also scored on the **unseen 28**: the 40 queries minus the 12 above.
+- The verdict is **PASS only if every bar is met on all 40 and on the unseen 28.** Both numbers are reported side by side.
+  - Common perfect: at least ⌈0.9 × N⌉ of the unseen 28's `common_perfect` items.
+  - Common near and slant: at least ⌈0.8 × N⌉ of the unseen 28's `common_near_or_slant` items.
+  - Junk, listed: 0.
+  - Junk, judged: at most 2. That holds for the 28 if it holds for all 40.
+  - Near and slant quality: bad entries at most 10% of the unseen 28's judged entries.
+- This only makes the check stricter. Michael can change it.
+
+**For next time:** a fingerprint section gives hashes and counts only, never words. Whoever writes it is told the panel changer reads this note.
+
 ---
 
 ## Results
