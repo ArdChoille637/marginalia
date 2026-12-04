@@ -1,0 +1,15 @@
+id	scan	family_line	feet_line	family_window	feet_window	unknown_words	deviations	ms	built_words	cost_line	cost_window
+h04	/x/x / x / x / x	trochaic	5	trochaic	5		headless line (no off-beat before the first beat); feminine ending; demoted: trod	15.2		0.135	0.135
+h03	/ / /x x / / x /x / /	anapestic	4	anapestic	4		built: fáir = fair (accent folded; accent as stress); built: fállen = fallen (accent folded; accent as stress)	4.2	fáir = fair (accent folded; accent as stress); fállen = fallen (accent folded; accent as stress); fáir = fair (accent folded; accent as stress); fáir = fair (accent folded; accent as stress); fállen = fallen (accent folded; accent as stress)	0.250	0.250
+n01	x / x / x / / x x /	iambic	5	iambic	5		promoted: are; promoted: they; inversion at foot 4 (after a pause)	3.8		0.075	0.075
+n03w	x /x /x / x /	iambic	4	iambic	4		elision: ignorant: 2 syllables (syncope)	3.0		0.037	0.037
+b05x	/ x x / x /x /	unclear		unclear			elision: an' = and; built: an' = and (elision); inversion at foot 1	2.4	an' = and (elision)	0.075	0.075
+d04x	/ x x x / x / x /	unclear		unclear			anapestic substitution at foot 2; promoted: us; demoted: don't; inversion at foot 1	2.8		0.106	0.106
+d07x	? x x x/xx	unclear		unclear		'T	anapestic substitution at foot 2; unknown word: 'T (not in CMUdict; shown as ?)	2.6		0.107	0.107
+h06	/x ?? /x x/ / x x /	unclear		unclear		whitebeam	built: wind-beat = wind + beat; unknown word: whitebeam (not in CMUdict; shown as ?)	5.3	wind-beat = wind + beat	0.162	0.162
+d06	x/ x ?? /xx	iambic	4	iambic	4	straightway	unknown word: straightway (not in CMUdict; shown as ?)	3.5		0.087	0.087
+h01x	x / x / x / x / x /	unclear		unclear			elision: crying: 1 syllable (-ing merged); built: whát = what (accent folded; accent as stress); built: dó = do (accent folded; accent as stress); promoted: me; promoted: that; demoted: Crying	3.9	whát = what (accent folded; accent as stress); dó = do (accent folded; accent as stress)	0.105	0.105
+q010a	/ x x / x / x / x /	unclear		unclear			elision: toil'd = toiled, -ed silent; built: toil'd = toiled, -ed silent; promoted: me; demoted: have; inversion at foot 1	3.4	toil'd = toiled, -ed silent	0.105	0.105
+q015a	x / x / x /	iambic	3	iambic	3		demoted: doth	2.0		0.058	0.058
+q021a	x / x / x /	unclear		unclear			promoted: he; demoted: how; demoted: did	2.2		0.175	0.175
+q087a	/ x / x x /x x /x / x x /x	dactylic	6	dactylic	6		trochee at foot 1; trochee at foot 4; last foot a trochee; demoted: doth	4.9		0.117	0.117

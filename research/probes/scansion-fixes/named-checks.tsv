@@ -1,0 +1,15 @@
+id	meter_given	line	expect	not_in_deviations	from
+h04	iambic:5	Generations have trod, have trod, have trod;	^/x/x x / x / x /$		verifier-hard-r23 h04, gold; fix 1 (auxiliary have)
+h03	free	Have fáir fállen, O fáir, fáir have fállen, so dear	^x / /x x / / x /x / /$		verifier-hard-r23 h03, gold; fix 1 (auxiliary have before fállen; not named by the verifier)
+n01	iambic:5	Where are the songs of Spring? Ay, where are they?	^/ x x / x / / / x /$		verifier-hard-r23-extra n01, gold; fix 2 (interrogative where)
+n03w	iambic:4	Where ignorant armies clash by night.	^x 		verifier-hard-r23-extra n03, first word only: relative where stays x (fix 2 guard)
+b05x	iambic:4	Then up an' spake an elder knight,	^x / x / x /x /$		verifier-hard-r23 b05 with eldern -> elder (gold /x, same stress); fix 3 (particle up)
+d04x	iambic:4	Then there 's a pair of us — don't tell!	^/ x - x / x / x /$		verifier-hard-r23 d04, gold with the vowelless 's written -; fix 4
+d07x	iambic:3	'T is the majority	^- x / x/xx$		verifier-hard-r23 d07, gold with 'T written - and 'tis x; fix 4
+h06	free	Wind-beat whitebeam! airy abeles set on a flare!	^/x /x /x x/ / x x /$		verifier-hard-r23 h06, gold; fix 5 (closed compound whitebeam)
+d06	iambic:4	Demur, — you're straightway dangerous,	^x/ x /x /xx$		verifier-hard-r23 d06, gold; fix 5 (closed compound straightway)
+h01x	iambic:5	Crying Whát I dó is me: for that I came.	^/		verifier-hard-r23 h01 under the meter the detector names (iambic 5), first word only: Crying keeps its stress; fix 6
+q010a	iambic:5	Souls that have toil’d and wrought, and thought with me—	^/ x x / x / x / x /$	demoted: have	research/23 q010, gold; correction 1 (auxiliary have no longer demoted)
+q015a	iambic:3	As all the world doth know,	^x / x / x /$	demoted: doth	research/23 q015, gold; correction 1
+q021a	iambic:3	To see how he did ride.	^x / x / x /$	demoted: did	research/23 q021, gold; correction 1
+q087a	dactylic:6	How the heart of her husband doth safely trust in her always,	^/ x / x x /x x /x / x x /x$	demoted: doth	research/23 q087, gold; correction 1

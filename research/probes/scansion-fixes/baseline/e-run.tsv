@@ -1,0 +1,55 @@
+id	scan	family_line	feet_line	family_window	feet_window	unknown_words	deviations	ms	built_words	cost_line	cost_window
+m01	/x x /x / x/x /	unclear		iambic	5		singest: sing + -est; built: singest = sing + -est; built: full-throated = full + throated; promoted: in; inversion at foot 1	19.9	singest = sing + -est; full-throated = full + throated	0.085	0.107
+m02	/x x / x /x /xx	unclear		iambic	5		fruitfulness: fruitful + -ness; built: fruitfulness = fruitful + -ness; inversion at foot 1	7.0	fruitfulness = fruitful + -ness	0.090	0.050
+m03	x /x/ x / x/x /	iambic	5	iambic	5		built: bosom-friend = bosom + friend; promoted: the; demoted: Close	7.0	bosom-friend = bosom + friend	0.035	0.050
+m04	?? x /x / x /x x /	iambic	5	iambic	5	Darkling	anapestic substitution at foot 5; promoted: and; unknown word: Darkling (not in CMUdict; shown as ?)	7.6		0.091	0.098
+m05	/ x / x / x /x /	unclear		iambic	5		headless line (no off-beat before the first beat); elision: cool'd = cooled, -ed silent; built: cool'd = cooled, -ed silent; deep-delved: stress on the first part, against the compound rule; built: deep-delved = deep + delved; promoted: in; demoted: age	8.9	cool'd = cooled, -ed silent; deep-delved = deep + delved	0.194	0.100
+m06	/ x ??? / x /x /	iambic	5	iambic	5	Provençal	sunburnt = sunburned (archaic -t past); built: sunburnt = sunburned (archaic -t past); inversion at foot 1; unknown word: Provençal (not in CMUdict; shown as ?)	7.8	sunburnt = sunburned (archaic -t past)	0.075	0.100
+m07	x/x / x/x / x/x	iambic	5	iambic	5		feminine ending; built: to-morrow = tomorrow (hyphen dropped); promoted: and	5.6	to-morrow = tomorrow (hyphen dropped); to-morrow = tomorrow (hyphen dropped); to-morrow = tomorrow (hyphen dropped)	0.136	0.127
+m08	/ x x /x / x / x /	iambic	5	iambic	5		inversion at foot 1	5.8		0.085	0.127
+m09	x / x / x / x /x /	iambic	5	iambic	5		elision: launch'd = launched, -ed silent; built: launch'd = launched, -ed silent; promoted: this	5.9	launch'd = launched, -ed silent	0.020	0.025
+m10	x / x /x / x ???	iambic	5	iambic	5	Ilium	elision: towers: 1 syllable (vowel + r merged); unknown word: Ilium (not in CMUdict; shown as ?)	8.7		0.030	0.025
+m11	/x x / x/x /	iambic	4	iambic	4		demoted: old; inversion at foot 1	4.2		0.119	0.082
+m12	x / x / x / x /x /x	iambic	5	iambic	5		feminine ending; demoted: West	6.4		0.064	0.130
+m13	x /x / x /x /	iambic	4	iambic	4		elision: thro' = through; built: thro' = through (elision); elision: charter'd = chartered, -ed silent; built: charter'd = chartered, -ed silent; promoted: thro'; demoted: each	5.3	thro' = through (elision); charter'd = chartered, -ed silent	0.100	0.055
+m14	x / x / x / x / x /x	dactylic	4	iambic	5		feminine ending; promoted: be; promoted: is	6.0		0.041	0.080
+f01	x x / x / x/xx	trochaic	4	trochaic	4		elision: learn'd = learned, -ed silent; built: learn'd = learned, -ed silent	7.1	learn'd = learned, -ed silent	0.078	0.106
+f02	x /x /x /x	unclear		iambic	3		noiseless: noise + -less; built: noiseless = noise + -less	6.3	noiseless = noise + -less	0.050	0.111
+f03	x / / /x x / x /	iambic	4	iambic	4			6.1		0.106	0.109
+f04	x / / x x /xx	iambic	4	iambic	4			5.6		0.087	0.095
+f05	x / x x /x x ???	anapestic	4	none		Chandlerville	unknown word: Chandlerville (not in CMUdict; shown as ?)	7.5		0.080	0.154
+f06	/x /x x / x / x /	iambic	5	iambic	5			7.6		0.060	0.098
+f07	/ / x /x x x /	iambic	4	iambic	4			5.5		0.044	0.109
+f08	/ /x / x x /xx	unclear		iambic	4			4.6		0.122	0.077
+d01	x / x / x / x	unclear		iambic	3		feminine ending; demoted: rose; 3 feet, not 4	4.6		0.086	0.052
+d02	/ x /x / x /	unclear		iambic	4		headless line (no off-beat before the first beat); promoted: There's	4.0		0.050	0.080
+d03	x /x/ x / x	unclear		trochaic	3		feminine ending; promoted: are	5.0		0.114	0.122
+d04	/ x x x / x / x /	unclear		trochaic	5		anapestic substitution at foot 2; promoted: us; demoted: don't; inversion at foot 1	5.4		0.106	0.122
+d05	x /x / x/x /	iambic	4	iambic	4		divinest: divine + -est; built: divinest = divine + -est; promoted: is; demoted: Much	4.8	divinest = divine + -est	0.044	0.082
+d06	x/ x ?? /xx	iambic	4	iambic	4	straightway	unknown word: straightway (not in CMUdict; shown as ?)	5.2		0.087	0.055
+d07	? x x x/xx	unclear		iambic	4	'T	anapestic substitution at foot 2; unknown word: 'T (not in CMUdict; shown as ?)	4.9		0.107	0.082
+d08	x / x /	unclear		none			demoted: Wild	3.2		0.150	0.174
+d09	x / x / x /	iambic	3	iambic	3		demoted: came	4.3		0.042	0.040
+d10	x / x /x/ x /	iambic	4	iambic	4		built: angle-worm = angle + worm	5.1	angle-worm = angle + worm	0.000	0.040
+d11	x /x /x / x /	iambic	4	iambic	4		promoted: in	4.5		0.025	0.043
+d12	x / x / x / x /	iambic	4	iambic	4		promoted: may	4.8		0.025	0.043
+b01	x / x x ??? ?	unclear		iambic	4	Dunfermline,toun	demoted: sits; unknown word: Dunfermline (not in CMUdict; shown as ?); unknown word: toun (not in CMUdict; shown as ?)	7.4		0.113	0.127
+b02	/x x ?? /	unclear		iambic	3	blude-red	inversion at foot 1; unknown word: blude-red (not in CMUdict; shown as ?)	6.6		0.075	0.127
+b03	x / x / x /x /	iambic	4	iambic	4		usher's: usher + 's; built: usher's = usher + 's; demoted: There	5.4	usher's = usher + 's	0.019	0.052
+b04	x x /x / x /	unclear		iambic	4		anapestic substitution at foot 1; promoted: she	4.8		0.079	0.052
+b05	/ x x / x ?? /	unclear		iambic	4	eldern	elision: an' = and; built: an' = and (elision); inversion at foot 1; unknown word: eldern (not in CMUdict; shown as ?)	5.7	an' = and (elision)	0.088	0.102
+b06	x / x / x /x /	iambic	4	none			promoted: that; demoted: line; demoted: Sir	5.5		0.144	0.183
+b07	x / x /x /	unclear		none			-ed sounded: laughed; promoted: he; demoted: laugh	5.1		0.200	0.183
+b08	x / x / x x / x x /	anapestic	4	iambic	4		anapestic substitution at foot 3; anapestic substitution at foot 4; elision: o' = of; built: o' = of (elision); 4 feet, not 3	6.3	o' = of (elision)	0.065	0.065
+h01	/x / x / x x x x x /	unclear		iambic	5		built: whát = what (accent folded; accent as stress); built: dó = do (accent folded; accent as stress)	5.8	whát = what (accent folded; accent as stress); dó = do (accent folded; accent as stress)	0.105	0.085
+h02	/ / / x / /	unclear		iambic	3		built: áll = all (accent folded; accent as stress); built: félled = felled (accent folded; accent as stress)	6.2	áll = all (accent folded; accent as stress); félled = felled (accent folded; accent as stress); félled = felled (accent folded; accent as stress); áll = all (accent folded; accent as stress); félled = felled (accent folded; accent as stress)	0.333	0.128
+h03	/ / /x x / / x /x / /	anapestic	4	none			built: fáir = fair (accent folded; accent as stress); built: fállen = fallen (accent folded; accent as stress)	6.7	fáir = fair (accent folded; accent as stress); fállen = fallen (accent folded; accent as stress); fáir = fair (accent folded; accent as stress); fáir = fair (accent folded; accent as stress); fállen = fallen (accent folded; accent as stress)	0.250	0.164
+h04	/x/x / x / x / x	trochaic	5	iambic	5		headless line (no off-beat before the first beat); feminine ending; demoted: trod	7.7		0.135	0.087
+h05	x / x / x / ? / x /	iambic	5	iambic	5	bleared	unknown word: bleared (not in CMUdict; shown as ?)	9.5		0.005	0.086
+h06	/x ?? /x x/ / x x /	unclear		iambic	7	whitebeam	built: wind-beat = wind + beat; unknown word: whitebeam (not in CMUdict; shown as ?)	10.2	wind-beat = wind + beat	0.162	0.126
+h07	/x / /x / x x /x /	unclear		iambic	5		built: flake-doves = flake + doves	7.1	flake-doves = flake + doves	0.155	0.149
+h08	x x / x / x / x/ x xx/x	unclear		none			built: big-boned = big + boned; built: hardy-handsome = hardy + handsome	16.3	big-boned = big + boned; hardy-handsome = hardy + handsome	0.104	0.154
+x01	/ / /	unclear		iambic	2			3.9		0.200	0.133
+x02	x / x / x/	iambic	3	iambic	3		built: to-night = tonight (hyphen dropped)	3.5	to-night = tonight (hyphen dropped)	0.000	0.031
+x03	x x /x x / x x /x /	anapestic	4	anapestic	4		iamb at foot 4	6.3		0.045	0.102
+x04	x /x / x /x /	iambic	4	iambic	4		demoted: dear	4.7		0.019	0.023
