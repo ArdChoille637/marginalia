@@ -1,0 +1,22 @@
+research/25 bar g: marginalia-pronounce scan-passage, frozen 4158bed, c2-build release; each run a fresh process; Apple M1 Pro 16 GB, macOS 27.3 (26C5056a), 2026-12-03
+andromeda-40 = passages/andromeda-40.txt --meter dactylic:6; whitman-40 = passages/whitman-40.txt --plain; andromeda-l17 / whitman-l35 = that passage's longest line alone, same choice
+andromeda-40 run 1: index load 5.6 ms (apart)  scanPassage 68.1 ms for 40 lines
+andromeda-40 run 2: index load 5.7 ms (apart)  scanPassage 70.6 ms for 40 lines
+andromeda-40 run 3: index load 5.6 ms (apart)  scanPassage 67.1 ms for 40 lines
+andromeda-40 run 4: index load 5.6 ms (apart)  scanPassage 67.3 ms for 40 lines
+andromeda-40 run 5: index load 5.7 ms (apart)  scanPassage 67.1 ms for 40 lines
+andromeda-l17 run 1: index load 5.8 ms (apart)  scanPassage 12.8 ms for 1 lines
+andromeda-l17 run 2: index load 5.6 ms (apart)  scanPassage 12.1 ms for 1 lines
+andromeda-l17 run 3: index load 5.6 ms (apart)  scanPassage 12.0 ms for 1 lines
+andromeda-l17 run 4: index load 5.5 ms (apart)  scanPassage 12.1 ms for 1 lines
+andromeda-l17 run 5: index load 5.6 ms (apart)  scanPassage 12.2 ms for 1 lines
+whitman-40 run 1: index load 5.9 ms (apart)  scanPassage 42.2 ms for 40 lines
+whitman-40 run 2: index load 5.8 ms (apart)  scanPassage 40.4 ms for 40 lines
+whitman-40 run 3: index load 5.7 ms (apart)  scanPassage 41.5 ms for 40 lines
+whitman-40 run 4: index load 5.7 ms (apart)  scanPassage 40.4 ms for 40 lines
+whitman-40 run 5: index load 5.9 ms (apart)  scanPassage 42.0 ms for 40 lines
+whitman-l35 run 1: index load 5.6 ms (apart)  scanPassage 12.8 ms for 1 lines
+whitman-l35 run 2: index load 5.7 ms (apart)  scanPassage 12.0 ms for 1 lines
+whitman-l35 run 3: index load 5.9 ms (apart)  scanPassage 13.4 ms for 1 lines
+whitman-l35 run 4: index load 5.6 ms (apart)  scanPassage 12.4 ms for 1 lines
+whitman-l35 run 5: index load 5.6 ms (apart)  scanPassage 12.4 ms for 1 lines

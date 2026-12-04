@@ -1,0 +1,15 @@
+id	ok	got	expect	from
+h04	1	/x/x x / x / x /	^/x/x x / x / x /$	verifier-hard-r23 h04, gold; fix 1 (auxiliary have)
+h03	1	x / /x x / / x /x / /	^x / /x x / / x /x / /$	verifier-hard-r23 h03, gold; fix 1 (auxiliary have before fállen; not named by the verifier)
+n01	1	/ x x / x / / / x /	^/ x x / x / / / x /$	verifier-hard-r23-extra n01, gold; fix 2 (interrogative where)
+n03w	1	x /x /x / x /	^x 	verifier-hard-r23-extra n03, first word only: relative where stays x (fix 2 guard)
+b05x	1	x / x / x /x /	^x / x / x /x /$	verifier-hard-r23 b05 with eldern -> elder (gold /x, same stress); fix 3 (particle up)
+d04x	1	/ x - x / x / x /	^/ x - x / x / x /$	verifier-hard-r23 d04, gold with the vowelless 's written -; fix 4
+d07x	1	- x / x/xx	^- x / x/xx$	verifier-hard-r23 d07, gold with 'T written - and 'tis x; fix 4
+h06	1	/x /x /x x/ / x x /	^/x /x /x x/ / x x /$	verifier-hard-r23 h06, gold; fix 5 (closed compound whitebeam)
+d06	1	x/ x /x /xx	^x/ x /x /xx$	verifier-hard-r23 d06, gold; fix 5 (closed compound straightway)
+h01x	1	/ / x / x / x / x /	^/	verifier-hard-r23 h01 under the meter the detector names (iambic 5), first word only: Crying keeps its stress; fix 6
+q010a	1	/ x x / x / x / x /	^/ x x / x / x / x /$	research/23 q010, gold; correction 1 (auxiliary have no longer demoted)
+q015a	1	x / x / x /	^x / x / x /$	research/23 q015, gold; correction 1
+q021a	1	x / x / x /	^x / x / x /$	research/23 q021, gold; correction 1
+q087a	1	/ x / x x /x x /x / x x /x	^/ x / x x /x x /x / x x /x$	research/23 q087, gold; correction 1

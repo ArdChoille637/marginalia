@@ -1,0 +1,101 @@
+id	scan	family_line	feet_line	family_window	feet_window	unknown_words	deviations	ms	built_words	cost_line	cost_window
+c001	x/ x /xx x / x /	iambic	5	iambic	5		alack: a- + lack; built: alack = a- + lack; demoted: brings	18.0	alack = a- + lack	0.085	0.065
+c002	/ x x / x / x/x /	iambic	5	iambic	5		promoted: the; demoted: own; inversion at foot 1	7.3		0.115	0.130
+c003	x / x / x / x /x /	iambic	5	iambic	5		promoted: for; promoted: you	7.0		0.040	0.040
+c004	x / x / x/ x / x /	iambic	5	iambic	5		promoted: I	7.7		0.020	0.097
+c005	x /x / x / x /x /	iambic	5	iambic	5		promoted: have	9.3		0.020	0.022
+c006	/ / x / x / x / x /	unclear		iambic	5		promoted: shalt; promoted: I; demoted: not	7.2		0.115	0.070
+c007	x / x / x / x /x /	unclear		iambic	5		promoted: the; promoted: was; demoted: old; demoted: black; demoted: not	7.0		0.195	0.113
+c008	x / x ??? / x x /	unclear		iambic	5	tyrannous	promoted: art; inversion at foot 4 (after a pause); unknown word: tyrannous (not in CMUdict; shown as ?)	8.4		0.085	0.092
+c009	x/x / x / x / x /	iambic	5	iambic	5			7.2		0.000	0.061
+c010	x / x / x /x/ x /	iambic	5	iambic	5		promoted: me; demoted: not	7.3		0.080	0.074
+c011	/ x x /x /x / x /	iambic	5	iambic	5		inversion at foot 1	6.8		0.060	0.092
+c012	x / x / x /x /x /	iambic	5	iambic	5		promoted: as	6.7		0.020	0.056
+c013	/ x x / x / x /x /	unclear		iambic	5		promoted: is; demoted: too; inversion at foot 1	7.0		0.115	0.107
+c014	x / x /x /xx	unclear		trochaic	3		promoted: is	5.3		0.100	0.128
+c015	x x /x / x /	unclear		trochaic	4		anapestic substitution at foot 1; stoppeth: stop + -eth; built: stoppeth = stop + -eth	5.4	stoppeth = stop + -eth	0.050	0.128
+c016	x /x/ x / x /	unclear		iambic	4		built: wedding-guest = wedding + guest; promoted: on; demoted: sat	5.7	wedding-guest = wedding + guest	0.050	0.091
+c017	x /x / x /	iambic	3	iambic	3			5.0		0.000	0.091
+c018	x / x / x/ x /	iambic	4	iambic	4			6.0		0.000	0.055
+c019	/ x x / x /	unclear		iambic	3		promoted: she; inversion at foot 1	5.1		0.000	0.055
+c020	x / x / x / x /	iambic	4	iambic	4		demoted: both	5.4		0.044	0.094
+c021	x / x /x /	unclear		iambic	3		promoted: it; demoted: grew	4.7		0.117	0.094
+c022	x / x / x / x /	iambic	4	iambic	4			5.8		0.000	0.040
+c023	x / x / x /	iambic	3	iambic	3			5.3		0.000	0.040
+c024	x / x /x /xx	iambic	4	iambic	4		demoted: God	5.1		0.094	0.081
+c025	x x / x / x /	unclear		iambic	4		anapestic substitution at foot 1	5.2		0.050	0.081
+c026	/ x /xx /x /x	unclear		trochaic	4		dactylic substitution at foot 2; elision: o'er = over less one syllable; built: o'er = over less one syllable; promoted: O'er	6.2	o'er = over less one syllable	0.094	0.061
+c027	/ x / x / x /x	unclear		trochaic	4		promoted: From; promoted: of; demoted: Bear	5.7		0.125	0.066
+c028	/ x /xx x /x	trochaic	4	trochaic	4			5.8		0.075	0.042
+c029	/ x /x / x/ x	trochaic	4	trochaic	4		promoted: That	5.5		0.025	0.048
+c030	/ x /x / x /x	trochaic	4	trochaic	4		promoted: in	5.7		0.025	0.041
+c031	/x / x /x /x	trochaic	4	trochaic	4			5.5		0.031	0.052
+c032	/ x/ x / x /x	trochaic	4	trochaic	4		built: birch-tree = birch + tree	6.3	birch-tree = birch + tree	0.031	0.028
+c033	/ x / x /x /x	trochaic	4	trochaic	4		promoted: He	5.6		0.025	0.062
+c034	x //x / x/x	trochaic	4	trochaic	4		built: war-parties = war + parties; promoted: when; inversion at foot 1	5.9	war-parties = war + parties	0.131	0.094
+c035	/x / x ????	trochaic	4	trochaic	4	Minnehaha	unknown word: Minnehaha (not in CMUdict; shown as ?)	7.1		0.025	0.030
+c036	/ x / x / x /x	trochaic	4	trochaic	4		promoted: That; promoted: be; demoted: more	5.6		0.125	0.055
+c037	/x / x/ x /x	trochaic	4	trochaic	4			5.7		0.000	0.017
+c038	/ x /x / x/x	unclear		trochaic	4		built: war-cry = war + cry; promoted: And; promoted: was	5.6	war-cry = war + cry	0.113	0.034
+c039	/ x/ x /x /x / x /x / x /x	trochaic	8	trochaic	8		promoted: while	10.8		0.028	0.056
+c040	/ x/x / x/x / x / x / x/x	trochaic	8	trochaic	8		promoted: I; promoted: it; promoted: in	11.5		0.038	0.060
+c041	/ x /x / x/x /x / x /x /x	trochaic	8	trochaic	8		promoted: And; promoted: of; demoted: each	11.1		0.062	0.056
+c042	/xx x / x /x /x/x / x /x	trochaic	8	trochaic	8		demoted: grew; demoted: no	10.7		0.075	0.106
+c043	/ x/ x /x /x / x / x /x /x	trochaic	8	trochaic	8		elision: wondering: 2 syllables (syncope); demoted: there	12.5		0.041	0.048
+c044	/ x/ x /x /x / x / x/ x /x	trochaic	8	trochaic	8			11.3		0.000	0.045
+c045	/x / x / x /x / x /x x / x /x	trochaic	8	trochaic	8		dactylic substitution at foot 6; promoted: when	12.9		0.053	0.038
+c046	/ x /xx / x/x / x /x /x /x	trochaic	8	trochaic	8		dactylic substitution at foot 2; promoted: my; demoted: sad	11.9		0.088	0.064
+c047	/ x x/x / x/x / x / /x x /x	dactylic	6	trochaic	8		dactylic substitution at foot 1; -ed sounded: marvelled; promoted: this; demoted: so	12.9		0.106	0.098
+c048	/ x /x /x /x / x /x / x /x	trochaic	8	trochaic	8		promoted: But; promoted: on; demoted: spoke	11.2		0.034	0.057
+c049	/x / x /x /x / x/ x /x /x	trochaic	8	trochaic	8		promoted: at; promoted: by; demoted: so	11.0		0.047	0.045
+c050	/ x /x / x/x / x / x /x /x	trochaic	8	trochaic	8		promoted: But; demoted: soul	12.0		0.034	0.045
+c051	x x / x/ /x x / x x /	anapestic	4	anapestic	4			8.6		0.108	0.068
+c052	x /x x /x x / x x /	anapestic	4	anapestic	4		iamb in foot 1; demoted: all	9.6		0.073	0.116
+c053	x / x x / x x/ x x /x	anapestic	4	anapestic	4		iamb in foot 1; feminine ending; demoted: there; demoted: such	8.1		0.150	0.108
+c054	x / x x / x x /xx /	anapestic	4	anapestic	4		iamb in foot 1; new-fallen: stress on the first part, against the compound rule; built: new-fallen = new + fallen	9.4	new-fallen = new + fallen	0.064	0.080
+c055	x x /x x /x x /x x /	anapestic	4	anapestic	4		demoted: old; demoted: so	8.3		0.092	0.052
+c056	/ /x / /x / /x x /x	unclear		anapestic	4		iamb in foot 1; feminine ending	7.7		0.129	0.117
+c057	x x / x x/ x x /xx /	anapestic	4	anapestic	4		demoted: dry; demoted: wild	8.6		0.129	0.072
+c058	x / x x /x x / x x /	anapestic	4	anapestic	4		iamb in foot 1; variant: twinkling as T W IH1 NG K L IH0 NG	8.9		0.045	0.057
+c059	x x / x x / x x / x x /	anapestic	4	anapestic	4		demoted: all	9.7		0.054	0.068
+c060	x / / x /x x /x x /x	anapestic	4	anapestic	4		iamb in foot 1; feminine ending; demoted: how	8.9		0.133	0.081
+c061	x / x x / x x / x x /	anapestic	4	anapestic	4		iamb in foot 1; demoted: held	9.2		0.064	0.066
+c062	x x /x x / x x /x x /	anapestic	4	anapestic	4		demoted: right; demoted: old	8.4		0.108	0.055
+c063	x / x x / x x / x x /	anapestic	4	anapestic	4		iamb in foot 1; demoted: not; demoted: went	8.5		0.123	0.066
+c064	x x/x x / x x / x x /	anapestic	4	anapestic	4		elision: assyrian: 3 syllables (glide); demoted: came	9.4		0.075	0.071
+c065	x x / x x / x x / x x /	anapestic	4	anapestic	4			8.8		0.000	0.071
+c066	x x / x x /x x /x x /	anapestic	4	anapestic	4			8.2		0.000	0.025
+c067	x x / x x /x x /x x /	anapestic	4	anapestic	4			8.3		0.000	0.025
+c068	x x /x x / x x / x x /	anapestic	4	anapestic	4		demoted: spread	9.6		0.046	0.052
+c069	x x / x x /x x /x x /	anapestic	4	anapestic	4		demoted: waxed	9.9		0.046	0.052
+c070	x x / x / x x /x x /	anapestic	4	anapestic	4		iamb at foot 2; demoted: all	8.6		0.105	0.083
+c071	x x / x x /x x / x x /	anapestic	4	anapestic	4		demoted: lay	8.8		0.046	0.083
+c072	x x / x /x x/x x /	anapestic	4	anapestic	4		iamb at foot 2	7.7		0.045	0.040
+c073	x x / x x /x x /x x/	anapestic	4	anapestic	4		demoted: all	7.8		0.054	0.040
+c074	x x /x x /x x / x x /	anapestic	4	anapestic	4			8.9		0.000	0.012
+c075	x x / x x /x ?? x x /	anapestic	4	anapestic	4	unsmote	unknown word: unsmote (not in CMUdict; shown as ?)	10.6		0.029	0.012
+c076	/ x x /x x/x x /xx / x x /x	dactylic	6	dactylic	6		last foot a trochee; hemlocks: hemlock + -s; built: hemlocks = hemlock + -s; promoted: THIS	13.1	hemlocks = hemlock + -s	0.029	0.080
+c077	/x x /x x / x x/x x /x x /x	dactylic	6	dactylic	6		last foot a trochee	13.2		0.018	0.035
+c078	/ x x / x / x ??? / x x /x	dactylic	6	dactylic	6	Acadie	trochee at foot 2; trochee at foot 4; last foot a trochee; unknown word: Acadie (not in CMUdict; shown as ?)	13.5		0.073	0.042
+c079	/ x ???? / x x / x x /x x /x	dactylic	6	dactylic	6	Acadian	last foot a trochee; promoted: IN; unknown word: Acadian (not in CMUdict; shown as ?)	13.5		0.026	0.092
+c080	/ x x /x x/ x x / x /x x /x	dactylic	6	dactylic	6		trochee at foot 4; last foot a trochee; demoted: had; demoted: grow	13.2		0.081	0.084
+c081	/ x x /xx / x / x x / x x /x	dactylic	6	dactylic	6		trochee at foot 3; last foot a trochee	12.6		0.031	0.057
+c082	/xx / x / x / x x /x x //	dactylic	6	dactylic	6		trochee at foot 2; trochee at foot 3; last foot a trochee; built: grand-pré = grandpre (hyphen dropped; accent folded; accent as stress); demoted: next	11.9	grand-pré = grandpre (hyphen dropped; accent folded; accent as stress)	0.113	0.071
+c083	/ x x / x /x x / x / x x / x	unclear		dactylic	6		trochee at foot 2; trochee at foot 4; last foot a trochee; demoted: times; demoted: day	12.6		0.130	0.070
+c084	/x x /x / x / x x /x x //	dactylic	6	dactylic	6		trochee at foot 2; trochee at foot 3; last foot a trochee; built: grand-pré = grandpre (hyphen dropped; accent folded; accent as stress)	11.5	grand-pré = grandpre (hyphen dropped; accent folded; accent as stress)	0.090	0.097
+c085	/ x x / x / / x x /xx /x	dactylic	5	dactylic	5		trochee at foot 2; foot 3 has one syllable; last foot a trochee; promoted: IT	11.9		0.100	0.088
+c086	/ x x / x x /x x/x x / x x /x	dactylic	6	dactylic	6		last foot a trochee; elision: o'ershadowed = overshadowed less one syllable; built: o'ershadowed = overshadowed less one syllable; promoted: NEAR	11.0	o'ershadowed = overshadowed less one syllable	0.029	0.071
+c087	/ x x / x / x /x / x x /x	dactylic	6	dactylic	6		trochee at foot 2; trochee at foot 3; trochee at foot 4; last foot a trochee	11.4		0.100	0.059
+c088	/ x x/x / x x / x x /xx /x	dactylic	6	dactylic	6		trochee at foot 2; last foot a trochee; promoted: IN	12.3		0.059	0.065
+c089	/ x / / x /	unclear		dactylic	2			4.3		0.150	0.130
+c090	/ x x /x	unclear		dactylic	2		last foot a trochee; demoted: league	3.8		0.140	0.133
+c091	/ x x /x x /	unclear		dactylic	3		catalectic (last foot one syllable); 3 feet, not 2	4.5		0.086	0.108
+c092	/x x / x/	unclear		iambic	3			4.0		0.100	0.096
+c093	/ x x / x/	iambic	3	iambic	3		elision: dismay'd = dismayed, -ed silent; built: dismay'd = dismayed, -ed silent; promoted: Was	4.1	dismay'd = dismayed, -ed silent	0.033	0.070
+c094	/ x x /x /	unclear		iambic	3		elision: tho' = though; built: tho' = though (elision)	4.0	tho' = though (elision)	0.042	0.061
+c095	/x x / x x	unclear		dactylic	2			4.0		0.000	0.002
+c096	/x x / x x	unclear		dactylic	2			4.1		0.000	0.017
+c097	/x x / x x	unclear		dactylic	2			4.0		0.000	0.033
+c098	/ x x /x /	unclear		dactylic	2		elision: flash'd = flashed, -ed silent; built: flash'd = flashed, -ed silent; demoted: all	4.2	flash'd = flashed, -ed silent	0.025	0.071
+c099	/ x x / x /	unclear		dactylic	2		elision: flash'd = flashed, -ed silent; built: flash'd = flashed, -ed silent; elision: turn'd = turned, -ed silent; built: turn'd = turned, -ed silent	4.3	flash'd = flashed, -ed silent; turn'd = turned, -ed silent	0.058	0.061
+c100	/x x /x /	unclear		dactylic	2		sabring: sabre + -ing (-re + -ing: no extra syllable); built: sabring = sabre + -ing (-re + -ing: no extra syllable)	4.7	sabring = sabre + -ing (-re + -ing: no extra syllable)	0.058	0.070
