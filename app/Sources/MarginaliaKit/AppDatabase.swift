@@ -97,7 +97,8 @@ public final class AppDatabase: @unchecked Sendable {
     }
   }
 
-  // MARK: Beat view meter choices (Phase D: the writer picks the meter, per section of a document)
+  // MARK: Beat view meter choices (Phase D: the meter the writer picks, per section of a document; a meter the app
+  // suggests is never stored here, or anywhere)
 
   /// The writer's meter choices for a document, by section (a heading's text, or "" for a document with none),
   /// as `BeatChoice.storageKey` strings.

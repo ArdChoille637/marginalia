@@ -1,6 +1,7 @@
 import Foundation
 
-// Beat view, text side (Phase D; DECISIONS 2026-12-03: the writer picks the meter, the app never names one).
+// Beat view, text side (Phase D; DECISIONS 2026-12-03: the writer picks the meter; 2026-12-04: with no pick, the app
+// suggests one only when detection is sure, see BeatSuggest.swift).
 // Which lines go to `MeterScanner.scanPassage`, which poem (section) they belong to, and how the writer's choice is
 // stored. No dictionary in here.
 

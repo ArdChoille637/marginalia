@@ -29,6 +29,7 @@ try beatReview3Checks()
 try beatReview4Checks()
 try beatReview5Checks()
 try beatReview6Checks()
+try beatDetectChecks(tmp: tmp)
 
 print("Workspace")
 let ws = Workspace(root: tmp)

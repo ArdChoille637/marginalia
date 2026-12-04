@@ -211,7 +211,8 @@ public struct BeatMarkedLines: Sendable, Equatable {
 }
 
 /// The writer's meter choices for the open document (DECISIONS 2026-12-03: the writer picks the meter for each poem;
-/// reviews 5 and 6, 2026-12-04). Each choice is kept with lines of its poem, by their places in the text, and moved by
+/// reviews 5 and 6, 2026-12-04). Only the writer's own: the meter Marginalia suggests for a poem with no choice
+/// (`BeatSuggestion`) is never kept here. Each choice is kept with lines of its poem, by their places in the text, and moved by
 /// the editor's edits (`edit`) whether the beat panel is open or not.
 /// A poem under a heading: its choice is kept with the heading's line and the poem's first verse line.
 /// - the heading line changed or deleted: the choice is dropped (a renamed heading doesn't carry its choice);

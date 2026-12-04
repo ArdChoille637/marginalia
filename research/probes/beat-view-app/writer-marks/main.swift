@@ -273,7 +273,7 @@ render(VStack { BeatLineView(scan: wl, caret: true, metred: false, caption: nil,
   b.selectionChanged(at(s, occurrence: n))
   await wait("the stanza of \(s.prefix(12))… (\(n))") {
     b.passage.map { p in p.caretLine.map { p.lines[$0] == s } == true } == true
-      && (b.choice == nil ? b.scans.isEmpty : b.scans.count == b.passage?.lines.count)   // no meter yet: nothing scanned
+      && b.scans.count == b.passage?.lines.count   // chosen or, with no choice, suggested (detection wired): always scanned
   }
 }
 /// The writer's marks shown on the `n`th line with text `s`.
@@ -431,8 +431,9 @@ render(BeatView(b: b, theme: theme, style: EditorStyle(theme: theme, fontName: "
                                                        columnWidth: 640, focus: false, typewriter: false, spelling: false))
          .frame(height: 420), "9-review4-footer-all-hidden")
 b.choose(nil)
-await wait("no meter") { b.scans.isEmpty && b.choice == nil }
-check(b.keptMarkCount == 1 && b.hiddenMarksNote == nil, "no meter chosen: the mark is kept, and no note about a meter")
+await wait("no meter") { b.choice == nil && b.suggestion != nil && b.scans.count == 1 }
+check(b.suggestion?.sure == false && b.shownChoice == .plain && b.keptMarkCount == 1 && b.shownMarkCount == 1 && b.hiddenMarksNote == nil,
+      "no meter chosen: one line is too few to be sure, so plain stress (every in full); the mark is kept and shown, no note")
 b.clearShownMarks()
 b.shown = false
 b.shown = true

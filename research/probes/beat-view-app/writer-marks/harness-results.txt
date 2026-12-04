@@ -88,7 +88,7 @@ Review 4, D: when the note on hidden marks shows
   ok   just after choosing a meter, before its scan arrives: no note
   ok   the only mark hidden: the note says so, not "some" (Your mark on these lines is on a syllable this meter leaves out (every said as ev'ry). It is kept. It shows again under a meter that keeps that syllable.)
   rendered 9-review4-footer-all-hidden.png
-  ok   no meter chosen: the mark is kept, and no note about a meter
+  ok   no meter chosen: one line is too few to be sure, so plain stress (every in full); the mark is kept and shown, no note
 
 Review-4 follow-up, A1: a refrain at the end of the poem (a chorus couplet)
   ok   A1 set up: tag 1 on the top C2, tag 2 on the bottom C2 ([[0], [2]])
@@ -125,7 +125,7 @@ Review-4 follow-up, A3: twins side by side, one retyped keystroke by keystroke
   ok   A3 after reopening: still ([[2], []])
 Review-4 follow-up, B: meter choices
   ok   B1 two identical choruses with a choice: the revised verse keeps anapestic, the new verse has none (["Verse#3:anapestic 4", "Verse#2:none", "Chorus:iambic 4"])
-  ok   B1 after reopening (["Chorus": "iambic 4", "Verse\u{1F}3": "anapestic 4"])
+  ok   B1 after reopening (["Verse\u{1F}3": "anapestic 4", "Chorus": "iambic 4"])
   ok   B2 after a heading with a choice was renamed: the revised poem keeps anapestic, the new one none (["Untitled#3:anapestic 4", "Untitled#2:none", "Summer:none"])
   ok   B2 after reopening (["Untitled\u{1F}3": "anapestic 4"])
   ok   B5 one edit revises the first line and adds a same-named poem above: the new poem never gets the choice (["Untitled#2:none", "Untitled#3:none"])

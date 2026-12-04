@@ -1,0 +1,54 @@
+Detection wired (2026-12-04, branch detect-wire), this Mac (Apple M1 Pro, macOS 27.3), release build, KIT from a marginalia-selftest build of this branch.
+sh research/probes/beat-view-app/detect/run.sh
+
+== detect-harness
+No choice, blank verse: the suggestion
+  ok   no choice: Marginalia suggests iambic 5 (iambic:5), the writer's choice stays nil
+  ok   the stanza is shown with beats in the suggested meter
+  ok   nothing is written to beat_choice ([:])
+  ok   preferences hold only the panel switch (["beatsShown"])
+  ok   footer: no marks, no hidden-marks note
+A writer's mark under the suggestion
+  ok   the mark is kept and the beats re-fit exactly as under iambic 5 chosen (/ /x /x / x /x /)
+  ok   the mark is stored in stress_mark; still no meter choice stored
+  ok   footer: one mark, all shown, no note
+Use this meter: the suggestion kept as the writer's choice
+  ok   Use this meter stores iambic 5 as the writer's choice (["Ulysses": "iambic 5"])
+  ok   with a choice, no suggestion
+The writer's choice wins; clearing it brings the suggestion back
+  ok   a writer's choice over the suggestion: shown and stored as chosen (["Ulysses": "trochaic 4"])
+  ok   Choose the meter… again: the choice is gone from the database and the suggestion is back ([:])
+Free verse: not sure, plain stress and why
+  ok   free verse: plain stress, no beats ('The lines don't keep one steady pattern of light and strong syllables.')
+  ok   still nothing stored
+Typing in another poem: the suggestion holds
+  ok   Ulysses keeps its suggestion after an edit in Riders
+The hidden-marks note under a suggestion
+  ok   the Flower poem is suggested iambic 5 (iambic:5: iambic, 5 beats a line: 4 of 6 lines read as iambic on their own, and 6 of 6 have exactly the beats this meter asks for.)
+  ok   under the suggested iambic 5 (ev'ry), the mark is kept but not shown
+  ok   the footer says so under the suggestion: 'Your mark on these lines is on a syllable this meter leaves out (every said as ev'ry). It is kept. It shows again under a meter that keeps that syllable.'
+  ok   and the suggestion is still not stored ([:])
+Main thread with the panel open: opening a 2,000-line poem with no choice (detection runs in the background)
+  ok   documentLoaded with the panel open: median 0.1 ms, slowest 8.1 (bar 50 ms); suggestion iambic:5
+
+HARNESS PASS
+== detect-speed
+andromeda-40 run 1: 139.5 ms, 40 lines detected, 40 scanned, call dactylic:6
+andromeda-40 run 2: 132.9 ms, 40 lines detected, 40 scanned, call dactylic:6
+andromeda-40 run 3: 132.8 ms, 40 lines detected, 40 scanned, call dactylic:6
+andromeda-40 run 4: 132.9 ms, 40 lines detected, 40 scanned, call dactylic:6
+andromeda-40 run 5: 133.1 ms, 40 lines detected, 40 scanned, call dactylic:6
+andromeda-40 cached call (no detection: yes): 51.5 ms
+whitman-40 run 1: 96.0 ms, 40 lines detected, 40 scanned, call none
+whitman-40 run 2: 95.2 ms, 40 lines detected, 40 scanned, call none
+whitman-40 run 3: 95.1 ms, 40 lines detected, 40 scanned, call none
+whitman-40 run 4: 95.1 ms, 40 lines detected, 40 scanned, call none
+whitman-40 run 5: 95.5 ms, 40 lines detected, 40 scanned, call none
+whitman-40 cached call (no detection: yes): 28.1 ms
+slowest detection + scan: 139.5 ms (bar: under 250 ms) PASS
+== detect-time-r5 (main thread, panel closed)
+plain ASCII: open median 6.5 ms (slowest 8.0); leave within 1 s of an edit median 7.6 ms; marks kept 198, choice ["Untitled": "iambic 5"]
+one ’ in the poem: open median 6.2 ms (slowest 6.4); leave within 1 s of an edit median 7.5 ms; marks kept 198, choice ["Untitled": "iambic 5"]
+a ’ and a — in every stanza: open median 7.9 ms (slowest 8.1); leave within 1 s of an edit median 8.9 ms; marks kept 198, choice ["Untitled": "iambic 5"]
+every line marked up: open median 33.4 ms (slowest 33.8); leave within 1 s of an edit median 34.0 ms; marks kept 198, choice ["Untitled": "iambic 5"]
+a ’ and a — in every stanza, as an NSString: open median 9.2 ms (slowest 9.5); leave within 1 s of an edit median 8.8 ms; marks kept 198, choice ["Untitled": "iambic 5"]

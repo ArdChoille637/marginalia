@@ -43,3 +43,4 @@ The encryption sweep will put a folder inside an encrypted disk image that opens
 
 - **Beat view:** meter choices (`beat_choice`) and stress marks (`stress_mark`) are kept in the folder's database, keyed by relative path. `beatsShown` in preferences is an on/off switch. This meets the rules.
 - **research/27 (meter detection):** changes the scanner only and stores nothing.
+- **Detection wired into the beat view (2026-12-04):** stores nothing. A suggested meter is worked out again from the text and kept only in memory, by the poem's opening, while the file is open; opening another file empties it. It is never written to `beat_choice`, to preferences, or anywhere else. Only "Use this meter", your own choice, stores a meter, in `beat_choice` like any choice. No new preference key, no logging, no file written.

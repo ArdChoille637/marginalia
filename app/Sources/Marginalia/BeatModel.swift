@@ -2,10 +2,14 @@ import AppKit
 import MarginaliaKit
 import SwiftUI
 
-/// The beat view (Phase D; DECISIONS 2026-12-03). The writer picks the meter for each poem (the section under a heading,
-/// or the whole document when it has none); the app then marks each syllable of the stanza at the cursor, or of the
-/// selected lines, in that meter. It never names a meter on its own and never touches the text: it reads the document
-/// and the cursor, nothing else.
+/// The beat view (Phase D; DECISIONS 2026-12-03, 2026-12-04). The writer picks the meter for each poem (the section
+/// under a heading, or the whole document when it has none); the app then marks each syllable of the stanza at the
+/// cursor, or of the selected lines, in that meter. For a poem with no choice, the app suggests one, only when meter
+/// detection is sure (DECISIONS 2026-12-04, "Only when confident"; `BeatDocument.reading`): it detects on the poem's
+/// opening and scans the passage on show with that meter, shown as its suggestion, not the writer's choice; when not
+/// sure it shows plain stress and why. The writer's choice always wins, and a suggestion is never stored: it is worked
+/// out again from the text (kept in memory by opening only, `suggestions`). It never touches the text: it reads the
+/// document and the cursor, nothing else.
 /// The writer can also set a syllable's stress themselves (DECISIONS 2026-12-04, "This line only"): their marks are
 /// kept per line in the folder's database (never in the file), the beats are fitted around them, and a line whose
 /// text changes loses them.
@@ -33,8 +37,13 @@ import SwiftUI
   }
   /// The section the cursor or selection is in. Nil until first worked out.
   @Published private(set) var section: BeatSection?
-  /// The writer's choice for that section; nil until they make one (then nothing is scanned).
+  /// The writer's choice for that section; nil until they make one (then the suggestion is shown).
   @Published private(set) var choice: BeatChoice?
+  /// When the writer has no choice for the poem: the meter Marginalia suggests (detection's call on the poem's opening;
+  /// sure, or not sure with its reason). Nil while the writer has a choice. Never stored.
+  @Published private(set) var suggestion: BeatSuggestion?
+  /// Entries of the passage scanned with plain stress under a sure suggestion (a title line detection set aside).
+  @Published private(set) var plainEntries: Set<Int> = []
   /// What's on show: the passage and one scan per line ("" lines come back as stanza breaks).
   @Published private(set) var passage: BeatPassage?
   @Published private(set) var scans: [LineScan] = []
@@ -55,6 +64,9 @@ import SwiftUI
   /// Goes up whenever the choices or the lines they are on change. Work started on an older version is not used.
   private var choicesVersion = 0
   private var scanner: MeterScanner?
+  /// Detection's calls for this document's poems, by each poem's opening, in memory only (never stored): a poem is
+  /// detected again only when its opening changes. Emptied when another document is opened.
+  private var suggestions = BeatSuggestionCache()
   private var pending: Task<Void, Never>?
   private var generation = 0
   /// The writer's stress marks on this document's lines. Each line is kept by its place in the text and moved by the
@@ -81,13 +93,16 @@ import SwiftUI
   private var storedMarks: [BeatLineAnchor: AppDatabase.StressLine] = [:]
   /// The document `chosen` and `marks` were read for (its path; follows a rename made in the app).
   private var loadedDoc: String?
-  /// The last scan's input, so moving the cursor inside the same stanza doesn't scan it again.
-  private var lastKey: (lines: [String], choice: BeatChoice, pins: [Int: [Int: WriterStress]])?
-  /// The document text and choice the scans on show were made from. A click on a syllable is only taken while they
+  /// The last scan's input, so moving the cursor inside the same stanza doesn't scan it again (`choice`: what it was
+  /// scanned with, the writer's or the suggestion's; `plain`: the title lines scanned plain under a suggestion).
+  private var lastKey: (lines: [String], choice: BeatChoice, plain: Set<Int>, pins: [Int: [Int: WriterStress]])?
+  /// The document text and choice the scans on show were made from (the writer's choice, and what they were scanned
+  /// with: that choice or the suggestion's). A click on a syllable is only taken while they
   /// are still the document's and the poem's (`changeMark`): after a keystroke the panel shows the old scan for a
   /// moment, and a mark set on it could land on a line that no longer has that text.
   private var scannedText: String?
   private var scannedChoice: BeatChoice?
+  private var scannedShown: BeatChoice?
   /// For the passage on show, as scanned: each entry's line by its place (nil for a stanza break), how the writer's
   /// marks are kept with it (`BeatDocument.key(at:)`), its stored form then and how many lines had its text; that
   /// text's layout key and first verse line; how many of the writer's marks the scans were made with, and from which
@@ -115,6 +130,7 @@ import SwiftUI
     load(reconcile: true)
     selection = NSRange(location: 0, length: 0)
     lastKey = nil
+    suggestions.removeAll()   // calls on the last document's poems: not kept past it
     generation += 1
     if shown { refresh(now: true) }
   }
@@ -157,11 +173,25 @@ import SwiftUI
   /// The writer's choice for the section the cursor or selection is in (a selection's section is that of its first
   /// verse line, as the passage shows it). Worked out here and now, not taken from the last refresh, which can lag a
   /// cursor move by a moment (a choice must never land on the poem just left). Written to the database at once.
-  func choose(_ c: BeatChoice?) {
+  func choose(_ c: BeatChoice?) { choose(c, onlyIn: nil) }
+
+  /// Keeps the meter Marginalia suggests as the writer's own choice for the poem (the panel's "Use this meter"): then
+  /// it is stored like any choice (`choose`). Only a sure suggestion, on show for this text, and only for the poem it
+  /// was made for: if the cursor has just moved to another poem, the panel catches up instead and nothing is chosen.
+  func keepSuggestion() {
+    guard choice == nil, let s = suggestion, s.sure, let shownFor = section, let app, app.text == scannedText else {
+      refresh(now: true); return
+    }
+    choose(s.choice, onlyIn: shownFor)
+  }
+
+  /// `choose`; with `onlyIn`, only when the cursor or selection is still in that poem.
+  private func choose(_ c: BeatChoice?, onlyIn: BeatSection?) {
     guard let app else { return }
     if app.text != marksText || editLength != nil { syncTracked() }
     let doc = BeatDocument(app.text)
     let s = doc.section(for: selection)
+    if let onlyIn, onlyIn != s { refresh(now: true); return }
     if section != s { section = s }
     chosen.set(c, for: s, in: doc)
     choicesVersion += 1
@@ -177,6 +207,7 @@ import SwiftUI
       }
     }
     if choice != c { choice = c }
+    if c != nil, suggestion != nil { suggestion = nil; plainEntries = [] }   // the writer's choice wins at once
     refresh(now: true)
   }
 
@@ -329,7 +360,7 @@ import SwiftUI
   func changeMark(_ change: MarkChange, line: Int, syllable: Int) {
     guard let p = passage, p.lines.indices.contains(line), scans.indices.contains(line),
           scans[line].syllables.indices.contains(syllable) else { return }
-    guard let app, app.text == scannedText, choice == scannedChoice, shownRefs.indices.contains(line),
+    guard let app, app.text == scannedText, choice == scannedChoice, shownChoice == scannedShown, shownRefs.indices.contains(line),
           let ref = shownRefs[line], let key = shownKeys[line], let anchor = shownAnchors[line] else { refresh(now: true); return }
     let s = scans[line], had = marks.marks(at: ref, text: key) ?? []
     // The writer's mark on this syllable now: the last of theirs that falls on it (as the scan places them).
@@ -372,14 +403,19 @@ import SwiftUI
     }
   }
 
+  /// What the passage on show is scanned with: the writer's choice, else the suggestion's meter (plain stress when
+  /// detection isn't sure). Nil before the first scan, or with no dictionary.
+  var shownChoice: BeatChoice? { choice ?? suggestion?.choice }
+
   /// The footer's note about marks on the shown lines that this reading leaves out (`BeatChoice.hiddenMarksNote`). Only
-  /// when a meter (or plain stress) is chosen and the scans on show are current: made in that choice, for this text and
-  /// with the marks as they are now. So never before the first scan arrives, nor when the dictionary is missing, nor
-  /// for the moment between a click and its rescan. It compares the marks those scans were made with to those they show.
+  /// when a meter (or plain stress) is chosen or suggested and the scans on show are current: made in that reading, for
+  /// this text and with the marks as they are now. So never before the first scan arrives, nor when the dictionary is
+  /// missing, nor for the moment between a click and its rescan. It compares the marks those scans were made with to
+  /// those they show.
   var hiddenMarksNote: String? {
-    guard let choice, choice == scannedChoice, let p = passage, !scans.isEmpty, scans.count == p.lines.count,
-          scannedVersion == marksVersion, let app, app.text == scannedText else { return nil }
-    return choice.hiddenMarksNote(kept: scannedMarkCount, shown: shownMarkCount)
+    guard let shown = shownChoice, shown == scannedShown, choice == scannedChoice, let p = passage, !scans.isEmpty,
+          scans.count == p.lines.count, scannedVersion == marksVersion, let app, app.text == scannedText else { return nil }
+    return shown.hiddenMarksNote(kept: scannedMarkCount, shown: shownMarkCount)
   }
 
   /// Forgets the writer's marks on every shown line (the stanza at the cursor, or the selected lines), including any
@@ -400,6 +436,8 @@ import SwiftUI
   private func clear() {
     if passage != nil { passage = nil }
     if !scans.isEmpty { scans = [] }
+    if suggestion != nil { suggestion = nil }
+    if !plainEntries.isEmpty { plainEntries = [] }
     lastKey = nil
     scannedText = nil
   }
@@ -429,6 +467,11 @@ import SwiftUI
   private struct Worked: Sendable {
     let section: BeatSection
     let choice: BeatChoice?
+    /// The meter suggested when the writer has no choice (`BeatDocument.reading`); `detected`: worked out now, not
+    /// taken from the cache, so it is kept there.
+    let suggestion: BeatSuggestion?
+    let detected: Bool
+    let plainEntries: Set<Int>
     let passage: BeatPassage?
     let scans: [LineScan]?
     let fresh: Bool
@@ -447,15 +490,18 @@ import SwiftUI
   }
 
   /// Works out the section, the passage and its scan off the main thread, a moment after the last keystroke or
-  /// cursor move. Only the newest request is shown. The meter choice shown is the one kept for the poem the cursor is
-  /// in (`BeatChosenPoems.choices`), and each shown line gets the writer's marks on it. Nothing is stored here.
+  /// cursor move. Only the newest request is shown. The meter shown is the writer's choice for the poem the cursor is
+  /// in (`BeatChosenPoems.choices`); with none, the one suggested by detection on the poem's opening, when it is sure
+  /// (`BeatDocument.reading`; plain stress when not, the call taken from `suggestions` while the opening is unchanged).
+  /// Each shown line gets the writer's marks on it, under a suggested meter as under a chosen one. Nothing is stored
+  /// here: a suggestion is kept in memory only.
   func refresh(now: Bool = false) {
     pending?.cancel()
     guard shown, let app, let path = app.selected?.relativePath else { clear(); return }
     followRename()
     // The choices and marks are for this text only while it is the one they were kept for, with no edit waiting.
     let tracked = path == loadedDoc && app.text == marksText && editLength == nil
-    let text = app.text, sel = selection, scanner = scanner
+    let text = app.text, sel = selection, scanner = scanner, cache = suggestions
     let chosen = tracked ? chosen : BeatChosenPoems(), marks = tracked ? marks : BeatMarkedLines()
     let version = marksVersion
     generation += 1
@@ -465,9 +511,10 @@ import SwiftUI
       if Task.isCancelled { return }
       let work = Task.detached(priority: .userInitiated) { () -> Worked in
         let doc = BeatDocument(text)
-        let section = doc.section(for: sel)
-        let choice = chosen.isEmpty ? nil : chosen.choices(in: doc)[section.key]
-        let p = doc.passage(selection: sel, commonMetre: choice == .commonMetre)
+        // The writer's choice for the poem, or detection's suggestion (detection never runs over a choice).
+        let reading = doc.reading(selection: sel, choices: chosen.isEmpty ? [:] : chosen.choices(in: doc),
+                                  scanner: scanner, cache: cache)
+        let section = reading.section, p = reading.passage
         // The writer's marks for each shown line (by its place in the passage; each mark is placed by its word and
         // part, so its key only orders it: a later mark wins on a syllable two share).
         var pins: [Int: [Int: WriterStress]] = [:], refs: [BeatLineRef?] = [], keys: [String?] = []
@@ -485,21 +532,31 @@ import SwiftUI
         }
         let layoutKey = p == nil ? "" : doc.layoutKey, opening = p == nil ? "" : doc.opening
         let worked = { (s: [LineScan]?, fresh: Bool) in
-          Worked(section: section, choice: choice, passage: p, scans: s, fresh: fresh, pins: pins, refs: refs, keys: keys,
-                 anchors: anchors, copies: copies, layoutKey: layoutKey, opening: opening, pinCount: count, version: version)
+          Worked(section: section, choice: reading.choice, suggestion: reading.suggestion, detected: reading.detected,
+                 plainEntries: reading.plainEntries, passage: p, scans: s, fresh: fresh, pins: pins, refs: refs,
+                 keys: keys, anchors: anchors, copies: copies, layoutKey: layoutKey, opening: opening, pinCount: count,
+                 version: version)
         }
-        guard let p, let choice, let scanner else { return worked(nil, false) }
-        if let reuse, reuse.lines == p.lines, reuse.choice == choice, reuse.pins == pins { return worked(reused, false) }
-        return worked(scanner.scanPassage(p.lines, choice: choice, pinned: pins), true)
+        guard let p, let shownChoice = reading.shownChoice, let scanner else { return worked(nil, false) }
+        if let reuse, reuse.lines == p.lines, reuse.choice == shownChoice, reuse.plain == reading.plainEntries,
+           reuse.pins == pins { return worked(reused, false) }
+        return worked(scanner.scan(reading, pinned: pins), true)
       }
       let w = await work.value
-      guard let self, g == self.generation, !Task.isCancelled else { return }
+      guard let self else { return }
+      // A call worked out now is right for its opening whether or not this refresh is still the newest: keep it.
+      if w.detected, let s = w.suggestion { self.suggestions.keep(s.call, for: s.opening) }
+      guard g == self.generation, !Task.isCancelled else { return }
       if self.section != w.section { self.section = w.section }
       if self.choice != w.choice { self.choice = w.choice }
+      if self.suggestion?.opening != w.suggestion?.opening || self.suggestion?.call.label != w.suggestion?.call.label
+          || self.suggestion?.call.reason != w.suggestion?.call.reason { self.suggestion = w.suggestion }
+      if self.plainEntries != w.plainEntries { self.plainEntries = w.plainEntries }
       if self.passage != w.passage { self.passage = w.passage; if !self.pieceTargets.isEmpty { self.pieceTargets = [:] } }
       if let s = w.scans { if w.fresh { self.scans = s } } else if !self.scans.isEmpty { self.scans = [] }   // a reused scan is already on show
-      if let p = w.passage, let choice = w.choice, w.scans != nil { self.lastKey = (p.lines, choice, w.pins) } else { self.lastKey = nil }
-      self.scannedText = text; self.scannedChoice = w.choice
+      let shownChoice = w.choice ?? w.suggestion?.choice
+      if let p = w.passage, let shownChoice, w.scans != nil { self.lastKey = (p.lines, shownChoice, w.plainEntries, w.pins) } else { self.lastKey = nil }
+      self.scannedText = text; self.scannedChoice = w.choice; self.scannedShown = shownChoice
       self.shownRefs = w.refs; self.shownKeys = w.keys; self.shownAnchors = w.anchors; self.shownCopies = w.copies
       self.shownLayout = w.layoutKey; self.shownOpening = w.opening
       self.scannedMarkCount = w.pinCount; self.scannedVersion = w.version

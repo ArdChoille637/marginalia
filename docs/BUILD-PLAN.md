@@ -217,7 +217,7 @@ If nothing is close enough, it says so. It never says whether two sentences agre
 - **Paragraph numbers need blank lines:** a plain text file with no blank lines counts as one paragraph.
 
 ## Phase D: the beat view (built 2026-12-03, branch `beat-view`)
-Your decision (2026-12-03): **"You pick the meter."** The app shows beats only after you choose the meter, and never names one itself. How a choice is kept is in DECISIONS (2026-12-03, "kept per poem").
+Your decision (2026-12-03): **"You pick the meter."** How a choice is kept is in DECISIONS (2026-12-03, "kept per poem"). **Changed 2026-12-04 ("Only when confident"):** with no choice, the app now suggests a meter when detection is sure. See "Detection wired" below.
 
 Code:
 - `MarginaliaKit/BeatPassage.swift`: which lines the panel shows (the stanza at the cursor, or the selected lines, up to 40), which poem (section) the cursor is in, and how Markdown is read (headings, front matter, code blocks, comments, block quotes, HTML tags and entities);
@@ -228,7 +228,7 @@ Code:
 
 **What you get:** View → Beats (⌥⌘B) or the metronome button opens a panel to the right of the editor.
 - **Header:** "Meter for “<poem>”" and a menu: Choose the meter… / iambic, trochaic, anapestic, dactylic (with beats a line, 1–8) / common metre / plain stress.
-- **Until you choose:** the panel asks you to. Nothing is guessed.
+- **Until you choose:** (as built on 2026-12-03) the panel asked you to. Since detection was wired, it shows Marginalia's suggestion instead; see "Detection wired" below.
 - **Once you choose:** each line of the stanza at the cursor, with a mark over every syllable: `/` stressed, `x` light, `?` not in the dictionary. Marks on a beat are bold in the accent colour; marks off the beat are muted. So a muted `/` is a stress off the beat, and a coloured `x` is a light syllable on one. Under the line, what the scan noticed, in plain words (including built words: "built: wedding-guest = wedding + guest"). Common metre shows "4 beats" / "3 beats" beside each line.
 - **The line with the cursor** has a bar beside it, and the list scrolls to follow the cursor.
 - **Plain stress** (for free verse) shows stressed and light syllables with no beat grid.
@@ -328,6 +328,31 @@ Code:
 - **Next:** another review round of these fixes, then the driven test in the app once the branch is merged.
 - **One older check now fails, and it already did before this change:** the app-level probe's "cursor on line 3: the list stays near the top" wants the list scrolled less than 60 points. It was 65 at the last commit before this work (research/25a's longer notes made the rows taller) and is 80 now (the footer's new line makes the list a little shorter). The panel still centres the cursor's line, as designed; the check's limit is out of date.
 
+### Detection wired (2026-12-04, branch `detect-wire`)
+Your decision (DECISIONS 2026-12-04): **"Only when confident."** research/27 passed, so the beat view now uses it.
+
+**What you see when you haven't chosen a meter for a poem:**
+- **When Marginalia is sure:** the stanza shows beats in the meter it found. A note above the lines says so: "Marginalia thinks this poem is in iambic pentameter (5 beats a line). This is its suggestion, not your choice. Choose a meter above to change it." Under it is why (for example "4 of 6 lines read as iambic on their own…"). A **Use this meter** link keeps it as your own choice for the poem. Then it is stored like any choice you make.
+- **When it isn't sure:** each word's own stress, with no beats. The note says Marginalia isn't sure and gives the reason ("The lines don't keep one steady pattern of light and strong syllables."). Then it says you pick: choose a meter above to see beats.
+- **A title line** above the poem, with a blank line after it ("Canto I", "Ulysses"), is shown in plain stress. The verse below it is shown in the meter.
+- **Your stress marks** work under a suggested meter exactly as under the same meter chosen. The beats re-fit around them. The footer's note about marks a meter leaves out still shows when it should.
+
+**The rules:**
+- **Your choice always wins.** With a choice, detection doesn't run.
+- **A suggestion is never stored:** not in the folder's database, not in preferences, nowhere. It is worked out again from the text. Choose "Choose the meter…" again and the suggestion comes back.
+- **What it reads:** the poem's opening (its first 40 verse lines, with blank lines kept as stanza breaks), not the lines on show. So the suggestion doesn't change as you move through a long poem. The stanza on show is then scanned in the meter found.
+- **When it runs again:** each call is kept in memory by the opening's words. Typing further down, typing in another poem, or moving the cursor doesn't run it again. Any change to the opening does. Opening another file empties the memory.
+- **Off the main thread,** like the scan: 150 ms after you stop typing or moving.
+
+**Code:** `MarginaliaKit/BeatSuggest.swift` (the poem's opening, the reading, the in-memory cache, and the scan with the suggestion and your marks). `BeatModel` and `BeatView` use it. research/27's detection code in `Scansion.swift` is unchanged (not one byte).
+
+**Tests:**
+- Self-test: 929/929, all pass. 30 checks are new, in `BeatDetectChecks.swift`: a sure poem shows the suggestion and nothing is stored; free verse shows plain stress and why; a choice stops detection; clearing it brings the suggestion back; marks under a suggestion; a title line in plain stress; and the cache (an edit past the opening, an edit in another poem, an edit inside the opening). Development lines only, never research/27's test set.
+- A harness drives the real panel model: `research/probes/beat-view-app/detect/` (`run.sh`; results in `results.txt`). 20 checks, all pass. The older marks harness (`writer-marks/`) still passes all 126; one of its checks now expects the suggestion where it expected an empty panel.
+- Speed: detection plus scan of a 40-line poem, in the background, slowest 140 ms (the limit is 250). Opening a 2,000-line poem with 200 marks holds the main thread 6 to 34 ms, as before (the limit is 50). With the panel open, opening a 2,000-line poem holds it under 10 ms; detection runs in the background.
+- research/27: the calls are identical on all 120 test passages (verdict PASS, as frozen). research/25 regression: 0 right→wrong on every set.
+- The app-level probe (`research/probes/beat-view-app/run.sh`) gives the same two failures as at `c1281f3`, before this change: the out-of-date scroll limit (above), and "Ode.md edited and saved in Marginalia keeps its meter". Nothing new fails.
+
 ## Defaults I'll use unless you say otherwise
 - **Review runs only when you ask** (⌘; or the toggle). It does not trigger on its own at the end of a paragraph yet. SPEC question 4 stays open for line editing.
 - SPEC questions 2, 3 and 5 don't come up until fiction, examples and Phase 2.
@@ -349,3 +374,4 @@ You allowed codesign to use the key once ("Always Allow"), and rebuilds have sig
 | 0.6 | 2026-11-29 | Same-topic round 2 (bge-small, 128 MB): 66% same-topic / 13% unrelated at half coverage, close but under the 70/10 bar (research/19) |
 | 0.7 | 2026-11-29 | Same-topic round 3 (Qwen3-Embedding 0.6B, 333 MB): 0% unrelated + 93% gold recall pass; 60% same-topic at half coverage misses 70 (research/19) |
 | 0.8 | 2026-11-29 | Slice 4 built as "You also wrote about this": Qwen3-Embedding, cutoff 0.67, cross-file open + Back, vectors cached in app.sqlite; 94/94 self-test, driven test pass |
+| 0.9 | 2026-12-04 | Phase D: meter detection wired into the beat view ("Only when confident"); a suggestion is never stored |

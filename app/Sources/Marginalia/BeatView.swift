@@ -2,9 +2,11 @@ import AppKit
 import MarginaliaKit
 import SwiftUI
 
-/// The beat view panel: a meter picker for the poem the cursor is in, then the passage with a mark over each syllable.
-/// Never touches the text. A click on a syllable (or its mark) sets the writer's own mark on it: the dictionary's
-/// reading → stressed → light → the dictionary's reading again (DECISIONS 2026-12-04).
+/// The beat view panel: a meter picker for the poem the cursor is in, then the passage with a mark over each syllable,
+/// in the meter the writer chose or, with no choice, the one Marginalia suggests when it is sure (shown as its
+/// suggestion, with a button to keep it; when not sure, plain stress and why). Never touches the text. A click on a
+/// syllable (or its mark) sets the writer's own mark on it: the dictionary's reading → stressed → light → the
+/// dictionary's reading again (DECISIONS 2026-12-04).
 struct BeatView: View {
   @ObservedObject var b: BeatModel
   let theme: ThemeSpec
@@ -83,7 +85,7 @@ struct BeatView: View {
       }
       .labelsHidden()
       .pickerStyle(.menu)
-      .help("The meter this poem is written in. Marginalia marks beats only in the meter you choose; it never guesses one.")
+      .help("The meter this poem is written in. Until you choose, Marginalia suggests one only when it is sure; your choice always wins.")
       if case .meter(let m) = b.choice {
         Stepper(value: feet, in: BeatChoice.footRange) {
           let n = m.feet.first ?? 0
@@ -104,10 +106,14 @@ struct BeatView: View {
       HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Opening the pronouncing dictionary…") }
         .font(.callout).foregroundStyle(muted).padding(14)
     case .ready:
-      if b.passage != nil && b.choice == nil {
-        message("Choose the meter this poem is written in, above. Beats show only after you choose: Marginalia doesn't guess the meter.\n\nWriting free verse? Choose Plain stress to see each word's own stress, with no beats.")
-      } else if let p = b.passage, b.scans.count == p.lines.count {
-        lines(p)
+      if let p = b.passage, b.shownChoice != nil, b.scans.count == p.lines.count {
+        VStack(alignment: .leading, spacing: 0) {
+          if b.choice == nil, let s = b.suggestion { suggestionNote(s) }
+          lines(p)
+        }
+      } else if b.passage != nil && b.choice == nil && b.suggestion == nil {
+        // The first scan hasn't come back yet (or the poem has no lines to read).
+        message("Choose the meter this poem is written in, above.\n\nWriting free verse? Choose Plain stress to see each word's own stress, with no beats.")
       } else if b.passage == nil {
         message("Put the cursor in a stanza, or select the lines you want marked.")
       } else {
@@ -116,14 +122,37 @@ struct BeatView: View {
     }
   }
 
+  /// What Marginalia suggests when the writer hasn't chosen a meter: the meter it thinks the poem is in, marked as its
+  /// suggestion, with a button to keep it as the writer's own; or, when it isn't sure, that it shows plain stress, why,
+  /// and that the writer picks. The suggestion itself is never stored.
+  private func suggestionNote(_ s: BeatSuggestion) -> some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text(s.note).font(.callout).fixedSize(horizontal: false, vertical: true)
+      Text("Why: \(s.why)").font(.system(size: 11)).foregroundStyle(muted).fixedSize(horizontal: false, vertical: true)
+      if s.sure, let name = s.meterName {
+        Button { b.keepSuggestion() } label: {
+          Text("Use this meter").underline().foregroundStyle(Color(hex: theme.mark))
+        }
+        .buttonStyle(.plain).font(.system(size: 11))
+        .help("Keep \(name) as your own choice for this poem.")
+        .accessibilityHint("Keeps \(name) as your choice for this poem.")
+      }
+    }
+    .textSelection(.enabled)
+    .padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 4)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .accessibilityElement(children: .contain)
+  }
+
   private func message(_ s: String) -> some View {
     Text(s).font(.callout).foregroundStyle(muted).padding(14).fixedSize(horizontal: false, vertical: true)
       .textSelection(.enabled)
   }
 
   private func lines(_ p: BeatPassage) -> some View {
-    let metred = b.choice != .plain
-    let common = b.choice == .commonMetre
+    // What the lines are scanned with: the writer's choice, or the suggestion's (plain stress when it isn't sure).
+    let metred = b.shownChoice != .plain
+    let common = b.shownChoice == .commonMetre
     let font = NSFont(descriptor: style.font.fontDescriptor, size: 15) ?? NSFont.systemFont(ofSize: 15)
     // The row to scroll to, and the document line it shows: moving to another stanza scrolls even when the cursor is
     // at the same place in it. Rows are known to the scroll view by their place in the list (the ForEach's id),
@@ -137,8 +166,10 @@ struct BeatView: View {
             if s.stanzaBreak || s.words.isEmpty {
               Spacer().frame(height: 10)
             } else {
-              BeatLineView(scan: s, caret: i == p.caretLine, metred: metred,
-                           caption: common ? s.lineInStanza.map { $0 % 2 == 1 ? "4 beats" : "3 beats" } : nil,
+              // A title line the suggestion set aside is scanned with plain stress: no beats, no caption.
+              let titled = b.plainEntries.contains(i)
+              BeatLineView(scan: s, caret: i == p.caretLine, metred: metred && !titled,
+                           caption: common && !titled ? s.lineInStanza.map { $0 % 2 == 1 ? "4 beats" : "3 beats" } : nil,
                            theme: theme, font: font,
                            onMark: { syllable, change in b.changeMark(change, line: i, syllable: syllable) },
                            target: b.pieceTargets[i] ?? [:],
@@ -160,11 +191,11 @@ struct BeatView: View {
 
   private var footer: some View {
     VStack(alignment: .leading, spacing: 3) {
-      if let p = b.passage, b.choice != nil {
+      if let p = b.passage, b.shownChoice != nil {
         Text((p.scope == .stanza ? "The stanza at the cursor" : "The lines you selected") + " · \(p.countText)")
       }
-      if b.choice != nil {
-        Text(b.choice == .plain
+      if b.shownChoice != nil {
+        Text(b.shownChoice == .plain
              ? "/ stressed   x light   ? not in the dictionary"
              : "/ stressed   x light   ? not in the dictionary   coloured: on a beat")
         Text("underlined: a mark you set (click a syllable: stressed, then light, then the dictionary's again)")
