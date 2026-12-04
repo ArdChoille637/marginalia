@@ -1,0 +1,5 @@
+id	meter_given	line	window	myscan	tag
+n01	iambic:5	Where are the songs of Spring? Ay, where are they?	Where are the songs of Spring? Ay, where are they? | Think not of them, thou hast thy music too,— | While barred clouds bloom the soft-dying day, | And touch the stubble-plains with rosy hue;	/ x x / x / / / x /	interrogative where + interjection (Keats)
+n02	iambic:5	While barred clouds bloom the soft-dying day,	Where are the songs of Spring? Ay, where are they? | Think not of them, thou hast thy music too,— | While barred clouds bloom the soft-dying day, | And touch the stubble-plains with rosy hue;	x / x / x x/x /	sounded -ed barred? + compound soft-dying (Keats)
+n03	iambic:4	Where ignorant armies clash by night.	And we are here as on a darkling plain | Swept with confused alarms of struggle and flight, | Where ignorant armies clash by night.	x /xx /x / x /	Arnold anapest
+n04	iambic:5	Swept with confused alarms of struggle and flight,	And we are here as on a darkling plain | Swept with confused alarms of struggle and flight, | Where ignorant armies clash by night.	/ x x/ x/ x /x x /	inversion + anapest (Arnold)
